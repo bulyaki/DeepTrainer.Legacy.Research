@@ -37,7 +37,6 @@ public:
 	unsigned int TrainingDataColumnCount;
 	vector<unsigned int> TestIndex;
 	vector<unsigned int> TrainIndex;
-
 	vector<unsigned int> NeuronCounts;
 
 	shared_ptr<IMatrix> InBounds;

@@ -13,12 +13,12 @@
 #pragma hdrstop
 
 
-CNeuralNetworkTrainer::CNeuralNetworkTrainer(const CNeuralNetwork& neuralNetwork)
-	: CSVSeparator(','), CSVFloatPoint('.')
+CNeuralNetworkTrainer::CNeuralNetworkTrainer(const CNeuralNetwork& neuralNetwork) : 
+	CSVSeparator(','), 
+	CSVFloatPoint('.'),
+	NeuronCounts(make_shared<vector<unsigned int>>(neuralNetwork.NeuronCounts)),
+	NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
 {
-
-	NeuronCounts = nullptr;
-	NeuralNetwork = make_shared<CNeuralNetwork>(neuralNetwork);
 }
 
 CNeuralNetworkTrainer::~CNeuralNetworkTrainer()

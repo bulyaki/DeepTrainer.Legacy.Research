@@ -13,20 +13,18 @@
 LayerParameterCollection::LayerParameterCollection(const LayerParameterCollection &other)
 	: FirstIndexValue(other.FirstIndexValue)
 {
-	auto tempData = new vector<shared_ptr<IMatrix>>();
-	data = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
-	for (int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
+	data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+	for (unsigned int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 	{
 		data->push_back(make_shared<CMatrix>(*(*other.data)[i]));
-	}
+}	
 }
 
 LayerParameterCollection::LayerParameterCollection(LayerParameterCollection &&other)
 	: FirstIndexValue(other.FirstIndexValue)
 {
-	auto tempData = new vector<shared_ptr<IMatrix>>();
-	data = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
-	for (int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
+	data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+	for (unsigned i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 	{
 		data->push_back(make_shared<CMatrix>(*(*other.data)[i]));
 		(*other.data)[i] = nullptr;
@@ -38,10 +36,9 @@ LayerParameterCollection& LayerParameterCollection::operator=(const LayerParamet
 {
 	if (this != &other)
 	{
-		*((unsigned int*)&FirstIndexValue) = other.FirstIndexValue;
-		auto tempData = new vector<shared_ptr<IMatrix>>();
-		data = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
-		for (int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
+		*(const_cast<unsigned int*>(&FirstIndexValue)) = other.FirstIndexValue;
+		data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+		for (unsigned i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 		{
 			data->push_back(make_shared<CMatrix>(*(*other.data)[i]));
 		}
@@ -53,10 +50,9 @@ LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterColl
 {
 	if (this != &other)
 	{
-		*((unsigned int*)&FirstIndexValue) = other.FirstIndexValue;
-		auto tempData = new vector<shared_ptr<IMatrix>>();
-		data = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
-		for (int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
+		*(const_cast<unsigned int*>(&FirstIndexValue)) = other.FirstIndexValue;
+		data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+		for (unsigned int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 		{
 			data->push_back(make_shared<CMatrix>(*(*other.data)[i]));
 			(*other.data)[i] = nullptr;
@@ -66,14 +62,14 @@ LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterColl
 	return *this;
 }
 
-LayerParameterCollection::LayerParameterCollection(int firstIndexValue)
+LayerParameterCollection::LayerParameterCollection(unsigned int firstIndexValue)
 	: FirstIndexValue(firstIndexValue)
 {
 	auto tempData = new vector<shared_ptr<IMatrix>>();
 	data = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
 }
 
-IMatrix& LayerParameterCollection::operator[](int layerIndex)
+IMatrix& LayerParameterCollection::operator[](unsigned int layerIndex)
 {
 	if (layerIndex < FirstIndexValue || layerIndex >(data->size() - 1 + FirstIndexValue))
 	{
@@ -83,7 +79,7 @@ IMatrix& LayerParameterCollection::operator[](int layerIndex)
 	return *(*data)[layerIndex - FirstIndexValue];
 }
 
-const IMatrix& LayerParameterCollection::operator[](int layerIndex) const
+const IMatrix& LayerParameterCollection::operator[](unsigned int layerIndex) const
 {
 	if (layerIndex < FirstIndexValue || layerIndex >(data->size() - 1 + FirstIndexValue))
 	{
@@ -93,7 +89,7 @@ const IMatrix& LayerParameterCollection::operator[](int layerIndex) const
 	return *(*data)[layerIndex - FirstIndexValue];
 }
 
-void LayerParameterCollection::AddLayerParameterVector(int currentLayerNeuronCount)
+void LayerParameterCollection::AddLayerParameterVector(unsigned int currentLayerNeuronCount)
 {
 	data->push_back(make_shared<CMatrix>(CMatrix(currentLayerNeuronCount, 1)));
 }
@@ -104,12 +100,12 @@ void LayerParameterCollection::AddLayerParameterVector(const IMatrix &matrix)
 	*(*data)[data->size() - 1] = matrix;
 }
 
-void LayerParameterCollection::AddLayerParameterMatrix(int currentLayerNeuronCount, int previousLayerNeuronCount)
+void LayerParameterCollection::AddLayerParameterMatrix(unsigned int currentLayerNeuronCount, unsigned int previousLayerNeuronCount)
 {
 	data->push_back(make_shared<CMatrix>(CMatrix(currentLayerNeuronCount, previousLayerNeuronCount)));
 }
 
-void LayerParameterCollection::AddLayerParameterMatrix(int currentLayerNeuronCount)
+void LayerParameterCollection::AddLayerParameterMatrix(unsigned int currentLayerNeuronCount)
 {
 	data->push_back(make_shared<CMatrix>(CMatrix(currentLayerNeuronCount, LastLayerNeuronCount())));
 }
@@ -120,7 +116,7 @@ void LayerParameterCollection::AddLayerParameterMatrix(const IMatrix &matrix)
 	*(*data)[data->size() - 1] = matrix;
 }
 
-LayerParameterCollection LayerParameterCollection::Create(int firstIndexValue)
+LayerParameterCollection LayerParameterCollection::Create(unsigned int firstIndexValue)
 {
 	return LayerParameterCollection(firstIndexValue);
 }

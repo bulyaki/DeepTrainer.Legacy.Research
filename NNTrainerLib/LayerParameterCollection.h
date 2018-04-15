@@ -24,15 +24,15 @@ public:
 	NNTRAINERLIB_API LayerParameterCollection(LayerParameterCollection &&other);
 	NNTRAINERLIB_API LayerParameterCollection& operator=(const LayerParameterCollection &other);
 	NNTRAINERLIB_API LayerParameterCollection& operator=(LayerParameterCollection &&other);
-	NNTRAINERLIB_API LayerParameterCollection(int firstIndexValue = 0);
-	virtual NNTRAINERLIB_API IMatrix &operator[](int layerIndex);
-	virtual NNTRAINERLIB_API const IMatrix& operator[](int layerIndex) const;
-	virtual NNTRAINERLIB_API void AddLayerParameterVector(int currentLayerNeuronCount);
+	NNTRAINERLIB_API LayerParameterCollection(unsigned int firstIndexValue = 0);
+	virtual NNTRAINERLIB_API IMatrix &operator[](unsigned int layerIndex);
+	virtual NNTRAINERLIB_API const IMatrix& operator[](unsigned int layerIndex) const;
+	virtual NNTRAINERLIB_API void AddLayerParameterVector(unsigned int currentLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterVector(const IMatrix &matrix);
-	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(int currentLayerNeuronCount, int previousLayerNeuronCount);
-	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(int currentLayerNeuronCount);
+	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(unsigned int currentLayerNeuronCount, unsigned int previousLayerNeuronCount);
+	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(unsigned int currentLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(const IMatrix &matrix);
-	static NNTRAINERLIB_API LayerParameterCollection Create(int firstIndexValue = 0);
+	static NNTRAINERLIB_API LayerParameterCollection Create(unsigned int firstIndexValue = 0);
 
 private:
 	int LastLayerNeuronCount();

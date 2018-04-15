@@ -34,7 +34,7 @@ namespace NNTrainerLib
 	void NeuralNetworkTrainer::CreateNetwork(List<unsigned int> ^parameters)
 	{
 		vector<unsigned int> vec(parameters->Count);
-		vec.reserve(parameters->Count);
+		vec.resize(parameters->Count);
 		int index = 0;
 		for each (double v in parameters)
 		{

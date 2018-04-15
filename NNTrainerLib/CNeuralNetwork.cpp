@@ -713,7 +713,7 @@ void CNeuralNetwork::Load(const string &filename)
 		{
 			inputStream.read((char *)&layers, sizeof(unsigned int));
 			NeuronCounts.clear();
-			NeuronCounts.reserve(layers);
+			NeuronCounts.resize(layers);
 			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(NeuronCounts));
 			*this = ::CNeuralNetwork(NeuronCounts);
 
@@ -763,9 +763,9 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 		TrainingDataRowCount = loadedData.GetRows();
 		TrainingDataColumnCount = loadedData.GetColumns();
 		TestIndex.clear();
-		TestIndex.reserve(TrainingDataRowCount);
+		TestIndex.resize(TrainingDataRowCount);
 		TrainIndex.clear();
-		TrainIndex.reserve(TrainingDataRowCount);
+		TrainIndex.resize(TrainingDataRowCount);
 		unsigned int inputCount = NeuronCounts[0];
 		unsigned int outputCount = NeuronCounts[NeuronCounts.size() - 1];
 		auto TempInputData = make_shared<CMatrix>(CMatrix(inputCount, TrainingDataRowCount));
