@@ -145,9 +145,8 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="INNContainer.h" />
     <ClInclude Include="IMatrix.h" />
-    <ClInclude Include="IWeight.h" />
+    <ClInclude Include="Locker.h" />
     <ClInclude Include="mtype.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="CMatrix.h" />
@@ -161,6 +160,7 @@
     <ClCompile Include="CNeuralNetwork.cpp" />
     <ClCompile Include="CNeuralNetworkTrainer.cpp" />
     <ClCompile Include="LayerParameterCollection.cpp" />
+    <ClCompile Include="Locker.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

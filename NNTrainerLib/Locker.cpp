@@ -1,12 +1,21 @@
 //***************************************************************************
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
+
 #pragma once
 
-class INNContainer
+#include <mutex>
+#include "Locker.h"
+
+namespace Threading
 {
-public:
-	virtual IMatrix &operator()() = 0;
+	Lock::Lock(Locker &l) : lock(l)
+	{
+		l.m.lock();
+	}
+	Lock::~Lock()
+	{
+		lock.m.unlock();
+	}
 
-};
-
+}

@@ -9,6 +9,8 @@
 
 using namespace std;
 
+namespace Threading { class Locker; }
+
 class CMatrix;
 
 class IMatrix
@@ -75,9 +77,14 @@ public:
 	virtual void SetRows(unsigned int rows) = 0;
 	virtual unsigned int GetColumns() const = 0;
 	virtual void SetColumns(unsigned int columns) = 0;
-	virtual MatrixType &operator[](unsigned int index) = 0;
-	virtual const MatrixType &operator[](unsigned int index) const = 0;
 	virtual void Write(ofstream &outputStream) const = 0;
 	virtual void Read(ifstream &inputStream) = 0;
 	virtual void Destroy() = 0;
+	virtual MatrixType &operator[](unsigned int index) = 0;
+	virtual const MatrixType &operator[](unsigned int index) const = 0;
+
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& Begin() = 0;
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& End() = 0;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CBegin() const = 0;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CEnd() const = 0;
 };

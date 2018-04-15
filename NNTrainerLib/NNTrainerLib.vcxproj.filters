@@ -24,9 +24,6 @@
     <ClInclude Include="mtype.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="IWeight.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="IMatrix.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -39,13 +36,13 @@
     <ClInclude Include="CNeuralNetworkTrainer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="INNContainer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Weight.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="LayerParameterCollection.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Locker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -60,6 +57,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="LayerParameterCollection.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Locker.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

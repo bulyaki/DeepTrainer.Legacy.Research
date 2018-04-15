@@ -21,6 +21,8 @@
 
 using namespace std;
 
+namespace Threading { class Locker; }
+
 //---------------------------------------------------------------------------
 class CMatrix : public IMatrix
 {
@@ -99,13 +101,21 @@ public:
 	virtual NNTRAINERLIB_API void SetRows(unsigned int rows);
 	virtual NNTRAINERLIB_API unsigned int GetColumns() const;
 	virtual NNTRAINERLIB_API void SetColumns(unsigned int columns);
-
-	virtual NNTRAINERLIB_API MatrixType &operator[](unsigned int index);
-	virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](unsigned int index) const;
 	virtual NNTRAINERLIB_API void Write(ofstream &outputStream) const;
 	virtual NNTRAINERLIB_API void Read(ifstream &inputStream);
 	virtual NNTRAINERLIB_API void Destroy();
+	virtual NNTRAINERLIB_API MatrixType &operator[](unsigned int index);
+	virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](unsigned int index) const;
+
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& Begin();
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& End();
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CBegin() const;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CEnd() const;
 private:
 	unsigned int Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
+	unique_ptr<Threading::Locker> locker;
+	void NonLockingSet(unsigned int, unsigned int, MatrixType);
+	void NonLockingZero();
+	void NonLockingUpper();
 };
