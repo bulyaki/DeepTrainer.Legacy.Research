@@ -682,7 +682,7 @@ void CMatrix::Rand(MatrixType min, MatrixType max)
 	Lock lock(*locker);
 	random_device rnd_device;
 	mt19937_64 mersenne_engine(rnd_device());
-	uniform_real_distribution<float> dist(min, max);
+	uniform_real_distribution<double> dist(min, max);
 	auto rand = std::bind(dist, mersenne_engine);
 
 	generate(matrix->begin(), matrix->end(), rand);
@@ -701,10 +701,7 @@ void CMatrix::Normalize(MatrixType min, MatrixType max, MatrixType &MMin, Matrix
 	}
 	Multiplier = (MMax - MMin) / (max - min);
 	if ((Multiplier) == 0) Multiplier = 0.000000000001;
-	for (unsigned int index = 0; index < (Rows*Columns); index++)
-	{
-		(*matrix)[index] = (((*matrix)[index] - MMin) / Multiplier) + min;
-	}
+	transform(matrix->cbegin(), matrix->cend(), matrix->begin(), [MMin, min, Multiplier](MatrixType i) { return ((i - MMin) / Multiplier) + min; });
 }
 
 void CMatrix::NormalizeRows(MatrixType min, MatrixType max, IMatrix &Bounds)
@@ -818,6 +815,7 @@ void CMatrix::Read(ifstream &inputStream)
 		inputStream.read((char *)&Rows, sizeof(unsigned int));
 		inputStream.read((char *)&Columns, sizeof(unsigned int));
 		matrix = make_shared<vector<MatrixType>>(vector<MatrixType>((size_t)Rows*Columns));
+		matrix->resize(Rows*Columns);
 		copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(*matrix));
 	}
 	catch (const exception &e)
