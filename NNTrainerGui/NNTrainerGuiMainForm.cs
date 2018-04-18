@@ -13,16 +13,30 @@ namespace NNTrainerGui
 {
     public partial class NNTrainerGuiMainForm : Form
     {
+        public List<uint> parameters = new List<uint> { 1, 10, 10, 10, 5 };
+        public NeuralNetwork network;
+        public NeuralNetworkTrainer trainer;
+
         public NNTrainerGuiMainForm()
         {
             InitializeComponent();
+            parameters = new List<uint> { 1, 10, 10, 10, 5 };
+            network = new NeuralNetwork(parameters);
+            trainer = new NeuralNetworkTrainer(network);
+
         }
 
-        private void btnLoadCSV_Click(object sender, EventArgs e)
+        async Task<double> Learn()
         {
-            var parameters = new List<uint> { 1, 10, 10, 10, 5 };
-            NeuralNetwork network = new NeuralNetwork(parameters);
-            NeuralNetworkTrainer trainer = new NeuralNetworkTrainer(network);
+            return await Task.Run(() =>
+            {
+                network.Learn();
+                return network.GetError();
+            });
+        }
+
+        private async void btnLoadCSV_Click(object sender, EventArgs e)
+        {
             OpenFileDialog dlg = new OpenFileDialog();
             dlg.InitialDirectory = @"C:\";
             dlg.Title = "Browse CSV Files";
@@ -40,10 +54,12 @@ namespace NNTrainerGui
                 var data = trainer.LoadDatafile(dlg.FileName);
                 network.Initialize(data);
                 trainer.CreateNetwork(parameters);
-                for (int i = 0; i < 200; i++)
+                for (int i = 0; i < 10000; i++)
                 {
-                    network.Learn();
-                    Console.WriteLine("Error = " + network.GetError().ToString("R"));
+                    double error = await Learn();
+                    string output = "Iteration = " + i.ToString() + ", Error = " + network.GetError().ToString("R") + "\r\n";
+                    textBox1.AppendText(output);
+                    Console.Write(output);
                 }
             }
         }
