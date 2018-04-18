@@ -112,8 +112,6 @@ IMatrix& CMatrix::operator=(const IMatrix &other)
 			throw invalid_argument("matrix dimensions mismatch");
 		}
 		matrix->resize(Rows*Columns);
-		Rows = other.GetRows();
-		Columns = other.GetColumns();
 		copy(other.CBegin(), other.CEnd(), matrix->begin());
 	}
 	return *this;
@@ -128,8 +126,6 @@ IMatrix& CMatrix::operator=(const CMatrix &other)
 			throw invalid_argument("matrix dimensions mismatch");
 		}
 		matrix->resize(Rows*Columns);
-		Rows = other.GetRows();
-		Columns = other.GetColumns();
 		copy(other.CBegin(), other.CEnd(), matrix->begin());
 	}
 	return *this;
@@ -144,8 +140,6 @@ IMatrix& CMatrix::operator=(IMatrix &&other)
 			throw invalid_argument("matrix dimensions mismatch");
 		}
 		matrix->resize(Rows*Columns);
-		Rows = other.GetRows();
-		Columns = other.GetColumns();
 		move(other.Begin(), other.End(), matrix->begin());
 		other.Destroy();
 	}
@@ -161,8 +155,6 @@ IMatrix& CMatrix::operator=(CMatrix &&other)
 			throw invalid_argument("matrix dimensions mismatch");
 		}
 		matrix->resize(Rows*Columns);
-		Rows = other.GetRows();
-		Columns = other.GetColumns();
 		move(other.Begin(), other.End(), matrix->begin());
 		other.Destroy();
 	}
