@@ -88,6 +88,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;NNTRAINERLIB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -153,7 +154,6 @@
     <ClInclude Include="CNeuralNetwork.h" />
     <ClInclude Include="CNeuralNetworkTrainer.h" />
     <ClInclude Include="LayerParameterCollection.h" />
-    <ClInclude Include="Weight.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CMatrix.cpp" />
@@ -161,6 +161,7 @@
     <ClCompile Include="CNeuralNetworkTrainer.cpp" />
     <ClCompile Include="LayerParameterCollection.cpp" />
     <ClCompile Include="Locker.cpp" />
+    <ClCompile Include="MatrixDotProduct.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

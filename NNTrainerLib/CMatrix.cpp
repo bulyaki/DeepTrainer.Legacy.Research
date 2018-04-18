@@ -14,6 +14,7 @@
 #include <numeric>
 #include <functional>
 #include <random>
+#include <ppl.h>
 #include "CMatrix.h"
 #include "Locker.h"
 
@@ -75,7 +76,7 @@ CMatrix::CMatrix(CMatrix &&other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.CBegin(), other.CEnd(), matrix->begin());
+	move(other.Begin(), other.End(), matrix->begin());
 	other.Destroy();
 }
 
@@ -86,7 +87,7 @@ CMatrix::CMatrix(IMatrix &&other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.CBegin(), other.CEnd(), matrix->begin());
+	move(other.Begin(), other.End(), matrix->begin());
 	other.Destroy();
 }
 
@@ -145,7 +146,7 @@ IMatrix& CMatrix::operator=(IMatrix &&other)
 		matrix->resize(Rows*Columns);
 		Rows = other.GetRows();
 		Columns = other.GetColumns();
-		move(other.CBegin(), other.CEnd(), matrix->begin());
+		move(other.Begin(), other.End(), matrix->begin());
 		other.Destroy();
 	}
 	return *this;
@@ -162,7 +163,7 @@ IMatrix& CMatrix::operator=(CMatrix &&other)
 		matrix->resize(Rows*Columns);
 		Rows = other.GetRows();
 		Columns = other.GetColumns();
-		move(other.CBegin(), other.CEnd(), matrix->begin());
+		move(other.Begin(), other.End(), matrix->begin());
 		other.Destroy();
 	}
 	return *this;
@@ -197,6 +198,7 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 	}
 
 	CMatrix ret(Rows, RMatrix.GetColumns());
+
 	for (unsigned int j = 0; j < RMatrix.GetColumns(); j++)
 	{
 		for (unsigned int i = 0; i < Rows; i++)
@@ -825,22 +827,22 @@ void CMatrix::Read(ifstream &inputStream)
 	}
 }
 
-vector<MatrixType>::iterator& CMatrix::Begin() 
+vector<MatrixType>::iterator CMatrix::Begin() 
 {
 	return matrix->begin();
 }
 
-vector<MatrixType>::iterator& CMatrix::End()
+vector<MatrixType>::iterator CMatrix::End()
 {
 	return matrix->end();
 }
 
-const vector<MatrixType>::const_iterator& CMatrix::CBegin() const
+const vector<MatrixType>::const_iterator CMatrix::CBegin() const
 {
 	return matrix->cbegin();
 }
 
-const vector<MatrixType>::const_iterator& CMatrix::CEnd() const
+const vector<MatrixType>::const_iterator CMatrix::CEnd() const
 {
 	return matrix->cend();
 }

@@ -83,8 +83,8 @@ public:
 	virtual MatrixType &operator[](unsigned int index) = 0;
 	virtual const MatrixType &operator[](unsigned int index) const = 0;
 
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& Begin() = 0;
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& End() = 0;
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CBegin() const = 0;
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CEnd() const = 0;
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator Begin() = 0;
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator End() = 0;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CBegin() const = 0;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CEnd() const = 0;
 };

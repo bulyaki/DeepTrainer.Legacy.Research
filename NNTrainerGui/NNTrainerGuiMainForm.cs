@@ -37,12 +37,13 @@ namespace NNTrainerGui
                 
             if (dlg.ShowDialog() == DialogResult.OK)
             {
-                network.Initialize(trainer.LoadDatafile(dlg.FileName));
+                var data = trainer.LoadDatafile(dlg.FileName);
+                network.Initialize(data);
                 trainer.CreateNetwork(parameters);
-                for (int i = 0; i < 10; i++)
+                for (int i = 0; i < 20; i++)
                 {
                     network.Learn();
-
+                    Console.WriteLine("Error = " + network.GetError().ToString("R"));
                 }
             }
         }

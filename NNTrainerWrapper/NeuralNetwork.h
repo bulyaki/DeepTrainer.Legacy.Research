@@ -29,6 +29,7 @@ namespace NNTrainerLib
 		void PropagateForward(void);
 		void Save(String ^filename);
 		void Load(String ^filename);
+		double GetError();
 		shared_ptr<CNeuralNetwork> GetNative();
 	};
 }

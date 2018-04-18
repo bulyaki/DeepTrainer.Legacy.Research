@@ -107,10 +107,10 @@ public:
 	virtual NNTRAINERLIB_API MatrixType &operator[](unsigned int index);
 	virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](unsigned int index) const;
 
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& Begin();
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator& End();
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CBegin() const;
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator& CEnd() const;
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator Begin();
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator End();
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CBegin() const;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CEnd() const;
 private:
 	unsigned int Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;

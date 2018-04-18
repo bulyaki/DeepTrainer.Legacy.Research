@@ -208,20 +208,21 @@ CMatrix CNeuralNetworkTrainer::LoadDatafile(const string &filename)
 			streamoff CPos, NPos;
 			CPos = inputStream.tellg();
 			l = 0;
-			while (CPos > 0 && CPos < filesize)
+			while (inputStream.tellg() < filesize)
 			{
 				memset(line, 0, 1024);
 				CPos = inputStream.tellg();
+				inputStream.clear();
 				inputStream.getline(line, 1024);
 				l++;
 				j = 0;
 				i = 0;
-				while ((line[i] != '\n'))
+				while ((line[i] != '\n' && line[i] != '\r' && line[i] != '\0'))
 				{
 					k = 0;
 
 					memset(bindata, 0, 100);
-					while ((line[i] != CSVSeparator) && (line[i] != '\n'))
+					while ((line[i] != CSVSeparator) && (line[i] != '\n' && line[i] != '\r' && line[i] != '\0'))
 					{
 						if (line[i] == CSVFloatPoint)
 						{
@@ -236,15 +237,15 @@ CMatrix CNeuralNetworkTrainer::LoadDatafile(const string &filename)
 							i++;
 						}
 					}
-					if (line[i] != '\n')
+					if (line[i] != '\n' && line[i] != '\r')
 					{
-						if (line[i + 1] == CSVSeparator) line[i + 1] = '\n';
+						if (line[i + 1] == CSVSeparator) line[i + 1] = '\r';
 						i++;
 					}
-					fileData.Set(l, j + 1, (MatrixType)atof(bindata));
+					fileData.Set(l-1, j, (MatrixType)atof(bindata));
 					j++;
-					NPos = (int)(strchr(line, 13) - line);
-					inputStream.seekg(CPos + NPos + 2, ios::beg);
+					//NPos = (int)(strchr(line, '\n') - line);
+					//inputStream.seekg(CPos + NPos + 2, ios::beg);
 				}
 				CPos = inputStream.tellg();
 			}

@@ -63,4 +63,8 @@ namespace NNTrainerLib
 		NativeNeuralNetwork->Initialize(*loadedData->GetNative());
 	}
 
+	double NeuralNetwork::GetError()
+	{
+		return (double)NativeNeuralNetwork->MeanSquareError;
+	}
 }

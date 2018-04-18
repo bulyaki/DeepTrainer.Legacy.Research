@@ -22,7 +22,7 @@ namespace NNTrainerLib
 	Matrix^ NeuralNetworkTrainer::LoadDatafile(System::String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		CMatrix matrix = NativeNeuralNetworkTrainer->LoadDatafile(context.marshal_as<std::string>(filename));
+		CMatrix &matrix = NativeNeuralNetworkTrainer->LoadDatafile(context.marshal_as<std::string>(filename));
 		return gcnew Matrix(matrix);
 	}
 

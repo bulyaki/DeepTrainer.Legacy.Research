@@ -352,8 +352,8 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 		TestMeanSquareError = 0.0;
 		TempMeanSquareError = 0.0;
 		Iteration = 0;
-		TestSetRatio = 0;
-		TestingFrequency = 0;
+		TestSetRatio = 40;
+		TestingFrequency = 1;
 		Connections = 0;
 	}
 	catch (const exception &e)
@@ -474,7 +474,7 @@ void CNeuralNetwork::Test(void)
 {
 	try
 	{
-		for (unsigned int VectorIndex = 1; VectorIndex <= TestInputData->GetColumns(); VectorIndex++)
+		for (unsigned int VectorIndex = 0; VectorIndex < TestInputData->GetColumns(); VectorIndex++)
 		{
 			*NetworkTestInput = TestInputData->GetColumn(VectorIndex);
 			*TestTarget = TestTargetData->GetColumn(VectorIndex);
@@ -482,13 +482,15 @@ void CNeuralNetwork::Test(void)
 
 			for (unsigned int layer = 1; layer < LayerCount; layer++)
 			{
-				NeuronInputs[layer] = Weight[layer] * NeuronOutputs[layer - 1] + Bias[layer];
+				NeuronInputs[layer] = Weight[layer] * NeuronOutputs[layer - 1];
+				NeuronInputs[layer] += Bias[layer];
 				NeuronOutputs[layer] = ActivateForward(NeuronInputs[layer]);
 				Connections += (Weight[layer].GetRows() * Weight[layer].GetColumns());
 			}
 			NeuronInputs[LayerCount - 1] = ActivateBack(NeuronOutputs[LayerCount - 1]);
 			*TestOutput = NeuronOutputs[LayerCount - 1];
-			Error[LayerCount - 1] = (*TestTarget - *TestOutput) * NeuronInputs[LayerCount - 1];
+			Error[LayerCount - 1] = (*TestTarget - *TestOutput);
+			Error[LayerCount - 1] *= NeuronInputs[LayerCount - 1];
 			MatrixType TempError = Error[LayerCount - 1].Average();
 			TempMeanSquareError += TempError;
 			TestOutputData->SetColumn(*TestOutput, VectorIndex);
@@ -793,7 +795,7 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 
 			srand((unsigned int)time(nullptr));
 
-			for (unsigned long index = 1; index <= TrainingDataRowCount; index++)
+			for (unsigned long index = 0; index < TrainingDataRowCount; index++)
 			{
 				if (index == NextTestIndex)
 				{
@@ -824,19 +826,19 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 			for (unsigned long columns = 0; columns < TestCount; columns++)
 			{
 				for (unsigned long rows = 0; rows < inputCount; rows++)
-					TestInputData->Set(rows, columns, TempInputData->Get(rows, TestIndex[columns - 1]));
+					TestInputData->Set(rows, columns, TempInputData->Get(rows, TestIndex[columns]));
 				for (unsigned long rows = 0; rows < outputCount; rows++)
-					TestTargetData->Set(rows, columns, TempTargetData->Get(rows, TestIndex[columns - 1]));
+					TestTargetData->Set(rows, columns, TempTargetData->Get(rows, TestIndex[columns]));
 			}
 			for (unsigned long columns = 0; columns < TrainCount; columns++)
 			{
 				for (unsigned long rows = 0; rows < inputCount; rows++)
 				{
-					InputData->Set(rows, columns, TempInputData->Get(rows, TrainIndex[columns - 1]));
+					InputData->Set(rows, columns, TempInputData->Get(rows, TrainIndex[columns]));
 				}
 				for (unsigned long rows = 0; rows < outputCount; rows++)
 				{
-					TargetData->Set(rows, columns, TempTargetData->Get(rows, TrainIndex[columns - 1]));
+					TargetData->Set(rows, columns, TempTargetData->Get(rows, TrainIndex[columns]));
 				}
 			}
 		}
