@@ -352,8 +352,8 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 		TestMeanSquareError = 0.0;
 		TempMeanSquareError = 0.0;
 		Iteration = 0;
-		TestSetRatio = 40;
-		TestingFrequency = 1;
+		TestSetRatio = 0;
+		TestingFrequency = 0;
 		Connections = 0;
 	}
 	catch (const exception &e)

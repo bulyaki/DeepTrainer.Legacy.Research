@@ -557,14 +557,14 @@ CMatrix CMatrix::Maximum(const IMatrix &Matrix1, MatrixType Value2)
 CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i != 0 && i < Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i < Value2) ? i : Value2; });
 	return ret;
 }
 
 CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i != 0 && i > Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i > Value2) ? i : Value2; });
 	return ret;
 }
 
@@ -598,9 +598,9 @@ void CMatrix::SeparateBySign(IMatrix &MNegative, IMatrix &MZero, IMatrix &MPosit
 	for (unsigned int index = 0; index < (Rows*Columns); index++)
 	{
 		Value = (*matrix)[index];
-		if (Value > 0) MPositive[index] = 1;
-		if (Value == 0) MZero[index] = 1;
-		if (Value < 0) MNegative[index] = 1;
+		if (Value > 0) MPositive[index] = 1.0;
+		if (Value == 0) MZero[index] = 1.0;
+		if (Value < 0) MNegative[index] = 1.0;
 	}
 }
 
@@ -675,7 +675,7 @@ MatrixType CMatrix::Det()
 MatrixType CMatrix::Average()
 {
 	Lock lock(*locker);
-	MatrixType sum = accumulate(matrix->cbegin(), matrix->cend(), 0.0, [&](MatrixType i, MatrixType j) { return fabsl(i); });
+	MatrixType sum = accumulate(matrix->cbegin(), matrix->cend(), 0.0, [&](MatrixType i, MatrixType j) { return fabsl(j); });
 	return sum / (Rows*Columns);
 }
 

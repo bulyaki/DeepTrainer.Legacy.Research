@@ -40,7 +40,7 @@ namespace NNTrainerGui
                 var data = trainer.LoadDatafile(dlg.FileName);
                 network.Initialize(data);
                 trainer.CreateNetwork(parameters);
-                for (int i = 0; i < 20; i++)
+                for (int i = 0; i < 200; i++)
                 {
                     network.Learn();
                     Console.WriteLine("Error = " + network.GetError().ToString("R"));
