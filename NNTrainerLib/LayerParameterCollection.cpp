@@ -36,7 +36,7 @@ LayerParameterCollection& LayerParameterCollection::operator=(const LayerParamet
 {
 	if (this != &other)
 	{
-		*(const_cast<unsigned int*>(&FirstIndexValue)) = other.FirstIndexValue;
+		FirstIndexValue = other.FirstIndexValue;
 		data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
 		for (unsigned i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 		{
@@ -50,7 +50,7 @@ LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterColl
 {
 	if (this != &other)
 	{
-		*(const_cast<unsigned int*>(&FirstIndexValue)) = other.FirstIndexValue;
+		FirstIndexValue = other.FirstIndexValue;
 		data = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
 		for (unsigned int i = FirstIndexValue; i < other.data->size() + FirstIndexValue; ++i)
 		{
