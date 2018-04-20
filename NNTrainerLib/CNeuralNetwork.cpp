@@ -515,6 +515,7 @@ void CNeuralNetwork::GetSummedGradient(void)
 			*Target = TargetData->GetColumn(VectorIndex);
 			PropagateForward();
 			OutputData->SetColumn(*Output, VectorIndex);
+			NeuronOutputs[0] = *NetworkInput;
 			PropagateBack();
 			for (unsigned int layer = 1; layer < LayerCount; layer++)
 			{

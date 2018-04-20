@@ -254,7 +254,10 @@ CMatrix CMatrix::operator-(const IMatrix &RMatrix)
 	}
 
 	CMatrix ret(Rows, Columns);
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), ret.matrix->begin(), [](MatrixType i, MatrixType j) { return j - i;});
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), ret.matrix->begin(), [&](MatrixType i, MatrixType j) 
+	{
+		return j - i;
+	});
 	return ret;
 }
 
@@ -266,7 +269,10 @@ IMatrix& CMatrix::operator+=(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [](MatrixType i, MatrixType j) { return i + j; });
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [&](MatrixType i, MatrixType j) 
+	{ 
+		return i + j; 
+	});
 	return *this;
 }
 
@@ -278,7 +284,7 @@ IMatrix& CMatrix::operator-=(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [](MatrixType i, MatrixType j) { return j - i;});
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [&](MatrixType i, MatrixType j) { return j - i;});
 	return *this;
 }
 
@@ -290,7 +296,7 @@ IMatrix& CMatrix::operator*=(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [](MatrixType i, MatrixType j) { return i * j;});
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [&](MatrixType i, MatrixType j) { return i * j;});
 	return *this;
 }
 
@@ -302,7 +308,7 @@ IMatrix& CMatrix::operator/=(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [](MatrixType i, MatrixType j) { return j / i;});
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), matrix->cbegin(), matrix->begin(), [&](MatrixType i, MatrixType j) { return j / i;});
 	return *this;
 }
 
@@ -315,17 +321,9 @@ IMatrix& CMatrix::operator*=(MatrixType scalar)
 
 IMatrix& CMatrix::operator+=(MatrixType scalar)
 {
-	try
-	{
-		Lock lock(*locker);
-		transform(matrix->cbegin(), matrix->cend(), matrix->begin(), [scalar](MatrixType i) { return i + scalar;});
-		return *this;
-	}
-	catch (const exception &e)
-	{
-		cout << e.what() << endl;
-		exit(-1);
-	}
+	Lock lock(*locker);
+	transform(matrix->cbegin(), matrix->cend(), matrix->begin(), [scalar](MatrixType i) { return i + scalar;});
+	return *this;
 }
 
 IMatrix& CMatrix::operator-=(MatrixType scalar)
@@ -395,13 +393,13 @@ int const CMatrix::GetInt(unsigned int row, unsigned int column) const
 
 void CMatrix::NonLockingZero()
 {
-	fill(matrix->begin(), matrix->end(), 0);
+	fill(matrix->begin(), matrix->end(), 0.0);
 }
 
 void CMatrix::Zero()
 {
 	Lock lock(*locker);
-	fill(matrix->begin(), matrix->end(), 0);
+	fill(matrix->begin(), matrix->end(), 0.0);
 }
 
 void CMatrix::ZeroDiag(const IMatrix &vector)
@@ -505,7 +503,7 @@ void CMatrix::Mask(const IMatrix &Matrix2)
 		throw invalid_argument("dimensions not equal");
 	}
 
-	transform(Matrix2.CBegin(), Matrix2.CEnd(), matrix->begin(), [](MatrixType i) { return (i < 0) ? 0 : i; });
+	transform(Matrix2.CBegin(), Matrix2.CEnd(), matrix->begin(), [](MatrixType i) { return (i < 0.0) ? 0.0 : i; });
 }
 
 CMatrix CMatrix::Minimum(const IMatrix &Matrix1, const IMatrix &Matrix2)
@@ -516,7 +514,7 @@ CMatrix CMatrix::Minimum(const IMatrix &Matrix1, const IMatrix &Matrix2)
 	}
 
 	CMatrix ret(Matrix1.GetRows(), Matrix1.GetColumns());
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), Matrix2.CBegin(), ret.matrix->begin(), [&](MatrixType i, MatrixType j) { return ((i < j) ? i : j); });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), Matrix2.CBegin(), ret.matrix->begin(), [&](MatrixType i, MatrixType j) { return (i < j) ? i : j; });
 	return ret;
 }
 
@@ -549,14 +547,14 @@ CMatrix CMatrix::Maximum(const IMatrix &Matrix1, MatrixType Value2)
 CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i < Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i == 0.0 || i < Value2) ? i : Value2; });
 	return ret;
 }
 
 CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i > Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.matrix->begin(), [Value2](MatrixType i) { return (i == 0.0 || i > Value2) ? i : Value2; });
 	return ret;
 }
 
@@ -590,9 +588,9 @@ void CMatrix::SeparateBySign(IMatrix &MNegative, IMatrix &MZero, IMatrix &MPosit
 	for (unsigned int index = 0; index < (Rows*Columns); index++)
 	{
 		Value = (*matrix)[index];
-		if (Value > 0) MPositive[index] = 1.0;
-		if (Value == 0) MZero[index] = 1.0;
-		if (Value < 0) MNegative[index] = 1.0;
+		if (Value > 0.0) MPositive[index] = 1.0;
+		if (Value == 0.0) MZero[index] = 1.0;
+		if (Value < 0.0) MNegative[index] = 1.0;
 	}
 }
 
@@ -601,9 +599,9 @@ void CMatrix::ConjoinBySign(const IMatrix &MNegative, const IMatrix &MZero, cons
 	Lock lock(*locker);
 	for (unsigned int index = 0; index < (Rows*Columns); index++)
 	{
-		if (MPositive[index] != 0) (*matrix)[index] = MPositive[index];
-		if (MZero[index] != 0) (*matrix)[index] = MZero[index];
-		if (MNegative[index] != 0) (*matrix)[index] = MNegative[index];
+		if (MPositive[index] != 0.0) (*matrix)[index] = MPositive[index];
+		if (MZero[index] != 0.0) (*matrix)[index] = MZero[index];
+		if (MNegative[index] != 0.0) (*matrix)[index] = MNegative[index];
 	}
 }
 
@@ -647,7 +645,7 @@ void CMatrix::Upper()
 MatrixType CMatrix::Det()
 {
 	Lock lock(*locker);
-	MatrixType det = 0;
+	MatrixType det = 0.0;
 	if (Rows != Columns)
 	{
 		throw invalid_argument("dimensions not equal");
@@ -667,8 +665,10 @@ MatrixType CMatrix::Det()
 MatrixType CMatrix::Average()
 {
 	Lock lock(*locker);
-	MatrixType sum = accumulate(matrix->cbegin(), matrix->cend(), 0.0, [&](MatrixType i, MatrixType j) { return fabsl(j); });
-	return sum / (Rows*Columns);
+	MatrixType sum = accumulate(matrix->cbegin(), matrix->cend(), 0.0, [&](MatrixType i, MatrixType j) { 
+		return i + fabsl(j); 
+	});
+	return sum / (MatrixType)(Rows*Columns);
 }
 
 void CMatrix::Rand(MatrixType min, MatrixType max)
