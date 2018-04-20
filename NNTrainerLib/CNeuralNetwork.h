@@ -50,9 +50,9 @@ public:
 	shared_ptr<IMatrix> TestOutputData;
 	shared_ptr<IMatrix> TestTargetData;
 	shared_ptr<IMatrix> NetworkInput;
+	shared_ptr<IMatrix> NetworkTestInput;
 	shared_ptr<IMatrix> Output;
 	shared_ptr<IMatrix> Target;
-	shared_ptr<IMatrix> NetworkTestInput;
 	shared_ptr<IMatrix> TestOutput;
 	shared_ptr<IMatrix> TestTarget;
 

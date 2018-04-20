@@ -126,3 +126,12 @@ int LayerParameterCollection::LastLayerNeuronCount()
 	if (data->size() == 0) return 1;
 	return ((*data)[data->size() - 1])->GetRows();
 }
+
+shared_ptr<IMatrix> LayerParameterCollection::Share(unsigned int layerIndex)
+{
+	if (layerIndex < FirstIndexValue || layerIndex >(data->size() - 1 + FirstIndexValue))
+	{
+		throw invalid_argument("index out of range");
+	}
+	return (*data)[layerIndex - FirstIndexValue];
+}

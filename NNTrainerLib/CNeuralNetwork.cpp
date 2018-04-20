@@ -50,7 +50,6 @@ void CNeuralNetwork::InitializeLayers(unsigned int inputCount, unsigned int outp
 
 	InBounds = make_shared<CMatrix>(CMatrix(inputCount, 2));
 	OutBounds = make_shared<CMatrix>(CMatrix(outputCount, 2));
-	NetworkInput = make_shared<CMatrix>(CMatrix(inputCount, 1));
 	Output = make_shared<CMatrix>(CMatrix(outputCount, 1));
 	Target = make_shared<CMatrix>(CMatrix(outputCount, 1));
 	TestOutput = make_shared<CMatrix>(CMatrix(outputCount, 1));
@@ -120,8 +119,8 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 			MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
 		}
 
-		*NetworkInput = *other.NetworkInput;
-		NetworkTestInput = NetworkInput;
+		NetworkInput = NeuronOutputs.Share(0);
+		NetworkTestInput = NeuronOutputs.Share(0);
 		*Output = *other.Output;
 		*Target = *other.Target;
 		*TestOutput = *other.TestOutput;
@@ -195,8 +194,8 @@ CNeuralNetwork& CNeuralNetwork::operator=(CNeuralNetwork&& other)
 			MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
 		}
 
-		*NetworkInput = *other.NetworkInput;
-		NetworkTestInput = NetworkInput;
+		NetworkInput = NeuronOutputs.Share(0);
+		NetworkTestInput = NeuronOutputs.Share(0);
 		*Output = *other.Output;
 		*Target = *other.Target;
 		*TestOutput = *other.TestOutput;
@@ -333,9 +332,8 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 		OutBounds = make_shared<CMatrix>(CMatrix(OutputCount, 2));
 
 		NeuronOutputs[0] = 0.0;
-		NetworkInput = make_shared<CMatrix>(CMatrix(InputCount, 1));
-		*NetworkInput = 0;
-		NetworkTestInput = NetworkInput;
+		NetworkInput = NeuronOutputs.Share(0);
+		NetworkTestInput = NeuronOutputs.Share(0);
 		Output = make_shared<CMatrix>(CMatrix(OutputCount, 1));
 		Target = make_shared<CMatrix>(CMatrix(OutputCount, 1));
 		TestOutput = make_shared<CMatrix>(CMatrix(OutputCount, 1));
@@ -478,7 +476,6 @@ void CNeuralNetwork::Test(void)
 		{
 			*NetworkTestInput = TestInputData->GetColumn(VectorIndex);
 			*TestTarget = TestTargetData->GetColumn(VectorIndex);
-			NeuronOutputs[0] = *NetworkTestInput;
 
 			for (unsigned int layer = 1; layer < LayerCount; layer++)
 			{
@@ -515,7 +512,7 @@ void CNeuralNetwork::GetSummedGradient(void)
 			*Target = TargetData->GetColumn(VectorIndex);
 			PropagateForward();
 			OutputData->SetColumn(*Output, VectorIndex);
-			NeuronOutputs[0] = *NetworkInput;
+			
 			PropagateBack();
 			for (unsigned int layer = 1; layer < LayerCount; layer++)
 			{
