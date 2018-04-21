@@ -454,6 +454,8 @@ void CNeuralNetwork::PropagateBack(void)
 			{
 				NeuronInputs[layer] = ActivateBack(NeuronOutputs[layer]);
 				Error[layer] = (Error[layer + 1].Transpose() * Weight[layer + 1]).Transpose();
+				Error[layer + 1].Transpose(); // switch back to normal
+				Error[layer].Transpose();
 				Error[layer] *= NeuronInputs[layer];
 			}
 		}
@@ -517,6 +519,7 @@ void CNeuralNetwork::GetSummedGradient(void)
 			for (unsigned int layer = 1; layer < LayerCount; layer++)
 			{
 				WeightGradient[layer] += Error[layer] * NeuronOutputs[layer - 1].Transpose();
+				NeuronOutputs[layer - 1].Transpose(); // switch back to normal
 				BiasGradient[layer] += Error[layer];
 				Connections += WeightGradient[layer].GetRows() * WeightGradient[layer].GetColumns();
 			}

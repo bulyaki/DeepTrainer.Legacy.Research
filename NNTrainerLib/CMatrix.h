@@ -81,7 +81,8 @@ public:
 	virtual NNTRAINERLIB_API CMatrix MinimumWhereNotZero(const IMatrix &, MatrixType);
 	virtual NNTRAINERLIB_API CMatrix MaximumWhereNotZero(const IMatrix &, MatrixType);
 	virtual NNTRAINERLIB_API void Mask(const IMatrix &);
-	virtual NNTRAINERLIB_API CMatrix Transpose();
+	virtual NNTRAINERLIB_API IMatrix &Transpose();
+	virtual NNTRAINERLIB_API bool IsTransposed() const;
 	virtual NNTRAINERLIB_API CMatrix Signum();
 	virtual NNTRAINERLIB_API void Zero();
 	virtual NNTRAINERLIB_API void Diag(const IMatrix &);
@@ -109,13 +110,86 @@ public:
 
 	virtual NNTRAINERLIB_API vector<MatrixType>::iterator Begin();
 	virtual NNTRAINERLIB_API vector<MatrixType>::iterator End();
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator CMatrix::OriginalBegin();
+	virtual NNTRAINERLIB_API vector<MatrixType>::iterator CMatrix::OriginalEnd();
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CBegin() const;
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CEnd() const;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
+	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
+
 private:
+	bool Transposed;
 	unsigned int Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
 	unique_ptr<Threading::Locker> locker;
 	void NonLockingSet(unsigned int, unsigned int, MatrixType);
 	void NonLockingZero();
 	void NonLockingUpper();
+
+private:
+	class transpose_iterator : public vector<MatrixType>::iterator
+	{
+	public:
+		typedef transpose_iterator self_type;
+		typedef vector<MatrixType> value_type;
+		typedef vector<MatrixType>& reference;
+		typedef vector<MatrixType>* pointer;
+		typedef std::forward_iterator_tag iterator_category;
+		typedef int difference_type;
+		transpose_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
+		bool transposeSwitch = true;
+		self_type operator++()
+		{
+			self_type i = *this;
+			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			transposeSwitch = !transposeSwitch;
+			return i;
+		}
+		self_type operator++(int junk)
+		{
+			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			transposeSwitch = !transposeSwitch;
+			return *this;
+		}
+		reference operator*() { return *ptr_; }
+		pointer operator->() { return ptr_; }
+		bool operator==(const self_type& rhs) { return ptr_ == rhs.ptr_; }
+		bool operator!=(const self_type& rhs) { return ptr_ != rhs.ptr_; }
+	private:
+		CMatrix *outer_;
+		pointer ptr_;
+	};
+
+	class const_transpose_iterator : public vector<MatrixType>::const_iterator
+	{
+	public:
+		typedef const_transpose_iterator self_type;
+		typedef vector<MatrixType> value_type;
+		typedef vector<MatrixType>& reference;
+		typedef vector<MatrixType>* pointer;
+		typedef int difference_type;
+		typedef std::forward_iterator_tag iterator_category;
+		const_transpose_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
+		bool transposeSwitch = true;
+		self_type operator++()
+		{
+			self_type i = *this;
+			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			transposeSwitch = !transposeSwitch;
+			return i;
+		}
+		self_type operator++(int junk)
+		{
+			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			transposeSwitch = !transposeSwitch;
+			return *this;
+		}
+		const reference operator*() { return *ptr_; }
+		const pointer operator->() { return ptr_; }
+		bool operator==(const self_type& rhs) { return ptr_ == rhs.ptr_; }
+		bool operator!=(const self_type& rhs) { return ptr_ != rhs.ptr_; }
+	private:
+		const CMatrix *outer_;
+		pointer ptr_;
+	};
 };

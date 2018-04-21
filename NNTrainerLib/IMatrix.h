@@ -57,7 +57,8 @@ public:
 	virtual CMatrix MinimumWhereNotZero(const IMatrix &, MatrixType) = 0;
 	virtual CMatrix MaximumWhereNotZero(const IMatrix &, MatrixType) = 0;
 	virtual void Mask(const IMatrix &) = 0;
-	virtual CMatrix Transpose() = 0;
+	virtual IMatrix &Transpose() = 0;
+	virtual bool IsTransposed() const = 0;
 	virtual CMatrix Signum() = 0;
 	virtual void Zero() = 0;
 	virtual void Diag(const IMatrix &) = 0;
@@ -83,8 +84,12 @@ public:
 	virtual MatrixType &operator[](unsigned int index) = 0;
 	virtual const MatrixType &operator[](unsigned int index) const = 0;
 
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator Begin() = 0;
-	virtual NNTRAINERLIB_API vector<MatrixType>::iterator End() = 0;
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CBegin() const = 0;
-	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CEnd() const = 0;
+	virtual vector<MatrixType>::iterator Begin() = 0;
+	virtual vector<MatrixType>::iterator End() = 0;
+	virtual vector<MatrixType>::iterator OriginalBegin() = 0;
+	virtual vector<MatrixType>::iterator OriginalEnd() = 0;
+	virtual const vector<MatrixType>::const_iterator CBegin() const = 0;
+	virtual const vector<MatrixType>::const_iterator CEnd() const = 0;
+	virtual const vector<MatrixType>::const_iterator OriginalCBegin() const = 0;
+	virtual const vector<MatrixType>::const_iterator OriginalCEnd() const = 0;
 };
