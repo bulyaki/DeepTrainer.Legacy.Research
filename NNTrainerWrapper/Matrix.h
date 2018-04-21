@@ -21,6 +21,8 @@ namespace NNTrainerLib
 		Matrix(const CMatrix &other);
 		void Set(unsigned int row, unsigned int column, double value);
 		double Get(unsigned int row, unsigned int column);
+		property double Columns{ double get(); };
+		property double Rows { double get(); };
 		Matrix ^GetRow(unsigned int row);
 		Matrix ^GetColumn(unsigned int column);
 		void SetRow(Matrix ^matrix, unsigned int row);

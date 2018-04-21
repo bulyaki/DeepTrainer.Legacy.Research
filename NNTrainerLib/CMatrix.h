@@ -134,20 +134,20 @@ private:
 		typedef vector<MatrixType> value_type;
 		typedef vector<MatrixType>& reference;
 		typedef vector<MatrixType>* pointer;
-		typedef std::forward_iterator_tag iterator_category;
+		typedef forward_iterator_tag iterator_category;
 		typedef int difference_type;
 		transpose_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		self_type operator++()
 		{
 			self_type i = *this;
-			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
 			transposeSwitch = !transposeSwitch;
 			return i;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
 			transposeSwitch = !transposeSwitch;
 			return *this;
 		}
@@ -168,19 +168,19 @@ private:
 		typedef vector<MatrixType>& reference;
 		typedef vector<MatrixType>* pointer;
 		typedef int difference_type;
-		typedef std::forward_iterator_tag iterator_category;
+		typedef forward_iterator_tag iterator_category;
 		const_transpose_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		self_type operator++()
 		{
 			self_type i = *this;
-			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
 			transposeSwitch = !transposeSwitch;
 			return i;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -outer_->Rows);
+			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
 			transposeSwitch = !transposeSwitch;
 			return *this;
 		}

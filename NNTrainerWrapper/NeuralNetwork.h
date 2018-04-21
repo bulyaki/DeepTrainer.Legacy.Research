@@ -31,5 +31,22 @@ namespace NNTrainerLib
 		void Load(String ^filename);
 		double GetError();
 		shared_ptr<CNeuralNetwork> GetNative();
+
+		Matrix^ GetWeight(unsigned int index);
+		Matrix^ GetWeightGradient(unsigned int index);
+		Matrix^ GetWeightUpdate(unsigned int index);
+		Matrix^ GetBias(unsigned int index);
+		Matrix^ GetBiasGradient(unsigned int index);
+		Matrix^ GetBiasUpdate(unsigned int index);
+		Matrix^ GetPreviousWeightGradient(unsigned int index);
+		Matrix^ GetPreviousWeightUpdate(unsigned int index);
+		Matrix^ GetMetaWeightGradient(unsigned int index);
+		Matrix^ GetPreviousBiasGradient(unsigned int index);
+		Matrix^ GetPreviousBiasUpdate(unsigned int index);
+		Matrix^ GetMetaBiasGradient(unsigned int index);
+		Matrix^ GetNeuronInputs(unsigned int index);
+		Matrix^ GetNeuronOutputs(unsigned int index);
+		Matrix^ GetError(unsigned int index);
+
 	};
 }

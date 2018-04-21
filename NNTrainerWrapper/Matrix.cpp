@@ -32,6 +32,9 @@ namespace NNTrainerLib
 		return NativeMatrix->Get(row, column);
 	}
 
+	double Matrix::Columns::get() { return NativeMatrix->GetColumns(); };
+	double Matrix::Rows::get() { return NativeMatrix->GetRows(); };
+
 	Matrix ^Matrix::GetRow(unsigned int row)
 	{
 		return gcnew Matrix(NativeMatrix->GetRow(row));

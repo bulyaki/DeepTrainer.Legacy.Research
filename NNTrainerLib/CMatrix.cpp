@@ -60,7 +60,7 @@ CMatrix::CMatrix(const IMatrix &other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	copy(other.OriginalCBegin(), other.OriginalCEnd(), OriginalBegin());
+	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 }
 
 CMatrix::CMatrix(const CMatrix &other) :
@@ -71,7 +71,7 @@ CMatrix::CMatrix(const CMatrix &other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	copy(other.OriginalCBegin(), other.OriginalCEnd(), OriginalBegin());
+	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 }
 
 CMatrix::CMatrix(CMatrix &&other) :
@@ -82,7 +82,7 @@ CMatrix::CMatrix(CMatrix &&other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.OriginalBegin(), other.OriginalEnd(), OriginalBegin());
+	move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
 	other.Destroy();
 }
 
@@ -94,7 +94,7 @@ CMatrix::CMatrix(IMatrix &&other) :
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.OriginalBegin(), other.OriginalEnd(), OriginalBegin());
+	move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
 	other.Destroy();
 }
 
@@ -120,7 +120,7 @@ IMatrix& CMatrix::operator=(const IMatrix &other)
 		}
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
-		copy(other.OriginalCBegin(), other.OriginalCEnd(), OriginalBegin());
+		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 	}
 	return *this;
 }
@@ -135,7 +135,7 @@ IMatrix& CMatrix::operator=(const CMatrix &other)
 		}
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
-		copy(other.OriginalCBegin(), other.OriginalCEnd(), OriginalBegin());
+		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 	}
 	return *this;
 }
@@ -150,7 +150,7 @@ IMatrix& CMatrix::operator=(IMatrix &&other)
 		}
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
-		move(other.OriginalBegin(), other.OriginalEnd(), OriginalBegin());
+		move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
 		other.Destroy();
 	}
 	return *this;
@@ -166,7 +166,7 @@ IMatrix& CMatrix::operator=(CMatrix &&other)
 		}
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
-		move(other.OriginalBegin(), other.OriginalEnd(), OriginalBegin());
+		move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
 		other.Destroy();
 	}
 	return *this;
@@ -220,7 +220,9 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 CMatrix CMatrix::operator*(MatrixType scalar)
 {
 	CMatrix ret(GetRows(), GetColumns());
-	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { return i * scalar;});
+	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { 
+		return i * scalar;
+	});
 	return ret;
 }
 
@@ -234,7 +236,7 @@ CMatrix CMatrix::operator/(MatrixType scalar)
 CMatrix CMatrix::operator/(const IMatrix &RMatrix)
 {
 	CMatrix ret(GetRows(), GetColumns());
-	transform(CBegin(), CEnd(), RMatrix.CBegin(), ret.Begin(), [](MatrixType i, MatrixType j) { return i / j;});
+	transform(CBegin(), CEnd(), RMatrix.CBegin(), ret.Begin(), [](MatrixType i, MatrixType j) { return j / i;});
 	return ret;
 }
 
@@ -319,7 +321,7 @@ IMatrix& CMatrix::operator/=(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) { return j / i;});
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) { return j / i; });
 	return *this;
 }
 
@@ -538,7 +540,7 @@ void CMatrix::Mask(const IMatrix &Matrix2)
 		throw invalid_argument("dimensions not equal");
 	}
 
-	transform(Matrix2.CBegin(), Matrix2.CEnd(), Begin(), [](MatrixType i) { return (i < 0.0) ? 0.0 : i; });
+	transform(Matrix2.CBegin(), Matrix2.CEnd(), CBegin(), Begin(), [](MatrixType i, MatrixType j) { return (i < 0.0) ? 0.0 : j; });
 }
 
 CMatrix CMatrix::Minimum(const IMatrix &Matrix1, const IMatrix &Matrix2)
@@ -582,14 +584,14 @@ CMatrix CMatrix::Maximum(const IMatrix &Matrix1, MatrixType Value2)
 CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i == 0.0 || i < Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.CBegin(), ret.Begin(), [Value2](MatrixType i, MatrixType j) { return (i != 0.0)?((Value2 < i) ? Value2 : i) : j; });
 	return ret;
 }
 
 CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i == 0.0 || i > Value2) ? i : Value2; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.CBegin(), ret.Begin(), [Value2](MatrixType i, MatrixType j) { return (i != 0.0) ? ((Value2 > i) ? Value2 : i) : j; });
 	return ret;
 }
 
@@ -607,7 +609,10 @@ bool CMatrix::IsTransposed() const
 CMatrix CMatrix::Signum()
 {
 	CMatrix ret(GetRows(), GetColumns());
-	transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i) { return ((i > 0) ? 1.0 : ((i < 0) ? -1.0 : 0.0)); });
+	transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i) 
+	{ 
+		return ((i > 0.0) ? 1.0 : ((i < 0.0) ? -1.0 : 0.0)); }
+	);
 	return ret;
 }
 
@@ -854,7 +859,7 @@ void CMatrix::Read(ifstream &inputStream)
 
 vector<MatrixType>::iterator CMatrix::Begin() 
 {
-	return (Transposed ? transpose_iterator(this, &(*matrix)) : matrix->begin());
+	return (Transposed ? transpose_iterator(this, addressof(*matrix)) : matrix->begin());
 }
 
 vector<MatrixType>::iterator CMatrix::End()
@@ -874,7 +879,7 @@ vector<MatrixType>::iterator CMatrix::OriginalEnd()
 
 const vector<MatrixType>::const_iterator CMatrix::CBegin() const
 {
-	return (Transposed ? const_transpose_iterator(this, &(*matrix)) : matrix->cbegin());
+	return (Transposed ? const_transpose_iterator(this, addressof(*matrix)) : matrix->cbegin());
 }
 
 const vector<MatrixType>::const_iterator CMatrix::CEnd() const

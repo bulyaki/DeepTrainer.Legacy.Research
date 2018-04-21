@@ -298,7 +298,7 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 			Bias[layer].Rand(-0.5, 0.5);
 			BiasGradient[layer] = 0.0;
 			BiasUpdate[layer] = 0.0;
-			PreviousBiasGradient[layer] = 0.0;
+			PreviousBiasGradient[layer].Rand(-0.5, 0.5);
 			PreviousBiasUpdate[layer] = 0.0;
 			MetaBiasGradient[layer] = 0.1;
 
@@ -313,7 +313,7 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 			Weight[layer].Rand(-0.5, 0.5);
 			WeightGradient[layer] = 0.0;
 			WeightUpdate[layer] = 0.0;
-			PreviousWeightGradient[layer] = 0.0;
+			PreviousWeightGradient[layer].Rand(-0.5, 0.5);
 			PreviousWeightUpdate[layer] = 0.0;
 			MetaWeightGradient[layer] = 0.1;
 
@@ -344,7 +344,7 @@ CNeuralNetwork::CNeuralNetwork(const vector<unsigned int> &layers)
 		*TestTarget = 0.0;
 		RPropUpdateIncrement = 1.2;
 		RPropUpdateDecrement = 0.5;
-		RPropMaxUpdate = 50;
+		RPropMaxUpdate = 50.0;
 		RPropMinUpdate = 0.000001;
 		MeanSquareError = 0.0;
 		TestMeanSquareError = 0.0;
@@ -372,6 +372,7 @@ CNeuralNetwork::~CNeuralNetwork()
 		exit(-1);
 	}
 }
+
 ///////////////////////////////////////////////////////////////////////////////
 // Activation Function
 //
@@ -390,6 +391,7 @@ CMatrix CNeuralNetwork::ActivateForward(const IMatrix &In)
 		exit(-1);
 	}
 }
+
 ///////////////////////////////////////////////////////////////////////////////
 // Derivative of Activation Function
 //
@@ -412,6 +414,7 @@ CMatrix CNeuralNetwork::ActivateBack(const IMatrix &Out)
 		exit(-1);
 	}
 }
+
 ///////////////////////////////////////////////////////////////////////////////
 // Forward Propagation
 //
@@ -433,6 +436,7 @@ void CNeuralNetwork::PropagateForward(void)
 		exit(-1);
 	}
 }
+
 ///////////////////////////////////////////////////////////////////////////////
 // Backpropagation
 //
@@ -567,7 +571,7 @@ void CNeuralNetwork::Learn(void)
 
 			//	Determine the MetaGradient in the case of positive decision values.
 			//	This happens if the current step didn't change the sign of the gradient.
-			MetaWeightGradientPositive[layer] *= MetaWeightGradient[layer] * RPropUpdateIncrement;
+			MetaWeightGradientPositive[layer] *= (MetaWeightGradient[layer] * RPropUpdateIncrement);
 			MetaWeightGradientPositive[layer] = MetaWeightGradientPositive[layer].MinimumWhereNotZero(MetaWeightGradientPositive[layer], RPropMaxUpdate);
 
 			//	Determine the MetaGradient in the case of zero decision values.
@@ -576,7 +580,7 @@ void CNeuralNetwork::Learn(void)
 
 			//	Determine the MetaGradient in the case of negative decision values.
 			//	This happens if the current step changed the sign of the gradient.
-			MetaWeightGradientNegative[layer] *= MetaWeightGradient[layer] * RPropUpdateDecrement;
+			MetaWeightGradientNegative[layer] *= (MetaWeightGradient[layer] * RPropUpdateDecrement);
 			MetaWeightGradientNegative[layer] = MetaWeightGradientNegative[layer].MaximumWhereNotZero(MetaWeightGradientNegative[layer], RPropMinUpdate);
 
 			//	Determine the WeightUpdate in the case of positive decision values.
@@ -612,7 +616,7 @@ void CNeuralNetwork::Learn(void)
 			WeightGradient[layer] = 0.0;
 
 			//	BIASES
-			//	The method of deterrmining biases is completely the same as in the
+			//	The method of determining biases is completely the same as in the
 			//  case of weights.
 			BiasDecision[layer] = BiasGradient[layer].Signum();
 			BiasDecision[layer] *= PreviousBiasGradient[layer].Signum();
