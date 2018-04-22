@@ -31,7 +31,7 @@ namespace NNTrainerLib
 		void Load(String ^filename);
 		double GetError();
 		shared_ptr<CNeuralNetwork> GetNative();
-
+		unsigned long GetConnections();
 		Matrix^ GetWeight(unsigned int index);
 		Matrix^ GetWeightGradient(unsigned int index);
 		Matrix^ GetWeightUpdate(unsigned int index);

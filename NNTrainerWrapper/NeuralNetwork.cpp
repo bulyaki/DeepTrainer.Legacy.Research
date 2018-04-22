@@ -141,4 +141,9 @@ namespace NNTrainerLib
 	{
 		return gcnew Matrix(NativeNeuralNetwork->Error[index]);
 	}
+
+	unsigned long NeuralNetwork::GetConnections()
+	{
+		return NativeNeuralNetwork->Connections;
+	}
 }

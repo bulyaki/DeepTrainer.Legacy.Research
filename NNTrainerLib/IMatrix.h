@@ -95,4 +95,7 @@ public:
 
 	typedef MatrixType (CMatrix::* getter_func) (unsigned int, unsigned int) const;
 	virtual getter_func GetGetter() const = 0;
+	typedef void(CMatrix::* setter_func) (unsigned int, unsigned int, MatrixType);
+	virtual setter_func GetSetter() const = 0;
+
 };

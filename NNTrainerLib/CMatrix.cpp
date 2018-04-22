@@ -198,18 +198,23 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 	auto lvector = *matrix;
 
 	getter_func rgetter = RMatrix.GetGetter();
+	setter_func rsetter = ret.GetSetter();
+	const CMatrix* pRMatrix = dynamic_cast<const CMatrix*>(&RMatrix);
+	CMatrix* pret = &ret;
+	MatrixType sum = 0;
+	unsigned int tempProduct = 0;
 
 	for (unsigned int j = 0; j < rcolumns; j++)
 	{
 		for (unsigned int i = 0; i < lrows; i++)
 		{
-			MatrixType sum = 0;
+			sum = 0;
+			tempProduct = i * lcolumns;
 			for (unsigned int t = 0; t < lcolumns; t++)
 			{
-				auto rval = (((CMatrix*)&RMatrix)->*(rgetter))(t, j);
-				sum += (lvector[i * lcolumns + t] * rval);
+				sum += (lvector[tempProduct + t] * (pRMatrix->*(rgetter))(t, j));
 			}
-			ret.NonLockingSet(i, j, sum);
+			(pret->*(rsetter))(i, j, sum);
 		}
 	}
 	return ret;
@@ -388,12 +393,30 @@ MatrixType CMatrix::normal_get(unsigned int row, unsigned int column) const
 	return (*matrix)[row * Columns + column];
 }
 
+void CMatrix::transposed_set(unsigned int row, unsigned int column, MatrixType value)
+{
+	(*matrix)[column * Columns + row] = value;
+}
+
+void CMatrix::normal_set(unsigned int row, unsigned int column, MatrixType value)
+{
+	(*matrix)[row * Columns + column] = value;
+}
+
 CMatrix::getter_func CMatrix::GetGetter() const
 {
 	if (Transposed)
 		return &CMatrix::transposed_get;
 	else
 		return &CMatrix::normal_get;
+}
+
+CMatrix::setter_func CMatrix::GetSetter() const
+{
+	if (Transposed)
+		return &CMatrix::transposed_set;
+	else
+		return &CMatrix::normal_set;
 }
 
 MatrixType const CMatrix::Get(unsigned int row, unsigned int column) const

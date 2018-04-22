@@ -9,11 +9,19 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using NNTrainerLib;
 using System.Threading;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace NNTrainerGui
 {
     public partial class NNTrainerGuiMainForm : Form
     {
+        private readonly SynchronizationContext synchronizationContext;
+        private DateTime previousTime = DateTime.Now;
+        private DateTime kcpsPreviousTime = DateTime.Now;
+        object mutex = new object();
+        object mutex2 = new object();
+
+
         public List<uint> parameters = new List<uint> { 1, 10, 10, 10, 5 };
         public NeuralNetwork network;
         public NeuralNetworkTrainer trainer;
@@ -33,6 +41,12 @@ namespace NNTrainerGui
         public DataTable NeuronInputs;
         public DataTable NeuronOutputs;
         public DataTable Error;
+        public double MeanSquareError = 0;
+        public uint iteration = 0;
+        List<double> errorList = new List<double>();
+        List<uint> iterationList = new List<uint>();
+
+        MatrixInternalsForm matrixInternalsForm = new MatrixInternalsForm();
 
         public DataTable MatrixToDataTable(Matrix matrix)
         {
@@ -53,25 +67,31 @@ namespace NNTrainerGui
         public NNTrainerGuiMainForm()
         {
             InitializeComponent();
+            synchronizationContext = SynchronizationContext.Current;
+            Initialize();
+        }
+
+        public void Initialize()
+        {
+            iteration = 0;
             parameters = new List<uint> { 1, 10, 10, 10, 5 };
             network = new NeuralNetwork(parameters);
             trainer = new NeuralNetworkTrainer(network);
-
-            textBox1.Text = "Weight";
-            textBox2.Text = "WeightGradient";
-            textBox3.Text = "WeightUpdate";
-            textBox4.Text = "Bias";
-            textBox5.Text = "BiasGradient";
-            textBox6.Text = "BiasUpdate";
-            textBox7.Text = "PreviousWeightGradient";
-            textBox8.Text = "PreviousWeightUpdate";
-            textBox9.Text = "MetaWeightGradient";
-            textBox10.Text = "PreviousBiasGradient";
-            textBox11.Text = "PreviousBiasUpdate";
-            textBox12.Text = "MetaBiasGradient";
-            textBox13.Text = "NeuronInputs";
-            textBox14.Text = "NeuronOutputs";
-            textBox15.Text = "Error";
+            matrixInternalsForm.textBox1.Text = "Weight";
+            matrixInternalsForm.textBox2.Text = "WeightGradient";
+            matrixInternalsForm.textBox3.Text = "WeightUpdate";
+            matrixInternalsForm.textBox4.Text = "Bias";
+            matrixInternalsForm.textBox5.Text = "BiasGradient";
+            matrixInternalsForm.textBox6.Text = "BiasUpdate";
+            matrixInternalsForm.textBox7.Text = "PreviousWeightGradient";
+            matrixInternalsForm.textBox8.Text = "PreviousWeightUpdate";
+            matrixInternalsForm.textBox9.Text = "MetaWeightGradient";
+            matrixInternalsForm.textBox10.Text = "PreviousBiasGradient";
+            matrixInternalsForm.textBox11.Text = "PreviousBiasUpdate";
+            matrixInternalsForm.textBox12.Text = "MetaBiasGradient";
+            matrixInternalsForm.textBox13.Text = "NeuronInputs";
+            matrixInternalsForm.textBox14.Text = "NeuronOutputs";
+            matrixInternalsForm.textBox15.Text = "Error";
         }
 
         async Task<double> Learn()
@@ -83,9 +103,9 @@ namespace NNTrainerGui
             });
         }
 
-        async Task FillTables()
+        async Task GetMatrices()
         {
-            await Task.Factory.StartNew(() =>
+            lock(mutex)
             {
                 Weight = MatrixToDataTable(network.GetWeight(1));
                 WeightGradient = MatrixToDataTable(network.GetWeightGradient(1));
@@ -102,56 +122,78 @@ namespace NNTrainerGui
                 NeuronInputs = MatrixToDataTable(network.GetNeuronInputs(1));
                 NeuronOutputs = MatrixToDataTable(network.GetNeuronOutputs(1));
                 Error = MatrixToDataTable(network.GetError(1));
+                MeanSquareError = network.GetError();
+            }
+        }
 
-                dataGridView1.Columns.Clear();
-                dataGridView2.Columns.Clear();
-                dataGridView3.Columns.Clear();
-                dataGridView4.Columns.Clear();
-                dataGridView5.Columns.Clear();
-                dataGridView6.Columns.Clear();
-                dataGridView7.Columns.Clear();
-                dataGridView8.Columns.Clear();
-                dataGridView9.Columns.Clear();
-                dataGridView10.Columns.Clear();
-                dataGridView11.Columns.Clear();
-                dataGridView12.Columns.Clear();
-                dataGridView13.Columns.Clear();
-                dataGridView14.Columns.Clear();
-                dataGridView15.Columns.Clear();
+        void FillTables(uint iteration)
+        {
+            var timeNow = DateTime.Now;
 
-                dataGridView1.DataSource = new BindingSource() { DataSource = Weight };
-                dataGridView2.DataSource = new BindingSource() { DataSource = WeightGradient };
-                dataGridView3.DataSource = new BindingSource() { DataSource = WeightUpdate };
-                dataGridView4.DataSource = new BindingSource() { DataSource = Bias };
-                dataGridView5.DataSource = new BindingSource() { DataSource = BiasGradient };
-                dataGridView6.DataSource = new BindingSource() { DataSource = BiasUpdate };
-                dataGridView7.DataSource = new BindingSource() { DataSource = PreviousWeightGradient };
-                dataGridView8.DataSource = new BindingSource() { DataSource = PreviousWeightUpdate };
-                dataGridView9.DataSource = new BindingSource() { DataSource = MetaWeightGradient };
-                dataGridView10.DataSource = new BindingSource() { DataSource = PreviousBiasGradient };
-                dataGridView11.DataSource = new BindingSource() { DataSource = PreviousBiasUpdate };
-                dataGridView12.DataSource = new BindingSource() { DataSource = MetaBiasGradient };
-                dataGridView13.DataSource = new BindingSource() { DataSource = NeuronInputs };
-                dataGridView14.DataSource = new BindingSource() { DataSource = NeuronOutputs };
-                dataGridView15.DataSource = new BindingSource() { DataSource = Error };
+            if ((DateTime.Now - previousTime).Milliseconds <= 50) return;
 
-                dataGridView1.Refresh();
-                dataGridView2.Refresh();
-                dataGridView3.Refresh();
-                dataGridView4.Refresh();
-                dataGridView5.Refresh();
-                dataGridView6.Refresh();
-                dataGridView7.Refresh();
-                dataGridView8.Refresh();
-                dataGridView9.Refresh();
-                dataGridView10.Refresh();
-                dataGridView11.Refresh();
-                dataGridView12.Refresh();
-                dataGridView13.Refresh();
-                dataGridView14.Refresh();
-                dataGridView15.Refresh();
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                if (matrixInternalsForm.Visible)
+                {
+                    matrixInternalsForm.dataGridView1.Columns.Clear();
+                    matrixInternalsForm.dataGridView2.Columns.Clear();
+                    matrixInternalsForm.dataGridView3.Columns.Clear();
+                    matrixInternalsForm.dataGridView4.Columns.Clear();
+                    matrixInternalsForm.dataGridView5.Columns.Clear();
+                    matrixInternalsForm.dataGridView6.Columns.Clear();
+                    matrixInternalsForm.dataGridView7.Columns.Clear();
+                    matrixInternalsForm.dataGridView8.Columns.Clear();
+                    matrixInternalsForm.dataGridView9.Columns.Clear();
+                    matrixInternalsForm.dataGridView10.Columns.Clear();
+                    matrixInternalsForm.dataGridView11.Columns.Clear();
+                    matrixInternalsForm.dataGridView12.Columns.Clear();
+                    matrixInternalsForm.dataGridView13.Columns.Clear();
+                    matrixInternalsForm.dataGridView14.Columns.Clear();
+                    matrixInternalsForm.dataGridView15.Columns.Clear();
 
-            }, CancellationToken.None, TaskCreationOptions.None, TaskScheduler.FromCurrentSynchronizationContext());
+                    lock (mutex)
+                    {
+                        matrixInternalsForm.dataGridView1.DataSource = new BindingSource() { DataSource = Weight };
+                        matrixInternalsForm.dataGridView2.DataSource = new BindingSource() { DataSource = WeightGradient };
+                        matrixInternalsForm.dataGridView3.DataSource = new BindingSource() { DataSource = WeightUpdate };
+                        matrixInternalsForm.dataGridView4.DataSource = new BindingSource() { DataSource = Bias };
+                        matrixInternalsForm.dataGridView5.DataSource = new BindingSource() { DataSource = BiasGradient };
+                        matrixInternalsForm.dataGridView6.DataSource = new BindingSource() { DataSource = BiasUpdate };
+                        matrixInternalsForm.dataGridView7.DataSource = new BindingSource() { DataSource = PreviousWeightGradient };
+                        matrixInternalsForm.dataGridView8.DataSource = new BindingSource() { DataSource = PreviousWeightUpdate };
+                        matrixInternalsForm.dataGridView9.DataSource = new BindingSource() { DataSource = MetaWeightGradient };
+                        matrixInternalsForm.dataGridView10.DataSource = new BindingSource() { DataSource = PreviousBiasGradient };
+                        matrixInternalsForm.dataGridView11.DataSource = new BindingSource() { DataSource = PreviousBiasUpdate };
+                        matrixInternalsForm.dataGridView12.DataSource = new BindingSource() { DataSource = MetaBiasGradient };
+                        matrixInternalsForm.dataGridView13.DataSource = new BindingSource() { DataSource = NeuronInputs };
+                        matrixInternalsForm.dataGridView14.DataSource = new BindingSource() { DataSource = NeuronOutputs };
+                        matrixInternalsForm.dataGridView15.DataSource = new BindingSource() { DataSource = Error };
+
+                        matrixInternalsForm.dataGridView1.Refresh();
+                        matrixInternalsForm.dataGridView2.Refresh();
+                        matrixInternalsForm.dataGridView3.Refresh();
+                        matrixInternalsForm.dataGridView4.Refresh();
+                        matrixInternalsForm.dataGridView5.Refresh();
+                        matrixInternalsForm.dataGridView6.Refresh();
+                        matrixInternalsForm.dataGridView7.Refresh();
+                        matrixInternalsForm.dataGridView8.Refresh();
+                        matrixInternalsForm.dataGridView9.Refresh();
+                        matrixInternalsForm.dataGridView10.Refresh();
+                        matrixInternalsForm.dataGridView11.Refresh();
+                        matrixInternalsForm.dataGridView12.Refresh();
+                        matrixInternalsForm.dataGridView13.Refresh();
+                        matrixInternalsForm.dataGridView14.Refresh();
+                        matrixInternalsForm.dataGridView15.Refresh();
+                    }
+                }
+
+                string output = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
+                textBox17.Text = output;
+                Console.Write(output);
+            }), null);
+
+            previousTime = timeNow;
         }
 
         private async void btnLoadCSV_Click(object sender, EventArgs e)
@@ -167,25 +209,86 @@ namespace NNTrainerGui
             dlg.RestoreDirectory = true;
             dlg.ReadOnlyChecked = true;
             dlg.ShowReadOnly = true;
-                
+
+            Initialize();
+
             if (dlg.ShowDialog() == DialogResult.OK)
             {
                 var data = trainer.LoadDatafile(dlg.FileName);
                 network.Initialize(data);
                 trainer.CreateNetwork(parameters);
-                for (int i = 0; i < 10000; i++)
-                {
-                    double error = await Learn();
-                    if (i % 20 == 0)
-                    {
-                        await FillTables();
-                    }
+                kcpsPreviousTime = DateTime.Now;
+                errorList = new List<double>();
+                iterationList = new List<uint>();
 
-                    string output = "Iteration = " + i.ToString() + ", Error = " + network.GetError().ToString("R") + "\r\n";
-                    textBox17.Text = output;
-                    Console.Write(output);
+                chart1.Series.First().ChartType = SeriesChartType.FastLine;
+                chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
+                chart1.Series.First().Points.DataBindXY(iterationList, errorList);
+
+                chart1.DataBind();
+
+                chart1.Series.First().XValueMember = "X";
+                chart1.Series.First().YValueMembers = "Y";
+                Thread t = new Thread(new ThreadStart(Start));
+                t.Start();
+            }
+        }
+
+        public async void Start()
+        {
+            var trainStartTime = DateTime.Now;
+
+            for (iteration = 0; iteration < 10000; iteration++)
+            {
+                var timeNow = DateTime.Now;
+                MeanSquareError = await Learn();
+                lock (mutex2)
+                {
+                    errorList.Add(MeanSquareError);
+                    iterationList.Add(iteration);
+                }
+
+                if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
+                {
+                    var connections = network.GetConnections();
+                    var kcps = (double)connections / (double)(DateTime.Now - trainStartTime).TotalMilliseconds;
+                    synchronizationContext.Post(new SendOrPostCallback((o) =>
+                    {
+                        textBox18.Text = "kCpS = " + kcps.ToString();
+                    }), null);
+                    kcpsPreviousTime = DateTime.Now;
+                }
+
+                if (iteration % 20 == 0)
+                {
+                    await GetMatrices();
+                    Thread t = new Thread(new ThreadStart(UpdateUI));
+                    t.Start();
 
                 }
+            }
+        }
+
+        public void UpdateUI()
+        {
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                lock(mutex2)
+                {
+                    chart1.Series.First().Points.DataBindXY(iterationList, errorList);
+                }
+            }), null);
+            FillTables(iteration);
+        }
+
+        private void chkShowInternals_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkShowInternals.Checked)
+            {
+                matrixInternalsForm.Show();
+            } else
+            {
+                matrixInternalsForm.Hide();
             }
         }
     }
