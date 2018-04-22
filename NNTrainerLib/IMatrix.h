@@ -92,4 +92,7 @@ public:
 	virtual const vector<MatrixType>::const_iterator CEnd() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCBegin() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCEnd() const = 0;
+
+	typedef MatrixType (CMatrix::* getter_func) (unsigned int, unsigned int) const;
+	virtual getter_func GetGetter() const = 0;
 };

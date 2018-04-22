@@ -117,18 +117,19 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
+	typedef MatrixType (CMatrix::* getter_func) (unsigned int, unsigned int) const;
+	virtual NNTRAINERLIB_API getter_func GetGetter() const;
+
 private:
 	bool Transposed;
 	unsigned int Rows, Columns;
-	union
-	{
-
-	};
 	shared_ptr<vector<MatrixType>> matrix;
 	unique_ptr<Threading::Locker> locker;
 	void NonLockingSet(unsigned int, unsigned int, MatrixType);
 	void NonLockingZero();
 	void NonLockingUpper();
+	MatrixType transposed_get(unsigned int row, unsigned int column) const;
+	MatrixType normal_get(unsigned int row, unsigned int column) const;
 
 private:
 	class transpose_iterator : public vector<MatrixType>::iterator

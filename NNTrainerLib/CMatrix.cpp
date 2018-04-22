@@ -191,16 +191,23 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
-	CMatrix ret(GetRows(), RMatrix.GetColumns());
+	auto lrows = GetRows();
+	auto lcolumns = GetColumns();
+	auto rcolumns = RMatrix.GetColumns();
+	CMatrix ret(lrows, rcolumns);
+	auto lvector = *matrix;
 
-	for (unsigned int j = 0; j < RMatrix.GetColumns(); j++)
+	getter_func rgetter = RMatrix.GetGetter();
+
+	for (unsigned int j = 0; j < rcolumns; j++)
 	{
-		for (unsigned int i = 0; i < GetRows(); i++)
+		for (unsigned int i = 0; i < lrows; i++)
 		{
 			MatrixType sum = 0;
-			for (unsigned int t = 0; t < GetColumns(); t++)
+			for (unsigned int t = 0; t < lcolumns; t++)
 			{
-				sum += ((*matrix)[i * GetColumns() + t] * RMatrix.Get(t, j));
+				auto rval = (((CMatrix*)&RMatrix)->*(rgetter))(t, j);
+				sum += (lvector[i * lcolumns + t] * rval);
 			}
 			ret.NonLockingSet(i, j, sum);
 		}
@@ -371,6 +378,24 @@ void CMatrix::NonLockingSet(unsigned int row, unsigned int column, MatrixType va
 		(*matrix)[row * Columns + column] = value;
 }
 
+MatrixType CMatrix::transposed_get(unsigned int row, unsigned int column) const
+{
+	return (*matrix)[column * Columns + row];
+}
+
+MatrixType CMatrix::normal_get(unsigned int row, unsigned int column) const
+{
+	return (*matrix)[row * Columns + column];
+}
+
+CMatrix::getter_func CMatrix::GetGetter() const
+{
+	if (Transposed)
+		return &CMatrix::transposed_get;
+	else
+		return &CMatrix::normal_get;
+}
+
 MatrixType const CMatrix::Get(unsigned int row, unsigned int column) const
 {
 	if ((row >= GetRows()) || (column >= GetColumns()))
@@ -378,9 +403,9 @@ MatrixType const CMatrix::Get(unsigned int row, unsigned int column) const
 		throw invalid_argument("index out of range");
 	}
 	if (Transposed)
-		return (*matrix)[column * Columns + row];
+		return transposed_get(row, column);
 	else
-		return (*matrix)[row * Columns + column];
+		return normal_get(row, column);
 }
 
 unsigned int const CMatrix::GetUInt(unsigned int row, unsigned int column) const
