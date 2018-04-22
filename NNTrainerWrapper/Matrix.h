@@ -19,14 +19,11 @@ namespace NNTrainerLib
 		Matrix(unsigned int size);
 		Matrix(const Matrix %other);
 		Matrix(const CMatrix &other);
-		void Set(unsigned int row, unsigned int column, double value);
-		double Get(unsigned int row, unsigned int column);
+		property double default[System::UInt32, System::UInt32]{ double get(System::UInt32 row, System::UInt32 column); void set(System::UInt32 row, System::UInt32 column, double value); };
 		property double Columns{ double get(); };
 		property double Rows { double get(); };
-		Matrix ^GetRow(unsigned int row);
-		Matrix ^GetColumn(unsigned int column);
-		void SetRow(Matrix ^matrix, unsigned int row);
-		void SetColumn(Matrix ^matrix, unsigned int column);
+		property Matrix ^Row[unsigned int] { Matrix ^get(unsigned int row); void set(unsigned int row, Matrix ^value); };
+		property Matrix ^Column[unsigned int]{ Matrix ^get(unsigned int column); void set(unsigned int column, Matrix ^value); };
 		!Matrix();
 		~Matrix();
 		shared_ptr<IMatrix> GetNative();

@@ -120,6 +120,10 @@ public:
 private:
 	bool Transposed;
 	unsigned int Rows, Columns;
+	union
+	{
+
+	};
 	shared_ptr<vector<MatrixType>> matrix;
 	unique_ptr<Threading::Locker> locker;
 	void NonLockingSet(unsigned int, unsigned int, MatrixType);

@@ -44,7 +44,7 @@ namespace NNTrainerGui
                 for (uint j = 0; j < matrix.Rows; ++j)
                 {
                     DataRow row = ret.Rows.Add();
-                    ret.Rows[(int)j][(int)i] = matrix.Get(j, i);
+                    ret.Rows[(int)j][(int)i] = matrix[j, i];
                 }
             }
             return ret;
@@ -176,10 +176,15 @@ namespace NNTrainerGui
                 for (int i = 0; i < 10000; i++)
                 {
                     double error = await Learn();
+                    if (i % 20 == 0)
+                    {
+                        await FillTables();
+                    }
+
                     string output = "Iteration = " + i.ToString() + ", Error = " + network.GetError().ToString("R") + "\r\n";
-                    textBox17.AppendText(output);
+                    textBox17.Text = output;
                     Console.Write(output);
-                    await FillTables();
+
                 }
             }
         }

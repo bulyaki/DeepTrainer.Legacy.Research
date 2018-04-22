@@ -22,35 +22,42 @@ namespace NNTrainerLib
 		NativeMatrix = new CMatrix(*other.NativeMatrix);
 	}
 
-	void Matrix::Set(unsigned int row, unsigned int column, double value)
+	void Matrix::default::set(System::UInt32 row, System::UInt32 column, double value)
 	{
 		NativeMatrix->Set(row, column, value);
 	}
 
-	double Matrix::Get(unsigned int row, unsigned int column)
+	double Matrix::default::get(System::UInt32 row, System::UInt32 column)
 	{
 		return NativeMatrix->Get(row, column);
 	}
 
-	double Matrix::Columns::get() { return NativeMatrix->GetColumns(); };
-	double Matrix::Rows::get() { return NativeMatrix->GetRows(); };
+	double Matrix::Columns::get() 
+	{ 
+		return NativeMatrix->GetColumns(); 
+	};
 
-	Matrix ^Matrix::GetRow(unsigned int row)
+	double Matrix::Rows::get() 
+	{ 
+		return NativeMatrix->GetRows(); 
+	};
+
+	Matrix ^Matrix::Row::get(unsigned int row)
 	{
 		return gcnew Matrix(NativeMatrix->GetRow(row));
 	}
 
-	Matrix ^Matrix::GetColumn(unsigned int column)
+	Matrix ^Matrix::Column::get(unsigned int column)
 	{
 		return gcnew Matrix(NativeMatrix->GetColumn(column));
 	}
 
-	void Matrix::SetRow(Matrix ^matrix, unsigned int row)
+	void Matrix::Row::set(unsigned int row, Matrix ^matrix)
 	{
 		NativeMatrix->SetRow(*matrix->GetNative(), row);
 	}
 
-	void Matrix::SetColumn(Matrix ^matrix, unsigned int column)
+	void Matrix::Column::set(unsigned int column, Matrix ^matrix)
 	{
 		NativeMatrix->SetColumn(*matrix->GetNative(), column);
 	}

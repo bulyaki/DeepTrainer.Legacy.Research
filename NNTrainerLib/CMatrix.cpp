@@ -36,7 +36,7 @@ CMatrix::CMatrix(unsigned int rows, unsigned int columns) :
 	Transposed(false),
 	Rows(rows),
 	Columns(columns),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
@@ -46,7 +46,7 @@ CMatrix::CMatrix(unsigned int size) :
 	Transposed(false),
 	Rows(size),
 	Columns(size),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
@@ -56,7 +56,7 @@ CMatrix::CMatrix(const IMatrix &other) :
 	Transposed(other.IsTransposed()),
 	Rows(other.GetRows()),
 	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
@@ -67,7 +67,7 @@ CMatrix::CMatrix(const CMatrix &other) :
 	Transposed(other.IsTransposed()),
 	Rows(other.GetRows()),
 	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
@@ -78,11 +78,11 @@ CMatrix::CMatrix(CMatrix &&other) :
 	Transposed(other.IsTransposed()),
 	Rows(other.GetRows()),
 	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
+	matrix = move(other.matrix);
 	other.Destroy();
 }
 
@@ -90,11 +90,12 @@ CMatrix::CMatrix(IMatrix &&other) :
 	Transposed(other.IsTransposed()),
 	Rows(other.GetRows()),
 	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>(Rows*Columns))),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
 	locker(make_unique<Threading::Locker>())
 {
 	matrix->resize(Rows*Columns);
-	move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
+	CMatrix &&tempRvalue = (CMatrix &&)other;
+	matrix = move(tempRvalue.matrix);
 	other.Destroy();
 }
 
@@ -140,20 +141,10 @@ IMatrix& CMatrix::operator=(const CMatrix &other)
 	return *this;
 }
 
+
 IMatrix& CMatrix::operator=(IMatrix &&other)
 {
-	if (this != &other)
-	{
-		if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
-		{
-			throw invalid_argument("matrix dimensions mismatch");
-		}
-		matrix->resize(Rows*Columns);
-		Transposed = other.IsTransposed();
-		move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
-		other.Destroy();
-	}
-	return *this;
+	return operator=((CMatrix &&)other);
 }
 
 IMatrix& CMatrix::operator=(CMatrix &&other)
@@ -166,7 +157,7 @@ IMatrix& CMatrix::operator=(CMatrix &&other)
 		}
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
-		move(other.OriginalBegin(), other.OriginalEnd(), matrix->begin());
+		matrix = move(other.matrix);
 		other.Destroy();
 	}
 	return *this;
@@ -584,14 +575,14 @@ CMatrix CMatrix::Maximum(const IMatrix &Matrix1, MatrixType Value2)
 CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.CBegin(), ret.Begin(), [Value2](MatrixType i, MatrixType j) { return (i != 0.0)?((Value2 < i) ? Value2 : i) : j; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0)?((Value2 < i) ? Value2 : i) : i; });
 	return ret;
 }
 
 CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 {
 	CMatrix ret(Matrix1);
-	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.CBegin(), ret.Begin(), [Value2](MatrixType i, MatrixType j) { return (i != 0.0) ? ((Value2 > i) ? Value2 : i) : j; });
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0) ? ((Value2 > i) ? Value2 : i) : i; });
 	return ret;
 }
 

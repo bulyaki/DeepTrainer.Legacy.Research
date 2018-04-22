@@ -334,7 +334,7 @@
             this.textBox17.Multiline = true;
             this.textBox17.Name = "textBox17";
             this.textBox17.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBox17.Size = new System.Drawing.Size(365, 883);
+            this.textBox17.Size = new System.Drawing.Size(365, 440);
             this.textBox17.TabIndex = 32;
             // 
             // NNTrainerGuiMainForm
