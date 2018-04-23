@@ -98,7 +98,10 @@ namespace NNTrainerGui
         {
             return await Task.Run(() =>
             {
-                network.Learn();
+                lock (mutex)
+                {
+                    network.Learn();
+                }
                 return network.GetError();
             });
         }
@@ -187,10 +190,6 @@ namespace NNTrainerGui
                         matrixInternalsForm.dataGridView15.Refresh();
                     }
                 }
-
-                string output = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
-                textBox17.Text = output;
-                Console.Write(output);
             }), null);
 
             previousTime = timeNow;
@@ -242,6 +241,7 @@ namespace NNTrainerGui
             {
                 var timeNow = DateTime.Now;
                 MeanSquareError = await Learn();
+                
                 lock (mutex2)
                 {
                     errorList.Add(MeanSquareError);
@@ -259,25 +259,35 @@ namespace NNTrainerGui
                     kcpsPreviousTime = DateTime.Now;
                 }
 
+                Task.Factory.StartNew(() => { UpdateTextBox(); });
+                
                 if (iteration % 20 == 0)
                 {
-                    await GetMatrices();
-                    Thread t = new Thread(new ThreadStart(UpdateUI));
-                    t.Start();
-
+                    Task.Factory.StartNew(() => { UpdateUI(); });
                 }
             }
         }
 
-        public void UpdateUI()
+        public void UpdateTextBox()
         {
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
-                lock(mutex2)
+                string output = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
+                textBox17.Text = output;
+                Console.Write(output);
+            }), null);
+        }
+
+        public async void UpdateUI()
+        {
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                lock (mutex2)
                 {
                     chart1.Series.First().Points.DataBindXY(iterationList, errorList);
                 }
             }), null);
+            await GetMatrices();
             FillTables(iteration);
         }
 

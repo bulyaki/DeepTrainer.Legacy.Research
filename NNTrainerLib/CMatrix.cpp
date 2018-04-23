@@ -197,10 +197,10 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 	CMatrix ret(lrows, rcolumns);
 	auto lvector = *matrix;
 
-	getter_func rgetter = RMatrix.GetGetter();
-	setter_func rsetter = ret.GetSetter();
-	const CMatrix* pRMatrix = dynamic_cast<const CMatrix*>(&RMatrix);
-	CMatrix* pret = &ret;
+	auto rgetter = RMatrix.GetGetter();
+	auto rsetter = ret.GetSetter();
+	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
+	auto pret = &ret;
 	MatrixType sum = 0;
 	unsigned int tempProduct = 0;
 
