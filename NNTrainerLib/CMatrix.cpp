@@ -195,29 +195,50 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 	auto lcolumns = GetColumns();
 	auto rcolumns = RMatrix.GetColumns();
 	CMatrix ret(lrows, rcolumns);
-	auto lvector = *matrix;
-
-	auto rgetter = RMatrix.GetGetter();
-	auto rsetter = ret.GetSetter();
+	auto lget = GetGetter();
+	auto rset = ret.GetSetter();
 	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
+	auto rget = pRMatrix->GetGetter();
 	auto pret = &ret;
 	MatrixType sum = 0;
-	unsigned int tempProduct = 0;
 
 	for (unsigned int j = 0; j < rcolumns; j++)
 	{
 		for (unsigned int i = 0; i < lrows; i++)
 		{
 			sum = 0;
-			tempProduct = i * lcolumns;
 			for (unsigned int t = 0; t < lcolumns; t++)
 			{
-				sum += (lvector[tempProduct + t] * (pRMatrix->*(rgetter))(t, j));
+				sum += lget(i, t) * rget(t, j);
 			}
-			(pret->*(rsetter))(i, j, sum);
+			rset(i, j, sum);
 		}
 	}
 	return ret;
+}
+
+function<MatrixType(unsigned int, unsigned int)> CMatrix::GetGetter() const
+{
+	if (Transposed)
+	{
+		return [this](unsigned int row, unsigned int column) { return (*matrix)[column * Columns + row];};
+	}
+	else
+	{
+		return [this](unsigned int row, unsigned int column) { return (*matrix)[row * Columns + column];};
+	}
+}
+
+function<void(unsigned int, unsigned int, MatrixType)> CMatrix::GetSetter() const
+{
+	if (Transposed)
+	{
+		return [this](unsigned int row, unsigned int column, MatrixType value) { (*matrix)[column * Columns + row] = value;};
+	}
+	else
+	{
+		return [this](unsigned int row, unsigned int column, MatrixType value) { (*matrix)[row * Columns + column] = value;};
+	}
 }
 
 CMatrix CMatrix::operator*(MatrixType scalar)
@@ -364,10 +385,7 @@ void CMatrix::Set(unsigned int row, unsigned int column, MatrixType value)
 		throw invalid_argument("index out of range");
 	}
 
-	if (Transposed)
-		(*matrix)[column * Columns + row] = value;
-	else
-		(*matrix)[row * Columns + column] = value;
+	GetSetter()(row, column, value);
 }
 
 void CMatrix::NonLockingSet(unsigned int row, unsigned int column, MatrixType value)
@@ -383,52 +401,14 @@ void CMatrix::NonLockingSet(unsigned int row, unsigned int column, MatrixType va
 		(*matrix)[row * Columns + column] = value;
 }
 
-MatrixType CMatrix::transposed_get(unsigned int row, unsigned int column) const
-{
-	return (*matrix)[column * Columns + row];
-}
-
-MatrixType CMatrix::normal_get(unsigned int row, unsigned int column) const
-{
-	return (*matrix)[row * Columns + column];
-}
-
-void CMatrix::transposed_set(unsigned int row, unsigned int column, MatrixType value)
-{
-	(*matrix)[column * Columns + row] = value;
-}
-
-void CMatrix::normal_set(unsigned int row, unsigned int column, MatrixType value)
-{
-	(*matrix)[row * Columns + column] = value;
-}
-
-CMatrix::getter_func CMatrix::GetGetter() const
-{
-	if (Transposed)
-		return &CMatrix::transposed_get;
-	else
-		return &CMatrix::normal_get;
-}
-
-CMatrix::setter_func CMatrix::GetSetter() const
-{
-	if (Transposed)
-		return &CMatrix::transposed_set;
-	else
-		return &CMatrix::normal_set;
-}
-
 MatrixType const CMatrix::Get(unsigned int row, unsigned int column) const
 {
 	if ((row >= GetRows()) || (column >= GetColumns()))
 	{
 		throw invalid_argument("index out of range");
 	}
-	if (Transposed)
-		return transposed_get(row, column);
-	else
-		return normal_get(row, column);
+
+	return GetGetter()(row, column);
 }
 
 unsigned int const CMatrix::GetUInt(unsigned int row, unsigned int column) const

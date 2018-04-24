@@ -5,6 +5,7 @@
 #include <memory>
 #include <vector>
 #include <fstream>
+#include <functional>
 #include "mtype.h"
 
 using namespace std;
@@ -92,10 +93,4 @@ public:
 	virtual const vector<MatrixType>::const_iterator CEnd() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCBegin() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCEnd() const = 0;
-
-	typedef MatrixType (CMatrix::* getter_func) (unsigned int, unsigned int) const;
-	virtual getter_func GetGetter() const = 0;
-	typedef void(CMatrix::* setter_func) (unsigned int, unsigned int, MatrixType);
-	virtual setter_func GetSetter() const = 0;
-
 };

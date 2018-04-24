@@ -16,6 +16,7 @@
 #include <math.h>
 #include <memory>
 #include <vector>
+#include <functional>
 #include "IMatrix.h"
 #include "mtype.h"
 
@@ -117,11 +118,6 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
-	typedef MatrixType (CMatrix::* getter_func) (unsigned int, unsigned int) const;
-	typedef void(CMatrix::* setter_func) (unsigned int, unsigned int, MatrixType);
-	virtual NNTRAINERLIB_API getter_func GetGetter() const;
-	virtual NNTRAINERLIB_API setter_func GetSetter() const;
-
 private:
 	bool Transposed;
 	unsigned int Rows, Columns;
@@ -130,10 +126,8 @@ private:
 	void NonLockingSet(unsigned int, unsigned int, MatrixType);
 	void NonLockingZero();
 	void NonLockingUpper();
-	MatrixType transposed_get(unsigned int row, unsigned int column) const;
-	MatrixType normal_get(unsigned int row, unsigned int column) const;
-	void transposed_set(unsigned int row, unsigned int column, MatrixType value);
-	void normal_set(unsigned int row, unsigned int column, MatrixType value);
+	function<MatrixType(unsigned int, unsigned int)> GetGetter() const;
+	function<void(unsigned int, unsigned int, MatrixType)> GetSetter() const;
 
 private:
 	class transpose_iterator : public vector<MatrixType>::iterator
