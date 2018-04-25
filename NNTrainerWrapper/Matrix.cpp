@@ -2,6 +2,8 @@
 #include "Matrix.h"
 namespace NNTrainerLib
 {
+	using namespace System::Collections::Generic;
+
 	Matrix::Matrix(unsigned int rows, unsigned int columns)
 	{
 		NativeMatrix = new CMatrix(rows, columns);

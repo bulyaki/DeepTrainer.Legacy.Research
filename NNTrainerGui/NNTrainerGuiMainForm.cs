@@ -45,8 +45,14 @@ namespace NNTrainerGui
         public uint iteration = 0;
         List<double> errorList = new List<double>();
         List<uint> iterationList = new List<uint>();
+        List<double> targets = new List<double>();
+        List<double> outputs = new List<double>();
+
+        Matrix tempTargets;
+        Matrix tempOutputs;
 
         MatrixInternalsForm matrixInternalsForm = new MatrixInternalsForm();
+        RegressionForm regressionForm = new RegressionForm();
 
         public DataTable MatrixToDataTable(Matrix matrix)
         {
@@ -69,6 +75,7 @@ namespace NNTrainerGui
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
             Initialize();
+            regressionForm.Show();
         }
 
         public void Initialize()
@@ -220,14 +227,17 @@ namespace NNTrainerGui
                 errorList = new List<double>();
                 iterationList = new List<uint>();
 
+                
+                regressionForm.chart1.Series.First().ChartType = SeriesChartType.FastLine;
+                regressionForm.chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
+                regressionForm.chart1.Series.First().Points.DataBindXY(targets, outputs);
+                regressionForm.chart1.Legends.Clear();
                 chart1.Series.First().ChartType = SeriesChartType.FastLine;
                 chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
                 chart1.Series.First().Points.DataBindXY(iterationList, errorList);
-
+                chart1.Legends.Clear();
                 chart1.DataBind();
 
-                chart1.Series.First().XValueMember = "X";
-                chart1.Series.First().YValueMembers = "Y";
                 Thread t = new Thread(new ThreadStart(Start));
                 t.Start();
             }
@@ -246,6 +256,8 @@ namespace NNTrainerGui
                 {
                     errorList.Add(MeanSquareError);
                     iterationList.Add(iteration);
+                    tempTargets = network.GetTargets(0);
+                    tempOutputs = network.GetOutputs(0);
                 }
 
                 if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
@@ -280,11 +292,19 @@ namespace NNTrainerGui
 
         public async void UpdateUI()
         {
+            lock (mutex2)
+            {
+                targets.Clear();
+                for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
+                outputs.Clear();
+                for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
+            }
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
                 lock (mutex2)
                 {
                     chart1.Series.First().Points.DataBindXY(iterationList, errorList);
+                    regressionForm.chart1.Series.First().Points.DataBindXY(targets, outputs);
                 }
             }), null);
             await GetMatrices();

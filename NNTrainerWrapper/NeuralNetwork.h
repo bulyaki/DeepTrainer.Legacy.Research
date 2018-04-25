@@ -47,6 +47,7 @@ namespace NNTrainerLib
 		Matrix^ GetNeuronInputs(unsigned int index);
 		Matrix^ GetNeuronOutputs(unsigned int index);
 		Matrix^ GetError(unsigned int index);
-
+		Matrix^ NeuralNetwork::GetTargets(unsigned int outputs);
+		Matrix^ NeuralNetwork::GetOutputs(unsigned int outputs);
 	};
 }

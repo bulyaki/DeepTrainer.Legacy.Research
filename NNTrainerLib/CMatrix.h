@@ -119,7 +119,7 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 private:
-	bool Transposed;
+	mutable bool Transposed;
 	unsigned int Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
 	unique_ptr<Threading::Locker> locker;
@@ -130,16 +130,16 @@ private:
 	function<void(unsigned int, unsigned int, MatrixType)> GetSetter() const;
 
 private:
-	class transpose_iterator : public vector<MatrixType>::iterator
+	class transposed_iterator : public vector<MatrixType>::iterator
 	{
 	public:
-		typedef transpose_iterator self_type;
+		typedef transposed_iterator self_type;
 		typedef vector<MatrixType> value_type;
 		typedef vector<MatrixType>& reference;
 		typedef vector<MatrixType>* pointer;
 		typedef forward_iterator_tag iterator_category;
 		typedef int difference_type;
-		transpose_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
+		transposed_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		self_type operator++()
 		{
@@ -163,16 +163,16 @@ private:
 		pointer ptr_;
 	};
 
-	class const_transpose_iterator : public vector<MatrixType>::const_iterator
+	class const_transposed_iterator : public vector<MatrixType>::const_iterator
 	{
 	public:
-		typedef const_transpose_iterator self_type;
+		typedef const_transposed_iterator self_type;
 		typedef vector<MatrixType> value_type;
 		typedef vector<MatrixType>& reference;
 		typedef vector<MatrixType>* pointer;
 		typedef int difference_type;
 		typedef forward_iterator_tag iterator_category;
-		const_transpose_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
+		const_transposed_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		self_type operator++()
 		{
@@ -195,4 +195,6 @@ private:
 		const CMatrix *outer_;
 		pointer ptr_;
 	};
+
+
 };

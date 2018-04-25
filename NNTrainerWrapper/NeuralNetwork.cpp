@@ -146,4 +146,15 @@ namespace NNTrainerLib
 	{
 		return NativeNeuralNetwork->Connections;
 	}
+
+	Matrix ^NeuralNetwork::GetTargets(unsigned int output)
+	{
+		return gcnew Matrix(NativeNeuralNetwork->TargetData->GetRow(output));
+	}
+
+	Matrix ^NeuralNetwork::GetOutputs(unsigned int output)
+	{
+		return gcnew Matrix(NativeNeuralNetwork->OutputData->GetRow(output));
+	}
+
 }

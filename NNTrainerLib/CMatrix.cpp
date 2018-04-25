@@ -191,29 +191,52 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 		throw invalid_argument("matrix dimensions mismatch");
 	}
 
+	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
+
 	auto lrows = GetRows();
 	auto lcolumns = GetColumns();
 	auto rcolumns = RMatrix.GetColumns();
+
 	CMatrix ret(lrows, rcolumns);
+
 	auto lget = GetGetter();
 	auto rset = ret.GetSetter();
-	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
 	auto rget = pRMatrix->GetGetter();
-	auto pret = &ret;
 	MatrixType sum = 0;
 
-	for (unsigned int j = 0; j < rcolumns; j++)
+	if (RMatrix.IsTransposed())
 	{
-		for (unsigned int i = 0; i < lrows; i++)
+		unsigned int j_column_product = 0;
+		for (unsigned int j = 0; j < rcolumns; j++)
 		{
-			sum = 0;
-			for (unsigned int t = 0; t < lcolumns; t++)
+			j_column_product = j * pRMatrix->Columns;
+			for (unsigned int i = 0; i < lrows; i++)
 			{
-				sum += lget(i, t) * rget(t, j);
+				sum = 0;
+				for (unsigned int t = 0; t < lcolumns; t++)
+				{
+					sum += lget(i, t) * (*pRMatrix->matrix)[j_column_product + t];
+				}
+				rset(i, j, sum);
 			}
-			rset(i, j, sum);
 		}
 	}
+	else
+	{
+		for (unsigned int j = 0; j < rcolumns; j++)
+		{
+			for (unsigned int i = 0; i < lrows; i++)
+			{
+				sum = 0;
+				for (unsigned int t = 0; t < lcolumns; t++)
+				{
+					sum += lget(i, t) * rget(t, j);
+				}
+				rset(i, j, sum);
+			}
+		}
+	}
+
 	return ret;
 }
 
@@ -878,40 +901,40 @@ void CMatrix::Read(ifstream &inputStream)
 
 vector<MatrixType>::iterator CMatrix::Begin() 
 {
-	return (Transposed ? transpose_iterator(this, addressof(*matrix)) : matrix->begin());
+	return (Transposed ? transposed_iterator(this, addressof(*matrix)) : matrix->begin());
 }
 
 vector<MatrixType>::iterator CMatrix::End()
 {
-	return matrix->end();
+	return end(*matrix);
 }
 
 vector<MatrixType>::iterator CMatrix::OriginalBegin()
 {
-	return matrix->begin();
+	return begin(*matrix);
 }
 
 vector<MatrixType>::iterator CMatrix::OriginalEnd()
 {
-	return matrix->end();
+	return end(*matrix);
 }
 
 const vector<MatrixType>::const_iterator CMatrix::CBegin() const
 {
-	return (Transposed ? const_transpose_iterator(this, addressof(*matrix)) : matrix->cbegin());
+	return (Transposed ? const_transposed_iterator(this, addressof(*matrix)) : matrix->cbegin());
 }
 
 const vector<MatrixType>::const_iterator CMatrix::CEnd() const
 {
-	return matrix->cend();
+	return cend(*matrix);
 }
 
 const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const
 {
-	return matrix->cbegin();
+	return cbegin(*matrix);
 }
 
 const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const
 {
-	return matrix->cend();
+	return cend(*matrix);
 }

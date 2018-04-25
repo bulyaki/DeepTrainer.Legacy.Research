@@ -2,11 +2,12 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 #pragma once
-
 #include "../NNTrainerLib/CMatrix.h"
 
 namespace NNTrainerLib
 {
+	using namespace System::Collections::Generic;
+
 	public ref class Matrix
 	{
 	private:
