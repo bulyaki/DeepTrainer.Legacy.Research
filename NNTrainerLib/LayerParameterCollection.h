@@ -9,7 +9,7 @@
 #include <math.h>
 #include <memory>
 #include <vector>
-#include "CMatrix.h"
+#include "Matrix.h"
 
 #ifdef NNTRAINERLIB_EXPORTS
 #define NNTRAINERLIB_API __declspec(dllexport)

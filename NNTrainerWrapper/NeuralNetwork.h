@@ -6,7 +6,8 @@
 #include <string>
 #include <msclr\marshal_cppstd.h>
 #include "Matrix.h"
-#include "../NNTrainerLib/CNeuralNetwork.h"
+#include "NeuralNetworkParameters.h"
+#include "../NNTrainerLib/NeuralNetwork.h"
 
 using namespace System;
 using namespace System::Runtime::InteropServices;
@@ -20,18 +21,14 @@ namespace NNTrainerLib
 		CNeuralNetwork *NativeNeuralNetwork;
 	public:
 
-		NeuralNetwork(List<unsigned int> ^parameters);
+		NeuralNetwork(NeuralNetworkParameters ^parameters);
 		!NeuralNetwork();
 		~NeuralNetwork();
-		void Initialize(Matrix ^loadedData);
-		void Learn(void);
-		void Test(void);
-		void PropagateForward(void);
+		void Initialize();
 		void Save(String ^filename);
 		void Load(String ^filename);
 		double GetError();
 		shared_ptr<CNeuralNetwork> GetNative();
-		unsigned long GetConnections();
 		Matrix^ GetWeight(unsigned int index);
 		Matrix^ GetWeightGradient(unsigned int index);
 		Matrix^ GetWeightUpdate(unsigned int index);

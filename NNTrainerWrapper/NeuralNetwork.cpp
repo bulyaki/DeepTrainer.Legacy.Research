@@ -1,19 +1,16 @@
+//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
 #pragma once
 
 #include "NeuralNetwork.h"
 
 namespace NNTrainerLib
 {
-	NeuralNetwork::NeuralNetwork(List<unsigned int> ^parameters)
+	NeuralNetwork::NeuralNetwork(NeuralNetworkParameters ^parameters)
 	{
-		std::vector<unsigned int> vec(parameters->Count);
-		vec.resize(parameters->Count);
-		int index = 0;
-		for each (double v in parameters)
-		{
-			vec[index++] = v;
-		}
-		NativeNeuralNetwork = new CNeuralNetwork(vec);
+		NativeNeuralNetwork = new CNeuralNetwork(*parameters->GetNative());
 	}
 
 	NeuralNetwork::!NeuralNetwork()
@@ -24,21 +21,6 @@ namespace NNTrainerLib
 	NeuralNetwork::~NeuralNetwork() 
 	{ 
 		this->!NeuralNetwork(); 
-	}
-
-	void NeuralNetwork::Learn(void) 
-	{ 
-		NativeNeuralNetwork->Learn(); 
-	}
-
-	void NeuralNetwork::Test(void) 
-	{ 
-		NativeNeuralNetwork->Test(); 
-	}
-
-	void NeuralNetwork::PropagateForward(void) 
-	{ 
-		NativeNeuralNetwork->PropagateForward(); 
 	}
 
 	shared_ptr<CNeuralNetwork> NeuralNetwork::GetNative()
@@ -55,12 +37,12 @@ namespace NNTrainerLib
 	void NeuralNetwork::Load(String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		NativeNeuralNetwork->Save(context.marshal_as<std::string>(filename));
+		NativeNeuralNetwork->Load(context.marshal_as<std::string>(filename));
 	}
 
-	void NeuralNetwork::Initialize(Matrix ^loadedData)
+	void NeuralNetwork::Initialize()
 	{
-		NativeNeuralNetwork->Initialize(*loadedData->GetNative());
+		NativeNeuralNetwork->Initialize();
 	}
 
 	double NeuralNetwork::GetError()
@@ -140,11 +122,6 @@ namespace NNTrainerLib
 	Matrix^ NeuralNetwork::GetError(unsigned int index)
 	{
 		return gcnew Matrix(NativeNeuralNetwork->Error[index]);
-	}
-
-	unsigned long NeuralNetwork::GetConnections()
-	{
-		return NativeNeuralNetwork->Connections;
 	}
 
 	Matrix ^NeuralNetwork::GetTargets(unsigned int output)

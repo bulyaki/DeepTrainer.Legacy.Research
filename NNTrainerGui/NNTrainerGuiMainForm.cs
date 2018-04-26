@@ -18,13 +18,18 @@ namespace NNTrainerGui
         private readonly SynchronizationContext synchronizationContext;
         private DateTime previousTime = DateTime.Now;
         private DateTime kcpsPreviousTime = DateTime.Now;
+        private string FileName = string.Empty;
         object mutex = new object();
         object mutex2 = new object();
 
 
-        public List<uint> parameters = new List<uint> { 1, 10, 10, 10, 5 };
-        public NeuralNetwork network;
-        public NeuralNetworkTrainer trainer;
+        public List<uint> neuronCounts = new List<uint> { 1, 10, 10, 10, 5 };
+        public NeuralNetwork networkRProp;
+        public NeuralNetwork networkBackprop;
+        public NeuralNetworkParameters parametersRProp;
+        public NeuralNetworkParameters parametersBackprop;
+        public ResilientPropagation resilientPropagation;
+        public Backpropagation backpropagation;
 
         public DataTable Weight;
         public DataTable WeightGradient;
@@ -41,18 +46,26 @@ namespace NNTrainerGui
         public DataTable NeuronInputs;
         public DataTable NeuronOutputs;
         public DataTable Error;
-        public double MeanSquareError = 0;
+        public double MeanSquareErrorRProp = 0;
+        public double MeanSquareErrorBackprop = 0;
         public uint iteration = 0;
-        List<double> errorList = new List<double>();
-        List<uint> iterationList = new List<uint>();
-        List<double> targets = new List<double>();
-        List<double> outputs = new List<double>();
+        List<double> errorListRProp = new List<double>();
+        List<double> errorListBackprop = new List<double>();
+        List<uint> iterationListRProp = new List<uint>();
+        List<uint> iterationListBackprop = new List<uint>();
+        List<double> targetsRProp = new List<double>();
+        List<double> outputsRProp = new List<double>();
+        List<double> targetsBackprop = new List<double>();
+        List<double> outputsBackprop = new List<double>();
 
-        Matrix tempTargets;
-        Matrix tempOutputs;
+        Matrix tempTargetsRProp;
+        Matrix tempOutputsRProp;
+        Matrix tempTargetsBackprop;
+        Matrix tempOutputsBackprop;
 
         MatrixInternalsForm matrixInternalsForm = new MatrixInternalsForm();
-        RegressionForm regressionForm = new RegressionForm();
+        RegressionForm regressionFormRProp = new RegressionForm();
+        RegressionForm regressionFormBackprop = new RegressionForm();
 
         public DataTable MatrixToDataTable(Matrix matrix)
         {
@@ -74,16 +87,24 @@ namespace NNTrainerGui
         {
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
-            Initialize();
-            regressionForm.Show();
+            regressionFormRProp.Show();
+            regressionFormBackprop.Show();
+        }
+
+        void InitializeNetwork(string filename)
+        {
+            parametersRProp = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
+            networkRProp = new NeuralNetwork(parametersRProp);
+            resilientPropagation = new ResilientPropagation(networkRProp);
+            parametersBackprop = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
+            networkBackprop = new NeuralNetwork(parametersBackprop);
+            backpropagation = new Backpropagation(networkBackprop);
         }
 
         public void Initialize()
         {
             iteration = 0;
-            parameters = new List<uint> { 1, 10, 10, 10, 5 };
-            network = new NeuralNetwork(parameters);
-            trainer = new NeuralNetworkTrainer(network);
+
             matrixInternalsForm.textBox1.Text = "Weight";
             matrixInternalsForm.textBox2.Text = "WeightGradient";
             matrixInternalsForm.textBox3.Text = "WeightUpdate";
@@ -101,15 +122,29 @@ namespace NNTrainerGui
             matrixInternalsForm.textBox15.Text = "Error";
         }
 
-        async Task<double> Learn()
+        async Task<double> LearnRProp()
         {
             return await Task.Run(() =>
             {
+                double error = 0;
                 lock (mutex)
                 {
-                    network.Learn();
+                    error = resilientPropagation.Learn();
                 }
-                return network.GetError();
+                return error;
+            });
+        }
+
+        async Task<double> LearnBackprop()
+        {
+            return await Task.Run(() =>
+            {
+                double error = 0;
+                lock (mutex)
+                {
+                    error = backpropagation.Learn();
+                }
+                return error;
             });
         }
 
@@ -117,22 +152,21 @@ namespace NNTrainerGui
         {
             lock(mutex)
             {
-                Weight = MatrixToDataTable(network.GetWeight(1));
-                WeightGradient = MatrixToDataTable(network.GetWeightGradient(1));
-                WeightUpdate = MatrixToDataTable(network.GetWeightUpdate(1));
-                Bias = MatrixToDataTable(network.GetBias(1));
-                BiasGradient = MatrixToDataTable(network.GetBiasGradient(1));
-                BiasUpdate = MatrixToDataTable(network.GetBiasUpdate(1));
-                PreviousWeightGradient = MatrixToDataTable(network.GetPreviousWeightGradient(1));
-                PreviousWeightUpdate = MatrixToDataTable(network.GetPreviousWeightUpdate(1));
-                MetaWeightGradient = MatrixToDataTable(network.GetMetaWeightGradient(1));
-                PreviousBiasGradient = MatrixToDataTable(network.GetPreviousBiasGradient(1));
-                PreviousBiasUpdate = MatrixToDataTable(network.GetPreviousBiasUpdate(1));
-                MetaBiasGradient = MatrixToDataTable(network.GetMetaBiasGradient(1));
-                NeuronInputs = MatrixToDataTable(network.GetNeuronInputs(1));
-                NeuronOutputs = MatrixToDataTable(network.GetNeuronOutputs(1));
-                Error = MatrixToDataTable(network.GetError(1));
-                MeanSquareError = network.GetError();
+                Weight = MatrixToDataTable(networkRProp.GetWeight(1));
+                WeightGradient = MatrixToDataTable(networkRProp.GetWeightGradient(1));
+                WeightUpdate = MatrixToDataTable(networkRProp.GetWeightUpdate(1));
+                Bias = MatrixToDataTable(networkRProp.GetBias(1));
+                BiasGradient = MatrixToDataTable(networkRProp.GetBiasGradient(1));
+                BiasUpdate = MatrixToDataTable(networkRProp.GetBiasUpdate(1));
+                PreviousWeightGradient = MatrixToDataTable(networkRProp.GetPreviousWeightGradient(1));
+                PreviousWeightUpdate = MatrixToDataTable(networkRProp.GetPreviousWeightUpdate(1));
+                MetaWeightGradient = MatrixToDataTable(networkRProp.GetMetaWeightGradient(1));
+                PreviousBiasGradient = MatrixToDataTable(networkRProp.GetPreviousBiasGradient(1));
+                PreviousBiasUpdate = MatrixToDataTable(networkRProp.GetPreviousBiasUpdate(1));
+                MetaBiasGradient = MatrixToDataTable(networkRProp.GetMetaBiasGradient(1));
+                NeuronInputs = MatrixToDataTable(networkRProp.GetNeuronInputs(1));
+                NeuronOutputs = MatrixToDataTable(networkRProp.GetNeuronOutputs(1));
+                Error = MatrixToDataTable(networkRProp.GetError(1));
             }
         }
 
@@ -216,27 +250,37 @@ namespace NNTrainerGui
             dlg.ReadOnlyChecked = true;
             dlg.ShowReadOnly = true;
 
-            Initialize();
-
             if (dlg.ShowDialog() == DialogResult.OK)
             {
-                var data = trainer.LoadDatafile(dlg.FileName);
-                network.Initialize(data);
-                trainer.CreateNetwork(parameters);
+                FileName = dlg.FileName;
                 kcpsPreviousTime = DateTime.Now;
-                errorList = new List<double>();
-                iterationList = new List<uint>();
+                errorListRProp = new List<double>();
+                errorListBackprop = new List<double>();
+                iterationListRProp = new List<uint>();
+                iterationListBackprop = new List<uint>();
 
-                
-                regressionForm.chart1.Series.First().ChartType = SeriesChartType.FastLine;
-                regressionForm.chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
-                regressionForm.chart1.Series.First().Points.DataBindXY(targets, outputs);
-                regressionForm.chart1.Legends.Clear();
-                chart1.Series.First().ChartType = SeriesChartType.FastLine;
-                chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
-                chart1.Series.First().Points.DataBindXY(iterationList, errorList);
-                chart1.Legends.Clear();
-                chart1.DataBind();
+                regressionFormRProp.Text = "Resilient Propagation Regression";
+                regressionFormRProp.chart1.Series.First().ChartType = SeriesChartType.FastLine;
+                regressionFormRProp.chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
+                regressionFormRProp.chart1.Series.First().Points.DataBindXY(targetsRProp, outputsRProp);
+                regressionFormRProp.chart1.Legends.Clear();
+                regressionFormRProp.chart2.Series.First().ChartType = SeriesChartType.FastLine;
+                regressionFormRProp.chart2.Series.First().MarkerStyle = MarkerStyle.Circle;
+                regressionFormRProp.chart2.Series.First().Points.DataBindXY(iterationListRProp, errorListRProp);
+                regressionFormRProp.chart2.Legends.Clear();
+                regressionFormRProp.chart2.DataBind();
+
+                regressionFormBackprop.Text = "Backpropagation Regression";
+                regressionFormBackprop.chart1.Series.First().ChartType = SeriesChartType.FastLine;
+                regressionFormBackprop.chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
+                regressionFormBackprop.chart1.Series.First().Points.DataBindXY(targetsBackprop, outputsBackprop);
+                regressionFormBackprop.chart1.Legends.Clear();
+                regressionFormBackprop.chart2.Series.First().ChartType = SeriesChartType.FastLine;
+                regressionFormBackprop.chart2.Series.First().MarkerStyle = MarkerStyle.Circle;
+                regressionFormBackprop.chart2.Series.First().Points.DataBindXY(iterationListRProp, errorListBackprop);
+                regressionFormBackprop.chart2.Legends.Clear();
+                regressionFormBackprop.chart2.DataBind();
+
 
                 Thread t = new Thread(new ThreadStart(Start));
                 t.Start();
@@ -246,23 +290,29 @@ namespace NNTrainerGui
         public async void Start()
         {
             var trainStartTime = DateTime.Now;
+            InitializeNetwork(FileName);
 
-            for (iteration = 0; iteration < 10000; iteration++)
+            for (iteration = 0; iteration < 100000; iteration++)
             {
                 var timeNow = DateTime.Now;
-                MeanSquareError = await Learn();
-                
+                MeanSquareErrorRProp = await LearnRProp();
+                MeanSquareErrorBackprop = await LearnBackprop();
+
                 lock (mutex2)
                 {
-                    errorList.Add(MeanSquareError);
-                    iterationList.Add(iteration);
-                    tempTargets = network.GetTargets(0);
-                    tempOutputs = network.GetOutputs(0);
+                    errorListRProp.Add(MeanSquareErrorRProp);
+                    errorListBackprop.Add(MeanSquareErrorBackprop);
+                    iterationListRProp.Add(iteration);
+                    iterationListBackprop.Add(iteration);
+                    tempTargetsRProp = networkRProp.GetTargets(0);
+                    tempOutputsRProp = networkRProp.GetOutputs(0);
+                    tempTargetsBackprop = networkBackprop.GetTargets(0);
+                    tempOutputsBackprop = networkBackprop.GetOutputs(0);
                 }
 
                 if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
                 {
-                    var connections = network.GetConnections();
+                    var connections = resilientPropagation.GetConnections();
                     var kcps = (double)connections / (double)(DateTime.Now - trainStartTime).TotalMilliseconds;
                     synchronizationContext.Post(new SendOrPostCallback((o) =>
                     {
@@ -284,7 +334,7 @@ namespace NNTrainerGui
         {
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
-                string output = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
+                string output = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareErrorRProp.ToString("R") + "\r\n";
                 textBox17.Text = output;
                 Console.Write(output);
             }), null);
@@ -294,17 +344,23 @@ namespace NNTrainerGui
         {
             lock (mutex2)
             {
-                targets.Clear();
-                for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
-                outputs.Clear();
-                for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
+                targetsRProp.Clear();
+                for (uint i = 0; i < tempTargetsRProp.Columns; i++) targetsRProp.Add(tempTargetsRProp[0, i]);
+                outputsRProp.Clear();
+                for (uint i = 0; i < tempOutputsRProp.Columns; i++) outputsRProp.Add(tempOutputsRProp[0, i]);
+                targetsBackprop.Clear();
+                for (uint i = 0; i < tempTargetsBackprop.Columns; i++) targetsBackprop.Add(tempTargetsBackprop[0, i]);
+                outputsBackprop.Clear();
+                for (uint i = 0; i < tempOutputsBackprop.Columns; i++) outputsBackprop.Add(tempOutputsBackprop[0, i]);
             }
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
                 lock (mutex2)
                 {
-                    chart1.Series.First().Points.DataBindXY(iterationList, errorList);
-                    regressionForm.chart1.Series.First().Points.DataBindXY(targets, outputs);
+                    regressionFormRProp.chart2.Series.First().Points.DataBindXY(iterationListRProp, errorListRProp);
+                    regressionFormRProp.chart1.Series.First().Points.DataBindXY(targetsRProp, outputsRProp);
+                    regressionFormBackprop.chart2.Series.First().Points.DataBindXY(iterationListBackprop, errorListBackprop);
+                    regressionFormBackprop.chart1.Series.First().Points.DataBindXY(targetsBackprop, outputsBackprop);
                 }
             }), null);
             await GetMatrices();

@@ -2,7 +2,7 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 #pragma once
-#include "../NNTrainerLib/CMatrix.h"
+#include "../NNTrainerLib/Matrix.h"
 
 namespace NNTrainerLib
 {

@@ -1,0 +1,57 @@
+#pragma once
+
+#include "NeuralNetworkParameters.h"
+
+namespace NNTrainerLib
+{
+	NeuralNetworkParameters::NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts)
+	{
+		std::vector<unsigned int> vec;
+		vec.resize(layerCounts->Count);
+		int index = 0;
+		for each (double v in layerCounts)
+		{
+			vec[index++] = v;
+		}
+		msclr::interop::marshal_context context;
+
+		NativeNeuralNetworkParameters = new CNeuralNetworkParameters(context.marshal_as<std::string>(filename), vec);
+	}
+
+	NeuralNetworkParameters::!NeuralNetworkParameters()
+	{
+		delete NativeNeuralNetworkParameters;
+	}
+
+	NeuralNetworkParameters::~NeuralNetworkParameters()
+	{
+		this->!NeuralNetworkParameters();
+	}
+
+	shared_ptr<CNeuralNetworkParameters> NeuralNetworkParameters::GetNative()
+	{ 
+		return make_shared<CNeuralNetworkParameters>(*NativeNeuralNetworkParameters);
+	}
+
+	Matrix^ NeuralNetworkParameters::LoadDatafile(System::String ^filename)
+	{
+		msclr::interop::marshal_context context;
+		CMatrix &matrix = NativeNeuralNetworkParameters->LoadDatafile(context.marshal_as<std::string>(filename));
+		return gcnew Matrix(matrix);
+	}
+
+	void NeuralNetworkParameters::UnLoadDatafile()
+	{
+		NativeNeuralNetworkParameters->UnLoadDatafile();
+	}
+
+	void NeuralNetworkParameters::SetInputs(const unsigned int inputs)
+	{
+		NativeNeuralNetworkParameters->SetInputs(inputs);
+	}
+
+	void NeuralNetworkParameters::SetOutputs(const unsigned int outputs)
+	{
+		NativeNeuralNetworkParameters->SetOutputs(outputs);
+	}
+}

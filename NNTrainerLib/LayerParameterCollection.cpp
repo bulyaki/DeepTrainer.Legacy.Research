@@ -5,7 +5,7 @@
 #include <exception>
 #include <stdexcept>
 #include <iostream>
-#include "CNeuralNetwork.h"
+#include "NeuralNetwork.h"
 #include "LayerParameterCollection.h"
 
 #pragma hdrstop

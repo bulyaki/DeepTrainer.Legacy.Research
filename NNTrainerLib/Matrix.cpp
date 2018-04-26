@@ -1,0 +1,941 @@
+//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+#pragma once
+
+#include <time.h>
+#include <memory>
+#include <iterator>
+#include <exception>
+#include <stdexcept>
+#include <iostream>
+#include <algorithm>
+#include <numeric>
+#include <functional>
+#include <random>
+#include <ppl.h>
+#include "Matrix.h"
+#include "Locker.h"
+
+using namespace std;
+using namespace Threading;
+
+
+CMatrix CMatrix::Create(unsigned int rows, unsigned int columns)
+{
+	return CMatrix(rows, columns);
+}
+
+CMatrix CMatrix::Create(unsigned int size)
+{
+	return CMatrix(size);
+}
+
+CMatrix::CMatrix(unsigned int rows, unsigned int columns) :
+	Transposed(false),
+	Rows(rows),
+	Columns(columns),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+}
+
+CMatrix::CMatrix(unsigned int size) :
+	Transposed(false),
+	Rows(size),
+	Columns(size),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+}
+
+CMatrix::CMatrix(const IMatrix &other) :
+	Transposed(other.IsTransposed()),
+	Rows(other.GetRows()),
+	Columns(other.GetColumns()),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
+}
+
+CMatrix::CMatrix(const CMatrix &other) :
+	Transposed(other.IsTransposed()),
+	Rows(other.GetRows()),
+	Columns(other.GetColumns()),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
+}
+
+CMatrix::CMatrix(CMatrix &&other) :
+	Transposed(other.IsTransposed()),
+	Rows(other.GetRows()),
+	Columns(other.GetColumns()),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+	matrix = move(other.matrix);
+	other.Destroy();
+}
+
+CMatrix::CMatrix(IMatrix &&other) :
+	Transposed(other.IsTransposed()),
+	Rows(other.GetRows()),
+	Columns(other.GetColumns()),
+	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
+	locker(make_unique<Threading::Locker>())
+{
+	matrix->resize(Rows*Columns);
+	CMatrix &&tempRvalue = (CMatrix &&)other;
+	matrix = move(tempRvalue.matrix);
+	other.Destroy();
+}
+
+CMatrix::~CMatrix()
+{
+	Destroy();
+}
+
+void CMatrix::Destroy()
+{
+	Rows = 0;
+	Columns = 0;
+	matrix = nullptr;
+}
+
+IMatrix& CMatrix::operator=(const IMatrix &other)
+{
+	if (this != &other)
+	{
+		if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
+		{
+			throw invalid_argument("matrix dimensions mismatch");
+		}
+		matrix->resize(Rows*Columns);
+		Transposed = other.IsTransposed();
+		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
+	}
+	return *this;
+}
+
+IMatrix& CMatrix::operator=(const CMatrix &other)
+{
+	if (this != &other)
+	{
+		if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
+		{
+			throw invalid_argument("matrix dimensions mismatch");
+		}
+		matrix->resize(Rows*Columns);
+		Transposed = other.IsTransposed();
+		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
+	}
+	return *this;
+}
+
+
+IMatrix& CMatrix::operator=(IMatrix &&other)
+{
+	return operator=((CMatrix &&)other);
+}
+
+IMatrix& CMatrix::operator=(CMatrix &&other)
+{
+	if (this != &other)
+	{
+		if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
+		{
+			throw invalid_argument("matrix dimensions mismatch");
+		}
+		matrix->resize(Rows*Columns);
+		Transposed = other.IsTransposed();
+		matrix = move(other.matrix);
+		other.Destroy();
+	}
+	return *this;
+}
+
+IMatrix& CMatrix::operator=(MatrixType scalar)
+{
+	Lock lock(*locker);
+	fill(Begin(), End(), scalar);
+	return *this;
+}
+
+CMatrix CMatrix::operator-()
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i) { return -i;});
+	return ret;
+}
+
+CMatrix CMatrix::operator-(MatrixType scalar)
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { return i - scalar;});
+	return ret;
+}
+
+CMatrix CMatrix::operator*(const IMatrix &RMatrix)
+{
+	if (GetColumns() != RMatrix.GetRows())
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
+
+	auto lrows = GetRows();
+	auto lcolumns = GetColumns();
+	auto rcolumns = RMatrix.GetColumns();
+
+	CMatrix ret(lrows, rcolumns);
+
+	auto lget = GetGetter();
+	auto rset = ret.GetSetter();
+	auto rget = pRMatrix->GetGetter();
+	MatrixType sum = 0;
+
+	if (RMatrix.IsTransposed())
+	{
+		unsigned int j_column_product = 0;
+		for (unsigned int j = 0; j < rcolumns; j++)
+		{
+			j_column_product = j * pRMatrix->Columns;
+			for (unsigned int i = 0; i < lrows; i++)
+			{
+				sum = 0;
+				for (unsigned int t = 0; t < lcolumns; t++)
+				{
+					sum += lget(i, t) * (*pRMatrix->matrix)[j_column_product + t];
+				}
+				rset(i, j, sum);
+			}
+		}
+	}
+	else
+	{
+		for (unsigned int j = 0; j < rcolumns; j++)
+		{
+			for (unsigned int i = 0; i < lrows; i++)
+			{
+				sum = 0;
+				for (unsigned int t = 0; t < lcolumns; t++)
+				{
+					sum += lget(i, t) * rget(t, j);
+				}
+				rset(i, j, sum);
+			}
+		}
+	}
+
+	return ret;
+}
+
+function<MatrixType(unsigned int, unsigned int)> CMatrix::GetGetter() const
+{
+	if (Transposed)
+	{
+		return [this](unsigned int row, unsigned int column) { return (*matrix)[column * Columns + row];};
+	}
+	else
+	{
+		return [this](unsigned int row, unsigned int column) { return (*matrix)[row * Columns + column];};
+	}
+}
+
+function<void(unsigned int, unsigned int, MatrixType)> CMatrix::GetSetter() const
+{
+	if (Transposed)
+	{
+		return [this](unsigned int row, unsigned int column, MatrixType value) { (*matrix)[column * Columns + row] = value;};
+	}
+	else
+	{
+		return [this](unsigned int row, unsigned int column, MatrixType value) { (*matrix)[row * Columns + column] = value;};
+	}
+}
+
+CMatrix CMatrix::operator*(MatrixType scalar)
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { 
+		return i * scalar;
+	});
+	return ret;
+}
+
+CMatrix CMatrix::operator/(MatrixType scalar)
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { return i / scalar;});
+	return ret;
+}
+
+CMatrix CMatrix::operator/(const IMatrix &RMatrix)
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), RMatrix.CBegin(), ret.Begin(), [](MatrixType i, MatrixType j) { return j / i;});
+	return ret;
+}
+
+CMatrix CMatrix::operator+(const IMatrix &RMatrix)
+{
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), RMatrix.CBegin(), ret.Begin(), [](MatrixType i, MatrixType j) { return i + j;});
+	return ret;
+}
+
+CMatrix CMatrix::operator+(MatrixType scalar)
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [scalar](MatrixType i) { return i + scalar;});
+	return ret;
+}
+
+CMatrix CMatrix::operator-(const IMatrix &RMatrix)
+{
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	CMatrix ret(GetRows(), GetColumns());
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), ret.Begin(), [&](MatrixType i, MatrixType j) 
+	{
+		return j - i;
+	});
+	return ret;
+}
+
+IMatrix& CMatrix::operator+=(const IMatrix &RMatrix)
+{
+	Lock lock(*locker);
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) 
+	{ 
+		return i + j; 
+	});
+	return *this;
+}
+
+IMatrix& CMatrix::operator-=(const IMatrix &RMatrix)
+{
+	Lock lock(*locker);
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) { return j - i;});
+	return *this;
+}
+
+IMatrix& CMatrix::operator*=(const IMatrix &RMatrix)
+{
+	Lock lock(*locker);
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) { return i * j;});
+	return *this;
+}
+
+IMatrix& CMatrix::operator/=(const IMatrix &RMatrix)
+{
+	Lock lock(*locker);
+	if ((RMatrix.GetColumns() != GetColumns()) || (RMatrix.GetRows() != GetRows()))
+	{
+		throw invalid_argument("matrix dimensions mismatch");
+	}
+
+	transform(RMatrix.CBegin(), RMatrix.CEnd(), CBegin(), Begin(), [&](MatrixType i, MatrixType j) { return j / i; });
+	return *this;
+}
+
+IMatrix& CMatrix::operator*=(MatrixType scalar)
+{
+	Lock lock(*locker);
+	transform(CBegin(), CEnd(), Begin(), [scalar](MatrixType i) { return i * scalar;});
+	return *this;
+}
+
+IMatrix& CMatrix::operator+=(MatrixType scalar)
+{
+	Lock lock(*locker);
+	transform(CBegin(), CEnd(), Begin(), [scalar](MatrixType i) { return i + scalar;});
+	return *this;
+}
+
+IMatrix& CMatrix::operator-=(MatrixType scalar)
+{
+	Lock lock(*locker);
+	transform(CBegin(), CEnd(), Begin(), [scalar](MatrixType i) { return i - scalar;});
+	return *this;
+}
+
+IMatrix& CMatrix::operator/=(MatrixType scalar)
+{
+	Lock lock(*locker);
+	transform(CBegin(), CEnd(), Begin(), [scalar](MatrixType i) { return i / scalar;});
+	return *this;
+}
+
+void CMatrix::Set(unsigned int row, unsigned int column, MatrixType value)
+{
+	Lock lock(*locker);
+	if ((row >= GetRows()) || (column >= GetColumns()))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	GetSetter()(row, column, value);
+}
+
+void CMatrix::NonLockingSet(unsigned int row, unsigned int column, MatrixType value)
+{
+	if ((row >= GetRows()) || (column >= GetColumns()))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	if (Transposed)
+		(*matrix)[column * Columns + row] = value;
+	else
+		(*matrix)[row * Columns + column] = value;
+}
+
+MatrixType const CMatrix::Get(unsigned int row, unsigned int column) const
+{
+	if ((row >= GetRows()) || (column >= GetColumns()))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	return GetGetter()(row, column);
+}
+
+unsigned int const CMatrix::GetUInt(unsigned int row, unsigned int column) const
+{
+	if ((row >= GetRows()) || (column >= GetColumns()))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	return (unsigned int)Get(row, column);
+}
+
+int const CMatrix::GetInt(unsigned int row, unsigned int column) const
+{
+	if ((row >= GetRows()) || (column >= GetColumns()))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	return (int)Get(row, column);
+}
+
+void CMatrix::NonLockingZero()
+{
+	fill(Begin(), End(), 0.0);
+}
+
+void CMatrix::Zero()
+{
+	Lock lock(*locker);
+	fill(Begin(), End(), 0.0);
+}
+
+void CMatrix::ZeroDiag(const IMatrix &vector)
+{
+	Lock lock(*locker);
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+	if (vector.GetRows() == 1)
+	{
+		NonLockingZero();
+		for (unsigned int index = 0; index < Columns; index++)
+		{
+			NonLockingSet(index, index, vector.Get(0, index));
+		}
+	}
+	else if (vector.GetColumns() == 1)
+	{
+		NonLockingZero();
+		for (unsigned int index = 0; index < Rows; index++)
+		{
+			NonLockingSet(index, index, vector.Get(index, 0));
+		}
+	}
+}
+
+void CMatrix::ZeroDiag(MatrixType scalar)
+{
+	Lock lock(*locker);
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+	NonLockingZero();
+	for (unsigned int index = 0; index < GetColumns(); index++)
+	{
+		NonLockingSet(index, index, scalar);
+	}
+}
+
+void CMatrix::Diag(const IMatrix &vector)
+{
+	Lock lock(*locker);
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+	if (vector.GetRows() == 1)
+	{
+		for (unsigned int index = 0; index < Columns; index++)
+		{
+			NonLockingSet(index, index, vector.Get(0, index));
+		}
+	}
+	else if (vector.GetColumns() == 1)
+	{
+		for (unsigned int index = 0; index < Rows; index++)
+		{
+			NonLockingSet(index, index, vector.Get(index, 0));
+		}
+	};
+}
+
+void CMatrix::Diag(MatrixType scalar)
+{
+	Lock lock(*locker);
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+	for (unsigned int index = 0; index < Rows; index++)
+	{
+		NonLockingSet(index, index, scalar);
+	}
+}
+
+CMatrix CMatrix::GetRow(unsigned int r) const
+{
+	CMatrix ret(1, Columns);
+	for (unsigned int column = 0; column < GetColumns(); column++)
+		ret.NonLockingSet(0, column, Get(r, column));
+	return ret;
+}
+
+CMatrix CMatrix::GetColumn(unsigned int c) const
+{
+	CMatrix ret(Rows, 1);
+	for (unsigned int row = 0; row < GetRows(); row++)
+		ret.NonLockingSet(row, 0, Get(row, c));
+	return ret;
+}
+
+void CMatrix::SetRow(const IMatrix &RowVector, unsigned int RowIndex)
+{
+	Lock lock(*locker);
+	for (unsigned int column = 0; column < RowVector.GetColumns(); column++)
+	{
+		NonLockingSet(RowIndex, column, RowVector.Get(0, column));
+	}
+}
+
+void CMatrix::SetColumn(const IMatrix &ColumnVector, unsigned int ColumnIndex)
+{
+	Lock lock(*locker);
+	for (unsigned int row = 0; row < ColumnVector.GetRows(); row++)
+	{
+		NonLockingSet(row, ColumnIndex, ColumnVector.Get(row, 0));
+	}
+}
+
+void CMatrix::Mask(const IMatrix &Matrix2)
+{
+	Lock lock(*locker);
+	if ((Rows != Matrix2.GetRows()) || (Columns != Matrix2.GetColumns()))
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	transform(Matrix2.CBegin(), Matrix2.CEnd(), CBegin(), Begin(), [](MatrixType i, MatrixType j) { return (i < 0.0) ? 0.0 : j; });
+}
+
+CMatrix CMatrix::Minimum(const IMatrix &Matrix1, const IMatrix &Matrix2)
+{
+	if ((Matrix1.GetRows() != Matrix2.GetRows()) || (Matrix1.GetColumns() != Matrix2.GetColumns()))
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	CMatrix ret(Matrix1.GetRows(), Matrix1.GetColumns());
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), Matrix2.CBegin(), ret.Begin(), [&](MatrixType i, MatrixType j) { return (i < j) ? i : j; });
+	return ret;
+}
+
+CMatrix CMatrix::Maximum(const IMatrix &Matrix1, const IMatrix &Matrix2)
+{
+	if ((Matrix1.GetRows() != Matrix2.GetRows()) || (Matrix1.GetColumns() != Matrix2.GetColumns()))
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	CMatrix ret(Matrix1.GetRows(), Matrix1.GetColumns());
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), Matrix2.CBegin(), ret.Begin(), [&](MatrixType i, MatrixType j) { return (i > j) ? i : j; });
+	return ret;
+}
+
+CMatrix CMatrix::Minimum(const IMatrix &Matrix1, MatrixType Value2)
+{
+	CMatrix ret(Matrix1.GetRows(), Matrix1.GetColumns());
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i < Value2) ? i : Value2; });
+	return ret;
+}
+
+CMatrix CMatrix::Maximum(const IMatrix &Matrix1, MatrixType Value2)
+{
+	CMatrix ret(Matrix1.GetRows(), Matrix1.GetColumns());
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i > Value2) ? i : Value2; });
+	return ret;
+}
+
+CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
+{
+	CMatrix ret(Matrix1);
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0)?((Value2 < i) ? Value2 : i) : i; });
+	return ret;
+}
+
+CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
+{
+	CMatrix ret(Matrix1);
+	transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0) ? ((Value2 > i) ? Value2 : i) : i; });
+	return ret;
+}
+
+IMatrix& CMatrix::Transpose()
+{
+	Transposed = !Transposed;
+	return *this;
+}
+
+bool CMatrix::IsTransposed() const
+{
+	return Transposed;
+}
+
+CMatrix CMatrix::Signum()
+{
+	CMatrix ret(GetRows(), GetColumns());
+	transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i) 
+	{ 
+		return ((i > 0.0) ? 1.0 : ((i < 0.0) ? -1.0 : 0.0)); }
+	);
+	return ret;
+}
+
+void CMatrix::SeparateBySign(IMatrix &MNegative, IMatrix &MZero, IMatrix &MPositive)
+{
+	MatrixType Value;
+	MNegative.Zero();
+	MZero.Zero();
+	MPositive.Zero();
+	for (unsigned int index = 0; index < (Rows*Columns); index++)
+	{
+		Value = (*matrix)[index];
+		if (Value > 0.0) MPositive[index] = 1.0;
+		if (Value == 0.0) MZero[index] = 1.0;
+		if (Value < 0.0) MNegative[index] = 1.0;
+	}
+}
+
+void CMatrix::ConjoinBySign(const IMatrix &MNegative, const IMatrix &MZero, const IMatrix &MPositive)
+{
+	Lock lock(*locker);
+	for (unsigned int index = 0; index < (Rows*Columns); index++)
+	{
+		if (MPositive[index] != 0.0) (*matrix)[index] = MPositive[index];
+		if (MZero[index] != 0.0) (*matrix)[index] = MZero[index];
+		if (MNegative[index] != 0.0) (*matrix)[index] = MNegative[index];
+	}
+}
+
+void CMatrix::NonLockingUpper()
+{
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	for (unsigned int k = 0; k < (GetRows() - 1); k++)
+	{
+		for (unsigned int i = k + 1; i < GetRows(); i++)
+		{
+			MatrixType g = Get(i, k) / Get(k, k);
+			for (unsigned int j = k + 1;j < GetRows();j++)
+				NonLockingSet(i, j, (Get(i, j) - g * Get(k, j)));
+		}
+	}
+}
+
+void CMatrix::Upper()
+{
+	Lock lock(*locker);
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	for (unsigned int k = 0; k < (GetRows() - 1); k++)
+	{
+		for (unsigned int i = k + 1; i < GetRows(); i++)
+		{
+			MatrixType g = Get(i, k) / Get(k, k);
+			for (unsigned int j = k + 1;j < GetRows();j++)
+				NonLockingSet(i, j, (Get(i, j) - g * Get(k, j)));
+		}
+	}
+}
+
+MatrixType CMatrix::Det()
+{
+	Lock lock(*locker);
+	MatrixType det = 0.0;
+	if (Rows != Columns)
+	{
+		throw invalid_argument("dimensions not equal");
+	}
+
+	CMatrix &upper = *this;
+	upper.NonLockingUpper();
+
+	det = upper.Get(0, 0);
+	for (unsigned int i = 1; i < GetRows(); i++)
+	{
+		det *= upper.Get(i, i);
+	}
+	return det;
+}
+
+MatrixType CMatrix::Average()
+{
+	Lock lock(*locker);
+	MatrixType sum = accumulate(CBegin(), CEnd(), 0.0, [&](MatrixType i, MatrixType j) { 
+		return i + fabsl(j); 
+	});
+	return sum / (MatrixType)(Rows*Columns);
+}
+
+void CMatrix::Rand(MatrixType min, MatrixType max)
+{
+	Lock lock(*locker);
+	random_device rnd_device;
+	mt19937_64 mersenne_engine(rnd_device());
+	uniform_real_distribution<double> dist(min, max);
+	auto rand = std::bind(dist, mersenne_engine);
+
+	generate(Begin(), End(), rand);
+}
+
+void CMatrix::Normalize(MatrixType min, MatrixType max, MatrixType &MMin, MatrixType &MMax)
+{
+	Lock lock(*locker);
+	MatrixType Multiplier;
+	MMin = (*matrix)[0];
+	MMax = (*matrix)[0];
+	for (auto i : (*matrix))
+	{
+		if (i <= MMin) MMin = i;
+		if (i >= MMax) MMax = i;
+	}
+	Multiplier = (MMax - MMin) / (max - min);
+	if ((Multiplier) == 0) Multiplier = 0.000000000001;
+	transform(CBegin(), CEnd(), Begin(), [MMin, min, Multiplier](MatrixType i) { return ((i - MMin) / Multiplier) + min; });
+}
+
+void CMatrix::NormalizeRows(MatrixType min, MatrixType max, IMatrix &Bounds)
+{
+	Lock lock(*locker);
+	CMatrix Multiplier(Rows, 1);
+	MatrixType Temp;
+	CMatrix MMin(GetColumn(0));
+	CMatrix MMax(GetColumn(0));
+	for (unsigned int column = 0; column < GetColumns(); column++)
+	{
+		for (unsigned int row = 0; row < GetRows(); row++)
+		{
+			if (Get(row, column) <= MMin.Get(row, 0)) MMin.NonLockingSet(row, 0, Get(row, column));
+			if (Get(row, column) >= MMax.Get(row, 0)) MMax.NonLockingSet(row, 0, Get(row, column));
+		}
+	}
+	for (unsigned int row = 0; row < GetRows(); row++)
+		Multiplier.NonLockingSet(row, 0, ((MMax.Get(row, 0) - MMin.Get(row, 0)) / (max - min)));
+
+	for (unsigned int column = 0; column < GetColumns(); column++)
+	{
+		for (unsigned int row = 0; row < GetRows(); row++)
+		{
+			Temp = ((Get(row, column) - MMin.Get(row, 0)) / Multiplier.Get(row, 0)) + min;
+			NonLockingSet(row, column, Temp);
+		}
+	}
+	Bounds.SetColumn(MMin.GetColumn(0), 0);
+	Bounds.SetColumn(MMax.GetColumn(0), 1);
+}
+
+void CMatrix::DeNormalizeRows(IMatrix &Bounds)
+{
+	Lock lock(*locker);
+	CMatrix Multiplier(Rows, 1);
+	CMatrix Result(Rows, 2);
+	MatrixType Temp;
+	MatrixType max, min;
+	IMatrix& MMin = Bounds.GetColumn(0);
+	IMatrix& MMax = Bounds.GetColumn(1);
+	min = Get(0, 0);
+	max = Get(0, 0);
+	for (unsigned int column = 0; column < GetColumns(); column++)
+	{
+		if (Get(0, column) <= min) min = Get(0, column);
+		if (Get(0, column) >= max) max = Get(0, column);
+	}
+	for (unsigned int row = 0; row < GetRows(); row++)
+	{
+		Multiplier.NonLockingSet(row, 0, ((MMax.Get(row, 0) - MMin.Get(row, 0)) / (max - min)));
+	}
+	for (unsigned int column = 0; column < GetColumns(); column++)
+	{
+		for (unsigned int row = 0; row < GetRows(); row++)
+		{
+			Temp = ((Get(row, column) - min)*Multiplier.Get(row, 0)) + MMin.Get(row, 0);
+			NonLockingSet(row, column, Temp);
+		}
+	}
+}
+
+unsigned int CMatrix::GetRows() const
+{
+	return Transposed ? Columns : Rows;
+}
+
+void CMatrix::SetRows(unsigned int rows)
+{
+	Rows = rows;
+}
+
+unsigned int CMatrix::GetColumns() const
+{
+	return Transposed ? Rows : Columns;
+}
+
+void CMatrix::SetColumns(unsigned int columns)
+{
+	Columns = columns;
+}
+
+MatrixType& CMatrix::operator[](unsigned int index)
+{
+	return (*matrix)[index];
+}
+
+const MatrixType& CMatrix::operator[](unsigned int index) const
+{
+	return (*matrix)[index];
+}
+
+void CMatrix::Write(ofstream &outputStream) const
+{
+	try
+	{
+		outputStream.write((const char *)&Rows, sizeof(unsigned int));
+		outputStream.write((const char *)&Columns, sizeof(unsigned int));
+		copy(CBegin(), CEnd(), ostream_iterator<MatrixType>(outputStream));
+	}
+	catch (const exception &e)
+	{
+		cout << e.what() << endl;
+		exit(-1);
+	}
+}
+
+void CMatrix::Read(ifstream &inputStream)
+{
+	try
+	{
+		inputStream.read((char *)&Rows, sizeof(unsigned int));
+		inputStream.read((char *)&Columns, sizeof(unsigned int));
+		matrix = make_shared<vector<MatrixType>>(vector<MatrixType>((size_t)Rows*Columns));
+		matrix->resize(Rows*Columns);
+		copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(*matrix));
+	}
+	catch (const exception &e)
+	{
+		cout << e.what() << endl;
+		exit(-1);
+	}
+}
+
+vector<MatrixType>::iterator CMatrix::Begin() 
+{
+	return (Transposed ? 
+		transposed_iterator(this, addressof(*matrix)) : matrix->begin());
+}
+
+vector<MatrixType>::iterator CMatrix::End()
+{
+	return end(*matrix);
+}
+
+vector<MatrixType>::iterator CMatrix::OriginalBegin()
+{
+	return begin(*matrix);
+}
+
+vector<MatrixType>::iterator CMatrix::OriginalEnd()
+{
+	return end(*matrix);
+}
+
+const vector<MatrixType>::const_iterator CMatrix::CBegin() const
+{
+	return (Transposed ? const_transposed_iterator(this, addressof(*matrix)) : matrix->cbegin());
+}
+
+const vector<MatrixType>::const_iterator CMatrix::CEnd() const
+{
+	return cend(*matrix);
+}
+
+const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const
+{
+	return cbegin(*matrix);
+}
+
+const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const
+{
+	return cend(*matrix);
+}

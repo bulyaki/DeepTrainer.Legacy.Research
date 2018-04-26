@@ -134,15 +134,19 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Backpropagation.h" />
     <ClInclude Include="Matrix.h" />
-    <ClInclude Include="NeuralNetworkTrainer.h" />
+    <ClInclude Include="NeuralNetworkParameters.h" />
     <ClInclude Include="NeuralNetwork.h" />
+    <ClInclude Include="ResilientPropagation.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
+    <ClCompile Include="Backpropagation.cpp" />
     <ClCompile Include="Matrix.cpp" />
     <ClCompile Include="NeuralNetwork.cpp" />
-    <ClCompile Include="NeuralNetworkTrainer.cpp" />
+    <ClCompile Include="NeuralNetworkParameters.cpp" />
+    <ClCompile Include="ResilientPropagation.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="ReadMe.txt" />
