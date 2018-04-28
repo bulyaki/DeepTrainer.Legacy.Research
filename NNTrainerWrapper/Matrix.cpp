@@ -1,5 +1,11 @@
+//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
 #pragma once
+
 #include "Matrix.h"
+
 namespace NNTrainerLib
 {
 	using namespace System::Collections::Generic;

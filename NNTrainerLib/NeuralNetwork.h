@@ -83,7 +83,7 @@ public:
 	LayerParameterCollection MetaBiasGradientZero;
 	LayerParameterCollection MetaBiasGradientNegative;
 
-	NNTRAINERLIB_API CNeuralNetwork(CNeuralNetworkParameters &parameters);
+	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetworkParameters &parameters);
 	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetwork &other);
 
 	NNTRAINERLIB_API CNeuralNetwork(CNeuralNetwork &&other);

@@ -1,117 +1,108 @@
+//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
 #include "ResilientPropagation.h"
 #include <iostream>
 
-CResilientPropagation::CResilientPropagation(CNeuralNetwork &neuralNetwork) : CBackpropagationBase(neuralNetwork)
+namespace NNTrainerLib
 {
-	RPropUpdateIncrement = 1.2;
-	RPropUpdateDecrement = 0.5;
-	RPropMaxUpdate = 50.0;
-	RPropMinUpdate = 0.000001;
-	TempMeanSquareError = 0.0;
-}
 
-CResilientPropagation::~CResilientPropagation()
-{
-}
-
-CResilientPropagation& CResilientPropagation::operator=(const CResilientPropagation& other)
-{
-	if (this != &other)
+	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork) :
+		CBackpropagationBase(neuralNetwork),
+		RPropUpdateIncrement(1.2),
+		RPropUpdateDecrement(0.5),
+		RPropMaxUpdate(50.0),
+		RPropMinUpdate(0.000001)
 	{
-		NeuralNetwork = other.NeuralNetwork;
-		RPropUpdateIncrement = other.RPropUpdateIncrement;
-		RPropUpdateDecrement = other.RPropUpdateDecrement;
-		RPropMaxUpdate = other.RPropMaxUpdate;
-		RPropMinUpdate = other.RPropMinUpdate;
-		TempMeanSquareError = other.TempMeanSquareError;
-		Connections = other.Connections;
 	}
-	return *this;
-}
 
-CResilientPropagation& CResilientPropagation::operator=(CResilientPropagation&& other)
-{
-	if (this != &other)
+	CResilientPropagation::~CResilientPropagation()
 	{
-		NeuralNetwork = move(other.NeuralNetwork);
-		RPropUpdateIncrement = move(other.RPropUpdateIncrement);
-		RPropUpdateDecrement = move(other.RPropUpdateDecrement);
-		RPropMaxUpdate = move(other.RPropMaxUpdate);
-		RPropMinUpdate = move(other.RPropMinUpdate);
-		TempMeanSquareError = move(other.TempMeanSquareError);
-		Connections = move(other.Connections);
 	}
-	return *this;
-}
 
-CResilientPropagation::CResilientPropagation(CResilientPropagation&& other) :
-	CBackpropagationBase(other),
-	RPropUpdateIncrement(move(other.RPropUpdateIncrement)),
-	RPropUpdateDecrement(move(other.RPropUpdateDecrement)),
-	RPropMaxUpdate(move(other.RPropMaxUpdate)),
-	RPropMinUpdate(move(other.RPropMinUpdate))
-{
-}
-
-CResilientPropagation::CResilientPropagation(const CResilientPropagation& other) :
-	CBackpropagationBase(other),
-	RPropUpdateIncrement(other.RPropUpdateIncrement),
-	RPropUpdateDecrement(other.RPropUpdateDecrement),
-	RPropMaxUpdate(other.RPropMaxUpdate),
-	RPropMinUpdate(other.RPropMinUpdate)
-{
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// Get the gradients using batch backprop
-//
-void CResilientPropagation::GetSummedGradient(void)
-{
-	try
+	CResilientPropagation& CResilientPropagation::operator=(const CResilientPropagation& other)
 	{
-		for (unsigned int VectorIndex = 0; VectorIndex < NN.InputData->GetColumns(); VectorIndex++)
+		if (this != &other)
 		{
-			*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
-			*NN.Target = NN.TargetData->GetColumn(VectorIndex);
+			NeuralNetwork = other.NeuralNetwork;
+			RPropUpdateIncrement = other.RPropUpdateIncrement;
+			RPropUpdateDecrement = other.RPropUpdateDecrement;
+			RPropMaxUpdate = other.RPropMaxUpdate;
+			RPropMinUpdate = other.RPropMinUpdate;
+			TempMeanSquareError = other.TempMeanSquareError;
+			Connections = other.Connections;
+		}
+		return *this;
+	}
 
-			PropagateForward();
-			NN.OutputData->SetColumn(*NN.Output, VectorIndex);
+	CResilientPropagation& CResilientPropagation::operator=(CResilientPropagation&& other)
+	{
+		if (this != &other)
+		{
+			NeuralNetwork = move(other.NeuralNetwork);
+			RPropUpdateIncrement = move(other.RPropUpdateIncrement);
+			RPropUpdateDecrement = move(other.RPropUpdateDecrement);
+			RPropMaxUpdate = move(other.RPropMaxUpdate);
+			RPropMinUpdate = move(other.RPropMinUpdate);
+			Connections = move(other.Connections);
+		}
+		return *this;
+	}
 
-			PropagateBack();
-			for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other) :
+		CBackpropagationBase(other),
+		RPropUpdateIncrement(move(other.RPropUpdateIncrement)),
+		RPropUpdateDecrement(move(other.RPropUpdateDecrement)),
+		RPropMaxUpdate(move(other.RPropMaxUpdate)),
+		RPropMinUpdate(move(other.RPropMinUpdate))
+	{
+	}
+
+	CResilientPropagation::CResilientPropagation(const CResilientPropagation& other) :
+		CBackpropagationBase(other),
+		RPropUpdateIncrement(other.RPropUpdateIncrement),
+		RPropUpdateDecrement(other.RPropUpdateDecrement),
+		RPropMaxUpdate(other.RPropMaxUpdate),
+		RPropMinUpdate(other.RPropMinUpdate)
+	{
+	}
+
+	///////////////////////////////////////////////////////////////////////////////
+	// Get the gradients using batch backprop
+	//
+	void CResilientPropagation::CalculateGradients(void)
+	{
+		try
+		{
+			auto inputDataCount = NN.InputData->GetColumns();
+			for (unsigned int VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
 			{
-				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
-				NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-				NN.BiasGradient[layer] += NN.Error[layer];
-				Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
+				*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
+				*NN.Target = NN.TargetData->GetColumn(VectorIndex);
+
+				PropagateForward();
+				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
+
+				PropagateBack();
+				for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+				{
+					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
+					NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
+					NN.BiasGradient[layer] += NN.Error[layer];
+					Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
+				}
 			}
 		}
-	}
-	catch (const exception &e)
-	{
-		cout << e.what() << endl;
-		exit(-1);
-	}
-}
-
-double CResilientPropagation::Learn(void)
-{
-	try
-	{
-		if (NN.TestSetRatio != 0)
+		catch (const exception &e)
 		{
-			if ((NN.Iteration % NN.TestingFrequency) == 0)
-			{
-				TempMeanSquareError = 0;
-				Test();
-				NN.TestMeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)NN.TestInputData->GetColumns());
-			}
+			cout << e.what() << endl;
+			exit(-1);
 		}
-		TempMeanSquareError = 0;
-		GetSummedGradient();
-		NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)NN.InputData->GetColumns());
-		NN.Iteration++;
+	}
 
+	void CResilientPropagation::UpdateWeights()
+	{
 		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 		{
 			//	WEIGHTS
@@ -206,11 +197,37 @@ double CResilientPropagation::Learn(void)
 			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
 			NN.BiasGradient[layer] = 0.0;
 		}
-		return NN.MeanSquareError;
 	}
-	catch (const exception &e)
+
+	double CResilientPropagation::Learn()
 	{
-		cout << e.what() << endl;
-		exit(-1);
+		try
+		{
+			auto inputDataCount = NN.InputData->GetColumns();
+			if (NN.TestSetRatio != 0)
+			{
+				if ((NN.Iteration % NN.TestingFrequency) == 0)
+				{
+					TempMeanSquareError = 0;
+					Test();
+					NN.TestMeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
+				}
+			}
+			TempMeanSquareError = 0;
+
+			CalculateGradients();
+			UpdateWeights();
+
+			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
+			NN.Iteration++;
+
+
+			return NN.MeanSquareError;
+		}
+		catch (const exception &e)
+		{
+			cout << e.what() << endl;
+			exit(-1);
+		}
 	}
 }

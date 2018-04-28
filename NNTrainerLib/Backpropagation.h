@@ -6,15 +6,22 @@
 
 #include "BackpropagationBase.h"
 
-class CBackpropagation : public CBackpropagationBase
+namespace NNTrainerLib
 {
-public:
-	NNTRAINERLIB_API CBackpropagation(CNeuralNetwork neuralNetwork);
-	NNTRAINERLIB_API ~CBackpropagation();
-	NNTRAINERLIB_API CBackpropagation(const CBackpropagation& other);
-	NNTRAINERLIB_API CBackpropagation(CBackpropagation&& other);
-	NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);
-	NNTRAINERLIB_API CBackpropagation& operator=(CBackpropagation&& other);
-	NNTRAINERLIB_API virtual double Learn();
-	unsigned int BatchSize;
-};
+	class CBackpropagation : public CBackpropagationBase
+	{
+	public:
+		NNTRAINERLIB_API CBackpropagation(const CNeuralNetwork& neuralNetwork);
+		NNTRAINERLIB_API ~CBackpropagation();
+		NNTRAINERLIB_API CBackpropagation(const CBackpropagation& other);
+		NNTRAINERLIB_API CBackpropagation(CBackpropagation&& other);
+		NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);
+		NNTRAINERLIB_API CBackpropagation& operator=(CBackpropagation&& other);
+		NNTRAINERLIB_API virtual double Learn();
+		MatrixType LearnRate;
+		MatrixType Momentum;
+	protected:
+		void CalculateGradients(unsigned int vectorIndex);
+		virtual void UpdateWeights();
+	};
+}

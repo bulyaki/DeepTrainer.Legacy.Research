@@ -135,6 +135,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Backpropagation.h" />
+    <ClInclude Include="BatchBackpropagation.h" />
     <ClInclude Include="Matrix.h" />
     <ClInclude Include="NeuralNetworkParameters.h" />
     <ClInclude Include="NeuralNetwork.h" />
@@ -143,6 +144,7 @@
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
     <ClCompile Include="Backpropagation.cpp" />
+    <ClCompile Include="BatchBackpropagation.cpp" />
     <ClCompile Include="Matrix.cpp" />
     <ClCompile Include="NeuralNetwork.cpp" />
     <ClCompile Include="NeuralNetworkParameters.cpp" />

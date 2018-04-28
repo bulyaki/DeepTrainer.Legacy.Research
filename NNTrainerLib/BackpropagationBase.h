@@ -8,28 +8,30 @@
 #include "LayerParameterCollection.h"
 #include "NeuralNetwork.h"
 
-class CBackpropagationBase : public IAlgorithm
+namespace NNTrainerLib
 {
-public:
-	NNTRAINERLIB_API CBackpropagationBase(CNeuralNetwork &neuralNetwork);
-	NNTRAINERLIB_API ~CBackpropagationBase();
-	NNTRAINERLIB_API CBackpropagationBase(CBackpropagationBase&& other);
-	NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
-	NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
-	NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
+	class CBackpropagationBase : public IAlgorithm
+	{
+	public:
+		NNTRAINERLIB_API CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
+		NNTRAINERLIB_API ~CBackpropagationBase();
+		NNTRAINERLIB_API CBackpropagationBase(CBackpropagationBase&& other);
+		NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
+		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
+		NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
 
-	virtual double Learn() = 0;
-	NNTRAINERLIB_API void Test();
-	NNTRAINERLIB_API void PropagateForward();
-	unsigned long Connections;
-	long double TempMeanSquareError;
+		virtual double Learn() = 0;
+		NNTRAINERLIB_API void Test();
+		NNTRAINERLIB_API void PropagateForward();
+		unsigned long Connections;
+		long double TempMeanSquareError;
 
-protected:
-	CMatrix ActivateForward(const IMatrix &);
-	CMatrix ActivateBack(const IMatrix &);
-	void PropagateBack();
-	shared_ptr<CNeuralNetwork> NeuralNetwork;
-	CNeuralNetwork &NN;
-private:
-};
-
+	protected:
+		CMatrix ActivateForward(const IMatrix &);
+		CMatrix ActivateBack(const IMatrix &);
+		void PropagateBack();
+		shared_ptr<CNeuralNetwork> NeuralNetwork;
+		CNeuralNetwork &NN;
+	private:
+	};
+}

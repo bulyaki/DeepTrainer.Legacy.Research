@@ -1,0 +1,24 @@
+//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+#pragma once
+
+#include "Backpropagation.h"
+namespace NNTrainerLib
+{
+	class CBatchBackpropagation : public CBackpropagation
+	{
+	public:
+		NNTRAINERLIB_API CBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
+		NNTRAINERLIB_API ~CBatchBackpropagation();
+		NNTRAINERLIB_API CBatchBackpropagation(const CBatchBackpropagation& other);
+		NNTRAINERLIB_API CBatchBackpropagation(CBatchBackpropagation&& other);
+		NNTRAINERLIB_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);
+		NNTRAINERLIB_API CBatchBackpropagation& operator=(CBatchBackpropagation&& other);
+		NNTRAINERLIB_API virtual double Learn();
+		unsigned int BatchSize;
+	protected:
+		void CalculateGradients(unsigned int batchStart, unsigned int batchEnd);
+	};
+}
