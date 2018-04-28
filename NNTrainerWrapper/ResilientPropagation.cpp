@@ -30,4 +30,44 @@ namespace NNTrainerLib
 	{
 		return NativeResilientPropagation->Connections;
 	}
+
+	double ResilientPropagation::RPropUpdateDecrement::get()
+	{
+		return NativeResilientPropagation->RPropUpdateDecrement;
+	};
+
+	void ResilientPropagation::RPropUpdateDecrement::set(double value)
+	{
+		NativeResilientPropagation->RPropUpdateDecrement = value;
+	};
+
+	double ResilientPropagation::RPropUpdateIncrement::get()
+	{
+		return NativeResilientPropagation->RPropUpdateIncrement;
+	};
+
+	void ResilientPropagation::RPropUpdateIncrement::set(double value)
+	{
+		NativeResilientPropagation->RPropUpdateIncrement = value;
+	};
+
+	double ResilientPropagation::RPropMaxUpdate::get()
+	{
+		return NativeResilientPropagation->RPropMaxUpdate;
+	};
+
+	void ResilientPropagation::RPropMaxUpdate::set(double value)
+	{
+		NativeResilientPropagation->RPropMaxUpdate = value;
+	};
+
+	double ResilientPropagation::RPropMinUpdate::get()
+	{
+		return NativeResilientPropagation->RPropMinUpdate;
+	};
+
+	void ResilientPropagation::RPropMinUpdate::set(double value)
+	{
+		NativeResilientPropagation->RPropMinUpdate = value;
+	};
 }

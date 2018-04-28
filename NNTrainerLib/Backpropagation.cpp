@@ -85,8 +85,8 @@ namespace NNTrainerLib
 		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 		{
 			NN.Weight[layer] +=
-				(NN.PreviousWeightGradient[layer] * (1.0 - 0.6)
-					+ NN.WeightGradient[layer] * 0.6 * -0.1)
+				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
+					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
 				/ NN.InputData->GetColumns();
 
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];

@@ -17,6 +17,11 @@ namespace NNTrainerLib
 		!ResilientPropagation();
 		virtual double Learn();
 		unsigned long GetConnections();
+		property double RPropUpdateIncrement { double get(); void set(double value); };
+		property double RPropUpdateDecrement { double get(); void set(double value); };
+		property double RPropMinUpdate { double get(); void set(double value); };
+		property double RPropMaxUpdate { double get(); void set(double value); };
+
 	private:
 		CResilientPropagation* NativeResilientPropagation;
 	};

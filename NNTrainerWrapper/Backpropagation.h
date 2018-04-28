@@ -17,6 +17,8 @@ namespace NNTrainerLib
 		!Backpropagation();
 		virtual double Learn();
 		unsigned long GetConnections();
+		property double Momentum { double get(); void set(double value); };
+		property double LearnRate{ double get(); void set(double value); };
 	private:
 		CBackpropagation* NativeBackpropagation;
 	};

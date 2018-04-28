@@ -29,7 +29,7 @@ namespace NNTrainerGui
         public NeuralNetworkParameters parametersRProp;
         public NeuralNetworkParameters parametersBackprop;
         public ResilientPropagation resilientPropagation;
-        public Backpropagation backpropagation;
+        public BatchBackpropagation backpropagation;
 
         public DataTable Weight;
         public DataTable WeightGradient;
@@ -96,9 +96,18 @@ namespace NNTrainerGui
             parametersRProp = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
             networkRProp = new NeuralNetwork(parametersRProp);
             resilientPropagation = new ResilientPropagation(networkRProp);
+            resilientPropagation.RPropUpdateIncrement = 1.2;
+		    resilientPropagation.RPropUpdateDecrement = 0.5;
+            resilientPropagation.RPropMaxUpdate = 50.0;
+            resilientPropagation.RPropMinUpdate = 0.000001;
+
+
             parametersBackprop = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
             networkBackprop = new NeuralNetwork(parametersBackprop);
-            backpropagation = new Backpropagation(networkBackprop);
+            backpropagation = new BatchBackpropagation(networkBackprop);
+            backpropagation.LearnRate = 0.1;
+            backpropagation.Momentum = 0.7;
+            backpropagation.BatchSize = 50;
         }
 
         public void Initialize()

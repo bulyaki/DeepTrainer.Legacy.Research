@@ -5,18 +5,20 @@
 #pragma once
 
 #include "../NNTrainerLib/BatchBackpropagation.h"
+#include "Backpropagation.h"
 #include "NeuralNetwork.h"
 
 namespace NNTrainerLib
 {
-	public ref class BatchBackpropagation
+	public ref class BatchBackpropagation : public Backpropagation
 	{
 	public:
 		BatchBackpropagation(NeuralNetwork ^neuralNetwork);
 		~BatchBackpropagation();
 		!BatchBackpropagation();
-		virtual double Learn();
+		virtual double Learn() override;
 		unsigned long GetConnections();
+		property unsigned int BatchSize { unsigned int get(); void set(unsigned int value); };
 	private:
 		CBatchBackpropagation* NativBatchBackpropagation;
 	};

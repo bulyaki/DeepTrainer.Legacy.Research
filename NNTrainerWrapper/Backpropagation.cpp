@@ -30,4 +30,24 @@ namespace NNTrainerLib
 	{
 		return NativeBackpropagation->Connections;
 	}
+
+	double Backpropagation::Momentum::get()
+	{
+		return NativeBackpropagation->Momentum;
+	};
+
+	void Backpropagation::Momentum::set(double value)
+	{
+		NativeBackpropagation->Momentum = value;
+	};
+
+	double Backpropagation::LearnRate::get()
+	{
+		return NativeBackpropagation->LearnRate;
+	};
+
+	void Backpropagation::LearnRate::set(double value)
+	{
+		NativeBackpropagation->LearnRate = value;
+	};
 }

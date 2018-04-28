@@ -7,6 +7,7 @@
 namespace NNTrainerLib
 {
 	BatchBackpropagation::BatchBackpropagation(NeuralNetwork ^neuralNetwork) :
+		Backpropagation(neuralNetwork),
 		NativBatchBackpropagation(new CBatchBackpropagation(*neuralNetwork->GetNative()))
 	{
 	}
@@ -30,4 +31,14 @@ namespace NNTrainerLib
 	{
 		return NativBatchBackpropagation->Connections;
 	}
+
+	unsigned int BatchBackpropagation::BatchSize::get()
+	{
+		return NativBatchBackpropagation->BatchSize;
+	};
+
+	void BatchBackpropagation::BatchSize::set(unsigned int value)
+	{
+		NativBatchBackpropagation->BatchSize = value;
+	};
 }

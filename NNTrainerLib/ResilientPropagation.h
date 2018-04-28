@@ -10,10 +10,10 @@ namespace NNTrainerLib
 	class CResilientPropagation : public CBackpropagationBase
 	{
 	public:
-		long double RPropUpdateIncrement;
-		long double RPropUpdateDecrement;
-		long double RPropMinUpdate;
-		long double RPropMaxUpdate;
+		double RPropUpdateIncrement;
+		double RPropUpdateDecrement;
+		double RPropMinUpdate;
+		double RPropMaxUpdate;
 	public:
 		NNTRAINERLIB_API CResilientPropagation(const CNeuralNetwork &neuralNetwork);
 		NNTRAINERLIB_API ~CResilientPropagation();
