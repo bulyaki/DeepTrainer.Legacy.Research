@@ -25,9 +25,10 @@ namespace NNTrainerLib
 		NNTRAINERLIB_API CResilientPropagation& operator=(const CResilientPropagation& other);
 		NNTRAINERLIB_API CResilientPropagation& operator=(CResilientPropagation&& other);
 		NNTRAINERLIB_API virtual double Learn();
+	protected:
+		void UpdateWeights();
 	private:
 		void CalculateGradients();
-		void UpdateWeights();
 		unique_ptr<Threading::Locker> locker;
 	};
 }

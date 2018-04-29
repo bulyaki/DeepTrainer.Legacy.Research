@@ -64,7 +64,6 @@ namespace NNTrainerLib
 		return *this;
 	}
 
-
 	uint CDistributedBatchBackpropagation::CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex)
 	{
 		try
@@ -100,35 +99,6 @@ namespace NNTrainerLib
 		}
 	}
 
-	///////////////////////////////////////////////////////////////////////////////
-	// Get the gradients using batch backprop
-	//
-	void CDistributedBatchBackpropagation::CalculateGradients(uint vectorIndex)
-	{
-		try
-		{
-			*NN.NetworkInput = NN.InputData->GetColumn(vectorIndex);
-			*NN.Target = NN.TargetData->GetColumn(vectorIndex);
-
-			PropagateForward();
-			NN.OutputData->SetColumn(*NN.Output, vectorIndex);
-
-			PropagateBack();
-			for (uint layer = 1; layer < NN.LayerCount; layer++)
-			{
-				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
-				NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-				NN.BiasGradient[layer] += NN.Error[layer];
-				Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
-			}
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
-	}
-
 	void CDistributedBatchBackpropagation::UpdateWeights()
 	{
 		for (uint layer = 1; layer < NN.LayerCount; layer++)
@@ -150,12 +120,14 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			unsigned concurentThreadsSupported = thread::hardware_concurrency();
+			auto concurentThreadsSupported = thread::hardware_concurrency();
 			if (distributedNeuralNetworks->size() == 0)
 			{
 				for (uint i = 0; i < concurentThreadsSupported; ++i)
 				{
-					(*distributedNeuralNetworks).push_back(make_shared<CNeuralNetwork>(CNeuralNetwork(*NeuralNetwork->Parameters)));
+					(*distributedNeuralNetworks).push_back(
+						make_shared<CNeuralNetwork>(
+							CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}
 			TempMeanSquareError = 0;
@@ -163,7 +135,8 @@ namespace NNTrainerLib
 			auto BatchPosition = 0u;
 			auto BatchEndPosition = 0u;
 			auto BatchSize = inputDataCount / concurentThreadsSupported + 1;
-			unique_ptr<vector<future<uint>>> tasks = make_unique<vector<future<uint>>>(vector<future<uint>>());
+			unique_ptr<vector<future<uint>>> tasks = 
+				make_unique<vector<future<uint>>>(vector<future<uint>>());
 			uint distributionIndex = 0;
 			while (BatchPosition < inputDataCount)
 			{
@@ -177,7 +150,12 @@ namespace NNTrainerLib
 					BatchEndPosition = inputDataCount;
 				}
 
-				future<uint> calculate(async([this](uint start, uint end, uint index) { return CalculateGradients(start, end, index); }, BatchPosition, BatchEndPosition, distributionIndex));
+				future<uint> calculate(
+					async([this](uint start, uint end, uint index) 
+				{ 
+					return CalculateGradients(start, end, index); 
+				}, 
+				BatchPosition, BatchEndPosition, distributionIndex));
 				tasks->push_back(move(calculate));
 
 				BatchPosition = BatchEndPosition;
@@ -218,7 +196,8 @@ namespace NNTrainerLib
 			BatchEndPosition = 0u;
 			BatchSize = inputDataCount / concurentThreadsSupported + 1;
 
-			unique_ptr<vector<future<void>>> post_tasks = make_unique<vector<future<void>>>(vector<future<void>>());
+			unique_ptr<vector<future<void>>> post_tasks = 
+				make_unique<vector<future<void>>>(vector<future<void>>());
 			distributionIndex = 0;
 			while (BatchPosition < inputDataCount)
 			{

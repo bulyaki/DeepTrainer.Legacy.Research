@@ -24,7 +24,6 @@ namespace NNTrainerLib
 		MatrixType LearnRate;
 		MatrixType Momentum;
 	protected:
-		void CalculateGradients(uint vectorIndex);
 		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 		unique_ptr<Threading::Locker> locker;
 		virtual void UpdateWeights();

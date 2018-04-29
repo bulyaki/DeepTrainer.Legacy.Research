@@ -118,21 +118,11 @@ namespace NNTrainerGui
             }
             return await Task.Run(() =>
             {
-                //Thread.BeginThreadAffinity();
-                //uint threadId = GetCurrentThreadId();
-                //Process proc = Process.GetCurrentProcess();
-                //ProcessThread procThread = proc.Threads.Cast<ProcessThread>().Single(pt => pt.Id == threadId);
-                //procThread.ProcessorAffinity = new IntPtr(0x01);
-
                 double error = 0;
                 lock (mutex)
                 {
                     error = algorithm.Learn();
                 }
-
-                //procThread.ProcessorAffinity = new IntPtr(0xFFFF);
-                //Thread.EndThreadAffinity();
-
                 return error;
             }, ct);
         }
@@ -257,14 +247,15 @@ namespace NNTrainerGui
                 chart2.DataBind();
 
                 CancellationToken cancellationToken = cancellationTokenSource.Token;
+                uint selection = (uint)comboBox1.SelectedIndex;
                 Task.Factory.StartNew(() =>
                 {
-                    Start(cancellationToken);
+                    Start(selection, cancellationToken);
                 }, cancellationToken);
             }
         }
 
-        public async void Start(CancellationToken ct)
+        public async void Start(uint selectedAlgorithm, CancellationToken ct)
         {
             if (ct.IsCancellationRequested)
             {
@@ -274,8 +265,8 @@ namespace NNTrainerGui
             var trainStartTime = DateTime.Now;
             InitializeNetwork(FileName);
 
-            label1.Text = "Hardware thread count = 1";
-            switch (comboBox1.SelectedIndex)
+            uint hardwareThreadCount = 1;
+            switch (selectedAlgorithm)
             {
                 case 0:
                     {
@@ -290,7 +281,7 @@ namespace NNTrainerGui
                 case 2:
                     {
                         algorithm = new DistributedBatchBackpropagation(network);
-                        label1.Text = "Hardware thread count = " + (algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount().ToString();
+                        hardwareThreadCount = (algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount();
                         break;
                     }
                 case 3:
@@ -298,8 +289,19 @@ namespace NNTrainerGui
                         algorithm = new ResilientPropagation(network);
                         break;
                     }
+                case 4:
+                    {
+                        algorithm = new DistributedResilientPropagation(network);
+                        hardwareThreadCount = (algorithm as DistributedResilientPropagation).GetHardwareThreadCount();
+                        break;
+                    }
             }
-            comboBox1.Enabled = false;
+
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                comboBox1.Enabled = false;
+                label1.Text = "Hardware thread count = " + hardwareThreadCount.ToString();
+            }), null);
 
             for (iteration = 0; iteration < 100000; iteration++)
             {
