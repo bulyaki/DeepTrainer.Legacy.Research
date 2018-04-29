@@ -8,18 +8,18 @@ namespace NNTrainerLib
 {
 	BatchBackpropagation::BatchBackpropagation(NeuralNetwork ^neuralNetwork) :
 		Backpropagation(neuralNetwork),
-		NativBatchBackpropagation(new CBatchBackpropagation(*neuralNetwork->GetNative()))
+		NativeBatchBackpropagation(new CBatchBackpropagation(*neuralNetwork->GetNative()))
 	{
 	}
 
 	double BatchBackpropagation::Learn(void)
 	{
-		return (double)NativBatchBackpropagation->Learn();
+		return (double)NativeBatchBackpropagation->Learn();
 	}
 
 	BatchBackpropagation::!BatchBackpropagation()
 	{
-		delete NativBatchBackpropagation;
+		delete NativeBatchBackpropagation;
 	}
 
 	BatchBackpropagation::~BatchBackpropagation()
@@ -27,18 +27,18 @@ namespace NNTrainerLib
 		this->!BatchBackpropagation();
 	}
 
-	unsigned long BatchBackpropagation::GetConnections()
+	unsigned long long BatchBackpropagation::GetConnections()
 	{
-		return NativBatchBackpropagation->Connections;
+		return NativeBatchBackpropagation->Connections;
 	}
 
 	unsigned int BatchBackpropagation::BatchSize::get()
 	{
-		return NativBatchBackpropagation->BatchSize;
+		return NativeBatchBackpropagation->BatchSize;
 	};
 
 	void BatchBackpropagation::BatchSize::set(unsigned int value)
 	{
-		NativBatchBackpropagation->BatchSize = value;
+		NativeBatchBackpropagation->BatchSize = value;
 	};
 }

@@ -6,17 +6,18 @@
 
 #include "../NNTrainerLib/Backpropagation.h"
 #include "NeuralNetwork.h"
+#include "IAlgorithm.h"
 
 namespace NNTrainerLib
 {
-	public ref class Backpropagation
+	public ref class Backpropagation : IAlgorithm
 	{
 	public:
 		Backpropagation(NeuralNetwork ^neuralNetwork);
 		~Backpropagation();
 		!Backpropagation();
 		virtual double Learn();
-		unsigned long GetConnections();
+		virtual unsigned long long GetConnections();
 		property double Momentum { double get(); void set(double value); };
 		property double LearnRate{ double get(); void set(double value); };
 	private:

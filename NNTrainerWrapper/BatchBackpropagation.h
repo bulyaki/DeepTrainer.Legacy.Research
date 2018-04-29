@@ -17,9 +17,9 @@ namespace NNTrainerLib
 		~BatchBackpropagation();
 		!BatchBackpropagation();
 		virtual double Learn() override;
-		unsigned long GetConnections();
+		virtual unsigned long long GetConnections() override;
 		property unsigned int BatchSize { unsigned int get(); void set(unsigned int value); };
 	private:
-		CBatchBackpropagation* NativBatchBackpropagation;
+		CBatchBackpropagation* NativeBatchBackpropagation;
 	};
 }

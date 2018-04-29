@@ -23,24 +23,30 @@ using namespace std;
 class CNeuralNetworkParameters
 {
 public:
-	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<unsigned int> &neuronCountCollection);
+	NNTRAINERLIB_API CNeuralNetworkParameters();
+	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection);
+	NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
+	NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
+	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
+	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(CNeuralNetworkParameters&& other);
 	NNTRAINERLIB_API ~CNeuralNetworkParameters();
 	NNTRAINERLIB_API CMatrix LoadDatafile(const string &filename);
 	NNTRAINERLIB_API void UnLoadDatafile();
 	NNTRAINERLIB_API void InitNetwork();
-	NNTRAINERLIB_API void SetLayers(const vector<unsigned int> &hiddenLayers);
-	NNTRAINERLIB_API void SetInputs(const unsigned int);
-	NNTRAINERLIB_API void SetOutputs(const unsigned int);
+	NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
+	NNTRAINERLIB_API void SetInputCount(const uint);
+	NNTRAINERLIB_API void SetOutputCount(const uint);
+	NNTRAINERLIB_API uint GetInputCount();
+	NNTRAINERLIB_API uint GetOutputCount();
 public:
 	const char CSVSeparator;
 	const char CSVFloatPoint;
 	string CSVFileName;
-	unsigned int InputCount, OutputCount;
-	shared_ptr<vector<unsigned int>> NeuronCountCollection;
+	shared_ptr<vector<uint>> NeuronCountCollection;
 private:
 	void GetCSVSeparator(const string &);
-	unsigned int GetCSVColumns(const string &);
-	unsigned int GetCSVRows(const string &);
+	uint GetCSVColumns(const string &);
+	uint GetCSVRows(const string &);
 	long GetFileSize(const string &filename) const;
 };
 //---------------------------------------------------------------------------

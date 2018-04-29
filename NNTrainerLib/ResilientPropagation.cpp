@@ -3,17 +3,19 @@
 //***************************************************************************
 
 #include "ResilientPropagation.h"
+#include "Locker.h"
 #include <iostream>
+#include <thread>
 
 namespace NNTrainerLib
 {
 
 	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
-		RPropUpdateIncrement(1.2),
-		RPropUpdateDecrement(0.5),
-		RPropMaxUpdate(50.0),
-		RPropMinUpdate(0.000001)
+		UpdateIncrement(1.2),
+		UpdateDecrement(0.5),
+		UpdateMaximum(50.0),
+		UpdateMinimum(0.000001)
 	{
 	}
 
@@ -26,10 +28,10 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = other.NeuralNetwork;
-			RPropUpdateIncrement = other.RPropUpdateIncrement;
-			RPropUpdateDecrement = other.RPropUpdateDecrement;
-			RPropMaxUpdate = other.RPropMaxUpdate;
-			RPropMinUpdate = other.RPropMinUpdate;
+			UpdateIncrement = other.UpdateIncrement;
+			UpdateDecrement = other.UpdateDecrement;
+			UpdateMaximum = other.UpdateMaximum;
+			UpdateMinimum = other.UpdateMinimum;
 			TempMeanSquareError = other.TempMeanSquareError;
 			Connections = other.Connections;
 		}
@@ -41,10 +43,10 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = move(other.NeuralNetwork);
-			RPropUpdateIncrement = move(other.RPropUpdateIncrement);
-			RPropUpdateDecrement = move(other.RPropUpdateDecrement);
-			RPropMaxUpdate = move(other.RPropMaxUpdate);
-			RPropMinUpdate = move(other.RPropMinUpdate);
+			UpdateIncrement = move(other.UpdateIncrement);
+			UpdateDecrement = move(other.UpdateDecrement);
+			UpdateMaximum = move(other.UpdateMaximum);
+			UpdateMinimum = move(other.UpdateMinimum);
 			Connections = move(other.Connections);
 		}
 		return *this;
@@ -52,31 +54,31 @@ namespace NNTrainerLib
 
 	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other) :
 		CBackpropagationBase(other),
-		RPropUpdateIncrement(move(other.RPropUpdateIncrement)),
-		RPropUpdateDecrement(move(other.RPropUpdateDecrement)),
-		RPropMaxUpdate(move(other.RPropMaxUpdate)),
-		RPropMinUpdate(move(other.RPropMinUpdate))
+		UpdateIncrement(move(other.UpdateIncrement)),
+		UpdateDecrement(move(other.UpdateDecrement)),
+		UpdateMaximum(move(other.UpdateMaximum)),
+		UpdateMinimum(move(other.UpdateMinimum))
 	{
 	}
 
 	CResilientPropagation::CResilientPropagation(const CResilientPropagation& other) :
 		CBackpropagationBase(other),
-		RPropUpdateIncrement(other.RPropUpdateIncrement),
-		RPropUpdateDecrement(other.RPropUpdateDecrement),
-		RPropMaxUpdate(other.RPropMaxUpdate),
-		RPropMinUpdate(other.RPropMinUpdate)
+		UpdateIncrement(other.UpdateIncrement),
+		UpdateDecrement(other.UpdateDecrement),
+		UpdateMaximum(other.UpdateMaximum),
+		UpdateMinimum(other.UpdateMinimum)
 	{
 	}
 
 	///////////////////////////////////////////////////////////////////////////////
 	// Get the gradients using batch backprop
 	//
-	void CResilientPropagation::CalculateGradients(void)
+	void CResilientPropagation::CalculateGradients()
 	{
 		try
 		{
 			auto inputDataCount = NN.InputData->GetColumns();
-			for (unsigned int VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
+			for (uint VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
 			{
 				*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
 				*NN.Target = NN.TargetData->GetColumn(VectorIndex);
@@ -85,12 +87,12 @@ namespace NNTrainerLib
 				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
 
 				PropagateBack();
-				for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
 					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
 					NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
 					NN.BiasGradient[layer] += NN.Error[layer];
-					Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
+					Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
 				}
 			}
 		}
@@ -103,7 +105,7 @@ namespace NNTrainerLib
 
 	void CResilientPropagation::UpdateWeights()
 	{
-		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+		for (uint layer = 1; layer < NN.LayerCount; layer++)
 		{
 			//	WEIGHTS
 			//	Product of current and previous gradients. Only their sign matters.
@@ -117,8 +119,8 @@ namespace NNTrainerLib
 
 			//	Determine the MetaGradient in the case of positive decision values.
 			//	This happens if the current step didn't change the sign of the gradient.
-			NN.MetaWeightGradientPositive[layer] *= (NN.MetaWeightGradient[layer] * RPropUpdateIncrement);
-			NN.MetaWeightGradientPositive[layer] = NN.MetaWeightGradientPositive[layer].MinimumWhereNotZero(NN.MetaWeightGradientPositive[layer], RPropMaxUpdate);
+			NN.MetaWeightGradientPositive[layer] *= (NN.MetaWeightGradient[layer] * UpdateIncrement);
+			NN.MetaWeightGradientPositive[layer] = NN.MetaWeightGradientPositive[layer].MinimumWhereNotZero(NN.MetaWeightGradientPositive[layer], UpdateMaximum);
 
 			//	Determine the MetaGradient in the case of zero decision values.
 			//	This happens if the previous step changed the sign of the gradient.
@@ -126,8 +128,8 @@ namespace NNTrainerLib
 
 			//	Determine the MetaGradient in the case of negative decision values.
 			//	This happens if the current step changed the sign of the gradient.
-			NN.MetaWeightGradientNegative[layer] *= (NN.MetaWeightGradient[layer] * RPropUpdateDecrement);
-			NN.MetaWeightGradientNegative[layer] = NN.MetaWeightGradientNegative[layer].MaximumWhereNotZero(NN.MetaWeightGradientNegative[layer], RPropMinUpdate);
+			NN.MetaWeightGradientNegative[layer] *= (NN.MetaWeightGradient[layer] * UpdateDecrement);
+			NN.MetaWeightGradientNegative[layer] = NN.MetaWeightGradientNegative[layer].MaximumWhereNotZero(NN.MetaWeightGradientNegative[layer], UpdateMinimum);
 
 			//	Determine the WeightUpdate in the case of positive decision values.
 			//	This happens if the current step didn't change the sign of the gradient.
@@ -170,13 +172,13 @@ namespace NNTrainerLib
 			NN.BiasDecision[layer].SeparateBySign(NN.BiasUpdateNegative[layer], NN.BiasUpdateZero[layer], NN.BiasUpdatePositive[layer]);
 			NN.BiasDecision[layer].SeparateBySign(NN.MetaBiasGradientNegative[layer], NN.MetaBiasGradientZero[layer], NN.MetaBiasGradientPositive[layer]);
 
-			NN.MetaBiasGradientPositive[layer] *= NN.MetaBiasGradient[layer] * RPropUpdateIncrement;
-			NN.MetaBiasGradientPositive[layer] = NN.MetaBiasGradientPositive[layer].MinimumWhereNotZero(NN.MetaBiasGradientPositive[layer], RPropMaxUpdate);
+			NN.MetaBiasGradientPositive[layer] *= NN.MetaBiasGradient[layer] * UpdateIncrement;
+			NN.MetaBiasGradientPositive[layer] = NN.MetaBiasGradientPositive[layer].MinimumWhereNotZero(NN.MetaBiasGradientPositive[layer], UpdateMaximum);
 
 			NN.MetaBiasGradientZero[layer] *= NN.MetaBiasGradient[layer];
 
-			NN.MetaBiasGradientNegative[layer] *= NN.MetaBiasGradient[layer] * RPropUpdateDecrement;
-			NN.MetaBiasGradientNegative[layer] = NN.MetaBiasGradientNegative[layer].MaximumWhereNotZero(NN.MetaBiasGradientNegative[layer], RPropMinUpdate);
+			NN.MetaBiasGradientNegative[layer] *= NN.MetaBiasGradient[layer] * UpdateDecrement;
+			NN.MetaBiasGradientNegative[layer] = NN.MetaBiasGradientNegative[layer].MaximumWhereNotZero(NN.MetaBiasGradientNegative[layer], UpdateMinimum);
 
 			NN.BiasUpdatePositive[layer] *= NN.BiasGradient[layer].Signum();
 			NN.BiasUpdatePositive[layer] *= NN.MetaBiasGradientPositive[layer];

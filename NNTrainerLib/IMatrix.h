@@ -43,14 +43,14 @@ public:
 
 	virtual CMatrix operator-() = 0;
 
-	virtual void Set(unsigned int, unsigned int, MatrixType) = 0;
-	virtual MatrixType const Get(unsigned int, unsigned int) const = 0;
-	virtual unsigned int const GetUInt(unsigned int, unsigned int) const = 0;
-	virtual int const GetInt(unsigned int, unsigned int) const = 0;
-	virtual CMatrix GetRow(unsigned int) const = 0;
-	virtual CMatrix GetColumn(unsigned int) const = 0;
-	virtual void SetRow(const IMatrix &, unsigned int) = 0;
-	virtual void SetColumn(const IMatrix &, unsigned int) = 0;
+	virtual void Set(uint, uint, MatrixType) = 0;
+	virtual MatrixType const Get(uint, uint) const = 0;
+	virtual uint const GetUInt(uint, uint) const = 0;
+	virtual int const GetInt(uint, uint) const = 0;
+	virtual CMatrix GetRow(uint) const = 0;
+	virtual CMatrix GetColumn(uint) const = 0;
+	virtual void SetRow(const IMatrix &, uint) = 0;
+	virtual void SetColumn(const IMatrix &, uint) = 0;
 	virtual CMatrix Minimum(const IMatrix &, const IMatrix &) = 0;
 	virtual CMatrix Maximum(const IMatrix &, const IMatrix &) = 0;
 	virtual CMatrix Minimum(const IMatrix &, MatrixType) = 0;
@@ -75,15 +75,15 @@ public:
 	virtual void Normalize(MatrixType, MatrixType, MatrixType &, MatrixType &) = 0;
 	virtual void NormalizeRows(MatrixType, MatrixType, IMatrix &) = 0;
 	virtual void DeNormalizeRows(IMatrix &) = 0;
-	virtual unsigned int GetRows() const = 0;
-	virtual void SetRows(unsigned int rows) = 0;
-	virtual unsigned int GetColumns() const = 0;
-	virtual void SetColumns(unsigned int columns) = 0;
+	virtual uint GetRows() const = 0;
+	virtual void SetRows(uint rows) = 0;
+	virtual uint GetColumns() const = 0;
+	virtual void SetColumns(uint columns) = 0;
 	virtual void Write(ofstream &outputStream) const = 0;
 	virtual void Read(ifstream &inputStream) = 0;
 	virtual void Destroy() = 0;
-	virtual MatrixType &operator[](unsigned int index) = 0;
-	virtual const MatrixType &operator[](unsigned int index) const = 0;
+	virtual MatrixType &operator[](uint index) = 0;
+	virtual const MatrixType &operator[](uint index) const = 0;
 
 	virtual vector<MatrixType>::iterator Begin() = 0;
 	virtual vector<MatrixType>::iterator End() = 0;

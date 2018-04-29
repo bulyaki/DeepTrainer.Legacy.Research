@@ -26,48 +26,48 @@ namespace NNTrainerLib
 		this->!ResilientPropagation();
 	}
 
-	unsigned long ResilientPropagation::GetConnections()
+	unsigned long long ResilientPropagation::GetConnections()
 	{
 		return NativeResilientPropagation->Connections;
 	}
 
-	double ResilientPropagation::RPropUpdateDecrement::get()
+	double ResilientPropagation::UpdateDecrement::get()
 	{
-		return NativeResilientPropagation->RPropUpdateDecrement;
+		return NativeResilientPropagation->UpdateDecrement;
 	};
 
-	void ResilientPropagation::RPropUpdateDecrement::set(double value)
+	void ResilientPropagation::UpdateDecrement::set(double value)
 	{
-		NativeResilientPropagation->RPropUpdateDecrement = value;
+		NativeResilientPropagation->UpdateDecrement = value;
 	};
 
-	double ResilientPropagation::RPropUpdateIncrement::get()
+	double ResilientPropagation::UpdateIncrement::get()
 	{
-		return NativeResilientPropagation->RPropUpdateIncrement;
+		return NativeResilientPropagation->UpdateIncrement;
 	};
 
-	void ResilientPropagation::RPropUpdateIncrement::set(double value)
+	void ResilientPropagation::UpdateIncrement::set(double value)
 	{
-		NativeResilientPropagation->RPropUpdateIncrement = value;
+		NativeResilientPropagation->UpdateIncrement = value;
 	};
 
-	double ResilientPropagation::RPropMaxUpdate::get()
+	double ResilientPropagation::UpdateMaximum::get()
 	{
-		return NativeResilientPropagation->RPropMaxUpdate;
+		return NativeResilientPropagation->UpdateMaximum;
 	};
 
-	void ResilientPropagation::RPropMaxUpdate::set(double value)
+	void ResilientPropagation::UpdateMaximum::set(double value)
 	{
-		NativeResilientPropagation->RPropMaxUpdate = value;
+		NativeResilientPropagation->UpdateMaximum = value;
 	};
 
-	double ResilientPropagation::RPropMinUpdate::get()
+	double ResilientPropagation::UpdateMinimum::get()
 	{
-		return NativeResilientPropagation->RPropMinUpdate;
+		return NativeResilientPropagation->UpdateMinimum;
 	};
 
-	void ResilientPropagation::RPropMinUpdate::set(double value)
+	void ResilientPropagation::UpdateMinimum::set(double value)
 	{
-		NativeResilientPropagation->RPropMinUpdate = value;
+		NativeResilientPropagation->UpdateMinimum = value;
 	};
 }

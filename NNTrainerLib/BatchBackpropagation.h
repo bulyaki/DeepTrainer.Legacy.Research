@@ -17,8 +17,8 @@ namespace NNTrainerLib
 		NNTRAINERLIB_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);
 		NNTRAINERLIB_API CBatchBackpropagation& operator=(CBatchBackpropagation&& other);
 		NNTRAINERLIB_API virtual double Learn();
-		unsigned int BatchSize;
+		uint BatchSize;
 	protected:
-		void CalculateGradients(unsigned int batchStart, unsigned int batchEnd);
+		void CalculateGradients(uint batchStart, uint batchEnd);
 	};
 }

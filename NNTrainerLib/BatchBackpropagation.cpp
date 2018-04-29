@@ -53,11 +53,11 @@ namespace NNTrainerLib
 		return *this;
 	}
 
-	void CBatchBackpropagation::CalculateGradients(unsigned int batchStart, unsigned int batchEnd)
+	void CBatchBackpropagation::CalculateGradients(uint batchStart, uint batchEnd)
 	{
 		try
 		{
-			for (unsigned int VectorIndex = batchStart; VectorIndex < batchEnd; VectorIndex++)
+			for (uint VectorIndex = batchStart; VectorIndex < batchEnd; VectorIndex++)
 			{
 				*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
 				*NN.Target = NN.TargetData->GetColumn(VectorIndex);
@@ -66,12 +66,12 @@ namespace NNTrainerLib
 				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
 
 				PropagateBack();
-				for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
 					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
 					NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
 					NN.BiasGradient[layer] += NN.Error[layer];
-					Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
+					Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
 				}
 			}
 		}

@@ -26,18 +26,13 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 			throw invalid_argument("Minimum number of hidden layers is 1, vector must have a minimal size of 3");
 		}
 
-		for (int i = 0; i < LayerCount; i++)
-		{
-			NeuronCounts.push_back(layers[i]);
-		}
-
 		InputCount = layers[0];
 		OutputCount = layers[layers.size() - 1];
 
 		InitializeLayers(InputCount, OutputCount);
 		NeuronOutputs.AddLayerParameterVector(InputCount);
 
-		for (unsigned int layer = 1; layer < LayerCount; layer++)
+		for (uint layer = 1; layer < LayerCount; layer++)
 		{
 			NeuronInputs.AddLayerParameterVector(layers[layer]);
 			NeuronOutputs.AddLayerParameterVector(layers[layer]);
@@ -154,7 +149,8 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 		exit(-1);
 	}
 }
-void CNeuralNetwork::InitializeLayers(unsigned int inputCount, unsigned int outputCount)
+
+void CNeuralNetwork::InitializeLayers(uint inputCount, uint outputCount)
 {
 	// Outputs start with zero index because the input vectors are represented
 	// as the outputs of the 0th layer.
@@ -203,14 +199,68 @@ CNeuralNetwork::~CNeuralNetwork()
 {
 }
 
-CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other)
+CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
+	Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
 {
-	*this = other;
-}
+	LayerCount = other.LayerCount;
 
-CNeuralNetwork::CNeuralNetwork(CNeuralNetwork &&other)
-{
-	*this = other;
+	InputCount = (*Parameters->NeuronCountCollection)[0];
+	OutputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
+
+	InitializeLayers(InputCount, OutputCount);
+	NeuronOutputs.AddLayerParameterVector(InputCount);
+
+	for (uint layer = 1; layer < LayerCount; layer++)
+	{
+		NeuronInputs.AddLayerParameterVector(other.NeuronInputs[layer]);
+		NeuronOutputs.AddLayerParameterVector(other.NeuronOutputs[layer]);
+		Bias.AddLayerParameterVector(other.Bias[layer]);
+		BiasGradient.AddLayerParameterVector(other.BiasGradient[layer]);
+		BiasUpdate.AddLayerParameterVector(other.BiasUpdate[layer]);
+		PreviousBiasGradient.AddLayerParameterVector(other.PreviousBiasGradient[layer]);
+		PreviousBiasUpdate.AddLayerParameterVector(other.PreviousBiasUpdate[layer]);
+		MetaBiasGradient.AddLayerParameterVector(other.MetaBiasGradient[layer]);
+
+		BiasDecision.AddLayerParameterVector(other.BiasDecision[layer]);
+		BiasUpdatePositive.AddLayerParameterVector(other.BiasUpdatePositive[layer]);
+		BiasUpdateZero.AddLayerParameterVector(other.BiasUpdateZero[layer]);
+		BiasUpdateNegative.AddLayerParameterVector(other.BiasUpdateNegative[layer]);
+		MetaBiasGradientPositive.AddLayerParameterVector(other.MetaBiasGradientPositive[layer]);
+		MetaBiasGradientZero.AddLayerParameterVector(other.MetaBiasGradientZero[layer]);
+		MetaBiasGradientNegative.AddLayerParameterVector(other.MetaBiasGradientNegative[layer]);
+		Error.AddLayerParameterVector(other.Error[layer]);
+
+		Weight.AddLayerParameterMatrix(other.Weight[layer]);
+		WeightGradient.AddLayerParameterMatrix(other.WeightGradient[layer]);
+		WeightUpdate.AddLayerParameterMatrix(other.WeightUpdate[layer]);
+		PreviousWeightGradient.AddLayerParameterMatrix(other.PreviousWeightGradient[layer]);
+		PreviousWeightUpdate.AddLayerParameterMatrix(other.PreviousWeightUpdate[layer]);
+		MetaWeightGradient.AddLayerParameterMatrix(other.MetaWeightGradient[layer]);
+
+		WeightDecision.AddLayerParameterMatrix(other.WeightDecision[layer]);
+		WeightUpdatePositive.AddLayerParameterMatrix(other.WeightUpdatePositive[layer]);
+		WeightUpdateZero.AddLayerParameterMatrix(other.WeightUpdateZero[layer]);
+		WeightUpdateNegative.AddLayerParameterMatrix(other.WeightUpdateNegative[layer]);
+		MetaWeightGradientPositive.AddLayerParameterMatrix(other.MetaWeightGradientPositive[layer]);
+		MetaWeightGradientZero.AddLayerParameterMatrix(other.MetaWeightGradientZero[layer]);
+		MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
+	}
+
+	TargetData = other.TargetData;
+	InputData = other.InputData;
+	OutputData = other.OutputData;
+	NetworkInput = NeuronOutputs.Share(0);
+	NetworkTestInput = NeuronOutputs.Share(0);
+	*Output = *other.Output;
+	*Target = *other.Target;
+	*TestOutput = *other.TestOutput;
+	*TestTarget = *other.TestTarget;
+	MeanSquareError = other.MeanSquareError;
+	TestMeanSquareError = other.TestMeanSquareError;
+	Iteration = other.Iteration;
+	TestSetRatio = other.TestSetRatio;
+	TestingFrequency = other.TestingFrequency;
+	//Initialize();
 }
 
 CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
@@ -218,19 +268,15 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 	if (this != &other)
 	{
 		LayerCount = other.LayerCount;
-		NeuronCounts.clear();
-		for (int i = 0; i < LayerCount; i++)
-		{
-			NeuronCounts.push_back(other.NeuronCounts[i]);
-		}
+		Parameters = other.Parameters;
 
-		InputCount = NeuronCounts[0];
-		OutputCount = NeuronCounts[NeuronCounts.size() - 1];
+		InputCount = (*Parameters->NeuronCountCollection)[0];
+		OutputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
 
 		InitializeLayers(InputCount, OutputCount);
 		NeuronOutputs.AddLayerParameterVector(InputCount);
 
-		for (unsigned int layer = 1; layer < LayerCount; layer++)
+		for (uint layer = 1; layer < LayerCount; layer++)
 		{
 			NeuronInputs.AddLayerParameterVector(other.NeuronInputs[layer]);
 			NeuronOutputs.AddLayerParameterVector(other.NeuronOutputs[layer]);
@@ -280,80 +326,7 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 		Iteration = other.Iteration;
 		TestSetRatio = other.TestSetRatio;
 		TestingFrequency = other.TestingFrequency;
-
-	}
-	return *this;
-}
-
-CNeuralNetwork& CNeuralNetwork::operator=(CNeuralNetwork&& other)
-{
-	if (this != &other)
-	{
-		LayerCount = other.LayerCount;
-		NeuronCounts.clear();
-		for (int i = 0; i < LayerCount; i++)
-		{
-			NeuronCounts.push_back(other.NeuronCounts[i]);
-		}
-
-		InputCount = NeuronCounts[0];
-		OutputCount = NeuronCounts[NeuronCounts.size() - 1];
-
-		InitializeLayers(InputCount, OutputCount);
-		NeuronOutputs.AddLayerParameterVector(InputCount);
-
-		for (unsigned int layer = 1; layer < LayerCount; layer++)
-		{
-			NeuronInputs.AddLayerParameterVector(other.NeuronInputs[layer]);
-			NeuronOutputs.AddLayerParameterVector(other.NeuronOutputs[layer]);
-			Bias.AddLayerParameterVector(other.Bias[layer]);
-			BiasGradient.AddLayerParameterVector(other.BiasGradient[layer]);
-			BiasUpdate.AddLayerParameterVector(other.BiasUpdate[layer]);
-			PreviousBiasGradient.AddLayerParameterVector(other.PreviousBiasGradient[layer]);
-			PreviousBiasUpdate.AddLayerParameterVector(other.PreviousBiasUpdate[layer]);
-			MetaBiasGradient.AddLayerParameterVector(other.MetaBiasGradient[layer]);
-
-			BiasDecision.AddLayerParameterVector(other.BiasDecision[layer]);
-			BiasUpdatePositive.AddLayerParameterVector(other.BiasUpdatePositive[layer]);
-			BiasUpdateZero.AddLayerParameterVector(other.BiasUpdateZero[layer]);
-			BiasUpdateNegative.AddLayerParameterVector(other.BiasUpdateNegative[layer]);
-			MetaBiasGradientPositive.AddLayerParameterVector(other.MetaBiasGradientPositive[layer]);
-			MetaBiasGradientZero.AddLayerParameterVector(other.MetaBiasGradientZero[layer]);
-			MetaBiasGradientNegative.AddLayerParameterVector(other.MetaBiasGradientNegative[layer]);
-			Error.AddLayerParameterVector(other.Error[layer]);
-
-			Weight.AddLayerParameterMatrix(other.Weight[layer]);
-			WeightGradient.AddLayerParameterMatrix(other.WeightGradient[layer]);
-			WeightUpdate.AddLayerParameterMatrix(other.WeightUpdate[layer]);
-			PreviousWeightGradient.AddLayerParameterMatrix(other.PreviousWeightGradient[layer]);
-			PreviousWeightUpdate.AddLayerParameterMatrix(other.PreviousWeightUpdate[layer]);
-			MetaWeightGradient.AddLayerParameterMatrix(other.MetaWeightGradient[layer]);
-
-			WeightDecision.AddLayerParameterMatrix(other.WeightDecision[layer]);
-			WeightUpdatePositive.AddLayerParameterMatrix(other.WeightUpdatePositive[layer]);
-			WeightUpdateZero.AddLayerParameterMatrix(other.WeightUpdateZero[layer]);
-			WeightUpdateNegative.AddLayerParameterMatrix(other.WeightUpdateNegative[layer]);
-			MetaWeightGradientPositive.AddLayerParameterMatrix(other.MetaWeightGradientPositive[layer]);
-			MetaWeightGradientZero.AddLayerParameterMatrix(other.MetaWeightGradientZero[layer]);
-			MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
-		}
-
-		TargetData = other.TargetData;
-		InputData = other.InputData;
-		OutputData = other.OutputData;
-		NetworkInput = NeuronOutputs.Share(0);
-		NetworkTestInput = NeuronOutputs.Share(0);
-		*Output = *other.Output;
-		*Target = *other.Target;
-		*TestOutput = *other.TestOutput;
-		*TestTarget = *other.TestTarget;
-		MeanSquareError = other.MeanSquareError;
-		TestMeanSquareError = other.TestMeanSquareError;
-		Iteration = other.Iteration;
-		TestSetRatio = other.TestSetRatio;
-		TestingFrequency = other.TestingFrequency;
-
-		other.NeuronCounts.clear();
+		//Initialize();
 	}
 	return *this;
 }
@@ -368,12 +341,12 @@ void CNeuralNetwork::Save(const string &filename)
 		ofstream outputStream(filename, ofstream::out);
 		if (outputStream)
 		{
-			unsigned int layerCount = Parameters->NeuronCountCollection->size();
-			outputStream.write((const char *)&layerCount, sizeof(unsigned int));
-			std::copy(Parameters->NeuronCountCollection->begin(), Parameters->NeuronCountCollection->end(), ostream_iterator<unsigned int>(outputStream));
+			uint layerCount = Parameters->NeuronCountCollection->size();
+			outputStream.write((const char *)&layerCount, sizeof(uint));
+			std::copy(Parameters->NeuronCountCollection->begin(), Parameters->NeuronCountCollection->end(), ostream_iterator<uint>(outputStream));
 			InBounds->Write(outputStream);
 			OutBounds->Write(outputStream);
-			for (unsigned int layer = 0; layer < layerCount; layer++)
+			for (uint layer = 0; layer < layerCount; layer++)
 			{
 				Weight[layer].Write(outputStream);
 				WeightGradient[layer].Write(outputStream);
@@ -398,8 +371,8 @@ void CNeuralNetwork::Save(const string &filename)
 			outputStream.write((const char *)&TestingFrequency, sizeof(unsigned long));
 			outputStream.write((const char *)&LearnIterations, sizeof(unsigned long));
 			outputStream.write((const char *)&Iteration, sizeof(unsigned long));
-			outputStream.write((const char *)&TrainingDataRowCount, sizeof(unsigned int));
-			outputStream.write((const char *)&TrainingDataColumnCount, sizeof(unsigned int));
+			outputStream.write((const char *)&TrainingDataRowCount, sizeof(uint));
+			outputStream.write((const char *)&TrainingDataColumnCount, sizeof(uint));
 		}
 	}
 	catch (const int e)
@@ -415,22 +388,22 @@ void CNeuralNetwork::Load(const string &filename)
 {
 	try
 	{
-		unsigned int layers;
+		uint layers;
 		ifstream inputStream(filename);
 		inputStream.open(filename);
 		if (inputStream.is_open())
 		{
-			inputStream.read((char *)&layers, sizeof(unsigned int));
+			inputStream.read((char *)&layers, sizeof(uint));
 
 			Parameters->NeuronCountCollection->clear();
 			Parameters->NeuronCountCollection->resize(layers);
-			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(NeuronCounts));
+			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter((*Parameters->NeuronCountCollection)));
 			CNeuralNetworkParameters parameters(*Parameters);
 			*this = ::CNeuralNetwork(parameters);
 
 			InBounds->Read(inputStream);
 			OutBounds->Read(inputStream);
-			for (unsigned int layer = 1; layer < layers; layer++)
+			for (uint layer = 1; layer < layers; layer++)
 			{
 				Weight[layer].Read(inputStream);
 				WeightGradient[layer].Read(inputStream);
@@ -457,8 +430,8 @@ void CNeuralNetwork::Load(const string &filename)
 		inputStream.read((char *)&(TestingFrequency), sizeof(unsigned long));
 		inputStream.read((char *)&(LearnIterations), sizeof(unsigned long));
 		inputStream.read((char *)&(Iteration), sizeof(unsigned long));
-		inputStream.read((char *)&TrainingDataRowCount, sizeof(unsigned int));
-		inputStream.read((char *)&TrainingDataColumnCount, sizeof(unsigned int));
+		inputStream.read((char *)&TrainingDataRowCount, sizeof(uint));
+		inputStream.read((char *)&TrainingDataColumnCount, sizeof(uint));
 	}
 	catch (const int e)
 	{
@@ -484,8 +457,8 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 		TestIndex.resize(TrainingDataRowCount);
 		TrainIndex.clear();
 		TrainIndex.resize(TrainingDataRowCount);
-		unsigned int inputCount = NeuronCounts[0];
-		unsigned int outputCount = NeuronCounts[NeuronCounts.size() - 1];
+		uint inputCount = (*Parameters->NeuronCountCollection)[0];
+		uint outputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
 		auto TempInputData = make_shared<CMatrix>(CMatrix(inputCount, TrainingDataRowCount));
 		auto TempTargetData = make_shared<CMatrix>(CMatrix(outputCount, TrainingDataRowCount));
 		for (unsigned long columns = 0; columns < TrainingDataRowCount; columns++)
@@ -509,7 +482,7 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 			unsigned long TestCount = 0;
 			unsigned long TrainCount = 0;
 
-			srand((unsigned int)time(nullptr));
+			srand((uint)time(nullptr));
 
 			for (unsigned long index = 0; index < TrainingDataRowCount; index++)
 			{

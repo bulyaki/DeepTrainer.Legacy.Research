@@ -14,21 +14,22 @@ using namespace std;
 class CNeuralNetwork
 {
 public:
-	unsigned int LayerCount;
+	uint LayerCount;
 	unsigned long LearnIterations;
 	unsigned long Iteration;
 	long double MeanSquareError;
 	long double TestMeanSquareError;
 	double TestSetRatio;
 	unsigned long TestingFrequency;
-	unsigned int InputCount;
-	unsigned int OutputCount;
-	unsigned int TrainingDataRowCount;
-	unsigned int TrainingDataColumnCount;
+	uint InputCount;
+	uint OutputCount;
+	uint TrainingDataRowCount;
+	uint TrainingDataColumnCount;
 
-	vector<unsigned int> TestIndex;
-	vector<unsigned int> TrainIndex;
-	vector<unsigned int> NeuronCounts;
+	shared_ptr<CNeuralNetworkParameters> Parameters;
+
+	vector<uint> TestIndex;
+	vector<uint> TrainIndex;
 
 	shared_ptr<IMatrix> InBounds;
 	shared_ptr<IMatrix> OutBounds;
@@ -85,10 +86,7 @@ public:
 
 	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetworkParameters &parameters);
 	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetwork &other);
-
-	NNTRAINERLIB_API CNeuralNetwork(CNeuralNetwork &&other);
 	NNTRAINERLIB_API CNeuralNetwork& operator=(const CNeuralNetwork& other);
-	NNTRAINERLIB_API CNeuralNetwork& operator=(CNeuralNetwork&& other);
 	NNTRAINERLIB_API ~CNeuralNetwork();
 	NNTRAINERLIB_API void Initialize();
 	NNTRAINERLIB_API void Load(const string &filename);
@@ -98,7 +96,6 @@ protected:
 	void Initialize(const IMatrix& loadedData);
 	void GetSummedGradient();
 	void Backpropagation(void);
-	void InitializeLayers(unsigned int inputCount, unsigned int outputCount);
-	shared_ptr<CNeuralNetworkParameters> Parameters;
+	void InitializeLayers(uint inputCount, uint outputCount);
 };
 

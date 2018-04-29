@@ -51,11 +51,11 @@ namespace NNTrainerLib
 
 	void NeuralNetworkParameters::SetInputs(const unsigned int inputs)
 	{
-		NativeNeuralNetworkParameters->SetInputs(inputs);
+		NativeNeuralNetworkParameters->SetInputCount(inputs);
 	}
 
 	void NeuralNetworkParameters::SetOutputs(const unsigned int outputs)
 	{
-		NativeNeuralNetworkParameters->SetOutputs(outputs);
+		NativeNeuralNetworkParameters->SetOutputCount(outputs);
 	}
 }

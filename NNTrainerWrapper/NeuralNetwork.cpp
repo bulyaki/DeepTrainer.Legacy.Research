@@ -133,5 +133,4 @@ namespace NNTrainerLib
 	{
 		return gcnew Matrix(NativeNeuralNetwork->OutputData->GetRow(output));
 	}
-
 }

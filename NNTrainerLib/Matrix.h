@@ -28,11 +28,11 @@ namespace Threading { class Locker; }
 class CMatrix : public IMatrix
 {
 public:
-	static NNTRAINERLIB_API CMatrix Create(unsigned int size);
-	static NNTRAINERLIB_API CMatrix Create(unsigned int rows, unsigned int columns);
+	static NNTRAINERLIB_API CMatrix Create(uint size);
+	static NNTRAINERLIB_API CMatrix Create(uint rows, uint columns);
 
-	NNTRAINERLIB_API CMatrix(unsigned int rows, unsigned int columns);
-	NNTRAINERLIB_API CMatrix(unsigned int size);
+	NNTRAINERLIB_API CMatrix(uint rows, uint columns);
+	NNTRAINERLIB_API CMatrix(uint size);
 	NNTRAINERLIB_API CMatrix(const IMatrix & other);
 	NNTRAINERLIB_API CMatrix(const CMatrix & other);
 	NNTRAINERLIB_API CMatrix(CMatrix && other);
@@ -67,14 +67,14 @@ public:
 
 	virtual NNTRAINERLIB_API CMatrix operator-();
 
-	virtual NNTRAINERLIB_API void Set(unsigned int, unsigned int, MatrixType);
-	virtual NNTRAINERLIB_API MatrixType const Get(unsigned int, unsigned int) const;
-	virtual NNTRAINERLIB_API unsigned int const GetUInt(unsigned int, unsigned int) const;
-	virtual NNTRAINERLIB_API int const GetInt(unsigned int, unsigned int) const;
-	virtual NNTRAINERLIB_API CMatrix GetRow(unsigned int) const;
-	virtual NNTRAINERLIB_API CMatrix GetColumn(unsigned int) const;
-	virtual NNTRAINERLIB_API void SetRow(const IMatrix &, unsigned int);
-	virtual NNTRAINERLIB_API void SetColumn(const IMatrix &, unsigned int);
+	virtual NNTRAINERLIB_API void Set(uint, uint, MatrixType);
+	virtual NNTRAINERLIB_API MatrixType const Get(uint, uint) const;
+	virtual NNTRAINERLIB_API uint const GetUInt(uint, uint) const;
+	virtual NNTRAINERLIB_API int const GetInt(uint, uint) const;
+	virtual NNTRAINERLIB_API CMatrix GetRow(uint) const;
+	virtual NNTRAINERLIB_API CMatrix GetColumn(uint) const;
+	virtual NNTRAINERLIB_API void SetRow(const IMatrix &, uint);
+	virtual NNTRAINERLIB_API void SetColumn(const IMatrix &, uint);
 	virtual NNTRAINERLIB_API CMatrix Minimum(const IMatrix &, const IMatrix &);
 	virtual NNTRAINERLIB_API CMatrix Maximum(const IMatrix &, const IMatrix &);
 	virtual NNTRAINERLIB_API CMatrix Minimum(const IMatrix &, MatrixType);
@@ -99,15 +99,15 @@ public:
 	virtual NNTRAINERLIB_API void Normalize(MatrixType, MatrixType, MatrixType &, MatrixType &);
 	virtual NNTRAINERLIB_API void NormalizeRows(MatrixType, MatrixType, IMatrix &);
 	virtual NNTRAINERLIB_API void DeNormalizeRows(IMatrix &);
-	virtual NNTRAINERLIB_API unsigned int GetRows() const;
-	virtual NNTRAINERLIB_API void SetRows(unsigned int rows);
-	virtual NNTRAINERLIB_API unsigned int GetColumns() const;
-	virtual NNTRAINERLIB_API void SetColumns(unsigned int columns);
+	virtual NNTRAINERLIB_API uint GetRows() const;
+	virtual NNTRAINERLIB_API void SetRows(uint rows);
+	virtual NNTRAINERLIB_API uint GetColumns() const;
+	virtual NNTRAINERLIB_API void SetColumns(uint columns);
 	virtual NNTRAINERLIB_API void Write(ofstream &outputStream) const;
 	virtual NNTRAINERLIB_API void Read(ifstream &inputStream);
 	virtual NNTRAINERLIB_API void Destroy();
-	virtual NNTRAINERLIB_API MatrixType &operator[](unsigned int index);
-	virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](unsigned int index) const;
+	virtual NNTRAINERLIB_API MatrixType &operator[](uint index);
+	virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](uint index) const;
 
 	virtual NNTRAINERLIB_API vector<MatrixType>::iterator Begin();
 	virtual NNTRAINERLIB_API vector<MatrixType>::iterator End();
@@ -120,14 +120,14 @@ public:
 
 private:
 	mutable bool Transposed;
-	unsigned int Rows, Columns;
+	uint Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
 	unique_ptr<Threading::Locker> locker;
-	void NonLockingSet(unsigned int, unsigned int, MatrixType);
+	void NonLockingSet(uint, uint, MatrixType);
 	void NonLockingZero();
 	void NonLockingUpper();
-	function<MatrixType(unsigned int, unsigned int)> GetGetter() const;
-	function<void(unsigned int, unsigned int, MatrixType)> GetSetter() const;
+	function<MatrixType(uint, uint)> GetGetter() const;
+	function<void(uint, uint, MatrixType)> GetSetter() const;
 
 private:
 	class transposed_iterator : public vector<MatrixType>::iterator

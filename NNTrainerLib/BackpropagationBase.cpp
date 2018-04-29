@@ -71,12 +71,12 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			for (unsigned int VectorIndex = 0; VectorIndex < NN.TestInputData->GetColumns(); VectorIndex++)
+			for (uint VectorIndex = 0; VectorIndex < NN.TestInputData->GetColumns(); VectorIndex++)
 			{
 				*NN.NetworkTestInput = NN.TestInputData->GetColumn(VectorIndex);
 				*NN.TestTarget = NN.TestTargetData->GetColumn(VectorIndex);
 
-				for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
 					NN.NeuronInputs[layer] = NN.Weight[layer] * NN.NeuronOutputs[layer - 1];
 					NN.NeuronInputs[layer] += NN.Bias[layer];
@@ -102,13 +102,32 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+			for (uint layer = 1; layer < NN.LayerCount; layer++)
 			{
 				NN.NeuronInputs[layer] = NN.Weight[layer] * NN.NeuronOutputs[layer - 1];
 				NN.NeuronInputs[layer] += NN.Bias[layer];
 				NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer]);
 			}
 			*NN.Output = NN.NeuronOutputs[NN.LayerCount - 1];
+		}
+		catch (const exception &e)
+		{
+			cout << e.what() << endl;
+			exit(-1);
+		}
+	}
+
+	void CBackpropagationBase::PropagateForward(CNeuralNetwork &nn)
+	{
+		try
+		{
+			for (uint layer = 1; layer < nn.LayerCount; layer++)
+			{
+				nn.NeuronInputs[layer] = nn.Weight[layer] * nn.NeuronOutputs[layer - 1];
+				nn.NeuronInputs[layer] += nn.Bias[layer];
+				nn.NeuronOutputs[layer] = ActivateForward(nn.NeuronInputs[layer]);
+			}
+			*nn.Output = nn.NeuronOutputs[NN.LayerCount - 1];
 		}
 		catch (const exception &e)
 		{
@@ -125,7 +144,7 @@ namespace NNTrainerLib
 		try
 		{
 			CMatrix out(In.GetRows(), In.GetColumns());
-			for (unsigned int index = 0; index < In.GetRows(); index++)
+			for (uint index = 0; index < In.GetRows(); index++)
 				out.Set(index, 0, tanh(0.5 * In.Get(index, 0)));
 			return out;
 		}
@@ -145,7 +164,7 @@ namespace NNTrainerLib
 		{
 			CMatrix in(Out.GetRows(), Out.GetColumns());
 			long double temp_neuron;
-			for (unsigned int index = 0; index < Out.GetRows(); index++)
+			for (uint index = 0; index < Out.GetRows(); index++)
 			{
 				temp_neuron = Out.Get(index, 0);
 				in.Set(index, 0, 0.5 * (1.0 - temp_neuron*temp_neuron));
@@ -159,14 +178,45 @@ namespace NNTrainerLib
 		}
 	}
 
-	///////////////////////////////////////////////////////////////////////////////
-	// Backpropagation
-	//
-	void CBackpropagationBase::PropagateBack(void)
+	void CBackpropagationBase::PropagateBack(CNeuralNetwork &nn)
 	{
 		try
 		{
-			for (unsigned int layer = NN.LayerCount - 1; layer >= 1; layer--)
+			for (uint layer = nn.LayerCount - 1; layer >= 1; layer--)
+			{
+				if (layer == nn.LayerCount - 1)
+				{
+					nn.NeuronInputs[layer] = ActivateBack(nn.NeuronOutputs[layer]);
+					nn.Error[layer] = (*nn.Target - *nn.Output);
+					nn.Error[layer] *= nn.NeuronInputs[layer];
+					MatrixType TempError = nn.Error[layer].Average();
+					TempMeanSquareError += TempError;
+				}
+				else
+				{
+					nn.NeuronInputs[layer] = ActivateBack(nn.NeuronOutputs[layer]);
+					nn.Error[layer] = (nn.Error[layer + 1].Transpose() * nn.Weight[layer + 1]).Transpose();
+					nn.Error[layer + 1].Transpose(); // switch back to normal
+					nn.Error[layer].Transpose();
+					nn.Error[layer] *= nn.NeuronInputs[layer];
+				}
+			}
+		}
+		catch (const exception &e)
+		{
+			cout << e.what() << endl;
+			exit(-1);
+		}
+	}
+
+	///////////////////////////////////////////////////////////////////////////////
+	// Backpropagation
+	//
+	void CBackpropagationBase::PropagateBack()
+	{
+		try
+		{
+			for (uint layer = NN.LayerCount - 1; layer >= 1; layer--)
 			{
 				if (layer == NN.LayerCount - 1)
 				{

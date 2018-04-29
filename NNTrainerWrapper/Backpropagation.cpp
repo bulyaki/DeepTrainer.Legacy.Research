@@ -26,7 +26,7 @@ namespace NNTrainerLib
 		this->!Backpropagation();
 	}
 
-	unsigned long Backpropagation::GetConnections()
+	unsigned long long Backpropagation::GetConnections()
 	{
 		return NativeBackpropagation->Connections;
 	}

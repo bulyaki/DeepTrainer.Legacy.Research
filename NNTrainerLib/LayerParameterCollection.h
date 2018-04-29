@@ -24,19 +24,19 @@ public:
 	NNTRAINERLIB_API LayerParameterCollection(LayerParameterCollection &&other);
 	NNTRAINERLIB_API LayerParameterCollection& operator=(const LayerParameterCollection &other);
 	NNTRAINERLIB_API LayerParameterCollection& operator=(LayerParameterCollection &&other);
-	NNTRAINERLIB_API LayerParameterCollection(unsigned int firstIndexValue = 0);
-	virtual NNTRAINERLIB_API shared_ptr<IMatrix> Share(unsigned int layerIndex);
-	virtual NNTRAINERLIB_API IMatrix &operator[](unsigned int layerIndex);
-	virtual NNTRAINERLIB_API const IMatrix& operator[](unsigned int layerIndex) const;
-	virtual NNTRAINERLIB_API void AddLayerParameterVector(unsigned int currentLayerNeuronCount);
+	NNTRAINERLIB_API LayerParameterCollection(uint firstIndexValue = 0);
+	virtual NNTRAINERLIB_API shared_ptr<IMatrix> Share(uint layerIndex);
+	virtual NNTRAINERLIB_API IMatrix &operator[](uint layerIndex);
+	virtual NNTRAINERLIB_API const IMatrix& operator[](uint layerIndex) const;
+	virtual NNTRAINERLIB_API void AddLayerParameterVector(uint currentLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterVector(const IMatrix &matrix);
-	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(unsigned int currentLayerNeuronCount, unsigned int previousLayerNeuronCount);
-	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(unsigned int currentLayerNeuronCount);
+	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(uint currentLayerNeuronCount, uint previousLayerNeuronCount);
+	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(uint currentLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(const IMatrix &matrix);
-	static NNTRAINERLIB_API LayerParameterCollection Create(unsigned int firstIndexValue = 0);
+	static NNTRAINERLIB_API LayerParameterCollection Create(uint firstIndexValue = 0);
 
 private:
 	int LastLayerNeuronCount();
 	shared_ptr<vector<shared_ptr<IMatrix>>> data;
-	unsigned int FirstIndexValue;
+	uint FirstIndexValue;
 };

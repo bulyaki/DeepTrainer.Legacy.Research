@@ -19,17 +19,19 @@ namespace NNTrainerLib
 		NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
-
 		virtual double Learn() = 0;
+		//virtual double Learn(uint startDataIndex, uint endDataIndex) = 0;
 		NNTRAINERLIB_API void Test();
 		NNTRAINERLIB_API void PropagateForward();
-		unsigned long Connections;
+		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
+		unsigned long long Connections;
 		long double TempMeanSquareError;
 
 	protected:
 		CMatrix ActivateForward(const IMatrix &);
 		CMatrix ActivateBack(const IMatrix &);
 		void PropagateBack();
+		void PropagateBack(CNeuralNetwork &nn);
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;
 	private:

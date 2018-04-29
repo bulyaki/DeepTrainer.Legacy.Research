@@ -3,17 +3,20 @@
 //***************************************************************************
 
 #pragma once
+
 #include "BackpropagationBase.h"
+
+namespace Threading { class Locker; }
 
 namespace NNTrainerLib
 {
 	class CResilientPropagation : public CBackpropagationBase
 	{
 	public:
-		double RPropUpdateIncrement;
-		double RPropUpdateDecrement;
-		double RPropMinUpdate;
-		double RPropMaxUpdate;
+		double UpdateIncrement;
+		double UpdateDecrement;
+		double UpdateMinimum;
+		double UpdateMaximum;
 	public:
 		NNTRAINERLIB_API CResilientPropagation(const CNeuralNetwork &neuralNetwork);
 		NNTRAINERLIB_API ~CResilientPropagation();
@@ -25,5 +28,6 @@ namespace NNTrainerLib
 	private:
 		void CalculateGradients();
 		void UpdateWeights();
+		unique_ptr<Threading::Locker> locker;
 	};
 }

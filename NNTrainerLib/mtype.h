@@ -8,3 +8,4 @@
 #define MatrixType double
 
 #endif
+typedef unsigned int uint;

@@ -13,10 +13,19 @@
 #pragma hdrstop
 
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<unsigned int> &neuronCountCollection) :
+CNeuralNetworkParameters::CNeuralNetworkParameters() :
+	CSVSeparator(','),
+	CSVFloatPoint('.'),
+	NeuronCountCollection(make_shared<vector<uint>>(vector<uint>())),
+	CSVFileName("")
+{
+
+}
+
+CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection) :
 	CSVSeparator(','), 
 	CSVFloatPoint('.'),
-	NeuronCountCollection(make_shared<vector<unsigned int>>(neuronCountCollection)),
+	NeuronCountCollection(make_shared<vector<uint>>(neuronCountCollection)),
 	CSVFileName(filename)
 {
 	GetCSVSeparator(CSVFileName);
@@ -24,25 +33,74 @@ CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const
 	GetCSVRows(CSVFileName);
 }
 
+CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other) :
+	CSVSeparator(other.CSVSeparator),
+	CSVFloatPoint(other.CSVFloatPoint),
+	NeuronCountCollection(make_shared<vector<uint>>(vector<uint>(*other.NeuronCountCollection))),
+	CSVFileName(other.CSVFileName)
+{
+	NeuronCountCollection->resize(other.NeuronCountCollection->size());
+	copy(cbegin(*other.NeuronCountCollection), cend(*other.NeuronCountCollection), begin(*NeuronCountCollection));
+}
+
+CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other) :
+	CSVSeparator(move(other.CSVSeparator)),
+	CSVFloatPoint(move(other.CSVFloatPoint)),
+	NeuronCountCollection(move(other.NeuronCountCollection)),
+	CSVFileName(move(other.CSVFileName))
+{
+}
+
+CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetworkParameters& other)
+{
+	if (this != &other)
+	{
+		NeuronCountCollection->resize(other.NeuronCountCollection->size());
+		copy(cbegin(*other.NeuronCountCollection), cend(*other.NeuronCountCollection), begin(*NeuronCountCollection));
+		CSVFileName = other.CSVFileName;
+	}
+	return *this;
+}
+
+CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkParameters&& other)
+{
+	if (this != &other)
+	{
+		NeuronCountCollection = move(other.NeuronCountCollection);
+		CSVFileName = move(other.CSVFileName);
+	}
+	return *this;
+}
+
 CNeuralNetworkParameters::~CNeuralNetworkParameters()
 {
 }
 
-void CNeuralNetworkParameters::SetInputs(const unsigned int inputs)
+uint CNeuralNetworkParameters::GetInputCount()
 {
-	InputCount = inputs;
+	return (*NeuronCountCollection)[0];
 }
 
-void CNeuralNetworkParameters::SetOutputs(const unsigned int outputs)
+uint CNeuralNetworkParameters::GetOutputCount()
 {
-	OutputCount = outputs;
+	return (*NeuronCountCollection)[(*NeuronCountCollection).size() - 1];
 }
 
-void  CNeuralNetworkParameters::SetLayers(const vector<unsigned int> &layers)
+void CNeuralNetworkParameters::SetInputCount(const uint inputs)
+{
+	(*NeuronCountCollection)[0] = inputs;
+}
+
+void CNeuralNetworkParameters::SetOutputCount(const uint outputs)
+{
+	(*NeuronCountCollection)[(*NeuronCountCollection).size() - 1] = outputs;
+}
+
+void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
 {
 	try
 	{
-		NeuronCountCollection = make_shared<vector<unsigned int>>(layers);
+		NeuronCountCollection = make_shared<vector<uint>>(layers);
 	}
 	catch (const int e)
 	{
@@ -56,11 +114,11 @@ long CNeuralNetworkParameters::GetFileSize(const string &filename) const
 	return (long)file.tellg();
 }
 
-unsigned int CNeuralNetworkParameters::GetCSVColumns(const string &filename)
+uint CNeuralNetworkParameters::GetCSVColumns(const string &filename)
 {
 	try
 	{
-		unsigned int fileColumns = 0;
+		uint fileColumns = 0;
 		auto fileSize = GetFileSize(filename);
 		ifstream inputStream(filename);
 		if (inputStream.is_open())
@@ -68,7 +126,7 @@ unsigned int CNeuralNetworkParameters::GetCSVColumns(const string &filename)
 			char tempchar = 'A', lastchar;
 			inputStream.clear();
 			inputStream.seekg(0, ios::beg);
-			unsigned int i = 0;
+			uint i = 0;
 			do
 			{
 				lastchar = tempchar;
@@ -94,11 +152,11 @@ unsigned int CNeuralNetworkParameters::GetCSVColumns(const string &filename)
 	}
 }
 
-unsigned int CNeuralNetworkParameters::GetCSVRows(const string & filename)
+uint CNeuralNetworkParameters::GetCSVRows(const string & filename)
 {
 	try
 	{
-		unsigned int fileRows = 0;
+		uint fileRows = 0;
 		ifstream inputStream(filename);
 		if (inputStream.is_open())
 		{
@@ -107,7 +165,7 @@ unsigned int CNeuralNetworkParameters::GetCSVRows(const string & filename)
 			const auto filesize = GetFileSize(filename);
 			inputStream.clear();
 			inputStream.seekg(0, ios::beg);
-			unsigned int i = 0;
+			uint i = 0;
 			do
 			{
 				lastchar = tempchar;
@@ -139,7 +197,7 @@ void CNeuralNetworkParameters::GetCSVSeparator(const string &filename)
 		ifstream inputStream(filename);
 		if (inputStream.is_open())
 		{
-			unsigned int i = 0;
+			uint i = 0;
 			unsigned short separator_found = 0;
 			char temp;
 			const auto filesize = GetFileSize(filename);
@@ -199,8 +257,8 @@ CMatrix CNeuralNetworkParameters::LoadDatafile(const string &filename)
 		char line[1024];
 		char bindata[100];
 		GetCSVSeparator(filename);
-		unsigned int fileColumns = GetCSVColumns(filename);
-		unsigned int fileRows = GetCSVRows(filename);
+		uint fileColumns = GetCSVColumns(filename);
+		uint fileRows = GetCSVRows(filename);
 		const auto filesize = GetFileSize(filename);
 		CMatrix fileData(fileRows, fileColumns);
 		ifstream inputStream(filename);
