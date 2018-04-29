@@ -120,10 +120,10 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			auto concurentThreadsSupported = thread::hardware_concurrency();
+			auto concurrentThreadsSupported = thread::hardware_concurrency();
 			if (distributedNeuralNetworks->size() == 0)
 			{
-				for (uint i = 0; i < concurentThreadsSupported; ++i)
+				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
 						make_shared<CNeuralNetwork>(
@@ -134,7 +134,7 @@ namespace NNTrainerLib
 			auto inputDataCount = NN.InputData->GetColumns();
 			auto BatchPosition = 0u;
 			auto BatchEndPosition = 0u;
-			auto BatchSize = inputDataCount / concurentThreadsSupported + 1;
+			auto BatchSize = inputDataCount / concurrentThreadsSupported + 1;
 			unique_ptr<vector<future<uint>>> tasks = 
 				make_unique<vector<future<uint>>>(vector<future<uint>>());
 			uint distributionIndex = 0;
@@ -194,7 +194,7 @@ namespace NNTrainerLib
 
 			BatchPosition = 0u;
 			BatchEndPosition = 0u;
-			BatchSize = inputDataCount / concurentThreadsSupported + 1;
+			BatchSize = inputDataCount / concurrentThreadsSupported + 1;
 
 			unique_ptr<vector<future<void>>> post_tasks = 
 				make_unique<vector<future<void>>>(vector<future<void>>());
