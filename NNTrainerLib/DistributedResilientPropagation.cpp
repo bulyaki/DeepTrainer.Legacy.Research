@@ -107,7 +107,7 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			auto concurrentThreadsSupported = thread::hardware_concurrency()*0.75;
+			auto concurrentThreadsSupported = thread::hardware_concurrency();
 			if (distributedNeuralNetworks->size() == 0)
 			{
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
