@@ -76,6 +76,10 @@ namespace NNTrainerLib
 
 				PropagateForward(nn);
 				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
+				{
+					Lock lock(*locker);
+					NN.OutputData->SetColumn(*nn.Output, VectorIndex);
+				}
 
 				PropagateBack(nn);
 
@@ -120,7 +124,7 @@ namespace NNTrainerLib
 	{
 		try
 		{
-			auto concurrentThreadsSupported = thread::hardware_concurrency();
+			auto concurrentThreadsSupported = thread::hardware_concurrency()*0.75;
 			if (distributedNeuralNetworks->size() == 0)
 			{
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
@@ -192,57 +196,6 @@ namespace NNTrainerLib
 				}
 			}
 
-			BatchPosition = 0u;
-			BatchEndPosition = 0u;
-			BatchSize = inputDataCount / concurrentThreadsSupported + 1;
-
-			unique_ptr<vector<future<void>>> post_tasks = 
-				make_unique<vector<future<void>>>(vector<future<void>>());
-			distributionIndex = 0;
-			while (BatchPosition < inputDataCount)
-			{
-				if (BatchPosition >= inputDataCount)
-				{
-					BatchPosition = 0;
-				}
-				BatchEndPosition = BatchPosition + BatchSize;
-				if (BatchEndPosition > inputDataCount)
-				{
-					BatchEndPosition = inputDataCount;
-				}
-
-				future<void> post_calculate(async([this](uint start, uint end, uint index) 
-				{ 
-					CNeuralNetwork &nn = (*(*distributedNeuralNetworks)[index]);
-					for (auto VectorIndex = start; VectorIndex < end; VectorIndex++)
-					{
-						*nn.NetworkInput = nn.InputData->GetColumn(VectorIndex);
-						*nn.Target = nn.TargetData->GetColumn(VectorIndex);
-						PropagateForward(nn);
-						{
-							Lock lock(*locker);
-							NN.OutputData->SetColumn(*nn.Output, VectorIndex);
-						}
-					}
-				}, BatchPosition, BatchEndPosition, distributionIndex));
-				post_tasks->push_back(move(post_calculate));
-
-				BatchPosition = BatchEndPosition;
-				distributionIndex++;
-			}
-
-			for (auto &e : *post_tasks)
-			{
-				e.get();
-			}
-
-			/*
-			for (uint VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
-			{
-				CalculateGradients(VectorIndex);
-				UpdateWeights();
-			}
-			*/
 			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
 			return NN.MeanSquareError;
 		}
