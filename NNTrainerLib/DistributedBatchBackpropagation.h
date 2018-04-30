@@ -27,6 +27,6 @@ namespace NNTrainerLib
 		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 		unique_ptr<Threading::Locker> locker;
 		virtual void UpdateWeights();
-		unique_ptr<vector<shared_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
+		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
 	};
 }

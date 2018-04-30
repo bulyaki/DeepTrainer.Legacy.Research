@@ -15,7 +15,7 @@ namespace NNTrainerLib
 
 	CDistributedResilientPropagation::CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork) :
 		CResilientPropagation(neuralNetwork),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -29,7 +29,7 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = other.NeuralNetwork;
-			distributedNeuralNetworks = make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>());
+			distributedNeuralNetworks = make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>());
 			TempMeanSquareError = other.TempMeanSquareError;
 			Connections = other.Connections;
 		}
@@ -41,7 +41,7 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = move(other.NeuralNetwork);
-			distributedNeuralNetworks = make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>());
+			distributedNeuralNetworks = make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>());
 			Connections = move(other.Connections);
 		}
 		return *this;
@@ -49,14 +49,14 @@ namespace NNTrainerLib
 
 	CDistributedResilientPropagation::CDistributedResilientPropagation(CDistributedResilientPropagation&& other) :
 		CResilientPropagation(other),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
 
 	CDistributedResilientPropagation::CDistributedResilientPropagation(const CDistributedResilientPropagation& other) :
 		CResilientPropagation(other),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -109,7 +109,7 @@ namespace NNTrainerLib
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
-						make_shared<CNeuralNetwork>(
+						make_unique<CNeuralNetwork>(
 							CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}

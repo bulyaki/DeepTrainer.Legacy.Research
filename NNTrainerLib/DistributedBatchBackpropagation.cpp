@@ -17,7 +17,7 @@ namespace NNTrainerLib
 		CBackpropagationBase(neuralNetwork),
 		LearnRate(0.1),
 		Momentum(0.6),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -30,7 +30,7 @@ namespace NNTrainerLib
 		CBackpropagationBase(other),
 		LearnRate(move(other.LearnRate)),
 		Momentum(move(other.Momentum)),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -39,7 +39,7 @@ namespace NNTrainerLib
 		CBackpropagationBase(other),
 		LearnRate(other.LearnRate),
 		Momentum(other.Momentum),
-		distributedNeuralNetworks(make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>())),
+		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -49,7 +49,7 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = other.NeuralNetwork;
-			distributedNeuralNetworks = make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>());
+			distributedNeuralNetworks = make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>());
 		}
 		return *this;
 	}
@@ -59,7 +59,7 @@ namespace NNTrainerLib
 		if (this != &other)
 		{
 			NeuralNetwork = move(other.NeuralNetwork);
-			distributedNeuralNetworks = make_unique<vector<shared_ptr<CNeuralNetwork>>>(vector<shared_ptr<CNeuralNetwork>>());
+			distributedNeuralNetworks = make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>());
 		}
 		return *this;
 	}
@@ -126,7 +126,7 @@ namespace NNTrainerLib
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
-						make_shared<CNeuralNetwork>(
+						make_unique<CNeuralNetwork>(
 							CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}

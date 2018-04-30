@@ -29,6 +29,6 @@ namespace NNTrainerLib
 	private:
 		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 		unique_ptr<Threading::Locker> locker;
-		unique_ptr<vector<shared_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
+		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
 	};
 }
