@@ -77,7 +77,7 @@ namespace NNTrainerLib
 				PropagateForward(nn);
 				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
 				{
-					Lock lock(*locker);
+					//Lock lock(*locker);
 					NN.OutputData->SetColumn(*nn.Output, VectorIndex);
 				}
 
@@ -130,10 +130,11 @@ namespace NNTrainerLib
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
-						make_unique<CNeuralNetwork>(
-							CNeuralNetwork(*NeuralNetwork->Parameters)));
+						make_unique<CNeuralNetwork>(*NeuralNetwork));
+					//CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}
+
 			TempMeanSquareError = 0;
 			auto inputDataCount = NN.InputData->GetColumns();
 			auto BatchPosition = 0u;

@@ -107,12 +107,4 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-  <Target Name="AfterBuild">
-    <ItemGroup>
-      <BinFiles Include="..\$(ConfigurationName)\NNTrainerLib.dll" />
-      <PdbFiles Include="..\Debug\NNTrainerLib.pdb" />
-    </ItemGroup>
-    <Copy SourceFiles="@(BinFiles)" DestinationFiles="$(ProjectDir)\bin\$(ConfigurationName)\NNTrainerLib.dll" />
-    <Copy SourceFiles="@(PdbFiles)" DestinationFiles="$(ProjectDir)\bin\Debug\NNTrainerLib.pdb" />
-  </Target>
 </Project>

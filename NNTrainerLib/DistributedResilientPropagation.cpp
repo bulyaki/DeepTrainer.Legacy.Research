@@ -77,7 +77,6 @@ namespace NNTrainerLib
 				PropagateForward(nn);
 				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
 				{
-					Lock lock(*locker);
 					NN.OutputData->SetColumn(*nn.Output, VectorIndex);
 				}
 
@@ -113,8 +112,8 @@ namespace NNTrainerLib
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
-						make_unique<CNeuralNetwork>(
-							CNeuralNetwork(*NeuralNetwork->Parameters)));
+						make_unique<CNeuralNetwork>(*NeuralNetwork));
+							//CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}
 			TempMeanSquareError = 0;
@@ -166,6 +165,7 @@ namespace NNTrainerLib
 
 			for (auto &d : (*distributedNeuralNetworks))
 			{
+				
 				d->NeuronOutputs[0] = NN.NeuronOutputs[0];
 				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
@@ -177,6 +177,7 @@ namespace NNTrainerLib
 					d->WeightGradient[layer] = 0.0;
 					d->BiasGradient[layer] = 0.0;
 				}
+				
 			}
 
 			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);

@@ -64,6 +64,7 @@ namespace NNTrainerLib
 	{
 		return gcnew Matrix(NativeNeuralNetwork->WeightUpdate[index]);
 	}
+
 	Matrix^ NeuralNetwork::GetBias(unsigned int index)
 	{
 		return gcnew Matrix(NativeNeuralNetwork->Bias[index]);

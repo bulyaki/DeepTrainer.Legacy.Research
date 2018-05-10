@@ -37,6 +37,6 @@ public:
 
 private:
 	int LastLayerNeuronCount();
-	shared_ptr<vector<shared_ptr<IMatrix>>> data;
+	shared_ptr<vector<shared_ptr<IMatrix>>> layerParameters;
 	uint FirstIndexValue;
 };

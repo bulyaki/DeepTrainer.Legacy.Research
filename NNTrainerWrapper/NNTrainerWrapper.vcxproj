@@ -161,7 +161,6 @@
   <ItemGroup>
     <ProjectReference Include="..\NNTrainerLib\NNTrainerLib.vcxproj">
       <Project>{8771643f-d568-4997-abbf-f0687d980b05}</Project>
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

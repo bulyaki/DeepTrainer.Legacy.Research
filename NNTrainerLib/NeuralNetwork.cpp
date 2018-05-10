@@ -202,6 +202,7 @@ CNeuralNetwork::~CNeuralNetwork()
 CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
 	Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
 {
+	auto layers = *Parameters->NeuronCountCollection;
 	LayerCount = other.LayerCount;
 
 	InputCount = (*Parameters->NeuronCountCollection)[0];
@@ -260,7 +261,6 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
 	Iteration = other.Iteration;
 	TestSetRatio = other.TestSetRatio;
 	TestingFrequency = other.TestingFrequency;
-	//Initialize();
 }
 
 CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
