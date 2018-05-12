@@ -118,6 +118,17 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
+public:
+	union Mat44
+	{
+		MatrixType m[4][4] = {
+			{ 0.0, 0.0, 0.0, 0.0 },
+			{ 0.0, 0.0, 0.0, 0.0 }, 
+			{ 0.0, 0.0, 0.0, 0.0 }, 
+			{ 0.0, 0.0, 0.0, 0.0 } };
+		MatrixType all[16];
+	};
+
 private:
 	mutable bool Transposed;
 	uint Rows, Columns;
@@ -128,6 +139,8 @@ private:
 	void NonLockingUpper();
 	function<MatrixType(uint, uint)> GetGetter() const;
 	function<void(uint, uint, MatrixType)> GetSetter() const;
+
+	void inline SSEMultiply(Mat44 &out, const Mat44 &A, const Mat44 &B);
 
 private:
 	class transposed_iterator : public vector<MatrixType>::iterator
@@ -195,6 +208,4 @@ private:
 		const CMatrix *outer_;
 		pointer ptr_;
 	};
-
-
 };

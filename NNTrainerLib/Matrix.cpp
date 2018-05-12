@@ -187,6 +187,39 @@ CMatrix CMatrix::operator-(MatrixType scalar)
 	return ret;
 }
 
+void CMatrix::SSEMultiply(Mat44 &result, const Mat44 &a, const Mat44 &b)
+{
+	__m128d rightRow0 = _mm_loadu_pd(b.m[0]);
+	__m128d rightRow1 = _mm_loadu_pd(b.m[1]);
+	__m128d rightRow2 = _mm_loadu_pd(b.m[2]);
+	__m128d rightRow3 = _mm_loadu_pd(b.m[3]);
+
+	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[0][0]));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[0][1])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[0][2])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[0][3])));
+
+	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[1][0]));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[1][1])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[1][2])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[1][3])));
+
+	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[2][0]));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[2][1])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[2][2])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[2][3])));
+
+	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[3][0]));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[3][1])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[3][2])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[3][3])));
+
+	_mm_storeu_pd(result.m[0], resultRow0);
+	_mm_storeu_pd(result.m[1], resultRow1);
+	_mm_storeu_pd(result.m[2], resultRow2);
+	_mm_storeu_pd(result.m[3], resultRow3);
+}
+
 CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 {
 	if (GetColumns() != RMatrix.GetRows())
@@ -198,6 +231,7 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 
 	auto lrows = GetRows();
 	auto lcolumns = GetColumns();
+	auto rrows = RMatrix.GetRows();
 	auto rcolumns = RMatrix.GetColumns();
 
 	CMatrix ret(lrows, rcolumns);
@@ -205,8 +239,152 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 	auto lget = GetGetter();
 	auto rset = ret.GetSetter();
 	auto rget = pRMatrix->GetGetter();
-	MatrixType sum = 0;
+	auto lPartitionedRows = lrows / 4 + 1;
+	auto lPartitionedColumns = lcolumns / 4 + 1;
+	auto rPartitionedRows = rrows / 4 + 1;
+	auto rPartitionedColumns = rcolumns / 4 + 1;
 
+	vector<vector<Mat44>> lPartitions;
+	vector<vector<Mat44>> rPartitions;
+
+	for (int i = 0; i < lPartitionedRows; ++i)
+	{
+		vector<Mat44> tempRow;
+		for (int j = 0; j < lPartitionedColumns; ++j)
+		{
+			Mat44 tempMat;
+			tempRow.push_back(tempMat);
+		}
+		lPartitions.push_back(tempRow);
+	}
+
+	for (int i = 0; i < rPartitionedRows; ++i)
+	{
+		vector<Mat44> tempRow;
+		for (int j = 0; j < rPartitionedColumns; ++j)
+		{
+			Mat44 tempMat;
+			tempRow.push_back(tempMat);
+		}
+		rPartitions.push_back(tempRow);
+	}
+
+	for (int i = 0; i < lrows; ++i)
+	{
+		for (int j = 0; j < lcolumns; ++j)
+		{
+			lPartitions[i / 4][j / 4].m[i % 4][j % 4] = (float)lget(i, j);
+		}
+	}
+
+	for (int i = 0; i < rrows; ++i)
+	{
+		for (int j = 0; j < rcolumns; ++j)
+		{
+			rPartitions[i / 4][j / 4].m[i % 4][j % 4] = (float)rget(i, j);
+		}
+	}
+
+	for (uint j = 0; j < rPartitionedColumns; j++)
+	{
+		for (uint i = 0; i < lPartitionedRows; i++)
+		{
+			Mat44 sum;
+
+			for (uint t = 0; t < lPartitionedColumns; t++)
+			{
+				Mat44 tempRes;
+				SSEMultiply(tempRes, lPartitions[i][t], rPartitions[t][j]);
+				for (int ii = 0; ii < 16; ++ii)
+				{
+					sum.all[ii] += tempRes.all[ii];
+				}
+			}
+			for (int ii = 0; ii < 4; ++ii)
+			{
+				int r = i * 4 + ii;
+				for (int jj = 0; jj < 4; ++jj)
+				{
+					int c = j * 4 + jj;
+					if (r < lrows && c < rcolumns)
+					{
+						rset(r, c, sum.m[ii][jj]);
+					}
+				}
+			}
+		}
+	}
+
+	/*
+	// distributed Multiplication for CUDA - whenever it is implemented
+	unique_ptr<vector<future<tuple<uint, uint, uint, Mat44>>>> tasks = make_unique<vector<future<tuple<uint, uint, uint, Mat44>>>>(vector<future<tuple<uint, uint, uint, Mat44>>>());
+
+	vector<vector<Mat44>> sums;
+	vector<vector<vector<Mat44>>> res;
+	for (uint j = 0; j < rPartitionedColumns; j++)
+	{
+		sums.push_back(vector<Mat44>());
+		res.push_back(vector<vector<Mat44>>());
+		for (uint i = 0; i < lPartitionedRows; i++)
+		{
+			sums[j].push_back(Mat44());
+			res[j].push_back(vector<Mat44>());
+			for (uint t = 0; t < lPartitionedColumns; t++)
+			{
+				res[j][i].push_back(Mat44());
+				future<tuple<uint, uint, uint, Mat44>> calculateSSE(
+					async([this](uint ii, uint jj, uint tt, const Mat44 &lPart, const Mat44 &rPart)
+				{
+					Mat44 tempRes;
+					CUDAMultiply(ii, jj, tt, tempRes, lPart, rPart);
+					return make_tuple(ii, jj, tt, tempRes);
+				},
+						i, j, t, lPartitions[i][t], rPartitions[t][j]));
+				tasks->push_back(move(calculateSSE));
+			}
+		}
+	}
+
+
+	for (auto &task : *tasks)
+	{
+		uint i, j, t;
+		Mat44 result;
+		tie(i, j, t, result) = task.get();
+		res[j][i][t] = result;
+	}
+
+	for (uint j = 0; j < rPartitionedColumns; j++)
+	{
+		for (uint i = 0; i < lPartitionedRows; i++)
+		{
+			for (uint t = 0; t < lPartitionedColumns; t++)
+			{
+				for (int ii = 0; ii < 16; ++ii)
+				{
+					sums[j][i].all[ii] += res[j][i][t].all[ii];
+				}
+				for (int ii = 0; ii < 4; ++ii)
+				{
+					int r = i * 4 + ii;
+					for (int jj = 0; jj < 4; ++jj)
+					{
+						int c = j * 4 + jj;
+						if (r < lrows && c < rcolumns)
+						{
+							rset(r, c, sums[j][i].m[ii][jj]);
+						}
+					}
+				}
+			}
+		}
+	}
+	
+	*/
+
+	/*
+
+	//classic multiplication
 	if (RMatrix.IsTransposed())
 	{
 		uint j_column_product = 0;
@@ -239,7 +417,7 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 			}
 		}
 	}
-
+	*/
 	return ret;
 }
 

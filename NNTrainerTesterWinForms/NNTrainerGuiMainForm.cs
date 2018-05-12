@@ -29,7 +29,7 @@ namespace NNTrainerGui
         object mutex2 = new object();
 
 
-        public List<uint> neuronCounts = new List<uint> { 1, 10, 10, 10, 5 };
+        public List<uint> neuronCounts;
         public NeuralNetwork network;
         public NeuralNetworkParameters parameters;
         public IAlgorithm algorithm;
@@ -85,6 +85,8 @@ namespace NNTrainerGui
 
         void InitializeNetwork(string filename)
         {
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 100, 8 });
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 });
             parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
             network = new NeuralNetwork(parameters);
         }
@@ -236,7 +238,7 @@ namespace NNTrainerGui
                 errorList = new List<double>();
                 iterationList = new List<uint>();
 
-                chart1.Series.First().ChartType = SeriesChartType.FastLine;
+                chart1.Series.First().ChartType = SeriesChartType.FastPoint;
                 chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
                 chart1.Series.First().Points.DataBindXY(targets, outputs);
                 chart1.Legends.Clear();
@@ -324,7 +326,7 @@ namespace NNTrainerGui
 
                     synchronizationContext.Post(new SendOrPostCallback((o) =>
                     {
-                        textBox1.Text = "RProp kCpS = " + kcps.ToString();
+                        textBox1.Text = "kCpS = " + kcps.ToString();
                     }), null);
                     kcpsPreviousTime = DateTime.Now;
                 }

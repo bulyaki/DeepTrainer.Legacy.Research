@@ -96,7 +96,6 @@
     <ProjectReference Include="..\NNTrainerWrapper\NNTrainerWrapper.vcxproj">
       <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
       <Name>NNTrainerWrapper</Name>
-      <EmbedInteropTypes>False</EmbedInteropTypes>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
