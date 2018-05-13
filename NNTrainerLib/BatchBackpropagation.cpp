@@ -82,6 +82,23 @@ namespace NNTrainerLib
 		}
 	}
 
+	void CBatchBackpropagation::UpdateWeights()
+	{
+		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+		{
+			NN.Weight[layer] +=
+				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
+					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
+				/ NN.InputData->GetColumns();
+
+			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
+			NN.WeightGradient[layer] = 0.0;
+
+			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
+			NN.BiasGradient[layer] = 0.0;
+		}
+	}
+
 	double CBatchBackpropagation::Learn()
 	{
 		try

@@ -15,7 +15,7 @@ namespace NNTrainerLib
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
-		LearnRate(0.1),
+		LearnRate(0.03),
 		Momentum(0.6),
 		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())

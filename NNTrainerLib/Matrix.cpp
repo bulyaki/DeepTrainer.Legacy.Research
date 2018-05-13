@@ -5,6 +5,7 @@
 #pragma once
 
 #include <time.h>
+#include <math.h>
 #include <memory>
 #include <iterator>
 #include <exception>
@@ -15,6 +16,7 @@
 #include <functional>
 #include <random>
 #include <ppl.h>
+#include <future>
 #include "Matrix.h"
 #include "Locker.h"
 
@@ -266,35 +268,49 @@ void GPU_fill_rand(float *A, int nr_rows_A, int nr_cols_A)
 */
 void CMatrix::SSEMultiplyAndAddMM(Mat44 &result, const Mat44 &MatrixA, const Mat44 &MatrixB)
 {
-	__m128d rightRow0 = _mm_loadu_pd(MatrixB.value[0]);
-	__m128d rightRow1 = _mm_loadu_pd(MatrixB.value[1]);
-	__m128d rightRow2 = _mm_loadu_pd(MatrixB.value[2]);
-	__m128d rightRow3 = _mm_loadu_pd(MatrixB.value[3]);
+	// Declarations used by the SSE algorithm
+	__m128d rightRow0;
+	__m128d rightRow1;
+	__m128d rightRow2;
+	__m128d rightRow3;
+	__m128d resultRow0;
+	__m128d resultRow1;
+	__m128d resultRow2;
+	__m128d resultRow3;
+	__m128d outRow0;
+	__m128d outRow1;
+	__m128d outRow2;
+	__m128d outRow3;
 
-	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[0][0]));
+	rightRow0 = _mm_loadu_pd(MatrixB.value[0]);
+	rightRow1 = _mm_loadu_pd(MatrixB.value[1]);
+	rightRow2 = _mm_loadu_pd(MatrixB.value[2]);
+	rightRow3 = _mm_loadu_pd(MatrixB.value[3]);
+
+	resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[0][0]));
 	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[0][1])));
 	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[0][2])));
 	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[0][3])));
 
-	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[1][0]));
+	resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[1][0]));
 	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[1][1])));
 	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[1][2])));
 	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[1][3])));
 
-	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[2][0]));
+	resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[2][0]));
 	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[2][1])));
 	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[2][2])));
 	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[2][3])));
 
-	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[3][0]));
+	resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[3][0]));
 	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[3][1])));
 	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[3][2])));
 	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[3][3])));
 
-	__m128d outRow0 = _mm_add_pd(_mm_loadu_pd(result.value[0]), resultRow0);
-	__m128d outRow1 = _mm_add_pd(_mm_loadu_pd(result.value[1]), resultRow1);
-	__m128d outRow2 = _mm_add_pd(_mm_loadu_pd(result.value[2]), resultRow2);
-	__m128d outRow3 = _mm_add_pd(_mm_loadu_pd(result.value[3]), resultRow3);
+	outRow0 = _mm_add_pd(_mm_loadu_pd(result.value[0]), resultRow0);
+	outRow1 = _mm_add_pd(_mm_loadu_pd(result.value[1]), resultRow1);
+	outRow2 = _mm_add_pd(_mm_loadu_pd(result.value[2]), resultRow2);
+	outRow3 = _mm_add_pd(_mm_loadu_pd(result.value[3]), resultRow3);
 
 	_mm_storeu_pd(result.value[0], outRow0);
 	_mm_storeu_pd(result.value[1], outRow1);
@@ -331,17 +347,16 @@ void CMatrix::UpdatePartitions()
 	PartitionedRows = rows / 4 + 1;
 	PartitionedColumns = columns / 4 + 1;
 
-	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product;
+	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product, i, j, ii, jj;
 
 	if (!doPartitionsExist)
 	{
-		//Partitions.clear();
 		if (Transposed)
 		{
-			for (int i = 0; i < PartitionedRows; ++i)
+			for (i = 0; i < PartitionedRows; ++i)
 			{
 				rowFrom = i * 4;
-				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				rowTo = min(rowFrom + 4, rows);
 				vector<Mat44> tempRow;
 				vector<Mat44> *ptrTempRow;
 				if (Partitions.size() > i)
@@ -352,7 +367,7 @@ void CMatrix::UpdatePartitions()
 				{
 					ptrTempRow = &tempRow;
 				}
-				for (int j = 0; j < PartitionedColumns; ++j)
+				for (j = 0; j < PartitionedColumns; ++j)
 				{
 					Mat44 tempMat;
 					Mat44* ptrTempMat;
@@ -366,13 +381,13 @@ void CMatrix::UpdatePartitions()
 					}
 
 					colFrom = j * 4;
-					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colTo = min(colFrom + 4, columns);
 					colIndex = 0;
-					for (int jj = colFrom; jj < colTo; ++jj)
+					for (jj = colFrom; jj < colTo; ++jj)
 					{
 						rowIndex = 0;
 						column_product = jj * Columns;
-						for (int ii = rowFrom; ii < rowTo; ++ii)
+						for (ii = rowFrom; ii < rowTo; ++ii)
 						{
 							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + ii];
 							rowIndex++;
@@ -392,10 +407,10 @@ void CMatrix::UpdatePartitions()
 		}
 		else
 		{
-			for (int i = 0; i < PartitionedRows; ++i)
+			for (i = 0; i < PartitionedRows; ++i)
 			{
 				rowFrom = i * 4;
-				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				rowTo = min(rowFrom + 4, rows);
 				vector<Mat44> tempRow;
 				vector<Mat44> *ptrTempRow;
 				if (Partitions.size() > i)
@@ -406,7 +421,7 @@ void CMatrix::UpdatePartitions()
 				{
 					ptrTempRow = &tempRow;
 				}
-				for (int j = 0; j < PartitionedColumns; ++j)
+				for (j = 0; j < PartitionedColumns; ++j)
 				{
 					Mat44 tempMat;
 					Mat44* ptrTempMat;
@@ -419,13 +434,13 @@ void CMatrix::UpdatePartitions()
 						ptrTempMat = &tempMat;
 					}
 					colFrom = j * 4;
-					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colTo = min(colFrom + 4, columns);
 					rowIndex = 0;
-					for (int ii = rowFrom; ii < rowTo; ++ii)
+					for (ii = rowFrom; ii < rowTo; ++ii)
 					{
 						colIndex = 0;
 						column_product = ii * Columns;
-						for (int jj = colFrom; jj < colTo; ++jj)
+						for (jj = colFrom; jj < colTo; ++jj)
 						{
 							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
 							colIndex++;
@@ -449,20 +464,20 @@ void CMatrix::UpdatePartitions()
 	{
 		if (Transposed)
 		{
-			for (int i = 0; i < PartitionedRows; ++i)
+			for (i = 0; i < PartitionedRows; ++i)
 			{
 				rowFrom = i * 4;
-				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
-				for (int j = 0; j < PartitionedColumns; ++j)
+				rowTo = min(rowFrom + 4, rows);
+				for (j = 0; j < PartitionedColumns; ++j)
 				{
 					colFrom = j * 4;
-					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colTo = min(colFrom + 4, columns);
 					colIndex = 0;
-					for (int jj = colFrom; jj < colTo; ++jj)
+					for (jj = colFrom; jj < colTo; ++jj)
 					{
 						rowIndex = 0;
 						column_product = jj * Columns;
-						for (int ii = rowFrom; ii < rowTo; ++ii)
+						for (ii = rowFrom; ii < rowTo; ++ii)
 						{
 							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + ii];
 							rowIndex++;
@@ -474,20 +489,20 @@ void CMatrix::UpdatePartitions()
 		}
 		else
 		{
-			for (int i = 0; i < PartitionedRows; ++i)
+			for (i = 0; i < PartitionedRows; ++i)
 			{
 				rowFrom = i * 4;
-				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
-				for (int j = 0; j < PartitionedColumns; ++j)
+				rowTo = min(rowFrom + 4, rows);
+				for (j = 0; j < PartitionedColumns; ++j)
 				{
 					colFrom = j * 4;
-					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colTo = min(colFrom + 4, columns);
 					rowIndex = 0;
-					for (int ii = rowFrom; ii < rowTo; ++ii)
+					for (ii = rowFrom; ii < rowTo; ++ii)
 					{
 						colIndex = 0;
 						column_product = ii * Columns;
-						for (int jj = colFrom; jj < colTo; ++jj)
+						for (jj = colFrom; jj < colTo; ++jj)
 						{
 							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
 							colIndex++;
@@ -516,25 +531,25 @@ CMatrix CMatrix::operator*(IMatrix &RMatrix)
 
 	CMatrix ret(lrows, rcolumns);
 
-	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product;
+	uint column_product, i, j, t, r, c, ii, jj;
 
 	UpdatePartitions();
 	pRMatrix->UpdatePartitions();
 
-	for (uint j = 0; j < pRMatrix->PartitionedColumns; j++)
+	for (j = 0; j < pRMatrix->PartitionedColumns; j++)
 	{
-		for (uint i = 0; i < PartitionedRows; i++)
+		for (i = 0; i < PartitionedRows; i++)
 		{
 			Mat44 sum;
 
-			for (uint t = 0; t < PartitionedColumns; t++)
+			for (t = 0; t < PartitionedColumns; t++)
 			{
 				SSEMultiplyAndAddMM(sum, Partitions[i][t], pRMatrix->Partitions[t][j]);
 			}
-			for (int ii = 0, r = i * 4; ii < 4 && r < lrows; ++ii, r = i * 4 + ii)
+			for (ii = 0, r = i * 4; ii < 4 && r < lrows; ++ii, r = i * 4 + ii)
 			{
 				column_product = r * rcolumns;
-				for (int jj = 0, c = j * 4; jj < 4 && c < rcolumns; ++jj, c = j * 4 + jj)
+				for (jj = 0, c = j * 4; jj < 4 && c < rcolumns; ++jj, c = j * 4 + jj)
 				{
 					(*ret.matrix)[column_product + c] = sum.value[ii][jj];
 				}

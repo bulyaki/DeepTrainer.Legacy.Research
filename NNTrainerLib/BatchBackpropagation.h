@@ -19,6 +19,7 @@ namespace NNTrainerLib
 		NNTRAINERLIB_API virtual double Learn();
 		uint BatchSize;
 	protected:
+		virtual void UpdateWeights() override;
 		void CalculateGradients(uint batchStart, uint batchEnd);
 	};
 }

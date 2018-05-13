@@ -10,7 +10,7 @@ namespace NNTrainerLib
 {
 	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
-		LearnRate(0.1),
+		LearnRate(0.03),
 		Momentum(0.6)
 	{
 	}

@@ -156,6 +156,8 @@ namespace NNTrainerLib
 			//	Update the actual weights by the weight update.
 			NN.Weight[layer] += NN.WeightUpdate[layer];
 
+			//NN.Weight[layer] += (NN.PreviousWeightUpdate[layer] * (1.0 - 0.6) + NN.WeightUpdate[layer] * 0.6 * (-0.03));
+
 			//	Set Previous Update and the Previous Gradient matrices.
 			NN.PreviousWeightUpdate[layer] = NN.WeightUpdate[layer];
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
