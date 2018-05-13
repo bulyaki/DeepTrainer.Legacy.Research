@@ -33,7 +33,7 @@ public:
 
 	virtual CMatrix operator+(const IMatrix &) = 0;
 	virtual CMatrix operator-(const IMatrix &) = 0;
-	virtual CMatrix operator*(const IMatrix &) = 0;
+	virtual CMatrix operator*(IMatrix &) = 0;
 	virtual CMatrix operator/(const IMatrix &) = 0;
 
 	virtual CMatrix operator+(MatrixType) = 0;

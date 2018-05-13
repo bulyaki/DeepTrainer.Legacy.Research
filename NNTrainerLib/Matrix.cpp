@@ -266,49 +266,49 @@ void GPU_fill_rand(float *A, int nr_rows_A, int nr_cols_A)
 */
 void CMatrix::SSEMultiplyAndAddMM(Mat44 &result, const Mat44 &MatrixA, const Mat44 &MatrixB)
 {
-	__m128d rightRow0 = _mm_loadu_pd(MatrixB.m[0]);
-	__m128d rightRow1 = _mm_loadu_pd(MatrixB.m[1]);
-	__m128d rightRow2 = _mm_loadu_pd(MatrixB.m[2]);
-	__m128d rightRow3 = _mm_loadu_pd(MatrixB.m[3]);
+	__m128d rightRow0 = _mm_loadu_pd(MatrixB.value[0]);
+	__m128d rightRow1 = _mm_loadu_pd(MatrixB.value[1]);
+	__m128d rightRow2 = _mm_loadu_pd(MatrixB.value[2]);
+	__m128d rightRow3 = _mm_loadu_pd(MatrixB.value[3]);
 
-	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[0][0]));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[0][1])));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[0][2])));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[0][3])));
+	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[0][0]));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[0][1])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[0][2])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[0][3])));
 
-	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[1][0]));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[1][1])));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[1][2])));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[1][3])));
+	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[1][0]));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[1][1])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[1][2])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[1][3])));
 
-	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[2][0]));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[2][1])));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[2][2])));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[2][3])));
+	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[2][0]));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[2][1])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[2][2])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[2][3])));
 
-	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[3][0]));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[3][1])));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[3][2])));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[3][3])));
+	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.value[3][0]));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.value[3][1])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.value[3][2])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.value[3][3])));
 
-	__m128d outRow0 = _mm_add_pd(_mm_loadu_pd(result.m[0]), resultRow0);
-	__m128d outRow1 = _mm_add_pd(_mm_loadu_pd(result.m[1]), resultRow1);
-	__m128d outRow2 = _mm_add_pd(_mm_loadu_pd(result.m[2]), resultRow2);
-	__m128d outRow3 = _mm_add_pd(_mm_loadu_pd(result.m[3]), resultRow3);
+	__m128d outRow0 = _mm_add_pd(_mm_loadu_pd(result.value[0]), resultRow0);
+	__m128d outRow1 = _mm_add_pd(_mm_loadu_pd(result.value[1]), resultRow1);
+	__m128d outRow2 = _mm_add_pd(_mm_loadu_pd(result.value[2]), resultRow2);
+	__m128d outRow3 = _mm_add_pd(_mm_loadu_pd(result.value[3]), resultRow3);
 
-	_mm_storeu_pd(result.m[0], outRow0);
-	_mm_storeu_pd(result.m[1], outRow1);
-	_mm_storeu_pd(result.m[2], outRow2);
-	_mm_storeu_pd(result.m[3], outRow3);
+	_mm_storeu_pd(result.value[0], outRow0);
+	_mm_storeu_pd(result.value[1], outRow1);
+	_mm_storeu_pd(result.value[2], outRow2);
+	_mm_storeu_pd(result.value[3], outRow3);
 }
 
 void CMatrix::SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const vector<double> &VectorX)
 {
 	// Load matrix A into SSE registers
-	__m128d A0 = _mm_loadu_pd((const double*)(MatrixA.m[0]));
-	__m128d A1 = _mm_loadu_pd((const double*)(MatrixA.m[1]));
-	__m128d A2 = _mm_loadu_pd((const double*)(MatrixA.m[2]));
-	__m128d A3 = _mm_loadu_pd((const double*)(MatrixA.m[3]));
+	__m128d A0 = _mm_loadu_pd((const double*)(MatrixA.value[0]));
+	__m128d A1 = _mm_loadu_pd((const double*)(MatrixA.value[1]));
+	__m128d A2 = _mm_loadu_pd((const double*)(MatrixA.value[2]));
+	__m128d A3 = _mm_loadu_pd((const double*)(MatrixA.value[3]));
 
 	for (int i = 0; i < 4; i++)
 	{
@@ -324,15 +324,191 @@ void CMatrix::SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const 
 	}
 }
 
-CMatrix CMatrix::operator*(const IMatrix &RMatrix)
+void CMatrix::UpdatePartitions()
+{
+	auto rows = GetRows();
+	auto columns = GetColumns();
+	PartitionedRows = rows / 4 + 1;
+	PartitionedColumns = columns / 4 + 1;
+
+	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product;
+
+	if (!doPartitionsExist)
+	{
+		//Partitions.clear();
+		if (Transposed)
+		{
+			for (int i = 0; i < PartitionedRows; ++i)
+			{
+				rowFrom = i * 4;
+				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				vector<Mat44> tempRow;
+				vector<Mat44> *ptrTempRow;
+				if (Partitions.size() > i)
+				{
+					ptrTempRow = &Partitions[i];
+				}
+				else
+				{
+					ptrTempRow = &tempRow;
+				}
+				for (int j = 0; j < PartitionedColumns; ++j)
+				{
+					Mat44 tempMat;
+					Mat44* ptrTempMat;
+					if (ptrTempRow->size() > j)
+					{
+						ptrTempMat = &Partitions[i][j];
+					}
+					else
+					{
+						ptrTempMat = &tempMat;
+					}
+
+					colFrom = j * 4;
+					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colIndex = 0;
+					for (int jj = colFrom; jj < colTo; ++jj)
+					{
+						rowIndex = 0;
+						column_product = jj * Columns;
+						for (int ii = rowFrom; ii < rowTo; ++ii)
+						{
+							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + ii];
+							rowIndex++;
+						}
+						colIndex++;
+					}
+					if (ptrTempRow->size() <= j)
+					{
+						ptrTempRow->push_back(*ptrTempMat);
+					}
+				}
+				if (Partitions.size() <= i)
+				{
+					Partitions.push_back(*ptrTempRow);
+				}
+			}
+		}
+		else
+		{
+			for (int i = 0; i < PartitionedRows; ++i)
+			{
+				rowFrom = i * 4;
+				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				vector<Mat44> tempRow;
+				vector<Mat44> *ptrTempRow;
+				if (Partitions.size() > i)
+				{
+					ptrTempRow = &Partitions[i];
+				}
+				else
+				{
+					ptrTempRow = &tempRow;
+				}
+				for (int j = 0; j < PartitionedColumns; ++j)
+				{
+					Mat44 tempMat;
+					Mat44* ptrTempMat;
+					if (ptrTempRow->size() > j)
+					{
+						ptrTempMat = &Partitions[i][j];
+					}
+					else
+					{
+						ptrTempMat = &tempMat;
+					}
+					colFrom = j * 4;
+					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					rowIndex = 0;
+					for (int ii = rowFrom; ii < rowTo; ++ii)
+					{
+						colIndex = 0;
+						column_product = ii * Columns;
+						for (int jj = colFrom; jj < colTo; ++jj)
+						{
+							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+							colIndex++;
+						}
+						rowIndex++;
+					}
+					if (ptrTempRow->size() <= j)
+					{
+						ptrTempRow->push_back(*ptrTempMat);
+					}
+				}
+				if (Partitions.size() <= i)
+				{
+					Partitions.push_back(*ptrTempRow);
+				}
+			}
+		}
+		doPartitionsExist = true;
+	}
+	else
+	{
+		if (Transposed)
+		{
+			for (int i = 0; i < PartitionedRows; ++i)
+			{
+				rowFrom = i * 4;
+				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				for (int j = 0; j < PartitionedColumns; ++j)
+				{
+					colFrom = j * 4;
+					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					colIndex = 0;
+					for (int jj = colFrom; jj < colTo; ++jj)
+					{
+						rowIndex = 0;
+						column_product = jj * Columns;
+						for (int ii = rowFrom; ii < rowTo; ++ii)
+						{
+							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + ii];
+							rowIndex++;
+						}
+						colIndex++;
+					}
+				}
+			}
+		}
+		else
+		{
+			for (int i = 0; i < PartitionedRows; ++i)
+			{
+				rowFrom = i * 4;
+				rowTo = (rowFrom + 4) > rows ? rows : (rowFrom + 4);
+				for (int j = 0; j < PartitionedColumns; ++j)
+				{
+					colFrom = j * 4;
+					colTo = (colFrom + 4) > columns ? columns : (colFrom + 4);
+					rowIndex = 0;
+					for (int ii = rowFrom; ii < rowTo; ++ii)
+					{
+						colIndex = 0;
+						column_product = ii * Columns;
+						for (int jj = colFrom; jj < colTo; ++jj)
+						{
+							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+							colIndex++;
+						}
+						rowIndex++;
+					}
+				}
+			}
+		}
+	}
+}
+
+CMatrix CMatrix::operator*(IMatrix &RMatrix)
 {
 	if (GetColumns() != RMatrix.GetRows())
 	{
 		throw invalid_argument("matrix dimensions mismatch");
 	}
+	Lock lock(*locker);
 
-	auto pRMatrix = static_cast<const CMatrix*>(&RMatrix);
-
+	auto pRMatrix = static_cast<CMatrix*>(&RMatrix);
 	auto lrows = GetRows();
 	auto lcolumns = GetColumns();
 	auto rrows = RMatrix.GetRows();
@@ -340,162 +516,32 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 
 	CMatrix ret(lrows, rcolumns);
 
-	auto lget = GetGetter();
-	auto rset = ret.GetSetter();
-	auto rget = pRMatrix->GetGetter();
-	auto lPartitionedRows = lrows / 4 + 1;
-	auto lPartitionedColumns = lcolumns / 4 + 1;
-	auto rPartitionedRows = rrows / 4 + 1;
-	auto rPartitionedColumns = rcolumns / 4 + 1;
+	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product;
 
-	vector<vector<Mat44>> lPartitions;
-	vector<vector<Mat44>> rPartitions;
-	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, j_column_product, i_column_product;
+	UpdatePartitions();
+	pRMatrix->UpdatePartitions();
 
-	if (IsTransposed())
+	for (uint j = 0; j < pRMatrix->PartitionedColumns; j++)
 	{
-		for (int i = 0; i < lPartitionedRows; ++i)
-		{
-			rowFrom = i * 4;
-			rowTo = (rowFrom + 4) > lrows ? lrows : (rowFrom + 4);
-			vector<Mat44> tempRow;
-			for (int j = 0; j < lPartitionedColumns; ++j)
-			{
-				Mat44 tempMat;
-				colFrom = j * 4;
-				colTo = (colFrom + 4) > lcolumns ? lcolumns : (colFrom + 4);
-				colIndex = 0;
-				for (int jj = colFrom; jj < colTo; ++jj)
-				{
-					rowIndex = 0;
-					j_column_product = jj * Columns;
-					for (int ii = rowFrom; ii < rowTo; ++ii)
-					{
-						tempMat.m[rowIndex][colIndex] = (*matrix)[j_column_product + ii];
-						rowIndex++;
-					}
-					colIndex++;
-				}
-				tempRow.push_back(tempMat);
-			}
-			lPartitions.push_back(tempRow);
-		}
-	}
-	else
-	{
-		for (int i = 0; i < lPartitionedRows; ++i)
-		{
-			rowFrom = i * 4;
-			rowTo = (rowFrom + 4) > lrows ? lrows : (rowFrom + 4);
-			vector<Mat44> tempRow;
-			for (int j = 0; j < lPartitionedColumns; ++j)
-			{
-				Mat44 tempMat;
-				colFrom = j * 4;
-				colTo = (colFrom + 4) > lcolumns ? lcolumns : (colFrom + 4);
-				rowIndex = 0;
-				for (int ii = rowFrom; ii < rowTo; ++ii)
-				{
-					colIndex = 0;
-					i_column_product = ii * Columns;
-					for (int jj = colFrom; jj < colTo; ++jj)
-					{
-						tempMat.m[rowIndex][colIndex] = (*matrix)[i_column_product + jj];
-						colIndex++;
-					}
-					rowIndex++;
-				}
-				tempRow.push_back(tempMat);
-			}
-			lPartitions.push_back(tempRow);
-		}
-	}
-
-	if (RMatrix.IsTransposed())
-	{
-		for (int i = 0; i < rPartitionedRows; ++i)
-		{
-			rowFrom = i * 4;
-			rowTo = (rowFrom + 4) > rrows ? rrows : (rowFrom + 4);
-			vector<Mat44> tempRow;
-			for (int j = 0; j < rPartitionedColumns; ++j)
-			{
-				Mat44 tempMat;
-				colFrom = j * 4;
-				colTo = (colFrom + 4) > rcolumns ? rcolumns : (colFrom + 4);
-				colIndex = 0;
-				for (int jj = colFrom; jj < colTo; ++jj)
-				{
-					rowIndex = 0;
-					j_column_product = jj * pRMatrix->Columns;
-					for (int ii = rowFrom; ii < rowTo; ++ii)
-					{
-						tempMat.m[rowIndex][colIndex] = (*pRMatrix->matrix)[j_column_product + ii];
-						rowIndex++;
-					}
-					colIndex++;
-				}
-				tempRow.push_back(tempMat);
-			}
-			rPartitions.push_back(tempRow);
-		}
-		
-	}
-	else
-	{
-		for (int i = 0; i < rPartitionedRows; ++i)
-		{
-			rowFrom = i * 4;
-			rowTo = (rowFrom + 4) > rrows ? rrows : (rowFrom + 4);
-			vector<Mat44> tempRow;
-			for (int j = 0; j < rPartitionedColumns; ++j)
-			{
-				Mat44 tempMat;
-				colFrom = j * 4;
-				colTo = (colFrom + 4) > rcolumns ? rcolumns : (colFrom + 4);
-				rowIndex = 0;
-				for (int ii = rowFrom; ii < rowTo; ++ii)
-				{
-					colIndex = 0;
-					i_column_product = ii * pRMatrix->Columns;
-					for (int jj = colFrom; jj < colTo; ++jj)
-					{
-						tempMat.m[rowIndex][colIndex] = (*pRMatrix->matrix)[i_column_product + jj];
-						colIndex++;
-					}
-					rowIndex++;
-				}
-				tempRow.push_back(tempMat);
-			}
-			rPartitions.push_back(tempRow);
-		}
-	}
-
-	for (uint j = 0; j < rPartitionedColumns; j++)
-	{
-		for (uint i = 0; i < lPartitionedRows; i++)
+		for (uint i = 0; i < PartitionedRows; i++)
 		{
 			Mat44 sum;
 
-			for (uint t = 0; t < lPartitionedColumns; t++)
+			for (uint t = 0; t < PartitionedColumns; t++)
 			{
-				SSEMultiplyAndAddMM(sum, lPartitions[i][t], rPartitions[t][j]);
+				SSEMultiplyAndAddMM(sum, Partitions[i][t], pRMatrix->Partitions[t][j]);
 			}
-			for (int ii = 0; ii < 4; ++ii)
+			for (int ii = 0, r = i * 4; ii < 4 && r < lrows; ++ii, r = i * 4 + ii)
 			{
-				int r = i * 4 + ii;
-				for (int jj = 0; jj < 4; ++jj)
+				column_product = r * rcolumns;
+				for (int jj = 0, c = j * 4; jj < 4 && c < rcolumns; ++jj, c = j * 4 + jj)
 				{
-					int c = j * 4 + jj;
-					if (r < lrows && c < rcolumns)
-					{
-						rset(r, c, sum.m[ii][jj]);
-					}
+					(*ret.matrix)[column_product + c] = sum.value[ii][jj];
 				}
 			}
 		}
 	}
-
+	
 	/*
 	// distributed Multiplication for CUDA - whenever it is implemented
 	unique_ptr<vector<future<tuple<uint, uint, uint, Mat44>>>> tasks = make_unique<vector<future<tuple<uint, uint, uint, Mat44>>>>(vector<future<tuple<uint, uint, uint, Mat44>>>());
@@ -1002,6 +1048,7 @@ CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 IMatrix& CMatrix::Transpose()
 {
 	Transposed = !Transposed;
+	doPartitionsExist = false;
 	return *this;
 }
 

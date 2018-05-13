@@ -57,7 +57,7 @@ public:
 
 	virtual NNTRAINERLIB_API CMatrix operator+(const IMatrix &);
 	virtual NNTRAINERLIB_API CMatrix operator-(const IMatrix &);
-	virtual NNTRAINERLIB_API CMatrix operator*(const IMatrix &);
+	virtual NNTRAINERLIB_API CMatrix operator*(IMatrix &);
 	virtual NNTRAINERLIB_API CMatrix operator/(const IMatrix &);
 
 	virtual NNTRAINERLIB_API CMatrix operator+(MatrixType);
@@ -119,17 +119,32 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 public:
-	union Mat44
+	struct Mat44
 	{
-		MatrixType m[4][4] = {
-			{ 0.0, 0.0, 0.0, 0.0 },
-			{ 0.0, 0.0, 0.0, 0.0 }, 
-			{ 0.0, 0.0, 0.0, 0.0 }, 
-			{ 0.0, 0.0, 0.0, 0.0 } };
-		MatrixType all[16];
+		union
+		{
+			MatrixType value[4][4] = {
+				{ 0.0, 0.0, 0.0, 0.0 },
+				{ 0.0, 0.0, 0.0, 0.0 },
+				{ 0.0, 0.0, 0.0, 0.0 },
+				{ 0.0, 0.0, 0.0, 0.0 } };
+			MatrixType all[16];
+		};
+		/*
+		MatrixType *ptrValue[4][4] = {
+			{ &value[0][0], &value[0][1], &value[0][2], &value[0][3] },
+			{ &value[1][0], &value[1][1], &value[1][2], &value[1][3] },
+			{ &value[2][0], &value[2][1], &value[2][2], &value[2][3] },
+			{ &value[3][0], &value[3][1], &value[3][2], &value[3][3] } };
+		*/
 	};
 
 private:
+	bool doPartitionsExist = false;
+	vector<vector<Mat44>> Partitions;
+	uint PartitionedRows = 0;
+	uint PartitionedColumns = 0;
+	void UpdatePartitions();
 	mutable bool Transposed;
 	uint Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
