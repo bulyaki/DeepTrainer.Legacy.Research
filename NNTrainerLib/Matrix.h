@@ -119,6 +119,7 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 public:
+
 	struct Mat44
 	{
 		union
@@ -139,9 +140,27 @@ public:
 		*/
 	};
 
+	struct Mat88
+	{
+		union
+		{
+			MatrixType value[8][8] = {
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
+				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, } };
+			MatrixType all[64];
+		};
+	};
 private:
+	const int PartitionBlockSize = 8;
 	bool doPartitionsExist = false;
-	vector<vector<Mat44>> Partitions;
+	//vector<vector<Mat44>> Partitions;
+	vector<vector<Mat88>> Partitions;
 	uint PartitionedRows = 0;
 	uint PartitionedColumns = 0;
 	void UpdatePartitions();
@@ -156,6 +175,7 @@ private:
 	function<void(uint, uint, MatrixType)> GetSetter() const;
 
 	void inline SSEMultiplyAndAddMM(Mat44 &out, const Mat44 &A, const Mat44 &B);
+	void inline AVXMultiplyAndAddMM(Mat88 &result, const Mat88 &MatrixA, const Mat88 &MatrixB);
 	void inline SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const vector<double> &VectorX);
 
 private:
