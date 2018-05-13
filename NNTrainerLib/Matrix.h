@@ -140,7 +140,8 @@ private:
 	function<MatrixType(uint, uint)> GetGetter() const;
 	function<void(uint, uint, MatrixType)> GetSetter() const;
 
-	void inline SSEMultiply(Mat44 &out, const Mat44 &A, const Mat44 &B);
+	void inline SSEMultiplyAndAddMM(Mat44 &out, const Mat44 &A, const Mat44 &B);
+	void inline SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const vector<double> &VectorX);
 
 private:
 	class transposed_iterator : public vector<MatrixType>::iterator

@@ -18,6 +18,7 @@
 #include "Matrix.h"
 #include "Locker.h"
 
+
 using namespace std;
 using namespace Threading;
 
@@ -187,37 +188,140 @@ CMatrix CMatrix::operator-(MatrixType scalar)
 	return ret;
 }
 
-void CMatrix::SSEMultiply(Mat44 &result, const Mat44 &a, const Mat44 &b)
+/*
+void GPU_Multi(vector<MatrixType> &M, vector<MatrixType> &N, vector<MatrixType> &P, size_t pr, size_t pc, size_t mc, size_t num_mat, mytype alpha, mytype beta)
 {
-	__m128d rightRow0 = _mm_loadu_pd(b.m[0]);
-	__m128d rightRow1 = _mm_loadu_pd(b.m[1]);
-	__m128d rightRow2 = _mm_loadu_pd(b.m[2]);
-	__m128d rightRow3 = _mm_loadu_pd(b.m[3]);
+	cudaMalloc(&d_A, nr_rows_A * nr_cols_A * sizeof(float));
+	cudaMalloc(&d_B, nr_rows_B * nr_cols_B * sizeof(float));
+	cudaMalloc(&d_C, nr_rows_C * nr_cols_C * sizeof(float));
+	cudaMemcpy(d_A, h_A, nr_rows_A * nr_cols_A * sizeof(float), cudaMemcpyHostToDevice);
+	cudaMemcpy(d_B, h_B, nr_rows_B * nr_cols_B * sizeof(float), cudaMemcpyHostToDevice);
 
-	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[0][0]));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[0][1])));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[0][2])));
-	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[0][3])));
+	mytype *devM[num_mat];
+	mytype *devN[num_mat];
+	mytype *devP[num_mat];
+	size_t p_size = sizeof(mytype) *pr*pc;
+	size_t m_size = sizeof(mytype) *pr*mc;
+	size_t n_size = sizeof(mytype) *mc*pc;
+	const mytype **d_Marray, **d_Narray;
+	mytype **d_Parray;
+	cublasHandle_t myhandle;
+	cublasStatus_t cublas_result;
 
-	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[1][0]));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[1][1])));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[1][2])));
-	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[1][3])));
+	for (int i = 0; i < num_mat; i++)
+	{
+		cudaMalloc((void**)&devM[i], m_size);
+		cudaMalloc((void**)&devN[i], n_size);
+		cudaMalloc((void**)&devP[i], p_size);
+	}
+	cudaMalloc((void**)&d_Marray, num_mat * sizeof(mytype *));
+	cudaMalloc((void**)&d_Narray, num_mat * sizeof(mytype *));
+	cudaMalloc((void**)&d_Parray, num_mat * sizeof(mytype *));
+	cudaCheckErrors("cudaMalloc fail");
+	for (int i = 0; i < num_mat; i++)
+	{
 
-	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[2][0]));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[2][1])));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[2][2])));
-	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[2][3])));
+		cudaMemcpy(devM[i], M[i], m_size, cudaMemcpyHostToDevice);
+		cudaMemcpy(devN[i], N[i], n_size, cudaMemcpyHostToDevice);
+		cudaMemcpy(devP[i], P[i], p_size, cudaMemcpyHostToDevice);
+	}
+	cudaMemcpy(d_Marray, devM, num_mat * sizeof(mytype *), cudaMemcpyHostToDevice);
+	cudaMemcpy(d_Narray, devN, num_mat * sizeof(mytype *), cudaMemcpyHostToDevice);
+	cudaMemcpy(d_Parray, devP, num_mat * sizeof(mytype *), cudaMemcpyHostToDevice);
+	cudaCheckErrors("cudaMemcpy H2D fail");
+	cublas_result = cublasCreate(&myhandle);
+	assert(cublas_result == CUBLAS_STATUS_SUCCESS);
+	// change to    cublasDgemmBatched for double
+	cublas_result = cublasSgemmBatched(myhandle, CUBLAS_OP_N, CUBLAS_OP_N, pr, pc, mc, &alpha, d_Marray, pr, d_Narray, mc, &beta, d_Parray, pr, num_mat);
+	assert(cublas_result == CUBLAS_STATUS_SUCCESS);
 
-	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(a.m[3][0]));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(a.m[3][1])));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(a.m[3][2])));
-	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(a.m[3][3])));
+	for (int i = 0; i < num_mat; i++)
+	{
+		cudaMemcpy(P[i], devP[i], p_size, cudaMemcpyDeviceToHost);
+		cudaFree(devM[i]);
+		cudaFree(devN[i]);
+		cudaFree(devP[i]);
+	}
+	cudaFree(d_Marray);
+	cudaFree(d_Narray);
+	cudaFree(d_Parray);
+	cudaCheckErrors("cudaMemcpy D2H fail");
+}
 
-	_mm_storeu_pd(result.m[0], resultRow0);
-	_mm_storeu_pd(result.m[1], resultRow1);
-	_mm_storeu_pd(result.m[2], resultRow2);
-	_mm_storeu_pd(result.m[3], resultRow3);
+
+void GPU_fill_rand(float *A, int nr_rows_A, int nr_cols_A)
+{
+	// Create a pseudo-random number generator
+	curandGenerator_t prng;
+	curandCreateGenerator(&prng, CURAND_RNG_PSEUDO_DEFAULT);
+	
+	// Set the seed for the random number generator using the system clock
+	curandSetPseudoRandomGeneratorSeed(prng, (unsigned long long) clock());
+	
+	// Fill the array with random numbers on the device
+	curandGenerateUniform(prng, A, nr_rows_A * nr_cols_A);
+	
+}
+
+*/
+void CMatrix::SSEMultiplyAndAddMM(Mat44 &result, const Mat44 &MatrixA, const Mat44 &MatrixB)
+{
+	__m128d rightRow0 = _mm_loadu_pd(MatrixB.m[0]);
+	__m128d rightRow1 = _mm_loadu_pd(MatrixB.m[1]);
+	__m128d rightRow2 = _mm_loadu_pd(MatrixB.m[2]);
+	__m128d rightRow3 = _mm_loadu_pd(MatrixB.m[3]);
+
+	__m128d resultRow0 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[0][0]));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[0][1])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[0][2])));
+	resultRow0 = _mm_add_pd(resultRow0, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[0][3])));
+
+	__m128d resultRow1 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[1][0]));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[1][1])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[1][2])));
+	resultRow1 = _mm_add_pd(resultRow1, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[1][3])));
+
+	__m128d resultRow2 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[2][0]));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[2][1])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[2][2])));
+	resultRow2 = _mm_add_pd(resultRow2, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[2][3])));
+
+	__m128d resultRow3 = _mm_mul_pd(rightRow0, _mm_set1_pd(MatrixA.m[3][0]));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow1, _mm_set1_pd(MatrixA.m[3][1])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow2, _mm_set1_pd(MatrixA.m[3][2])));
+	resultRow3 = _mm_add_pd(resultRow3, _mm_mul_pd(rightRow3, _mm_set1_pd(MatrixA.m[3][3])));
+
+	__m128d outRow0 = _mm_add_pd(_mm_loadu_pd(result.m[0]), resultRow0);
+	__m128d outRow1 = _mm_add_pd(_mm_loadu_pd(result.m[1]), resultRow1);
+	__m128d outRow2 = _mm_add_pd(_mm_loadu_pd(result.m[2]), resultRow2);
+	__m128d outRow3 = _mm_add_pd(_mm_loadu_pd(result.m[3]), resultRow3);
+
+	_mm_storeu_pd(result.m[0], outRow0);
+	_mm_storeu_pd(result.m[1], outRow1);
+	_mm_storeu_pd(result.m[2], outRow2);
+	_mm_storeu_pd(result.m[3], outRow3);
+}
+
+void CMatrix::SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const vector<double> &VectorX)
+{
+	// Load matrix A into SSE registers
+	__m128d A0 = _mm_loadu_pd((const double*)(MatrixA.m[0]));
+	__m128d A1 = _mm_loadu_pd((const double*)(MatrixA.m[1]));
+	__m128d A2 = _mm_loadu_pd((const double*)(MatrixA.m[2]));
+	__m128d A3 = _mm_loadu_pd((const double*)(MatrixA.m[3]));
+
+	for (int i = 0; i < 4; i++)
+	{
+		__m128d x = _mm_loadu_pd((const double*)&VectorX[i]);
+		__m128d m0 = _mm_mul_pd(A0, x);
+		__m128d m1 = _mm_mul_pd(A1, x);
+		__m128d m2 = _mm_mul_pd(A2, x);
+		__m128d m3 = _mm_mul_pd(A3, x);
+		__m128d sum_01 = _mm_hadd_pd(m0, m1);
+		__m128d sum_23 = _mm_hadd_pd(m2, m3);
+		__m128d tempRes = _mm_hadd_pd(sum_01, sum_23);
+		_mm_storeu_pd((double*)&result[i], tempRes);
+	}
 }
 
 CMatrix CMatrix::operator*(const IMatrix &RMatrix)
@@ -246,42 +350,124 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 
 	vector<vector<Mat44>> lPartitions;
 	vector<vector<Mat44>> rPartitions;
+	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, j_column_product, i_column_product;
 
-	for (int i = 0; i < lPartitionedRows; ++i)
+	if (IsTransposed())
 	{
-		vector<Mat44> tempRow;
-		for (int j = 0; j < lPartitionedColumns; ++j)
+		for (int i = 0; i < lPartitionedRows; ++i)
 		{
-			Mat44 tempMat;
-			tempRow.push_back(tempMat);
+			rowFrom = i * 4;
+			rowTo = (rowFrom + 4) > lrows ? lrows : (rowFrom + 4);
+			vector<Mat44> tempRow;
+			for (int j = 0; j < lPartitionedColumns; ++j)
+			{
+				Mat44 tempMat;
+				colFrom = j * 4;
+				colTo = (colFrom + 4) > lcolumns ? lcolumns : (colFrom + 4);
+				colIndex = 0;
+				for (int jj = colFrom; jj < colTo; ++jj)
+				{
+					rowIndex = 0;
+					j_column_product = jj * Columns;
+					for (int ii = rowFrom; ii < rowTo; ++ii)
+					{
+						tempMat.m[rowIndex][colIndex] = (*matrix)[j_column_product + ii];
+						rowIndex++;
+					}
+					colIndex++;
+				}
+				tempRow.push_back(tempMat);
+			}
+			lPartitions.push_back(tempRow);
 		}
-		lPartitions.push_back(tempRow);
+	}
+	else
+	{
+		for (int i = 0; i < lPartitionedRows; ++i)
+		{
+			rowFrom = i * 4;
+			rowTo = (rowFrom + 4) > lrows ? lrows : (rowFrom + 4);
+			vector<Mat44> tempRow;
+			for (int j = 0; j < lPartitionedColumns; ++j)
+			{
+				Mat44 tempMat;
+				colFrom = j * 4;
+				colTo = (colFrom + 4) > lcolumns ? lcolumns : (colFrom + 4);
+				rowIndex = 0;
+				for (int ii = rowFrom; ii < rowTo; ++ii)
+				{
+					colIndex = 0;
+					i_column_product = ii * Columns;
+					for (int jj = colFrom; jj < colTo; ++jj)
+					{
+						tempMat.m[rowIndex][colIndex] = (*matrix)[i_column_product + jj];
+						colIndex++;
+					}
+					rowIndex++;
+				}
+				tempRow.push_back(tempMat);
+			}
+			lPartitions.push_back(tempRow);
+		}
 	}
 
-	for (int i = 0; i < rPartitionedRows; ++i)
+	if (RMatrix.IsTransposed())
 	{
-		vector<Mat44> tempRow;
-		for (int j = 0; j < rPartitionedColumns; ++j)
+		for (int i = 0; i < rPartitionedRows; ++i)
 		{
-			Mat44 tempMat;
-			tempRow.push_back(tempMat);
+			rowFrom = i * 4;
+			rowTo = (rowFrom + 4) > rrows ? rrows : (rowFrom + 4);
+			vector<Mat44> tempRow;
+			for (int j = 0; j < rPartitionedColumns; ++j)
+			{
+				Mat44 tempMat;
+				colFrom = j * 4;
+				colTo = (colFrom + 4) > rcolumns ? rcolumns : (colFrom + 4);
+				colIndex = 0;
+				for (int jj = colFrom; jj < colTo; ++jj)
+				{
+					rowIndex = 0;
+					j_column_product = jj * pRMatrix->Columns;
+					for (int ii = rowFrom; ii < rowTo; ++ii)
+					{
+						tempMat.m[rowIndex][colIndex] = (*pRMatrix->matrix)[j_column_product + ii];
+						rowIndex++;
+					}
+					colIndex++;
+				}
+				tempRow.push_back(tempMat);
+			}
+			rPartitions.push_back(tempRow);
 		}
-		rPartitions.push_back(tempRow);
+		
 	}
-
-	for (int i = 0; i < lrows; ++i)
+	else
 	{
-		for (int j = 0; j < lcolumns; ++j)
+		for (int i = 0; i < rPartitionedRows; ++i)
 		{
-			lPartitions[i / 4][j / 4].m[i % 4][j % 4] = (float)lget(i, j);
-		}
-	}
-
-	for (int i = 0; i < rrows; ++i)
-	{
-		for (int j = 0; j < rcolumns; ++j)
-		{
-			rPartitions[i / 4][j / 4].m[i % 4][j % 4] = (float)rget(i, j);
+			rowFrom = i * 4;
+			rowTo = (rowFrom + 4) > rrows ? rrows : (rowFrom + 4);
+			vector<Mat44> tempRow;
+			for (int j = 0; j < rPartitionedColumns; ++j)
+			{
+				Mat44 tempMat;
+				colFrom = j * 4;
+				colTo = (colFrom + 4) > rcolumns ? rcolumns : (colFrom + 4);
+				rowIndex = 0;
+				for (int ii = rowFrom; ii < rowTo; ++ii)
+				{
+					colIndex = 0;
+					i_column_product = ii * pRMatrix->Columns;
+					for (int jj = colFrom; jj < colTo; ++jj)
+					{
+						tempMat.m[rowIndex][colIndex] = (*pRMatrix->matrix)[i_column_product + jj];
+						colIndex++;
+					}
+					rowIndex++;
+				}
+				tempRow.push_back(tempMat);
+			}
+			rPartitions.push_back(tempRow);
 		}
 	}
 
@@ -293,12 +479,7 @@ CMatrix CMatrix::operator*(const IMatrix &RMatrix)
 
 			for (uint t = 0; t < lPartitionedColumns; t++)
 			{
-				Mat44 tempRes;
-				SSEMultiply(tempRes, lPartitions[i][t], rPartitions[t][j]);
-				for (int ii = 0; ii < 16; ++ii)
-				{
-					sum.all[ii] += tempRes.all[ii];
-				}
+				SSEMultiplyAndAddMM(sum, lPartitions[i][t], rPartitions[t][j]);
 			}
 			for (int ii = 0; ii < 4; ++ii)
 			{
