@@ -119,9 +119,9 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 public:
-
 	struct Mat44
 	{
+		//Mat44() { memset(all, 0, 16); }
 		union
 		{
 			MatrixType value[4][4] = {
@@ -131,17 +131,18 @@ public:
 				{ 0.0, 0.0, 0.0, 0.0 } };
 			MatrixType all[16];
 		};
-		/*
+
 		MatrixType *ptrValue[4][4] = {
 			{ &value[0][0], &value[0][1], &value[0][2], &value[0][3] },
 			{ &value[1][0], &value[1][1], &value[1][2], &value[1][3] },
 			{ &value[2][0], &value[2][1], &value[2][2], &value[2][3] },
 			{ &value[3][0], &value[3][1], &value[3][2], &value[3][3] } };
-		*/
+
 	};
 
 	struct Mat88
 	{
+		//Mat88() { memset(all, 0, 64); }
 		union
 		{
 			MatrixType value[8][8] = {
@@ -155,11 +156,21 @@ public:
 				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, } };
 			MatrixType all[64];
 		};
+
+		MatrixType *ptrValue[8][8] = {
+			{ &value[0][0], &value[0][1], &value[0][2], &value[0][3], &value[0][4], &value[0][5], &value[0][6], &value[0][7] },
+			{ &value[1][0], &value[1][1], &value[1][2], &value[1][3], &value[1][4], &value[1][5], &value[1][6], &value[1][7] },
+			{ &value[2][0], &value[2][1], &value[2][2], &value[2][3], &value[2][4], &value[2][5], &value[2][6], &value[2][7] },
+			{ &value[3][0], &value[3][1], &value[3][2], &value[3][3], &value[3][4], &value[3][5], &value[3][6], &value[3][7] },
+			{ &value[4][0], &value[4][1], &value[4][2], &value[4][3], &value[4][4], &value[4][5], &value[4][6], &value[4][7] },
+			{ &value[5][0], &value[5][1], &value[5][2], &value[5][3], &value[5][4], &value[5][5], &value[5][6], &value[5][7] },
+			{ &value[6][0], &value[6][1], &value[6][2], &value[6][3], &value[6][4], &value[6][5], &value[6][6], &value[6][7] },
+			{ &value[7][0], &value[7][1], &value[7][2], &value[7][3], &value[7][4], &value[7][5], &value[7][6], &value[7][7] } };
+
 	};
 private:
 	const int PartitionBlockSize = 8;
 	bool doPartitionsExist = false;
-	//vector<vector<Mat44>> Partitions;
 	vector<vector<Mat88>> Partitions;
 	uint PartitionedRows = 0;
 	uint PartitionedColumns = 0;

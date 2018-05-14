@@ -85,9 +85,9 @@ namespace NNTrainerGui
 
         void InitializeNetwork(string filename)
         {
-            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 100, 8 });
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 64, 64, 8 });
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 });
-            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 10, 10, 10, 5 });
+            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 32, 32, 32, 5 });
             network = new NeuralNetwork(parameters);
         }
 
@@ -335,7 +335,7 @@ namespace NNTrainerGui
 #if DEBUG                
                 if (iteration % 2 == 0)
 #else
-                if (iteration % 20 == 0)
+                if (iteration % 200 == 0)
 #endif
                 {
                     lock (mutex2)

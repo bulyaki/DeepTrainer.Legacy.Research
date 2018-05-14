@@ -163,7 +163,7 @@ namespace NNTrainerLib
 		try
 		{
 			CMatrix in(Out.GetRows(), Out.GetColumns());
-			long double temp_neuron;
+			long MatrixType temp_neuron;
 			for (uint index = 0; index < Out.GetRows(); index++)
 			{
 				temp_neuron = Out.Get(index, 0);
