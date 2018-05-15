@@ -119,59 +119,19 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 public:
-	struct Mat44
+	struct BlockMatrix
 	{
-		//Mat44() { memset(all, 0, 16); }
+		BlockMatrix() { fill_n(all, MatrixPartitionSize*MatrixPartitionSize, 0); }
 		union
 		{
-			MatrixType value[4][4] = {
-				{ 0.0, 0.0, 0.0, 0.0 },
-				{ 0.0, 0.0, 0.0, 0.0 },
-				{ 0.0, 0.0, 0.0, 0.0 },
-				{ 0.0, 0.0, 0.0, 0.0 } };
-			MatrixType all[16];
+			MatrixType value[MatrixPartitionSize][MatrixPartitionSize];
+			MatrixType all[MatrixPartitionSize* MatrixPartitionSize];
 		};
-
-		MatrixType *ptrValue[4][4] = {
-			{ &value[0][0], &value[0][1], &value[0][2], &value[0][3] },
-			{ &value[1][0], &value[1][1], &value[1][2], &value[1][3] },
-			{ &value[2][0], &value[2][1], &value[2][2], &value[2][3] },
-			{ &value[3][0], &value[3][1], &value[3][2], &value[3][3] } };
-
-	};
-
-	struct Mat88
-	{
-		//Mat88() { memset(all, 0, 64); }
-		union
-		{
-			MatrixType value[8][8] = {
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, },
-				{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, } };
-			MatrixType all[64];
-		};
-
-		MatrixType *ptrValue[8][8] = {
-			{ &value[0][0], &value[0][1], &value[0][2], &value[0][3], &value[0][4], &value[0][5], &value[0][6], &value[0][7] },
-			{ &value[1][0], &value[1][1], &value[1][2], &value[1][3], &value[1][4], &value[1][5], &value[1][6], &value[1][7] },
-			{ &value[2][0], &value[2][1], &value[2][2], &value[2][3], &value[2][4], &value[2][5], &value[2][6], &value[2][7] },
-			{ &value[3][0], &value[3][1], &value[3][2], &value[3][3], &value[3][4], &value[3][5], &value[3][6], &value[3][7] },
-			{ &value[4][0], &value[4][1], &value[4][2], &value[4][3], &value[4][4], &value[4][5], &value[4][6], &value[4][7] },
-			{ &value[5][0], &value[5][1], &value[5][2], &value[5][3], &value[5][4], &value[5][5], &value[5][6], &value[5][7] },
-			{ &value[6][0], &value[6][1], &value[6][2], &value[6][3], &value[6][4], &value[6][5], &value[6][6], &value[6][7] },
-			{ &value[7][0], &value[7][1], &value[7][2], &value[7][3], &value[7][4], &value[7][5], &value[7][6], &value[7][7] } };
-
 	};
 private:
-	const int PartitionBlockSize = 8;
+	const int PartitionBlockSize = MatrixPartitionSize;
 	bool doPartitionsExist = false;
-	vector<vector<Mat88>> Partitions;
+	vector<vector<BlockMatrix>> Partitions;
 	uint PartitionedRows = 0;
 	uint PartitionedColumns = 0;
 	void UpdatePartitions();
@@ -185,11 +145,18 @@ private:
 	function<MatrixType(uint, uint)> GetGetter() const;
 	function<void(uint, uint, MatrixType)> GetSetter() const;
 
-	void inline SSEMultiplyAndAddMM(Mat44 &out, const Mat44 &A, const Mat44 &B);
-	void inline AVXMultiplyAndAddMM(Mat88 &result, const Mat88 &MatrixA, const Mat88 &MatrixB);
-	void inline SSEMultiplyMV(vector<double> &result, const Mat44 &MatrixA, const vector<double> &VectorX);
-
 private:
+
+	typedef void(CMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
+	BlockMultiplyAndAddFunction GetBlockMultiplyAndAddFunction();
+
+	void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+	void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+	void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+	void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+	void inline SSEMultiplyMV(vector<double> &result, const BlockMatrix &MatrixA, const vector<double> &VectorX);
+
+
 	class transposed_iterator : public vector<MatrixType>::iterator
 	{
 	public:

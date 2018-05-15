@@ -5,7 +5,8 @@
 #ifndef MTypeH
 #define MTypeH
 
-#define MatrixType float
+#define MatrixType double
+#define MatrixPartitionSize 4
 
 #endif
 typedef unsigned int uint;
