@@ -18,6 +18,7 @@
 #include <vector>
 #include <functional>
 #include "IMatrix.h"
+#include "MatrixPartitionContainer.h"
 #include "mtype.h"
 
 using namespace std;
@@ -25,6 +26,7 @@ using namespace std;
 namespace Threading { class Locker; }
 
 //---------------------------------------------------------------------------
+
 class CMatrix : public IMatrix
 {
 public:
@@ -118,23 +120,9 @@ public:
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
 	virtual NNTRAINERLIB_API const vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
-public:
-	struct BlockMatrix
-	{
-		BlockMatrix() { fill_n(all, MatrixPartitionSize*MatrixPartitionSize, 0); }
-		union
-		{
-			MatrixType value[MatrixPartitionSize][MatrixPartitionSize];
-			MatrixType all[MatrixPartitionSize* MatrixPartitionSize];
-		};
-	};
+	virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() { return PartitionContainer; }
+
 private:
-	const int PartitionBlockSize = MatrixPartitionSize;
-	bool doPartitionsExist = false;
-	vector<vector<BlockMatrix>> Partitions;
-	uint PartitionedRows = 0;
-	uint PartitionedColumns = 0;
-	void UpdatePartitions();
 	mutable bool Transposed;
 	uint Rows, Columns;
 	shared_ptr<vector<MatrixType>> matrix;
@@ -144,18 +132,8 @@ private:
 	void NonLockingUpper();
 	function<MatrixType(uint, uint)> GetGetter() const;
 	function<void(uint, uint, MatrixType)> GetSetter() const;
-
+	shared_ptr<MatrixPartitionContainer> PartitionContainer;
 private:
-
-	typedef void(CMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
-	BlockMultiplyAndAddFunction GetBlockMultiplyAndAddFunction();
-
-	void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-	void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-	void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-	void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-	void inline SSEMultiplyMV(vector<double> &result, const BlockMatrix &MatrixA, const vector<double> &VectorX);
-
 
 	class transposed_iterator : public vector<MatrixType>::iterator
 	{

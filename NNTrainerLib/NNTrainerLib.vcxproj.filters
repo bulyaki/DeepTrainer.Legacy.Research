@@ -63,6 +63,9 @@
     <ClInclude Include="DistributedResilientPropagation.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="MatrixPartitionContainer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="LayerParameterCollection.cpp">
@@ -96,6 +99,15 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DistributedResilientPropagation.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="BlockMatrixIntrinsics.h">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="BlockMatrix.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MatrixPartitionContainer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

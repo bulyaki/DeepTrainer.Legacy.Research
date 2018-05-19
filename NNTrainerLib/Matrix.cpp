@@ -20,6 +20,7 @@
 #include <future>
 #include <immintrin.h>
 #include "Matrix.h"
+#include "BlockMatrix.h"
 #include "Locker.h"
 
 
@@ -37,66 +38,108 @@ CMatrix CMatrix::Create(uint size)
 	return CMatrix(size);
 }
 
-CMatrix::CMatrix(uint rows, uint columns) :
-	Transposed(false),
-	Rows(rows),
-	Columns(columns),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(uint rows, uint columns)
+	: Transposed(false)
+	, Rows(rows)
+	, Columns(columns)
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); }, 
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 }
 
-CMatrix::CMatrix(uint size) :
-	Transposed(false),
-	Rows(size),
-	Columns(size),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(uint size)
+	: Transposed(false)
+	, Rows(size)
+	, Columns(size)
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); },
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 }
 
-CMatrix::CMatrix(const IMatrix &other) :
-	Transposed(other.IsTransposed()),
-	Rows(other.GetRows()),
-	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(const IMatrix &other)
+	: Transposed(other.IsTransposed())
+	, Rows(other.GetRows())
+	, Columns(other.GetColumns())
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); },
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 }
 
-CMatrix::CMatrix(const CMatrix &other) :
-	Transposed(other.IsTransposed()),
-	Rows(other.GetRows()),
-	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(const CMatrix &other)
+	: Transposed(other.IsTransposed())
+	, Rows(other.GetRows())
+	, Columns(other.GetColumns())
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); },
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 	copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
 }
 
-CMatrix::CMatrix(CMatrix &&other) :
-	Transposed(other.IsTransposed()),
-	Rows(other.GetRows()),
-	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(CMatrix &&other)
+	: Transposed(other.IsTransposed())
+	, Rows(other.GetRows())
+	, Columns(other.GetColumns())
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); },
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 	matrix = move(other.matrix);
 	other.Destroy();
 }
 
-CMatrix::CMatrix(IMatrix &&other) :
-	Transposed(other.IsTransposed()),
-	Rows(other.GetRows()),
-	Columns(other.GetColumns()),
-	matrix(make_shared<vector<MatrixType>>(vector<MatrixType>())),
-	locker(make_unique<Threading::Locker>())
+CMatrix::CMatrix(IMatrix &&other)
+	: Transposed(other.IsTransposed())
+	, Rows(other.GetRows())
+	, Columns(other.GetColumns())
+	, matrix(make_shared<vector<MatrixType>>(vector<MatrixType>()))
+	, locker(make_unique<Threading::Locker>())
+	, PartitionContainer(make_unique<MatrixPartitionContainer>(
+		[this] { return matrix; },
+		[this] { return GetColumns(); },
+		[this] { return GetRows(); },
+		[this] { return Columns; },
+		[this] { return Transposed; }
+		))
 {
 	matrix->resize(Rows*Columns);
 	CMatrix &&tempRvalue = (CMatrix &&)other;
@@ -113,7 +156,7 @@ void CMatrix::Destroy()
 {
 	Rows = 0;
 	Columns = 0;
-	matrix = nullptr;
+	matrix.reset();
 }
 
 IMatrix& CMatrix::operator=(const IMatrix &other)
@@ -124,7 +167,6 @@ IMatrix& CMatrix::operator=(const IMatrix &other)
 		{
 			throw invalid_argument("matrix dimensions mismatch");
 		}
-		locker = make_unique<Threading::Locker>();
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
 		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
@@ -140,7 +182,6 @@ IMatrix& CMatrix::operator=(const CMatrix &other)
 		{
 			throw invalid_argument("matrix dimensions mismatch");
 		}
-		locker = make_unique<Threading::Locker>();
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
 		copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
@@ -162,7 +203,6 @@ IMatrix& CMatrix::operator=(CMatrix &&other)
 		{
 			throw invalid_argument("matrix dimensions mismatch");
 		}
-		locker = make_unique<Threading::Locker>();
 		matrix->resize(Rows*Columns);
 		Transposed = other.IsTransposed();
 		matrix = move(other.matrix);
@@ -269,556 +309,34 @@ void GPU_fill_rand(float *A, int nr_rows_A, int nr_cols_A)
 
 */
 
-CMatrix::BlockMultiplyAndAddFunction CMatrix::GetBlockMultiplyAndAddFunction()
-{
-	if (MatrixPartitionSize == 4)
-	{
-		if (typeid(MatrixType) == typeid(float))
-		{
-			return &CMatrix::MultiplyAndAddMM4x4F;
-		}
-		else if (typeid(MatrixType) == typeid(double))
-		{
-			return &CMatrix::MultiplyAndAddMM4x4D;
-		}
-	}
-	else if (MatrixPartitionSize == 8)
-	{
-		if (typeid(MatrixType) == typeid(float))
-		{
-			return &CMatrix::MultiplyAndAddMM8x8F;
-		}
-		else if (typeid(MatrixType) == typeid(double))
-		{
-			return &CMatrix::MultiplyAndAddMM8x8D;
-		}
-	}
-}
-
-void CMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
-{
-	__m512d rightRow0 = _mm512_loadu_pd((const double *)MatrixB.value[0]);
-	__m512d rightRow1 = _mm512_loadu_pd((const double *)MatrixB.value[1]);
-	__m512d rightRow2 = _mm512_loadu_pd((const double *)MatrixB.value[2]);
-	__m512d rightRow3 = _mm512_loadu_pd((const double *)MatrixB.value[3]);
-	__m512d rightRow4 = _mm512_loadu_pd((const double *)MatrixB.value[4]);
-	__m512d rightRow5 = _mm512_loadu_pd((const double *)MatrixB.value[5]);
-	__m512d rightRow6 = _mm512_loadu_pd((const double *)MatrixB.value[6]);
-	__m512d rightRow7 = _mm512_loadu_pd((const double *)MatrixB.value[7]);
-
-	__m512d resultRow0 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[0][0]));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[0][1])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[0][2])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[0][3])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[0][4])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[0][5])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[0][6])));
-	resultRow0 = _mm512_add_pd(resultRow0, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[0][7])));
-
-	__m512d resultRow1 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[1][0]));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[1][1])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[1][2])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[1][3])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[1][4])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[1][5])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[1][6])));
-	resultRow1 = _mm512_add_pd(resultRow1, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[1][7])));
-
-	__m512d resultRow2 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[2][0]));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[2][1])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[2][2])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[2][3])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[2][4])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[2][5])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[2][6])));
-	resultRow2 = _mm512_add_pd(resultRow2, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[2][7])));
-
-	__m512d resultRow3 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[3][0]));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[3][1])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[3][2])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[3][3])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[3][4])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[3][5])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[3][6])));
-	resultRow3 = _mm512_add_pd(resultRow3, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[3][7])));
-
-	__m512d resultRow4 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[4][0]));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[4][1])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[4][2])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[4][3])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[4][4])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[4][5])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[4][6])));
-	resultRow4 = _mm512_add_pd(resultRow4, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[4][7])));
-
-	__m512d resultRow5 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[5][0]));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[5][1])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[5][2])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[5][3])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[5][4])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[5][5])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[5][6])));
-	resultRow5 = _mm512_add_pd(resultRow5, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[5][7])));
-
-	__m512d resultRow6 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[6][0]));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[6][1])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[6][2])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[6][3])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[6][4])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[6][5])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[6][6])));
-	resultRow6 = _mm512_add_pd(resultRow6, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[6][7])));
-
-	__m512d resultRow7 = _mm512_mul_pd(rightRow0, _mm512_set1_pd(MatrixA.value[7][0]));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow1, _mm512_set1_pd(MatrixA.value[7][1])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow2, _mm512_set1_pd(MatrixA.value[7][2])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow3, _mm512_set1_pd(MatrixA.value[7][3])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow4, _mm512_set1_pd(MatrixA.value[7][4])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow5, _mm512_set1_pd(MatrixA.value[7][5])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow6, _mm512_set1_pd(MatrixA.value[7][6])));
-	resultRow7 = _mm512_add_pd(resultRow7, _mm512_mul_pd(rightRow7, _mm512_set1_pd(MatrixA.value[7][7])));
-
-	__m512d outRow0 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[0]), resultRow0);
-	__m512d outRow1 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[1]), resultRow1);
-	__m512d outRow2 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[2]), resultRow2);
-	__m512d outRow3 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[3]), resultRow3);
-	__m512d outRow4 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[4]), resultRow4);
-	__m512d outRow5 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[5]), resultRow5);
-	__m512d outRow6 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[6]), resultRow6);
-	__m512d outRow7 = _mm512_add_pd(_mm512_loadu_pd((const double *) result.value[7]), resultRow7);
-
-	_mm512_storeu_pd((double *) result.value[0], outRow0);
-	_mm512_storeu_pd((double *) result.value[1], outRow1);
-	_mm512_storeu_pd((double *) result.value[2], outRow2);
-	_mm512_storeu_pd((double *) result.value[3], outRow3);
-	_mm512_storeu_pd((double *) result.value[4], outRow4);
-	_mm512_storeu_pd((double *) result.value[5], outRow5);
-	_mm512_storeu_pd((double *) result.value[6], outRow6);
-	_mm512_storeu_pd((double *) result.value[7], outRow7);
-}
-
-void CMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
-{
-	__m256 rightRow0 = _mm256_loadu_ps((const float *)MatrixB.value[0]);
-	__m256 rightRow1 = _mm256_loadu_ps((const float *)MatrixB.value[1]);
-	__m256 rightRow2 = _mm256_loadu_ps((const float *)MatrixB.value[2]);
-	__m256 rightRow3 = _mm256_loadu_ps((const float *)MatrixB.value[3]);
-	__m256 rightRow4 = _mm256_loadu_ps((const float *)MatrixB.value[4]);
-	__m256 rightRow5 = _mm256_loadu_ps((const float *)MatrixB.value[5]);
-	__m256 rightRow6 = _mm256_loadu_ps((const float *)MatrixB.value[6]);
-	__m256 rightRow7 = _mm256_loadu_ps((const float *)MatrixB.value[7]);
-
-	__m256 resultRow0 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[0][0]));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[0][1])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[0][2])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[0][3])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[0][4])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[0][5])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[0][6])));
-	resultRow0 = _mm256_add_ps(resultRow0, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[0][7])));
-
-	__m256 resultRow1 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[1][0]));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[1][1])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[1][2])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[1][3])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[1][4])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[1][5])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[1][6])));
-	resultRow1 = _mm256_add_ps(resultRow1, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[1][7])));
-
-	__m256 resultRow2 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[2][0]));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[2][1])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[2][2])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[2][3])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[2][4])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[2][5])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[2][6])));
-	resultRow2 = _mm256_add_ps(resultRow2, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[2][7])));
-
-	__m256 resultRow3 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[3][0]));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[3][1])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[3][2])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[3][3])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[3][4])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[3][5])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[3][6])));
-	resultRow3 = _mm256_add_ps(resultRow3, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[3][7])));
-
-	__m256 resultRow4 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[4][0]));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[4][1])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[4][2])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[4][3])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[4][4])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[4][5])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[4][6])));
-	resultRow4 = _mm256_add_ps(resultRow4, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[4][7])));
-
-	__m256 resultRow5 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[5][0]));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[5][1])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[5][2])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[5][3])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[5][4])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[5][5])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[5][6])));
-	resultRow5 = _mm256_add_ps(resultRow5, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[5][7])));
-
-	__m256 resultRow6 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[6][0]));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[6][1])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[6][2])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[6][3])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[6][4])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[6][5])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[6][6])));
-	resultRow6 = _mm256_add_ps(resultRow6, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[6][7])));
-
-	__m256 resultRow7 = _mm256_mul_ps(rightRow0, _mm256_set1_ps(MatrixA.value[7][0]));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow1, _mm256_set1_ps(MatrixA.value[7][1])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow2, _mm256_set1_ps(MatrixA.value[7][2])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow3, _mm256_set1_ps(MatrixA.value[7][3])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow4, _mm256_set1_ps(MatrixA.value[7][4])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow5, _mm256_set1_ps(MatrixA.value[7][5])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow6, _mm256_set1_ps(MatrixA.value[7][6])));
-	resultRow7 = _mm256_add_ps(resultRow7, _mm256_mul_ps(rightRow7, _mm256_set1_ps(MatrixA.value[7][7])));
-
-	__m256 outRow0 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[0]), resultRow0);
-	__m256 outRow1 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[1]), resultRow1);
-	__m256 outRow2 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[2]), resultRow2);
-	__m256 outRow3 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[3]), resultRow3);
-	__m256 outRow4 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[4]), resultRow4);
-	__m256 outRow5 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[5]), resultRow5);
-	__m256 outRow6 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[6]), resultRow6);
-	__m256 outRow7 = _mm256_add_ps(_mm256_loadu_ps((const float *)result.value[7]), resultRow7);
-
-	_mm256_storeu_ps((float *)result.value[0], outRow0);
-	_mm256_storeu_ps((float *)result.value[1], outRow1);
-	_mm256_storeu_ps((float *)result.value[2], outRow2);
-	_mm256_storeu_ps((float *)result.value[3], outRow3);
-	_mm256_storeu_ps((float *)result.value[4], outRow4);
-	_mm256_storeu_ps((float *)result.value[5], outRow5);
-	_mm256_storeu_ps((float *)result.value[6], outRow6);
-	_mm256_storeu_ps((float *)result.value[7], outRow7);
-}
-
-void CMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
-{
-	__m256d rightRow0 = _mm256_loadu_pd((const double *)MatrixB.value[0]);
-	__m256d rightRow1 = _mm256_loadu_pd((const double *)MatrixB.value[1]);
-	__m256d rightRow2 = _mm256_loadu_pd((const double *)MatrixB.value[2]);
-	__m256d rightRow3 = _mm256_loadu_pd((const double *)MatrixB.value[3]);
-
-	__m256d resultRow0 = _mm256_mul_pd(rightRow0, _mm256_set1_pd(MatrixA.value[0][0]));
-	__m256d resultRow1 = _mm256_mul_pd(rightRow0, _mm256_set1_pd(MatrixA.value[1][0]));
-	__m256d resultRow2 = _mm256_mul_pd(rightRow0, _mm256_set1_pd(MatrixA.value[2][0]));
-	__m256d resultRow3 = _mm256_mul_pd(rightRow0, _mm256_set1_pd(MatrixA.value[3][0]));
-
-	resultRow0 = _mm256_add_pd(resultRow0, _mm256_mul_pd(rightRow1, _mm256_set1_pd(MatrixA.value[0][1])));
-	resultRow0 = _mm256_add_pd(resultRow0, _mm256_mul_pd(rightRow2, _mm256_set1_pd(MatrixA.value[0][2])));
-	resultRow0 = _mm256_add_pd(resultRow0, _mm256_mul_pd(rightRow3, _mm256_set1_pd(MatrixA.value[0][3])));
-	resultRow1 = _mm256_add_pd(resultRow1, _mm256_mul_pd(rightRow1, _mm256_set1_pd(MatrixA.value[1][1])));
-	resultRow1 = _mm256_add_pd(resultRow1, _mm256_mul_pd(rightRow2, _mm256_set1_pd(MatrixA.value[1][2])));
-	resultRow1 = _mm256_add_pd(resultRow1, _mm256_mul_pd(rightRow3, _mm256_set1_pd(MatrixA.value[1][3])));
-	resultRow2 = _mm256_add_pd(resultRow2, _mm256_mul_pd(rightRow1, _mm256_set1_pd(MatrixA.value[2][1])));
-	resultRow2 = _mm256_add_pd(resultRow2, _mm256_mul_pd(rightRow2, _mm256_set1_pd(MatrixA.value[2][2])));
-	resultRow2 = _mm256_add_pd(resultRow2, _mm256_mul_pd(rightRow3, _mm256_set1_pd(MatrixA.value[2][3])));
-	resultRow3 = _mm256_add_pd(resultRow3, _mm256_mul_pd(rightRow1, _mm256_set1_pd(MatrixA.value[3][1])));
-	resultRow3 = _mm256_add_pd(resultRow3, _mm256_mul_pd(rightRow2, _mm256_set1_pd(MatrixA.value[3][2])));
-	resultRow3 = _mm256_add_pd(resultRow3, _mm256_mul_pd(rightRow3, _mm256_set1_pd(MatrixA.value[3][3])));
-
-	__m256d outRow0 = _mm256_add_pd(_mm256_loadu_pd((const double *)result.value[0]), resultRow0);
-	__m256d outRow1 = _mm256_add_pd(_mm256_loadu_pd((const double *)result.value[1]), resultRow1);
-	__m256d outRow2 = _mm256_add_pd(_mm256_loadu_pd((const double *)result.value[2]), resultRow2);
-	__m256d outRow3 = _mm256_add_pd(_mm256_loadu_pd((const double *)result.value[3]), resultRow3);
-
-	_mm256_storeu_pd((double *)result.value[0], outRow0);
-	_mm256_storeu_pd((double *)result.value[1], outRow1);
-	_mm256_storeu_pd((double *)result.value[2], outRow2);
-	_mm256_storeu_pd((double *)result.value[3], outRow3);
-}
-
-void CMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
-{
-	__m128 rightRow0 = _mm_loadu_ps((const float *)MatrixB.value[0]);
-	__m128 rightRow1 = _mm_loadu_ps((const float *)MatrixB.value[1]);
-	__m128 rightRow2 = _mm_loadu_ps((const float *)MatrixB.value[2]);
-	__m128 rightRow3 = _mm_loadu_ps((const float *)MatrixB.value[3]);
-
-	__m128 resultRow0 = _mm_mul_ps(rightRow0, _mm_set1_ps(MatrixA.value[0][0]));
-	__m128 resultRow1 = _mm_mul_ps(rightRow0, _mm_set1_ps(MatrixA.value[1][0]));
-	__m128 resultRow2 = _mm_mul_ps(rightRow0, _mm_set1_ps(MatrixA.value[2][0]));
-	__m128 resultRow3 = _mm_mul_ps(rightRow0, _mm_set1_ps(MatrixA.value[3][0]));
-
-	resultRow0 = _mm_add_ps(resultRow0, _mm_mul_ps(rightRow1, _mm_set1_ps(MatrixA.value[0][1])));
-	resultRow0 = _mm_add_ps(resultRow0, _mm_mul_ps(rightRow2, _mm_set1_ps(MatrixA.value[0][2])));
-	resultRow0 = _mm_add_ps(resultRow0, _mm_mul_ps(rightRow3, _mm_set1_ps(MatrixA.value[0][3])));
-	resultRow1 = _mm_add_ps(resultRow1, _mm_mul_ps(rightRow1, _mm_set1_ps(MatrixA.value[1][1])));
-	resultRow1 = _mm_add_ps(resultRow1, _mm_mul_ps(rightRow2, _mm_set1_ps(MatrixA.value[1][2])));
-	resultRow1 = _mm_add_ps(resultRow1, _mm_mul_ps(rightRow3, _mm_set1_ps(MatrixA.value[1][3])));
-	resultRow2 = _mm_add_ps(resultRow2, _mm_mul_ps(rightRow1, _mm_set1_ps(MatrixA.value[2][1])));
-	resultRow2 = _mm_add_ps(resultRow2, _mm_mul_ps(rightRow2, _mm_set1_ps(MatrixA.value[2][2])));
-	resultRow2 = _mm_add_ps(resultRow2, _mm_mul_ps(rightRow3, _mm_set1_ps(MatrixA.value[2][3])));
-	resultRow3 = _mm_add_ps(resultRow3, _mm_mul_ps(rightRow1, _mm_set1_ps(MatrixA.value[3][1])));
-	resultRow3 = _mm_add_ps(resultRow3, _mm_mul_ps(rightRow2, _mm_set1_ps(MatrixA.value[3][2])));
-	resultRow3 = _mm_add_ps(resultRow3, _mm_mul_ps(rightRow3, _mm_set1_ps(MatrixA.value[3][3])));
-
-	__m128 outRow0 = _mm_add_ps(_mm_loadu_ps((const float *)result.value[0]), resultRow0);
-	__m128 outRow1 = _mm_add_ps(_mm_loadu_ps((const float *)result.value[1]), resultRow1);
-	__m128 outRow2 = _mm_add_ps(_mm_loadu_ps((const float *)result.value[2]), resultRow2);
-	__m128 outRow3 = _mm_add_ps(_mm_loadu_ps((const float *)result.value[3]), resultRow3);
-
-	_mm_storeu_ps((float *)result.value[0], outRow0);
-	_mm_storeu_ps((float *)result.value[1], outRow1);
-	_mm_storeu_ps((float *)result.value[2], outRow2);
-	_mm_storeu_ps((float *) result.value[3], outRow3);
-}
-
-void CMatrix::SSEMultiplyMV(vector<double> &result, const BlockMatrix &MatrixA, const vector<double> &VectorX)
-{
-	// Load matrix A into SSE registers
-	__m128d A0 = _mm_loadu_pd((const double*)(MatrixA.value[0]));
-	__m128d A1 = _mm_loadu_pd((const double*)(MatrixA.value[1]));
-	__m128d A2 = _mm_loadu_pd((const double*)(MatrixA.value[2]));
-	__m128d A3 = _mm_loadu_pd((const double*)(MatrixA.value[3]));
-
-	for (int i = 0; i < 4; i++)
-	{
-		__m128d x = _mm_loadu_pd((const double*)&VectorX[i]);
-		__m128d m0 = _mm_mul_pd(A0, x);
-		__m128d m1 = _mm_mul_pd(A1, x);
-		__m128d m2 = _mm_mul_pd(A2, x);
-		__m128d m3 = _mm_mul_pd(A3, x);
-		__m128d sum_01 = _mm_hadd_pd(m0, m1);
-		__m128d sum_23 = _mm_hadd_pd(m2, m3);
-		__m128d tempRes = _mm_hadd_pd(sum_01, sum_23);
-		_mm_storeu_pd((double*)&result[i], tempRes);
-	}
-}
-
-void CMatrix::UpdatePartitions()
-{
-	auto rows = GetRows();
-	auto columns = GetColumns();
-	PartitionedRows = rows / PartitionBlockSize + 1;
-	PartitionedColumns = columns / PartitionBlockSize + 1;
-
-	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product, i, j, ii, jj;
-
-	if (!doPartitionsExist)
-	{
-		if (Transposed)
-		{
-			for (i = 0; i < PartitionedRows; ++i)
-			{
-				rowFrom = i * PartitionBlockSize;
-				rowTo = min(rowFrom + PartitionBlockSize, rows);
-				vector<BlockMatrix> tempRow;
-				vector<BlockMatrix> *ptrTempRow;
-				if (Partitions.size() > i)
-				{
-					ptrTempRow = &Partitions[i];
-				}
-				else
-				{
-					ptrTempRow = &tempRow;
-				}
-				for (j = 0; j < PartitionedColumns; ++j)
-				{
-					BlockMatrix tempMat;
-					BlockMatrix* ptrTempMat;
-					if (ptrTempRow->size() > j)
-					{
-						ptrTempMat = &Partitions[i][j];
-					}
-					else
-					{
-						ptrTempMat = &tempMat;
-					}
-
-					colFrom = j * PartitionBlockSize;
-					colTo = min(colFrom + PartitionBlockSize, columns);
-					colIndex = 0;
-					for (jj = colFrom; jj < colTo; ++jj)
-					{
-						rowIndex = 0;
-						column_product = jj * Columns;
-						for (ii = rowFrom; ii < rowTo; ++ii)
-						{
-							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + ii];
-							rowIndex++;
-						}
-						colIndex++;
-					}
-					if (ptrTempRow->size() <= j)
-					{
-						ptrTempRow->push_back(*ptrTempMat);
-					}
-				}
-				if (Partitions.size() <= i)
-				{
-					Partitions.push_back(*ptrTempRow);
-				}
-			}
-		}
-		else
-		{
-			for (i = 0; i < PartitionedRows; ++i)
-			{
-				rowFrom = i * PartitionBlockSize;
-				rowTo = min(rowFrom + PartitionBlockSize, rows);
-				vector<BlockMatrix> tempRow;
-				vector<BlockMatrix> *ptrTempRow;
-				if (Partitions.size() > i)
-				{
-					ptrTempRow = &Partitions[i];
-				}
-				else
-				{
-					ptrTempRow = &tempRow;
-				}
-				for (j = 0; j < PartitionedColumns; ++j)
-				{
-					BlockMatrix tempMat;
-					BlockMatrix* ptrTempMat;
-					if (ptrTempRow->size() > j)
-					{
-						ptrTempMat = &Partitions[i][j];
-					}
-					else
-					{
-						ptrTempMat = &tempMat;
-					}
-
-					colFrom = j * PartitionBlockSize;
-					colTo = min(colFrom + PartitionBlockSize, columns);
-					rowIndex = 0;
-					for (ii = rowFrom; ii < rowTo; ++ii)
-					{
-						colIndex = 0;
-						column_product = ii * Columns;
-						for (jj = colFrom; jj < colTo; ++jj)
-						{
-							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
-							colIndex++;
-						}
-						rowIndex++;
-					}
-					if (ptrTempRow->size() <= j)
-					{
-						ptrTempRow->push_back(*ptrTempMat);
-					}
-				}
-				if (Partitions.size() <= i)
-				{
-					Partitions.push_back(*ptrTempRow);
-				}
-			}
-		}
-		
-		doPartitionsExist = true;
-	}
-	else
-	{
-		if (Transposed)
-		{
-			for (i = 0; i < PartitionedRows; ++i)
-			{
-				rowFrom = i * PartitionBlockSize;
-				rowTo = min(rowFrom + PartitionBlockSize, rows);
-				for (j = 0; j < PartitionedColumns; ++j)
-				{
-					colFrom = j * PartitionBlockSize;
-					colTo = min(colFrom + PartitionBlockSize, columns);
-					colIndex = 0;
-					for (jj = colFrom; jj < colTo; ++jj)
-					{
-						rowIndex = 0;
-						column_product = jj * Columns;
-						for (ii = rowFrom; ii < rowTo; ++ii)
-						{
-							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + ii];
-							rowIndex++;
-						}
-						colIndex++;
-					}
-				}
-			}
-		}
-		else
-		{
-			for (i = 0; i < PartitionedRows; ++i)
-			{
-				rowFrom = i * PartitionBlockSize;
-				rowTo = min(rowFrom + PartitionBlockSize, rows);
-				for (j = 0; j < PartitionedColumns; ++j)
-				{
-					colFrom = j * PartitionBlockSize;
-					colTo = min(colFrom + PartitionBlockSize, columns);
-					rowIndex = 0;
-					for (ii = rowFrom; ii < rowTo; ++ii)
-					{
-						colIndex = 0;
-						column_product = ii * Columns;
-						for (jj = colFrom; jj < colTo; ++jj)
-						{
-							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
-							colIndex++;
-						}
-						rowIndex++;
-					}
-				}
-			}
-		}
-	}
-}
-/*
-vector<vector<CMatrix::Mat44>>& CMatrix::GetPartitions()
-{
-	if (Transposed) return TransposedPartitions;
-	return Partitions;
-}
-*/
 CMatrix CMatrix::operator*(IMatrix &RMatrix)
 {
-	auto BlockMultiplyAndAdd = GetBlockMultiplyAndAddFunction();
+	auto BlockMultiplyAndAdd = BlockMatrix::GetBlockMultiplyAndAddFunction();
 	if (GetColumns() != RMatrix.GetRows())
 	{
 		throw invalid_argument("matrix dimensions mismatch");
 	}
+
 	Lock lock(*locker);
 
 	auto pRMatrix = static_cast<CMatrix*>(&RMatrix);
-	auto lrows = GetRows();
-	auto lcolumns = GetColumns();
-	auto rrows = RMatrix.GetRows();
-	auto rcolumns = RMatrix.GetColumns();
+	auto lrows = PartitionContainer->RowCountProvider();// GetRows();
+	auto lcolumns = PartitionContainer->ColumnCountProvider(); //GetColumns();
+	uint rrows, rcolumns;
+
+	if (auto rPartitionContainer = RMatrix.GetPartitionContainer().lock())
+	{
+		rrows = rPartitionContainer->RowCountProvider(); //GetRows();
+		rcolumns = rPartitionContainer->ColumnCountProvider();//GetColumns();
+	}
 
 	CMatrix ret(lrows, rcolumns);
 
 	uint column_product, i, j, t, r, c, ii, jj;
 
-	UpdatePartitions();
-	pRMatrix->UpdatePartitions();
+	PartitionContainer->MultiplyAndAdd(ret, RMatrix);
+	return ret;
 
-	for (j = 0; j < pRMatrix->PartitionedColumns; j++)
-	{
-		for (i = 0; i < PartitionedRows; i++)
-		{
-			BlockMatrix sum;
-
-			for (t = 0; t < PartitionedColumns; t++)
-			{
-				(this->*BlockMultiplyAndAdd)(sum, Partitions[i][t], pRMatrix->Partitions[t][j]);
-			}
-			for (ii = 0, r = i * PartitionBlockSize; ii < PartitionBlockSize && r < lrows; ++ii, r = i * PartitionBlockSize + ii)
-			{
-				column_product = r * rcolumns;
-				for (jj = 0, c = j * PartitionBlockSize; jj < PartitionBlockSize && c < rcolumns; ++jj, c = j * PartitionBlockSize + jj)
-				{
-					(*ret.matrix)[column_product + c] = sum.value[ii][jj];
-				}
-			}
-		}
-	}
-	
 	/*
 	// distributed Multiplication for CUDA - whenever it is implemented
 	unique_ptr<vector<future<tuple<uint, uint, uint, Mat44>>>> tasks = make_unique<vector<future<tuple<uint, uint, uint, Mat44>>>>(vector<future<tuple<uint, uint, uint, Mat44>>>());
@@ -1325,7 +843,7 @@ CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 IMatrix& CMatrix::Transpose()
 {
 	Transposed = !Transposed;
-	doPartitionsExist = false;
+	PartitionContainer->Invalidate();
 	return *this;
 }
 

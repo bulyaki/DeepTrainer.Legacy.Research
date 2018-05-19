@@ -13,6 +13,7 @@ using namespace std;
 namespace Threading { class Locker; }
 
 class CMatrix;
+class MatrixPartitionContainer;
 
 class IMatrix
 {
@@ -93,4 +94,6 @@ public:
 	virtual const vector<MatrixType>::const_iterator CEnd() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCBegin() const = 0;
 	virtual const vector<MatrixType>::const_iterator OriginalCEnd() const = 0;
+
+	virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() = 0;
 };

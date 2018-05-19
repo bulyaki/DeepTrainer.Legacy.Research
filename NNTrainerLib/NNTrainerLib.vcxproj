@@ -162,6 +162,7 @@
     <ClInclude Include="IAlgorithm.h" />
     <ClInclude Include="IMatrix.h" />
     <ClInclude Include="Locker.h" />
+    <ClInclude Include="MatrixPartitionContainer.h" />
     <ClInclude Include="mtype.h" />
     <ClInclude Include="ResilientPropagation.h" />
     <ClInclude Include="targetver.h" />
@@ -172,11 +173,14 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Backpropagation.cpp" />
+    <ClInclude Include="BlockMatrix.h" />
+    <ClCompile Include="BlockMatrix.cpp" />
     <ClCompile Include="DistributedBatchBackpropagation.cpp" />
     <ClCompile Include="BackpropagationBase.cpp" />
     <ClCompile Include="BatchBackpropagation.cpp" />
     <ClCompile Include="DistributedResilientPropagation.cpp" />
     <ClCompile Include="Matrix.cpp" />
+    <ClCompile Include="MatrixPartitionContainer.cpp" />
     <ClCompile Include="NeuralNetwork.cpp" />
     <ClCompile Include="NeuralNetworkParameters.cpp" />
     <ClCompile Include="LayerParameterCollection.cpp" />
