@@ -1,0 +1,62 @@
+﻿<Window x:Class="NNTrainerTesterWPF.NeuralNetworkSettings"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NNTrainerTesterWPF"
+        
+        xmlns:DV="clr-namespace:System.Windows.Controls.DataVisualization;assembly=System.Windows.Controls.DataVisualization.Toolkit"
+        xmlns:DVC="clr-namespace:System.Windows.Controls.DataVisualization.Charting;assembly=System.Windows.Controls.DataVisualization.Toolkit"
+        xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
+        mc:Ignorable=""
+        Title="NeuralNetworkSettings" Height="243" Width="626">
+    <Window.DataContext>
+        <local:NeuralNetworkParametersModel/>
+    </Window.DataContext>
+
+    <Grid>
+        <StackPanel Margin="10" MinHeight="200" MaxHeight="200">
+            <Button x:Name="btnLoadCSV" Content="Load CSV" HorizontalAlignment="Left" Margin="14,10,0,0" VerticalAlignment="Top" Width="75" Click="btnLoadCSV_Click" Height="20"/>
+            <Viewbox Grid.Row="0" Stretch="Fill">
+                <Grid Height="65" Width="575">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="slider" HorizontalAlignment="Left" VerticalAlignment="Top" Width="415" Minimum="1" SmallChange="1" Value="{Binding SliderValue}" TickPlacement="Both" Maximum="8" Margin="80,0,0,0"/>
+                    <Label Content="Inputs" Margin="0,0,495,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayerInput" Value="{Binding UpDownLayerInputValue}" Maximum="{Binding UpDownLayerInputMaxValue}" Minimum="1" Text="100" TextAlignment="Center" Margin="0,45,525,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer1" Visibility="{Binding UpDownLayer1Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="60,45,465,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer2" Visibility="{Binding UpDownLayer2Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="120,45,405,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer3" Visibility="{Binding UpDownLayer3Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="177,45,348,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer4" Visibility="{Binding UpDownLayer4Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="236,45,289,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer5" Visibility="{Binding UpDownLayer5Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="293,45,232,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer6" Visibility="{Binding UpDownLayer6Visible}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" Margin="350,45,175,0"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer7" Visibility="{Binding UpDownLayer7Visible}" Margin="408,45,117,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayer8" Visibility="{Binding UpDownLayer8Visible}" Margin="465,45,60,0" Maximum="100" Minimum="1" Text="10" TextAlignment="Center" Value="10"/>
+                    <Label Margin="515,0,0,0" Content="Outputs:"/>
+                    <wpfx:IntegerUpDown x:Name="UpDownLayerOutput" Value="{Binding UpDownLayerOutputValue}" Maximum="{Binding UpDownLayerOutputMaxValue}" Margin="525,45,0,0" Minimum="1" Text="100" TextAlignment="Center"/>
+                </Grid>
+            </Viewbox>
+        </StackPanel>
+        <Button x:Name="btnStart" Content="Start Learning" HorizontalAlignment="Left" Margin="90,176,0,0" VerticalAlignment="Top" Width="120" Click="button_Click" Height="20" IsDefault="True"/>
+        <ComboBox x:Name="algorithmSelectCombo" 
+                  HorizontalAlignment="Left" 
+                  Margin="90,142,0,0" 
+                  VerticalAlignment="Top" 
+                  Width="243"
+                  ItemsSource="{Binding Path=AlgorithmEntries}" 
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="Name" 
+                  SelectedValue="{Binding Path=SelectedAlgorithmEntry}" Height="22"/>
+        <ComboBox x:Name="blockSizeSelectCombo" 
+                  HorizontalAlignment="Left" 
+                  Margin="405,142,0,0" 
+                  VerticalAlignment="Top" 
+                  Width="120"
+                  ItemsSource="{Binding Path=BlockSizeEntries}" 
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="Name" 
+                  SelectedValue="{Binding Path=SelectedBlockSizeEntry}" Height="22"/>
+        <Label x:Name="label" Content="Algorithm:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="10" Margin="23,138,0,0" Width="62"/>
+    </Grid>
+</Window>

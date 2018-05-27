@@ -161,6 +161,7 @@
     <ClInclude Include="DistributedResilientPropagation.h" />
     <ClInclude Include="IAlgorithm.h" />
     <ClInclude Include="IMatrix.h" />
+    <ClInclude Include="Regularization.h" />
     <ClInclude Include="Locker.h" />
     <ClInclude Include="MatrixPartitionContainer.h" />
     <ClInclude Include="mtype.h" />

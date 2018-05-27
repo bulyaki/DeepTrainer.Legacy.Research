@@ -38,190 +38,108 @@ MatrixPartitionContainer::MatrixPartitionContainer(
 {
 }
 
-void MatrixPartitionContainer::UpdatePartitions()
+void MatrixPartitionContainer::CreatePartitions()
 {
+	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product, i, j, ii, jj;
+
+	if (doPartitionsExist) return;
+
 	auto rows = RowCountProvider();
 	auto columns = ColumnCountProvider();
 	auto originalColumnCount = OriginalColumnCountProvider();
 	PartitionedRows = rows / PartitionBlockSize + 1;
 	PartitionedColumns = columns / PartitionBlockSize + 1;
 
+	if (auto matrix = MatrixProvider().lock())
+	{
+		for (i = 0; i < PartitionedRows; ++i)
+		{
+			rowFrom = i * PartitionBlockSize;
+			rowTo = min(rowFrom + PartitionBlockSize, rows);
+			vector<BlockMatrix> tempRow;
+			vector<BlockMatrix> *ptrTempRow;
+			if (Partitions.size() > i)
+			{
+				ptrTempRow = &Partitions[i];
+			}
+			else
+			{
+				ptrTempRow = &tempRow;
+			}
+			for (j = 0; j < PartitionedColumns; ++j)
+			{
+				BlockMatrix tempMat(IsTransposedProvider);
+				BlockMatrix* ptrTempMat;
+				if (ptrTempRow->size() > j)
+				{
+					ptrTempMat = &Partitions[i][j];
+				}
+				else
+				{
+					ptrTempMat = &tempMat;
+				}
+
+				colFrom = j * PartitionBlockSize;
+				colTo = min(colFrom + PartitionBlockSize, columns);
+				rowIndex = 0;
+				for (ii = rowFrom; ii < rowTo; ++ii)
+				{
+					colIndex = 0;
+					column_product = ii * originalColumnCount;
+					for (jj = colFrom; jj < colTo; ++jj)
+					{
+						ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+						colIndex++;
+					}
+					rowIndex++;
+				}
+				if (ptrTempRow->size() <= j)
+				{
+					ptrTempRow->push_back(*ptrTempMat);
+				}
+			}
+			if (Partitions.size() <= i)
+			{
+				Partitions.push_back(*ptrTempRow);
+			}
+		}
+	}
+	doPartitionsExist = true;
+}
+
+void MatrixPartitionContainer::UpdatePartitions()
+{
 	uint colFrom, colTo, rowFrom, rowTo, colIndex, rowIndex, column_product, i, j, ii, jj;
 
-	if (!doPartitionsExist)
+	auto rows = RowCountProvider();
+	auto columns = ColumnCountProvider();
+	auto originalColumnCount = OriginalColumnCountProvider();
+	PartitionedRows = rows / PartitionBlockSize + 1;
+	PartitionedColumns = columns / PartitionBlockSize + 1;
+
+	CreatePartitions();
+
+	if (auto matrix = MatrixProvider().lock())
 	{
-		if (IsTransposedProvider())
+		for (i = 0; i < PartitionedRows; ++i)
 		{
-			if (auto matrix = MatrixProvider().lock())
+			rowFrom = i * PartitionBlockSize;
+			rowTo = min(rowFrom + PartitionBlockSize, rows);
+			for (j = 0; j < PartitionedColumns; ++j)
 			{
-				for (i = 0; i < PartitionedRows; ++i)
+				colFrom = j * PartitionBlockSize;
+				colTo = min(colFrom + PartitionBlockSize, columns);
+				rowIndex = 0;
+				for (ii = rowFrom; ii < rowTo; ++ii)
 				{
-					rowFrom = i * PartitionBlockSize;
-					rowTo = min(rowFrom + PartitionBlockSize, rows);
-					vector<BlockMatrix> tempRow;
-					vector<BlockMatrix> *ptrTempRow;
-					if (Partitions.size() > i)
+					colIndex = 0;
+					column_product = ii * originalColumnCount;
+					for (jj = colFrom; jj < colTo; ++jj)
 					{
-						ptrTempRow = &Partitions[i];
+						Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+						colIndex++;
 					}
-					else
-					{
-						ptrTempRow = &tempRow;
-					}
-					for (j = 0; j < PartitionedColumns; ++j)
-					{
-						BlockMatrix tempMat(IsTransposedProvider);
-						BlockMatrix* ptrTempMat;
-						if (ptrTempRow->size() > j)
-						{
-							ptrTempMat = &Partitions[i][j];
-						}
-						else
-						{
-							ptrTempMat = &tempMat;
-						}
-
-						colFrom = j * PartitionBlockSize;
-						colTo = min(colFrom + PartitionBlockSize, columns);
-						colIndex = 0;
-						for (jj = colFrom; jj < colTo; ++jj)
-						{
-							rowIndex = 0;
-							column_product = jj * originalColumnCount;
-							for (ii = rowFrom; ii < rowTo; ++ii)
-							{
-								ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + ii];
-								rowIndex++;
-							}
-							colIndex++;
-						}
-						if (ptrTempRow->size() <= j)
-						{
-							ptrTempRow->push_back(*ptrTempMat);
-						}
-					}
-					if (Partitions.size() <= i)
-					{
-						Partitions.push_back(*ptrTempRow);
-					}
-				}
-			}
-		}
-		else
-		{
-			if (auto matrix = MatrixProvider().lock())
-			{
-				for (i = 0; i < PartitionedRows; ++i)
-				{
-					rowFrom = i * PartitionBlockSize;
-					rowTo = min(rowFrom + PartitionBlockSize, rows);
-					vector<BlockMatrix> tempRow;
-					vector<BlockMatrix> *ptrTempRow;
-					if (Partitions.size() > i)
-					{
-						ptrTempRow = &Partitions[i];
-					}
-					else
-					{
-						ptrTempRow = &tempRow;
-					}
-					for (j = 0; j < PartitionedColumns; ++j)
-					{
-						BlockMatrix tempMat(IsTransposedProvider);
-						BlockMatrix* ptrTempMat;
-						if (ptrTempRow->size() > j)
-						{
-							ptrTempMat = &Partitions[i][j];
-						}
-						else
-						{
-							ptrTempMat = &tempMat;
-						}
-
-						colFrom = j * PartitionBlockSize;
-						colTo = min(colFrom + PartitionBlockSize, columns);
-						rowIndex = 0;
-						for (ii = rowFrom; ii < rowTo; ++ii)
-						{
-							colIndex = 0;
-							column_product = ii * OriginalColumnCountProvider();
-							for (jj = colFrom; jj < colTo; ++jj)
-							{
-								ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
-								colIndex++;
-							}
-							rowIndex++;
-						}
-						if (ptrTempRow->size() <= j)
-						{
-							ptrTempRow->push_back(*ptrTempMat);
-						}
-					}
-					if (Partitions.size() <= i)
-					{
-						Partitions.push_back(*ptrTempRow);
-					}
-				}
-			}
-		}
-
-		doPartitionsExist = true;
-	}
-	else
-	{
-		if (IsTransposedProvider())
-		{
-			if (auto matrix = MatrixProvider().lock())
-			{
-				for (i = 0; i < PartitionedRows; ++i)
-				{
-					rowFrom = i * PartitionBlockSize;
-					rowTo = min(rowFrom + PartitionBlockSize, rows);
-					for (j = 0; j < PartitionedColumns; ++j)
-					{
-						colFrom = j * PartitionBlockSize;
-						colTo = min(colFrom + PartitionBlockSize, columns);
-						colIndex = 0;
-						for (jj = colFrom; jj < colTo; ++jj)
-						{
-							rowIndex = 0;
-							column_product = jj * OriginalColumnCountProvider();
-							for (ii = rowFrom; ii < rowTo; ++ii)
-							{
-								Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + ii];
-								rowIndex++;
-							}
-							colIndex++;
-						}
-					}
-				}
-			}
-		}
-		else
-		{
-			if (auto matrix = MatrixProvider().lock())
-			{
-				for (i = 0; i < PartitionedRows; ++i)
-				{
-					rowFrom = i * PartitionBlockSize;
-					rowTo = min(rowFrom + PartitionBlockSize, rows);
-					for (j = 0; j < PartitionedColumns; ++j)
-					{
-						colFrom = j * PartitionBlockSize;
-						colTo = min(colFrom + PartitionBlockSize, columns);
-						rowIndex = 0;
-						for (ii = rowFrom; ii < rowTo; ++ii)
-						{
-							colIndex = 0;
-							column_product = ii * OriginalColumnCountProvider();
-							for (jj = colFrom; jj < colTo; ++jj)
-							{
-								Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
-								colIndex++;
-							}
-							rowIndex++;
-						}
-					}
+					rowIndex++;
 				}
 			}
 		}
@@ -235,7 +153,6 @@ void MatrixPartitionContainer::MultiplyAndAdd(CMatrix& outMatrix, IMatrix& inRig
 	auto rrows = inRightMatrix.GetRows();
 	auto rcolumns = inRightMatrix.GetColumns();
 	auto BlockMultiplyAndAdd = BlockMatrix::GetBlockMultiplyAndAddFunction();
-
 
 	if (auto outPartitionContainer = outMatrix.GetPartitionContainer().lock())
 	{

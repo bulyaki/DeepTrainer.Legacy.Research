@@ -11,11 +11,12 @@
 namespace NNTrainerLib
 {
 
-	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork)),
-		NN(*NeuralNetwork),
-		TempMeanSquareError(0.0),
-		Connections(0)
+	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
+		: Regularization()
+		, NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
+		, NN(*NeuralNetwork)
+		, TempMeanSquareError(0.0)
+		, Connections(0)
 	{
 	}
 

@@ -26,6 +26,9 @@ namespace NNTrainerLib
 		void UnLoadDatafile();
 		void SetInputs(const unsigned int inputs);
 		void SetOutputs(const unsigned int outputs);
+		unsigned int GetInputs();
+		unsigned int GetOutputs();
+		static unsigned int GetDataDimensionCount(System::String ^filename);
 		shared_ptr<CNeuralNetworkParameters> GetNative();
 
 	private:

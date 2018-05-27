@@ -8,51 +8,131 @@
         xmlns:local="clr-namespace:NNTrainerTesterWPF"
         xmlns:DV="clr-namespace:System.Windows.Controls.DataVisualization;assembly=System.Windows.Controls.DataVisualization.Toolkit"
         xmlns:DVC="clr-namespace:System.Windows.Controls.DataVisualization.Charting;assembly=System.Windows.Controls.DataVisualization.Toolkit"
-        
+        Name="mainWindow"
         mc:Ignorable="d"
-        DataContext="{Binding RelativeSource={RelativeSource Self}}"
-        Title="NNTrainer Library Test Harness" Height="704.897" Width="677.011">
-    <Window.Resources>
-    </Window.Resources>
-    <Viewbox>
-        <Grid>
-            <GridSplitter x:Name="gridSplitter" HorizontalAlignment="Left" Height="5" Margin="0,60,0,0" VerticalAlignment="Top" Width="468"/>
-            <Button x:Name="button" Content="Button" HorizontalAlignment="Left" Margin="14,10,0,0" VerticalAlignment="Top" Width="75"/>
-            <GridSplitter x:Name="gridSplitter_Copy" HorizontalAlignment="Left" Height="5" Margin="0,181,0,0" VerticalAlignment="Top" Width="468"/>
-            <Viewbox Name="nnParameters" Margin="90,83,90,473" Stretch="Fill">
-                <Grid Height="64" Width="445">
-                    <Slider x:Name="slider" HorizontalAlignment="Left" VerticalAlignment="Top" Width="414" Minimum="1" SmallChange="1" Value="{Binding SliderValue}" TickPlacement="Both" Maximum="8" Margin="17,0,0,0"/>
-                    <Label Margin="-70,0,435,0" Content="Inputs"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayerInput" Value="{Binding UpDownLayerInputValue}" Maximum="{Binding UpDownLayerInputMaxValue}" Margin="-70,45,465,0" Minimum="1" Text="100" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer1" Visibility="{Binding UpDownLayer1Visible}" Margin="-10,45,405,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer2" Visibility="{Binding UpDownLayer2Visible}" Margin="50,45,345,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer3" Visibility="{Binding UpDownLayer3Visible}" Margin="107,45,288,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer4" Visibility="{Binding UpDownLayer4Visible}" Margin="166,45,229,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer5" Visibility="{Binding UpDownLayer5Visible}" Margin="223,45,172,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer6" Visibility="{Binding UpDownLayer6Visible}" Margin="280,45,115,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer7" Visibility="{Binding UpDownLayer7Visible}" Margin="338,45,57,0" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayer8" Visibility="{Binding UpDownLayer8Visible}" Margin="395,45,0,0" Maximum="100" Minimum="1" Text="10" TextAlignment="Center" Value="10"/>
-                    <Label Margin="445,0,-60,0" Content="Outputs:"/>
-                    <wpfx:IntegerUpDown x:Name="UpDownLayerOutput" Value="{Binding UpDownLayerOutputValue}" Maximum="{Binding UpDownLayerOutputMaxValue}" Margin="455,45,-60,0" Minimum="1" Text="100" TextAlignment="Center"/>
-                </Grid>
-            </Viewbox>
-            <DVC:Chart Name="errors" Margin="0,186,0,209">
-                <DVC:Chart.LegendStyle>
-                    <Style TargetType="DV:Legend">
-                        <Setter Property="Width" Value="0" />
+
+        Title="NNTrainer Library Test Harness" Height="888" Width="486">
+    <Window.DataContext>
+        <local:NeuralNetworkModel/>
+    </Window.DataContext>
+    <Grid  VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50*"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="400*"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="400*"/>
+        </Grid.RowDefinitions>
+        <GridSplitter Grid.Row="1" x:Name="gridSplitter_Copy" HorizontalAlignment="Stretch" Height="5" Cursor="SizeNS"/>
+
+        <DVC:Chart Name="errors" Grid.Row="2" Width="auto" Height="auto">
+            <DVC:Chart.Axes>
+                <DVC:LinearAxis Orientation="X" FontSize="10" Title="Mean Squared Error"/>
+                <DVC:LinearAxis Orientation="Y" FontSize="10" ShowGridLines="True"/>
+            </DVC:Chart.Axes>
+            <DVC:Chart.LegendStyle>
+                <Style TargetType="{x:Type DV:Legend}">
+                    <Setter Property="Width" Value="0" />
+                </Style>
+            </DVC:Chart.LegendStyle>
+            <DVC:LineSeries DataContext="{Binding ErrorList}" ItemsSource="{Binding}" IndependentValuePath="Key" DependentValuePath="Value" />
+        </DVC:Chart>
+        <GridSplitter Grid.Row="3" x:Name="gridSplitter_Copy1" HorizontalAlignment="Stretch" Height="5" Cursor="SizeNS"/>
+
+        <!--
+        <DVC:Chart Name="myChart" Title="2014" Width="Auto" Height="Auto" MinWidth="400" MinHeight="300" MouseMove="OnMouseMove">
+
+            <DVC:LineSeries Title="Volkswagen"
+                              ItemsSource="{Binding Points}"
+                              IndependentValueBinding="{Binding Date}"
+                              DependentValueBinding="{Binding PriceVW}"
+                              MouseMove="OnMouseMove">
+                <DVC:LineSeries.DependentRangeAxis>
+                    <DVC:LinearAxis Orientation="Y" Title="Y-Axis Volkswagen" ShowGridLines="True" />
+                </DVC:LineSeries.DependentRangeAxis>
+
+                <DVC:LineSeries.DataPointStyle>
+                    <Style TargetType="{x:Type DVC:LineDataPoint}">
+                        <Setter Property="Background" Value="Red" />
+                        <Setter Property="Width" Value="20" />
+                        <Setter Property="Height" Value="20" />
+
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="Transparent" />
+                            </Trigger>
+                        </Style.Triggers>
                     </Style>
-                </DVC:Chart.LegendStyle>
-                <DVC:LineSeries IndependentValueBinding="{Binding Path=Key}" DependentValueBinding="{Binding Path=Value}"/>
-            </DVC:Chart>
-            <GridSplitter x:Name="gridSplitter_Copy1" HorizontalAlignment="Left" Height="5" Margin="0,415,0,0" VerticalAlignment="Top" Width="468"/>
-            <DVC:Chart x:Name="dataFit" Margin="0,420,0,0">
-                <DVC:Chart.LegendStyle>
-                    <Style TargetType="{x:Type DV:Legend}">
-                        <Setter Property="Width" Value="0" />
+                </DVC:LineSeries.DataPointStyle>
+            </DVC:LineSeries>
+
+            <DVC:LineSeries Title="Daimler"
+                              ItemsSource="{Binding Points}"
+                              IndependentValueBinding="{Binding Date}"
+                              DependentValueBinding="{Binding PriceDaimler}">
+                <DVC:LineSeries.DependentRangeAxis>
+                    <DVC:LinearAxis Orientation="Y" Title="Y-Axis Daimler" />
+                </DVC:LineSeries.DependentRangeAxis>
+                <DVC:LineSeries.DataPointStyle>
+                    <Style TargetType="{x:Type DVC:LineDataPoint}">
+                        <Setter Property="Background" Value="Green"/>
+                        <Setter Property="Height" Value="0"/>
+                        <Setter Property="Width" Value="0"/>
                     </Style>
-                </DVC:Chart.LegendStyle>
-                <DVC:LineSeries IndependentValueBinding="{Binding Key}" DependentValueBinding="{Binding Value}"/>
-            </DVC:Chart>
-        </Grid>
-    </Viewbox>
+                </DVC:LineSeries.DataPointStyle>
+            </DVC:LineSeries>
+
+            <DVC:Chart.Axes>
+                <DVC:DateTimeAxis Name="SharedXAxis"
+                                   Orientation="X"
+                                  Title="shared X-Axis"
+                                  ShowGridLines="True">
+
+                    <DVC:DateTimeAxis.AxisLabelStyle>
+                        <Style TargetType="chart:DateTimeAxisLabel">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="chart:DateTimeAxisLabel">
+                                        <TextBlock Text="{TemplateBinding FormattedContent}">
+                                            <TextBlock.LayoutTransform>
+                                                <RotateTransform Angle="90" CenterX = "40" CenterY = "30"/>
+                                            </TextBlock.LayoutTransform>
+                                        </TextBlock>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DVC:DateTimeAxis.AxisLabelStyle>
+
+                </DVC:DateTimeAxis>
+            </DVC:Chart.Axes>
+        </DVC:Chart>
+        -->
+        <DVC:Chart Grid.Row="4" x:Name="dataFit" Width="auto" Height="auto">
+            <DVC:Chart.Axes>
+                <DVC:LinearAxis Orientation="X" FontSize="10" Title="Regression"/>
+                <DVC:LinearAxis Orientation="Y" FontSize="10" ShowGridLines="True"/>
+            </DVC:Chart.Axes>
+            <DVC:Chart.Series>
+                <DVC:ScatterSeries Name="scatterPlot" ItemsSource="{Binding DataFitList}" IndependentValueBinding="{Binding Path=Key}" DependentValueBinding="{Binding Path=Value}">
+                    <DVC:ScatterSeries.DataPointStyle>
+                        <Style TargetType="{x:Type DVC:ScatterDataPoint}">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Setter Property="Height" Value="10"/>
+                            <Setter Property="Width" Value="10"/>
+                        </Style>
+                    </DVC:ScatterSeries.DataPointStyle>
+                </DVC:ScatterSeries>
+            </DVC:Chart.Series>
+            <DVC:Chart.LegendStyle>
+                <Style TargetType="{x:Type DV:Legend}">
+                    <Setter Property="Width" Value="0" />
+                </Style>
+            </DVC:Chart.LegendStyle>
+        </DVC:Chart>
+        <TextBlock Name="textBlock1" HorizontalAlignment="Left" Margin="10,43,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="198" Height="16"/>
+        <TextBlock Name="textBlock2" HorizontalAlignment="Left" Margin="288,43,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="318" Height="16"/>
+        <Button x:Name="btnSettings" Content="Setup Neural Network" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Width="174" AutomationProperties.Name="btnSettings" Click="Button_Click_1"/>
+        <Button x:Name="btnStartLearning" Content="Start learning" HorizontalAlignment="Left" Margin="307,10,0,0" VerticalAlignment="Top" Width="141" AutomationProperties.Name="btnStartLearning" Click="btnStartLearning_Click"/>
+    </Grid>
 </Window>

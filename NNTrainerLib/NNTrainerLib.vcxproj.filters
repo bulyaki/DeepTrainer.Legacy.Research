@@ -66,6 +66,9 @@
     <ClInclude Include="MatrixPartitionContainer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Regularization.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="LayerParameterCollection.cpp">

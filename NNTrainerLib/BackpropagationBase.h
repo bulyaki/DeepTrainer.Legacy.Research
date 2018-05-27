@@ -7,10 +7,11 @@
 #include "Matrix.h"
 #include "LayerParameterCollection.h"
 #include "NeuralNetwork.h"
+#include "Regularization.h"
 
 namespace NNTrainerLib
 {
-	class CBackpropagationBase : public IAlgorithm
+	class CBackpropagationBase : public IAlgorithm, public Regularization
 	{
 	public:
 		NNTRAINERLIB_API CBackpropagationBase(const CNeuralNetwork &neuralNetwork);

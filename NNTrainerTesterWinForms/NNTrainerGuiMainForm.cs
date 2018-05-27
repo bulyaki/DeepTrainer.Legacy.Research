@@ -25,6 +25,7 @@ namespace NNTrainerGui
         private DateTime previousTime = DateTime.Now;
         private DateTime kcpsPreviousTime = DateTime.Now;
         private string FileName = string.Empty;
+        private uint currentOutput = 0;
         object mutex = new object();
         object mutex2 = new object();
 
@@ -85,9 +86,9 @@ namespace NNTrainerGui
 
         void InitializeNetwork(string filename)
         {
-            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 64, 64, 8 });
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 32, 32, 8 });
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 });
-            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 32, 32, 32, 5 });
+            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 16, 32, 16, 5 });
             network = new NeuralNetwork(parameters);
         }
 
@@ -335,15 +336,15 @@ namespace NNTrainerGui
 #if DEBUG                
                 if (iteration % 2 == 0)
 #else
-                if (iteration % 200 == 0)
+                if (iteration % 5 == 0)
 #endif
                 {
                     lock (mutex2)
                     {
                         errorList.Add(MeanSquareError);
                         iterationList.Add(iteration);
-                        tempTargets = network.GetTargets(0);
-                        tempOutputs = network.GetOutputs(0);
+                        tempTargets = network.GetTargets(currentOutput);
+                        tempOutputs = network.GetOutputs(currentOutput);
                         targets.Clear();
                         for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
                         outputs.Clear();
@@ -398,6 +399,14 @@ namespace NNTrainerGui
         private void NNTrainerGuiMainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             cancellationTokenSource.Cancel();
+        }
+
+        private void numericUpDown1_ValueChanged(object sender, EventArgs e)
+        {
+            var maxOutputs = parameters.GetOutputs();
+            if (numericUpDown1.Value >= maxOutputs) numericUpDown1.Value = maxOutputs - 1;
+            if (numericUpDown1.Value < 0) numericUpDown1.Value = 0;
+            currentOutput = (uint)numericUpDown1.Value;
         }
     }
 

@@ -37,6 +37,12 @@ namespace NNTrainerLib
 		return make_shared<CNeuralNetworkParameters>(*NativeNeuralNetworkParameters);
 	}
 
+	unsigned int NeuralNetworkParameters::GetDataDimensionCount(System::String ^filename)
+	{
+		msclr::interop::marshal_context context;
+		return CNeuralNetworkParameters::GetCSVColumns(context.marshal_as<std::string>(filename));
+	}
+
 	Matrix^ NeuralNetworkParameters::LoadDatafile(System::String ^filename)
 	{
 		msclr::interop::marshal_context context;
@@ -57,5 +63,15 @@ namespace NNTrainerLib
 	void NeuralNetworkParameters::SetOutputs(const unsigned int outputs)
 	{
 		NativeNeuralNetworkParameters->SetOutputCount(outputs);
+	}
+
+	unsigned int NeuralNetworkParameters::GetInputs()
+	{
+		return NativeNeuralNetworkParameters->GetInputCount();
+	}
+
+	unsigned int NeuralNetworkParameters::GetOutputs()
+	{
+		return NativeNeuralNetworkParameters->GetOutputCount();
 	}
 }

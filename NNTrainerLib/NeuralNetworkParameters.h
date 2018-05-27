@@ -38,16 +38,16 @@ public:
 	NNTRAINERLIB_API void SetOutputCount(const uint);
 	NNTRAINERLIB_API uint GetInputCount();
 	NNTRAINERLIB_API uint GetOutputCount();
+	static NNTRAINERLIB_API uint GetCSVColumns(const string &);
 public:
-	const char CSVSeparator;
-	const char CSVFloatPoint;
+	char CSVSeparator;
+	char CSVFloatPoint;
 	string CSVFileName;
 	shared_ptr<vector<uint>> NeuronCountCollection;
 private:
-	void GetCSVSeparator(const string &);
-	uint GetCSVColumns(const string &);
-	uint GetCSVRows(const string &);
-	long GetFileSize(const string &filename) const;
+	static void GetCSVSeparator(const string& filename, char& separator, char& floatPoint);
+	static uint GetCSVRows(const string &);
+	static long GetFileSize(const string &filename);
 };
 //---------------------------------------------------------------------------
 

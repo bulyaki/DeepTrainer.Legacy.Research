@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,6 +18,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Microsoft.Win32;
+using NNTrainerLib;
 
 namespace NNTrainerTesterWPF
 {
@@ -26,13 +30,15 @@ namespace NNTrainerTesterWPF
     {
         public MainWindow()
         {
+            ViewModel = new NeuralNetworkModel();
             InitializeComponent();
-            LoadLineChartData();
+            synchronizationContext = SynchronizationContext.Current;
+            neuralNetworkParametersModel = new NeuralNetworkParametersModel(ref Parameters, ref Network);
+            this.DataContext = ViewModel;
         }
 
-        #region INotifyPropertyChanged implementation
+        #region INotifyPropertyChanged
         public event PropertyChangedEventHandler PropertyChanged;
-        ConcurrentBag<Task> taskList = new ConcurrentBag<Task>();
         public void OnPropertyChanged([CallerMemberName] String propertyName = "")
         {
             if (PropertyChanged != null)
@@ -40,74 +46,196 @@ namespace NNTrainerTesterWPF
                 PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
             }
         }
+        #endregion // INotifyPropertyChanged
 
-        private void TriggerUpDownVisiblePropertyChanged()
+        CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+        public NeuralNetworkModel ViewModel { get; set; }
+        public NeuralNetworkParametersModel neuralNetworkParametersModel { get; set; }
+
+        private readonly SynchronizationContext synchronizationContext;
+        private DateTime previousTime = DateTime.Now;
+        private DateTime kcpsPreviousTime = DateTime.Now;
+        private string FileName = string.Empty;
+        private uint currentOutput = 0;
+        object mutex = new object();
+        object mutex2 = new object();
+        private NeuralNetwork Network;
+        private NeuralNetworkParameters Parameters;
+        private readonly BackgroundWorker worker = new BackgroundWorker();
+
+        DateTime trainStartTime = DateTime.Now;
+
+        NNTrainerLib.Matrix tempTargets;
+        NNTrainerLib.Matrix tempOutputs;
+
+        ConcurrentBag<Task> taskList = new ConcurrentBag<Task>();
+
+        private void button_Click(object sender, RoutedEventArgs e)
         {
-            OnPropertyChanged("UpDownLayer1Visible");
-            OnPropertyChanged("UpDownLayer2Visible");
-            OnPropertyChanged("UpDownLayer3Visible");
-            OnPropertyChanged("UpDownLayer4Visible");
-            OnPropertyChanged("UpDownLayer5Visible");
-            OnPropertyChanged("UpDownLayer6Visible");
-            OnPropertyChanged("UpDownLayer7Visible");
-            OnPropertyChanged("UpDownLayer8Visible");
         }
 
-        private void TriggerUpDownMaxValuePropertyChanged()
+        public void UpdateTextBox()
         {
-            OnPropertyChanged("UpDownLayerInputMaxValue");
-            OnPropertyChanged("UpDownLayerOutputMaxValue");
-        }
-
-        #endregion // INotifyPropertyChanged implementation
-
-        private uint _sliderValue = 2;
-        public uint SliderValue {
-            get { return _sliderValue; }
-            set
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
-                _sliderValue = value;
-                OnPropertyChanged();
-                TriggerUpDownVisiblePropertyChanged();
+                textBlock2.Text = "Iteration = " + ViewModel.iteration.ToString() + ", Error = " + ViewModel.MeanSquareError.ToString("R") + "\r\n";
+            }), null);
+        }
+
+        public async void UpdateUI(CancellationToken ct)
+        {
+            if (ct.IsCancellationRequested)
+            {
+                return;
+            }
+
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                lock (mutex2)
+                {
+                    //errors.Series[0].Points.DataBindXY(iterationList, errorList);
+                    //chart1.Series[0].Points.DataBindXY(targets, outputs);
+                }
+            }), null);
+        }
+
+        public void Initialize()
+        {
+            ViewModel.iteration = 0;
+        }
+
+        double Learn()
+        {
+            double error = 0;
+            lock (mutex)
+            {
+                error = ViewModel.algorithm.Learn();
+            }
+            return error;
+        }
+
+        private void Button_Click_1(object sender, RoutedEventArgs e)
+        {
+            NeuralNetworkSettings settingsWindow = new NeuralNetworkSettings(neuralNetworkParametersModel);
+            if (settingsWindow.ShowDialog() == true)
+            {
+                Network = settingsWindow.ViewModel.Network;
+                Parameters = settingsWindow.ViewModel.Parameters;
             }
         }
-        private uint _inputOutputSum = 6;
-        private Visibility _upDownLayer1Visible;
-        private Visibility _upDownLayer2Visible;
-        private Visibility _upDownLayer3Visible;
-        private Visibility _upDownLayer4Visible;
-        private Visibility _upDownLayer5Visible;
-        private Visibility _upDownLayer6Visible;
-        private Visibility _upDownLayer7Visible;
-        private Visibility _upDownLayer8Visible;
 
-        private uint _upDownLayerInputValue = 5;
-        private uint _upDownLayerOutputValue = 1;
-        
-        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { _upDownLayerInputValue = value; _upDownLayerOutputValue = _inputOutputSum - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
-        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { _upDownLayerOutputValue = value; _upDownLayerInputValue = _inputOutputSum - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
-
-        public uint UpDownLayerOutputMaxValue { get { return _inputOutputSum - _upDownLayerInputValue; } }
-        public uint UpDownLayerInputMaxValue { get { return _inputOutputSum - _upDownLayerOutputValue; } }
-
-        public Visibility UpDownLayer1Visible { get { if (_sliderValue >= 1) _upDownLayer1Visible = Visibility.Visible; else _upDownLayer1Visible = Visibility.Hidden; return _upDownLayer1Visible; } set { _upDownLayer1Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer2Visible { get { if (_sliderValue >= 2) _upDownLayer2Visible = Visibility.Visible; else _upDownLayer2Visible = Visibility.Hidden; return _upDownLayer2Visible; } set { _upDownLayer2Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer3Visible { get { if (_sliderValue >= 3) _upDownLayer3Visible = Visibility.Visible; else _upDownLayer3Visible = Visibility.Hidden; return _upDownLayer3Visible; } set { _upDownLayer3Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer4Visible { get { if (_sliderValue >= 4) _upDownLayer4Visible = Visibility.Visible; else _upDownLayer4Visible = Visibility.Hidden; return _upDownLayer4Visible; } set { _upDownLayer4Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer5Visible { get { if (_sliderValue >= 5) _upDownLayer5Visible = Visibility.Visible; else _upDownLayer5Visible = Visibility.Hidden; return _upDownLayer5Visible; } set { _upDownLayer5Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer6Visible { get { if (_sliderValue >= 6) _upDownLayer6Visible = Visibility.Visible; else _upDownLayer6Visible = Visibility.Hidden; return _upDownLayer6Visible; } set { _upDownLayer6Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer7Visible { get { if (_sliderValue >= 7) _upDownLayer7Visible = Visibility.Visible; else _upDownLayer7Visible = Visibility.Hidden; return _upDownLayer7Visible; } set { _upDownLayer7Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer8Visible { get { if (_sliderValue >= 8) _upDownLayer8Visible = Visibility.Visible; else _upDownLayer8Visible = Visibility.Hidden; return _upDownLayer8Visible; } set { _upDownLayer8Visible = value; OnPropertyChanged(); } }
-
-        private void LoadLineChartData()
+        private void btnStartLearning_Click(object sender, RoutedEventArgs e)
         {
-            ((LineSeries)errors.Series[0]).ItemsSource =
-                new KeyValuePair<double, double>[]{
-                new KeyValuePair<double, double>(0.1, 0.111),
-                new KeyValuePair<double, double>(0.2, 0.444),
-                new KeyValuePair<double, double>(0.3, 0.777),
-                new KeyValuePair<double, double>(0.4, 0.2),
-                new KeyValuePair<double, double>(0.5, 0.6) };
+            kcpsPreviousTime = DateTime.Now;
+            //ViewModel.ErrorList = new ObservableCollection<KeyValuePair<uint, double>>();
+            //ViewModel.DataFitList = new ObservableCollection<KeyValuePair<double, double>>();
+
+            if (neuralNetworkParametersModel.IsValid())
+            {
+                uint hardwareThreadCount = 1;
+
+                switch (neuralNetworkParametersModel.SelectedAlgorithmEntry)
+                {
+                    case "Backpropagation":
+                        {
+                            ViewModel.algorithm = new Backpropagation(Network);
+                            break;
+                        }
+                    case "Batch Backpropagation":
+                        {
+                            ViewModel.algorithm = new BatchBackpropagation(Network);
+                            break;
+                        }
+                    case "Distributed Batch Backpropagation":
+                        {
+                            ViewModel.algorithm = new DistributedBatchBackpropagation(Network);
+                            hardwareThreadCount = (ViewModel.algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount();
+                            break;
+                        }
+                    case "Resilient Propagation":
+                        {
+                            ViewModel.algorithm = new ResilientPropagation(Network);
+                            break;
+                        }
+                    case "Distributed Resilient Propagation":
+                        {
+                            ViewModel.algorithm = new DistributedResilientPropagation(Network);
+                            hardwareThreadCount = (ViewModel.algorithm as DistributedResilientPropagation).GetHardwareThreadCount();
+                            break;
+                        }
+                }
+
+                CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+                worker.DoWork += worker_DoWork;
+                worker.RunWorkerCompleted += worker_RunWorkerCompleted;
+                worker.ProgressChanged += Worker_ProgressChanged;
+                worker.RunWorkerAsync();
+            }
+        }
+
+        private void Worker_ProgressChanged(object sender, ProgressChangedEventArgs e)
+        {
+            
+        }
+
+        private void worker_DoWork(object sender, DoWorkEventArgs e)
+        {
+            for (ViewModel.iteration = 0; ViewModel.iteration < 100000; ViewModel.iteration++)
+            {
+                var timeNow = DateTime.Now;
+                List<Task> tasks = new List<Task>();
+
+                ViewModel.MeanSquareError = Learn();
+
+                if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
+                {
+                    ulong connections = ViewModel.algorithm.GetConnections();
+                    ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
+
+                    synchronizationContext.Post(new SendOrPostCallback((o) =>
+                    {
+                        textBlock1.Text = "kCpS = " + kcps.ToString();
+                    }), null);
+                    kcpsPreviousTime = DateTime.Now;
+                }
+
+#if DEBUG                
+                if (ViewModel.iteration % 2 == 0)
+#else
+                if (ViewModel.iteration % 5 == 0)
+#endif
+                {
+                    tempTargets = Network.GetTargets(currentOutput);
+                    tempOutputs = Network.GetOutputs(currentOutput);
+                    var tempDataFitList = new List<KeyValuePair<double, double>>();
+                    for (uint i = 0; i < tempTargets.Columns; i++)
+                    {
+                        if (i % 55 == 0)
+                        {
+                            tempDataFitList.Add(new KeyValuePair<double, double>(tempTargets[0, i], tempOutputs[0, i]));
+                        }
+                    }
+
+                    dataFit.Dispatcher.Invoke(new Action(() => {
+                        lock (mutex2)
+                        {
+                            ViewModel.ErrorList.Add(new KeyValuePair<uint, double>(ViewModel.iteration, ViewModel.MeanSquareError));
+
+                            //ViewModel.DataFitList.Clear();
+                            //ViewModel.DataFitList.ReplaceAll(tempDataFitList);
+                            ((LineSeries)dataFit.Series[0]).ItemsSource = tempDataFitList.ToArray();
+                            ((LineSeries)dataFit.Series[0]).Refresh();
+                        }
+                    }));
+
+                }
+            }
+        }
+
+        private void worker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+        {
+            //update ui once worker complete his work
         }
     }
 }

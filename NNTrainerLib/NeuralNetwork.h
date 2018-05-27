@@ -11,6 +11,7 @@
 #define MAX_LAYERS 102
 using namespace std;
 
+
 class CNeuralNetwork
 {
 public:

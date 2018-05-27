@@ -18,7 +18,6 @@ namespace NNTrainerLib
 		NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);
 		NNTRAINERLIB_API CBackpropagation& operator=(CBackpropagation&& other);
 		NNTRAINERLIB_API virtual double Learn();
-		MatrixType LearnRate;
 		MatrixType Momentum;
 	protected:
 		void CalculateGradients(unsigned int vectorIndex);

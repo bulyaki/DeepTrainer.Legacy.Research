@@ -23,6 +23,11 @@ struct BlockMatrix
 {
 private:
 	const uint vectorSize = MatrixPartitionSize * MatrixPartitionSize;
+	union
+	{
+		MatrixType* valuePtr[MatrixPartitionSize][MatrixPartitionSize];
+		MatrixType* allPtr[MatrixPartitionSize*MatrixPartitionSize];
+	};
 public:
 	BlockMatrix(
 		function<bool()> inIsTransposedProvider
@@ -30,20 +35,15 @@ public:
 		: IsTransposed(inIsTransposedProvider)
 	{ 
 		fill_n(all, vectorSize, 0.0); 
+		//for (int i = 0; i < vectorSize; i++) allPtr[i] = &all[i];
 		//transform(cbegin(all), cend(all), begin(allPtr), [&](MatrixType value) { return &value; });
 	}
+	
 	union
 	{
 		MatrixType value[MatrixPartitionSize][MatrixPartitionSize];
 		MatrixType all[MatrixPartitionSize*MatrixPartitionSize];
 	};
-	/*
-	union
-	{
-		MatrixType* valuePtr[MatrixPartitionSize][MatrixPartitionSize];
-		MatrixType* allPtr[MatrixPartitionSize*MatrixPartitionSize];
-	};
-	*/
 
 	typedef void(BlockMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
 

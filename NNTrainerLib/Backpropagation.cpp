@@ -10,7 +10,6 @@ namespace NNTrainerLib
 {
 	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
-		LearnRate(0.03),
 		Momentum(0.6)
 	{
 	}
@@ -21,14 +20,12 @@ namespace NNTrainerLib
 
 	CBackpropagation::CBackpropagation(CBackpropagation&& other) :
 		CBackpropagationBase(other),
-		LearnRate(move(other.LearnRate)),
 		Momentum(move(other.Momentum))
 	{
 	}
 
 	CBackpropagation::CBackpropagation(const CBackpropagation& other) :
 		CBackpropagationBase(other),
-		LearnRate(other.LearnRate),
 		Momentum(other.Momentum)
 	{
 	}
@@ -82,12 +79,11 @@ namespace NNTrainerLib
 
 	void CBackpropagation::UpdateWeights()
 	{
+		MatrixType PatternCount = NN.InputData->GetColumns();
 		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 		{
-			NN.Weight[layer] +=
-				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
-					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
-				/ NN.InputData->GetColumns();
+			NN.Weight[layer] += (NN.WeightGradient[layer] * (-LearnRate) * Momentum + NN.PreviousWeightGradient[layer] * (1.0 - Momentum)) / PatternCount;
+				//- NN.WeightGradient[layer] * L2Multiplier(PatternCount);
 
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
 			NN.WeightGradient[layer] = 0.0;

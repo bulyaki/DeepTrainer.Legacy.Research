@@ -28,7 +28,7 @@ CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const
 	NeuronCountCollection(make_shared<vector<uint>>(neuronCountCollection)),
 	CSVFileName(filename)
 {
-	GetCSVSeparator(CSVFileName);
+	GetCSVSeparator(filename, CSVSeparator, CSVFloatPoint);
 	GetCSVColumns(CSVFileName);
 	GetCSVRows(CSVFileName);
 }
@@ -108,7 +108,7 @@ void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
 	}
 }
 
-long CNeuralNetworkParameters::GetFileSize(const string &filename) const
+long CNeuralNetworkParameters::GetFileSize(const string &filename)
 {
 	ifstream file(filename, ios::binary | ios::ate);
 	return (long)file.tellg();
@@ -120,6 +120,8 @@ uint CNeuralNetworkParameters::GetCSVColumns(const string &filename)
 	{
 		uint fileColumns = 0;
 		auto fileSize = GetFileSize(filename);
+		char separator, floatPoint;
+		GetCSVSeparator(filename, separator, floatPoint);
 		ifstream inputStream(filename);
 		if (inputStream.is_open())
 		{
@@ -131,16 +133,16 @@ uint CNeuralNetworkParameters::GetCSVColumns(const string &filename)
 			{
 				lastchar = tempchar;
 				inputStream.read(&tempchar, 1);
-				if (tempchar == CSVSeparator)
+				if (tempchar == separator)
 				{
-					if (lastchar == CSVSeparator)
+					if (lastchar == separator)
 					{
 						i--;
 					}
 					else i++;
 				}
 			}
-			while ((inputStream.tellg() < fileSize) && (tempchar != '\n') && !((lastchar == CSVSeparator) && (tempchar == CSVSeparator)));
+			while ((inputStream.tellg() < fileSize) && (tempchar != '\n') && !((lastchar == separator) && (tempchar == separator)));
 			i++;
 			fileColumns = i;
 		}
@@ -190,7 +192,7 @@ uint CNeuralNetworkParameters::GetCSVRows(const string & filename)
 ///////////////////////////////////////////////////////////////////////////////
 // Determines separators of a CSV file
 //
-void CNeuralNetworkParameters::GetCSVSeparator(const string &filename)
+void CNeuralNetworkParameters::GetCSVSeparator(const string &filename, char& separator, char& floatPoint)
 {
 	try
 	{
@@ -208,14 +210,14 @@ void CNeuralNetworkParameters::GetCSVSeparator(const string &filename)
 				inputStream.read(&temp, 1);
 				if (temp == '.')
 				{
-					*((char *)&CSVSeparator) = ',';
-					*((char *)&CSVFloatPoint) = '.';
+					*((char *)&separator) = ',';
+					*((char *)&floatPoint) = '.';
 					separator_found = 1;
 				}
 				if (temp == ';')
 				{
-					*((char *)&CSVSeparator) = ';';
-					*((char *)&CSVFloatPoint) = ',';
+					*((char *)&separator) = ';';
+					*((char *)&floatPoint) = ',';
 					separator_found = 1;
 				}
 				if (temp == ',')
@@ -223,8 +225,8 @@ void CNeuralNetworkParameters::GetCSVSeparator(const string &filename)
 					i++;
 					if (i == 2)
 					{
-						*((char *)&CSVSeparator) = ',';
-						*((char *)&CSVFloatPoint) = '.';
+						*((char *)&separator) = ',';
+						*((char *)&floatPoint) = '.';
 						separator_found = 1;
 					}
 				}
@@ -256,7 +258,7 @@ CMatrix CNeuralNetworkParameters::LoadDatafile(const string &filename)
 
 		char line[1024];
 		char bindata[100];
-		GetCSVSeparator(filename);
+		GetCSVSeparator(filename, CSVSeparator, CSVFloatPoint);
 		uint fileColumns = GetCSVColumns(filename);
 		uint fileRows = GetCSVRows(filename);
 		const auto filesize = GetFileSize(filename);

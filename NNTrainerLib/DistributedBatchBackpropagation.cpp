@@ -15,7 +15,7 @@ namespace NNTrainerLib
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
-		LearnRate(0.03),
+		LearnRate(0.003),
 		Momentum(0.6),
 		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
 		locker(make_unique<Threading::Locker>())
@@ -105,12 +105,11 @@ namespace NNTrainerLib
 
 	void CDistributedBatchBackpropagation::UpdateWeights()
 	{
+		MatrixType PatternCount = NN.InputData->GetColumns();
 		for (uint layer = 1; layer < NN.LayerCount; layer++)
 		{
-			NN.Weight[layer] +=
-				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
-					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
-				/ NN.InputData->GetColumns();
+			NN.Weight[layer] += (NN.WeightGradient[layer] * (-LearnRate) * Momentum + NN.PreviousWeightGradient[layer] * (1.0 - Momentum)) / PatternCount;
+				//- NN.WeightGradient[layer] * L2Multiplier(PatternCount);
 
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
 			NN.WeightGradient[layer] = 0.0;

@@ -58,4 +58,5 @@ private:
 
 public:
 	void UpdatePartitions();
+	void CreatePartitions();
 };
