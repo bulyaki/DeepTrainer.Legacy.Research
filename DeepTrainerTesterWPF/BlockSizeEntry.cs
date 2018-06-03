@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DeepTrainerTesterWPF
+{
+    public class BlockSizeEntry
+    {
+        public string Name { get; set; }
+
+        public BlockSizeEntry(string name)
+        {
+            Name = name;
+        }
+
+        public override string ToString()
+        {
+            return Name;
+        }
+    }
+}
