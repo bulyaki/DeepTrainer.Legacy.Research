@@ -1,4 +1,4 @@
-# NNTrainerLib
+# DeepTrainerLib
 C++11 DLL version of the Matrix-RProp algorithm
 
 More details here:
