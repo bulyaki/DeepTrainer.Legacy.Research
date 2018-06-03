@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace NNTrainerTesterWPF.ViewModel
+{
+    public class MainViewModel
+    {
+        public DockManagerViewModel DockManagerViewModel { get; private set; }
+        public MenuViewModel MenuViewModel { get; private set; }
+
+        public MainViewModel()
+        {
+            var documents = new List<DockWindowViewModel>();
+
+            documents.Add(new MainLearnProgressDockViewModel() { Title = "New Project" });
+
+            this.DockManagerViewModel = new DockManagerViewModel(documents);
+            this.MenuViewModel = new MenuViewModel(documents);
+        }
+    }
+}

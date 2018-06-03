@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 
 namespace NNTrainerTesterWPF
 {
-    public class NotifyPropertyChangedBase
+    public class NotifyPropertyChangedBase : INotifyPropertyChanged
     {
+        //public INotifyPropertyChanged View;
+
         #region INotifyPropertyChanged implementation
         public event PropertyChangedEventHandler PropertyChanged;
 

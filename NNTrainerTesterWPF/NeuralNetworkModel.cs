@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 using NNTrainerLib;
 using System.Threading;
 using System.Windows.Data;
+using OxyPlot;
+using OxyPlot.Series;
 
 namespace NNTrainerTesterWPF 
 {
@@ -17,7 +19,6 @@ namespace NNTrainerTesterWPF
         private static readonly object ItemsLock = new object();
         public NeuralNetworkModel()
         {
-            BindingOperations.EnableCollectionSynchronization(DataFitList, ItemsLock);
         }
         public List<uint> neuronCounts;
         public NeuralNetwork network;
@@ -25,9 +26,30 @@ namespace NNTrainerTesterWPF
         public IAlgorithm algorithm;
         public double MeanSquareError = 0;
         public uint iteration = 0;
-        private ObservableCollection<KeyValuePair<uint, double>> _errorList = new ObservableCollection<KeyValuePair<uint, double>>();
-        public ObservableCollection<KeyValuePair<uint, double>> ErrorList { get { return _errorList; } set { if (_errorList == value) return; _errorList = value; OnPropertyChanged(); } }
-        private ScatterPlotCollection _dataFitList = new ScatterPlotCollection();
-        public ScatterPlotCollection DataFitList { get { return _dataFitList; } set { if (_dataFitList == value) return; _dataFitList = value; OnPropertyChanged(); } }
+        public uint Iterations = 10000;
+        public DataFitModel DataFitModel { get; set; } = new DataFitModel();
+        public ErrorsModel ErrorsModel { get; set; } = new ErrorsModel();
+    }
+
+    public class ErrorsModel
+    {
+        public ErrorsModel()
+        {
+            this.errorsModel = new PlotModel { Title = "Mean Squared Error" };
+            this.errorsModel.Series.Add(new LineSeries() { MarkerType = MarkerType.Circle, MarkerSize = 1.0 });
+        }
+
+        public PlotModel errorsModel { get; private set; }
+    }
+
+    public class DataFitModel
+    {
+        public DataFitModel()
+        {
+            this.dataFitModel = new PlotModel { Title = "Regression" };
+            this.dataFitModel.Series.Add(new ScatterSeries() { MarkerType = MarkerType.Circle, MarkerSize=1.0});
+        }
+
+        public PlotModel dataFitModel { get; private set; }
     }
 }

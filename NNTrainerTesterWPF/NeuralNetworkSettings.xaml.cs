@@ -22,14 +22,14 @@ namespace NNTrainerTesterWPF
     /// </summary>
     public partial class NeuralNetworkSettings : Window, INotifyPropertyChanged
     {
-        public NeuralNetworkSettings(NeuralNetworkParametersModel viewModel)
+        public NeuralNetworkSettings(NeuralNetworkParametersViewModel viewModel)
         {
             ViewModel = viewModel;
             InitializeComponent();
             this.DataContext = ViewModel;
         }
 
-        public NeuralNetworkParametersModel ViewModel { get; set; }
+        public NeuralNetworkParametersViewModel ViewModel { get; set; }
 
         #region INotifyPropertyChanged
         public event PropertyChangedEventHandler PropertyChanged;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NNTrainerTesterWPF.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -13,5 +14,17 @@ namespace NNTrainerTesterWPF
     /// </summary>
     public partial class App : Application
     {
+        public MainViewModel ViewModel;
+        private void Application_Startup(object sender, StartupEventArgs e)
+        {
+            /* create the window */
+            var mainWindow = new MainWindow();
+            this.MainWindow = mainWindow;
+            mainWindow.Show();
+
+            /* attach the mainViewModel */
+            ViewModel = new MainViewModel();
+            mainWindow.DataContext = ViewModel;
+        }
     }
 }
