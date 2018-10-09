@@ -147,7 +147,7 @@ private:
 		transposed_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		unsigned int transposeCount = 0;
-		self_type operator++()
+		void incrementPointer()
 		{
 			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
 			transposeCount++;
@@ -156,17 +156,19 @@ private:
 				transposeSwitch = !transposeSwitch;
 				transposeCount = 0;
 			}
-			
+			else
+			{
+				transposeCount++;
+			}
+		}
+		self_type operator++()
+		{
+			incrementPointer();
 			return *this;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
-			if (transposeCount == outer_->Columns)
-			{
-				transposeSwitch = !transposeSwitch;
-				transposeCount = 0;
-			}
+			incrementPointer();
 			return *this;
 		}
 		reference operator*() { return *ptr_; }
@@ -190,24 +192,28 @@ private:
 		const_transposed_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
 		unsigned int transposeCount = 0;
-		self_type operator++()
+		void incrementPointer()
 		{
 			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
+			transposeCount++;
 			if (transposeCount == outer_->Columns)
 			{
 				transposeSwitch = !transposeSwitch;
 				transposeCount = 0;
 			}
+			else
+			{
+				transposeCount++;
+			}
+		}
+		self_type operator++()
+		{
+			incrementPointer();
 			return *this;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
-			if (transposeCount == outer_->Columns)
-			{
-				transposeSwitch = !transposeSwitch;
-				transposeCount = 0;
-			}
+			incrementPointer();
 			return *this;
 		}
 		const reference operator*() { return *ptr_; }
