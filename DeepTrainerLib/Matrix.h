@@ -156,10 +156,6 @@ private:
 				transposeSwitch = !transposeSwitch;
 				transposeCount = 0;
 			}
-			else
-			{
-				transposeCount++;
-			}
 		}
 		self_type operator++()
 		{
@@ -200,10 +196,6 @@ private:
 			{
 				transposeSwitch = !transposeSwitch;
 				transposeCount = 0;
-			}
-			else
-			{
-				transposeCount++;
 			}
 		}
 		self_type operator++()
