@@ -146,17 +146,27 @@ private:
 		typedef int difference_type;
 		transposed_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
+		unsigned int transposeCount = 0;
 		self_type operator++()
 		{
-			self_type i = *this;
-			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
-			transposeSwitch = !transposeSwitch;
-			return i;
+			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
+			transposeCount++;
+			if (transposeCount == outer_->Columns)
+			{
+				transposeSwitch = !transposeSwitch;
+				transposeCount = 0;
+			}
+			
+			return *this;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
-			transposeSwitch = !transposeSwitch;
+			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
+			if (transposeCount == outer_->Columns)
+			{
+				transposeSwitch = !transposeSwitch;
+				transposeCount = 0;
+			}
 			return *this;
 		}
 		reference operator*() { return *ptr_; }
@@ -179,17 +189,25 @@ private:
 		typedef forward_iterator_tag iterator_category;
 		const_transposed_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
 		bool transposeSwitch = true;
+		unsigned int transposeCount = 0;
 		self_type operator++()
 		{
-			self_type i = *this;
-			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
-			transposeSwitch = !transposeSwitch;
-			return i;
+			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
+			if (transposeCount == outer_->Columns)
+			{
+				transposeSwitch = !transposeSwitch;
+				transposeCount = 0;
+			}
+			return *this;
 		}
 		self_type operator++(int junk)
 		{
-			ptr_ += (transposeSwitch ? outer_->Columns : -(int)outer_->Rows);
-			transposeSwitch = !transposeSwitch;
+			ptr_ += (transposeSwitch ? outer_->Columns : -(signed)((outer_->Rows - 1)*outer_->Columns - 1));
+			if (transposeCount == outer_->Columns)
+			{
+				transposeSwitch = !transposeSwitch;
+				transposeCount = 0;
+			}
 			return *this;
 		}
 		const reference operator*() { return *ptr_; }
