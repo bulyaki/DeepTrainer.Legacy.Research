@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:v="clr-namespace:DeepTrainerTesterWPF.View"
         xmlns:vm="clr-namespace:DeepTrainerTesterWPF.ViewModel"
+        xmlns:nvm="clr-namespace:DeepTrainerTesterWPF.ViewModel.Network"
         xmlns:local="clr-namespace:DeepTrainerTesterWPF"
         xmlns:dock="http://schemas.xceed.com/wpf/xaml/avalondock"
         xmlns:dockctrl="clr-namespace:Xceed.Wpf.AvalonDock.Controls;assembly=Xceed.Wpf.AvalonDock"
@@ -49,6 +50,10 @@
 
                 <DataTemplate DataType="{x:Type vm:ErrorsViewModel}">
                     <v:ErrorsDockView />
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type nvm:NetworkDockViewModel}">
+                    <v:NetworkDockView />
                 </DataTemplate>
 
             </dock:DockingManager.Resources>

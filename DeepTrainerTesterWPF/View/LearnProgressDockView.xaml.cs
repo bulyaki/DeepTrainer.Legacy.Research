@@ -22,6 +22,7 @@ using Microsoft.Win32;
 using OxyPlot.Series;
 using DeepTrainer;
 using DeepTrainerTesterWPF.ViewModel;
+using DeepTrainerTesterWPF.ViewModel.Network;
 
 namespace DeepTrainerTesterWPF.View
 {
@@ -124,7 +125,11 @@ namespace DeepTrainerTesterWPF.View
             
             if (settingsWindow.ShowDialog() == true)
             {
-                Network = settingsWindow.ViewModel.Network;
+                ViewModel.network = settingsWindow.ViewModel.NeuralNetwork;
+                ViewModel.parameters = settingsWindow.ViewModel.Parameters;
+                ViewModel.neuronCounts = settingsWindow.ViewModel.Neurons;
+
+                Network = settingsWindow.ViewModel.NeuralNetwork;
                 Parameters = settingsWindow.ViewModel.Parameters;
             }
             
@@ -216,8 +221,8 @@ namespace DeepTrainerTesterWPF.View
                 if (ViewModel.iteration % 5 == 0)
 #endif
                 {
-                    tempTargets = Network.GetTargets(currentOutput);
-                    tempOutputs = Network.GetOutputs(currentOutput);
+                    tempTargets = Network.GetTargets(ViewModel.SelectedOutput - 1);
+                    tempOutputs = Network.GetOutputs(ViewModel.SelectedOutput - 1);
 
                     var tempDataFitList = new List<ScatterPoint>();
                     for (uint i = 0; i < tempTargets.Columns; i++)
@@ -292,6 +297,13 @@ namespace DeepTrainerTesterWPF.View
         private void btnShowErrors_Click(object sender, RoutedEventArgs e)
         {
             ((App)Application.Current).ViewModel.DockManagerViewModel.Documents.Add(new ErrorsViewModel(ViewModel) { Title = "Mean Squared Error" });
+        }
+
+        private void btnShowNetwork_Click(object sender, RoutedEventArgs e)
+        {
+            var vm = new NetworkDockViewModel(ViewModel) { Title = "Graph View" };
+            ((App)Application.Current).ViewModel.DockManagerViewModel.Documents.Add(vm);
+            //vm.SetViewModel(ViewModel);
         }
     }
 }

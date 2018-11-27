@@ -10,6 +10,19 @@ namespace DeepTrainerTesterWPF.ViewModel
 {
     public abstract class BaseViewModel : INotifyPropertyChanged
     {
+#if DEBUG
+        private static int nextObjectId = 0;
+        private int objectDebugId = nextObjectId++;
+
+        public int ObjectDebugId
+        {
+            get
+            {
+                return objectDebugId;
+            }
+        }
+#endif //  DEBUG
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = "")

@@ -27,8 +27,13 @@ namespace DeepTrainerTesterWPF
         public double MeanSquareError = 0;
         public uint iteration = 0;
         public uint Iterations = 10000;
+
         public DataFitModel DataFitModel { get; set; } = new DataFitModel();
         public ErrorsModel ErrorsModel { get; set; } = new ErrorsModel();
+
+        public uint? OutputCount { get { return parameters?.GetOutputCount(); } }
+        private uint selectedOutput = 1;
+        public uint SelectedOutput { get { return selectedOutput; } set { if (value < OutputCount.Value) { selectedOutput = value; OnPropertyChanged(); } } }
     }
 
     public class ErrorsModel

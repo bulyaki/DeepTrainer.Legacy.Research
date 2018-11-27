@@ -101,8 +101,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="AdornedControl\AdornedControl.cs" />
+    <Compile Include="AdornedControl\AdornerEventArgs.cs" />
+    <Compile Include="NeuralNetworkParametersViewModelNetworkView.cs" />
     <Compile Include="RegressionDataReadyEventArgs.cs" />
     <Compile Include="RelayCommand.cs" />
+    <Compile Include="Utils\AdornerPlacement.cs" />
+    <Compile Include="Utils\CollectionItemsChangedEventArgs.cs" />
+    <Compile Include="Utils\CollectionItemsEventArgs.cs" />
+    <Compile Include="Utils\FrameworkElementAdorner.cs" />
+    <Compile Include="Utils\ImpObservableCollection.cs" />
+    <Compile Include="Utils\WpfUtils.cs" />
     <Compile Include="ViewModel\BaseViewModel.cs" />
     <Compile Include="ViewModel\DockManagerViewModel.cs" />
     <Compile Include="ViewModel\DockWindowViewModel.cs" />
@@ -111,6 +120,29 @@
     <Compile Include="ViewModel\MenuViewModel.cs" />
     <Compile Include="ViewModel\MainLearnProgressDockViewModel.cs" />
     <Compile Include="ViewModel\ErrorsViewModel.cs" />
+    <Compile Include="ViewModel\NetworkUI\ConnectionDragEvents.cs" />
+    <Compile Include="ViewModel\NetworkUI\ConnectorItem.cs" />
+    <Compile Include="ViewModel\NetworkUI\ConnectorItemDragEvents.cs" />
+    <Compile Include="ViewModel\NetworkUI\NetworkView.cs" />
+    <Compile Include="ViewModel\NetworkUI\NetworkView_ConnectionDragging.cs" />
+    <Compile Include="ViewModel\NetworkUI\NetworkView_DragSelection.cs" />
+    <Compile Include="ViewModel\NetworkUI\NetworkView_NodeDragging.cs" />
+    <Compile Include="ViewModel\NetworkUI\NodeDragEvents.cs" />
+    <Compile Include="ViewModel\NetworkUI\NodeItem.cs" />
+    <Compile Include="ViewModel\NetworkUI\NodeItemsControl.cs" />
+    <Compile Include="ViewModel\Network\ConnectionBadIndicator.cs" />
+    <Compile Include="ViewModel\Network\ConnectionOkIndicator.cs" />
+    <Compile Include="ViewModel\Network\ConnectionViewModel.cs" />
+    <Compile Include="ViewModel\Network\ConnectorType.cs" />
+    <Compile Include="ViewModel\Network\ConnectorViewModel.cs" />
+    <Compile Include="ViewModel\Network\CurvedArrow.cs" />
+    <Compile Include="ViewModel\Network\NetworkDockViewModel.cs" />
+    <Compile Include="View\CurvedArrow.cs" />
+    <Compile Include="View\NetworkDockView_ZoomAndPan.cs" />
+    <Compile Include="ViewModel\Network\MouseHandlingMode.cs" />
+    <Compile Include="ViewModel\Network\NetworkViewModel.cs" />
+    <Compile Include="ViewModel\Network\NodeViewModel.cs" />
+    <Compile Include="ViewModel\Network\ScaleToPercentConverter.cs" />
     <Compile Include="ViewModel\RegressionViewModel.cs" />
     <Compile Include="View\DockViewBase.cs" />
     <Compile Include="View\ErrorsDockView.xaml.cs">
@@ -119,9 +151,18 @@
     <Compile Include="View\LearnProgressDockView.xaml.cs">
       <DependentUpon>LearnProgressDockView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\NetworkDockView.xaml.cs">
+      <DependentUpon>NetworkDockView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\OverviewWindow.xaml.cs">
+      <DependentUpon>OverviewWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\RegressionDockView.xaml.cs">
       <DependentUpon>RegressionDockView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ZoomAndPan\AnimationHelper.cs" />
+    <Compile Include="ZoomAndPan\ZoomAndPanControl.cs" />
+    <Compile Include="ZoomAndPan\ZoomAndPanControl_IScrollInfo.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -140,6 +181,14 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="NetworkUIResourceDictionary.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Themes\Generic.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\ErrorsDockView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -148,9 +197,25 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="View\NetworkDockView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\OverviewWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="View\RegressionDockView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SharedVisualTemplates.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ZoomAndPanResourceDictionary.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
   <ItemGroup>
@@ -193,6 +258,11 @@
       <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
       <Name>DeepTrainerWrapper</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="View\Resources\block_16.png" />
+    <Resource Include="View\Resources\scissors.png" />
+    <Resource Include="View\Resources\tick_16.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using DeepTrainerTesterWPF.ViewModel.Network;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -24,8 +25,8 @@ namespace DeepTrainerTesterWPF
     {
         public NeuralNetworkSettings(NeuralNetworkParametersViewModel viewModel)
         {
-            ViewModel = viewModel;
             InitializeComponent();
+            ViewModel = viewModel;
             this.DataContext = ViewModel;
         }
 
@@ -42,24 +43,10 @@ namespace DeepTrainerTesterWPF
         }
         #endregion // INotifyPropertyChanged
 
+
         private void button_Click(object sender, RoutedEventArgs e)
         {
-            Application.Current.Dispatcher.Invoke(new Action(() =>
-            {
-                var neurons = new List<uint>();
-                neurons.Add((uint)UpDownLayerInput.Value.Value);
-                if (UpDownLayer1.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer1.Value.Value);
-                if (UpDownLayer2.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer2.Value.Value);
-                if (UpDownLayer3.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer3.Value.Value);
-                if (UpDownLayer4.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer4.Value.Value);
-                if (UpDownLayer5.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer5.Value.Value);
-                if (UpDownLayer6.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer6.Value.Value);
-                if (UpDownLayer7.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer7.Value.Value);
-                if (UpDownLayer8.Visibility == Visibility.Visible) neurons.Add((uint)UpDownLayer8.Value.Value);
-                neurons.Add((uint)UpDownLayerOutput.Value.Value);
-                ViewModel.InitializeNetwork(neurons);
-            }));
-
+            ViewModel.UpdateNetwork();
             DialogResult = true;
         }
 
@@ -84,6 +71,5 @@ namespace DeepTrainerTesterWPF
                 }));
             }
         }
-
     }
 }

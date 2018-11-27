@@ -404,7 +404,7 @@ namespace DeepTrainerGui
 
         private void numericUpDown1_ValueChanged(object sender, EventArgs e)
         {
-            var maxOutputs = parameters.GetOutputs();
+            var maxOutputs = parameters.GetOutputCount();
             if (numericUpDown1.Value >= maxOutputs) numericUpDown1.Value = maxOutputs - 1;
             if (numericUpDown1.Value < 0) numericUpDown1.Value = 0;
             currentOutput = (uint)numericUpDown1.Value;

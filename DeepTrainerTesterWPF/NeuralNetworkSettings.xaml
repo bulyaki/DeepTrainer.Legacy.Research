@@ -4,23 +4,31 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DeepTrainerTesterWPF"
+        xmlns:view="clr-namespace:DeepTrainerTesterWPF.View"
+        xmlns:network="clr-namespace:DeepTrainerTesterWPF.ViewModel.Network"
         xmlns:DV="clr-namespace:System.Windows.Controls.DataVisualization;assembly=System.Windows.Controls.DataVisualization.Toolkit"
         xmlns:DVC="clr-namespace:System.Windows.Controls.DataVisualization.Charting;assembly=System.Windows.Controls.DataVisualization.Toolkit"
         xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
         mc:Ignorable=""
-        Height="243" Width="626"
-        Name="settingsDialog"
+        Height="270" Width="702.5"
+        Name="settingsDialog" WindowStyle="ToolWindow"
         >
     <Grid>
-        <StackPanel Margin="10" MinHeight="200" MaxHeight="200">
-            <Viewbox Grid.Row="0" Stretch="Fill">
-                <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" Width="575">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="220"/>
+            <!-- <RowDefinition Height="*"/> -->
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="10,10,10,-8" MinHeight="200" MaxHeight="200" MinWidth="220" HorizontalAlignment="Center" Width="674">
+            <Viewbox Grid.Row="0" Width="610" Stretch="UniformToFill" HorizontalAlignment="Center">
+                <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" Width="580">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="25"/>
-                        <RowDefinition Height="45"/>
-                        <RowDefinition Height="25"/>
+                        <RowDefinition Height="85"/>
                         <RowDefinition Height="10"/>
-                        <RowDefinition Height="25"/>
+                        <RowDefinition Height="8"/>
                         <RowDefinition Height="25"/>
                         <RowDefinition Height="25"/>
                     </Grid.RowDefinitions>
@@ -37,20 +45,40 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" x:Name="btnLoadCSV" Content="Load CSV" HorizontalAlignment="Stretch" VerticalAlignment="Top" Width="auto" Click="btnLoadCSV_Click" Height="20"/>
-                    <Slider Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="8" x:Name="slider" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Minimum="1" SmallChange="1" Value="{Binding Path=SliderValue}" TickPlacement="Both" Maximum="8" Margin="22,0,27,0"/>
-                    <Label Grid.Row="1" Grid.Column="0" Content="Inputs:"/>
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="0" x:Name="UpDownLayerInput" Value="{Binding Path=UpDownLayerInputValue, Mode=TwoWay}" Maximum="{Binding Path=UpDownLayerInputMaxValue}" Minimum="1" Text="100" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="1" x:Name="UpDownLayer1" Visibility="{Binding Path=UpDownLayer1Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="2" x:Name="UpDownLayer2" Visibility="{Binding Path=UpDownLayer2Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="3" x:Name="UpDownLayer3" Visibility="{Binding Path=UpDownLayer3Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="4" x:Name="UpDownLayer4" Visibility="{Binding Path=UpDownLayer4Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="5" x:Name="UpDownLayer5" Visibility="{Binding Path=UpDownLayer5Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="6" x:Name="UpDownLayer6" Visibility="{Binding Path=UpDownLayer6Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center" />
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="7" x:Name="UpDownLayer7" Visibility="{Binding Path=UpDownLayer7Visible, Mode=TwoWay}" Value="10" Maximum="100" Minimum="1" TextAlignment="Center"/>
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="8" x:Name="UpDownLayer8" Visibility="{Binding Path=UpDownLayer8Visible, Mode=TwoWay}" Maximum="100" Minimum="1" Text="10" TextAlignment="Center" Value="10"/>
-                    <wpfx:IntegerUpDown Grid.Row="2" Grid.Column="9" x:Name="UpDownLayerOutput" Value="{Binding Path=UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding Path=UpDownLayerOutputMaxValue}" Minimum="1" Text="100" TextAlignment="Center"/>
-                    <Label Grid.Row="1" Grid.Column="10" Content="Outputs:"/>
-
+                    <GroupBox Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="10" Header="Neural Network Topology">
+                        <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" Width="575">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="45"/>
+                                <RowDefinition Height="25"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="8" x:Name="slider" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Minimum="1" SmallChange="1" Value="{Binding Path=SliderValue}" TickPlacement="Both" Maximum="8" Margin="22,0,27,0"/>
+                            <Label Grid.Row="0" Grid.Column="0" Content="Inputs:"/>
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownLayerInput" Value="{Binding Path=UpDownLayerInputValue, Mode=TwoWay}" Maximum="{Binding Path=UpDownLayerInputMaxValue}" Minimum="1" TextAlignment="Center"/>
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownLayer1" Visibility="{Binding Path=UpDownLayer1Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer1Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="2" x:Name="UpDownLayer2" Visibility="{Binding Path=UpDownLayer2Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer2Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="3" x:Name="UpDownLayer3" Visibility="{Binding Path=UpDownLayer3Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer3Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="4" x:Name="UpDownLayer4" Visibility="{Binding Path=UpDownLayer4Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer4Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="5" x:Name="UpDownLayer5" Visibility="{Binding Path=UpDownLayer5Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer5Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="6" x:Name="UpDownLayer6" Visibility="{Binding Path=UpDownLayer6Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer6Value}" Maximum="100" Minimum="1" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="7" x:Name="UpDownLayer7" Visibility="{Binding Path=UpDownLayer7Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer7Value}" Maximum="100" Minimum="1" TextAlignment="Center"/>
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="8" x:Name="UpDownLayer8" Visibility="{Binding Path=UpDownLayer8Visible, Mode=TwoWay}" Value="{Binding Path=UpDownLayer8Value}" Maximum="100" Minimum="1" Text="10" TextAlignment="Center" />
+                            <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="9" x:Name="UpDownLayerOutput" Value="{Binding Path=UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding Path=UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center"/>
+                            <Label Grid.Row="0" Grid.Column="8" Content="Outputs:" Margin="49,0,10,0" Grid.ColumnSpan="2"/>
+                        </Grid>
+                    </GroupBox>
                     <Label Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="1" x:Name="label" Content="Algorithm:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="11" Width="62"/>
                     <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4" 
                           x:Name="algorithmSelectCombo" 
@@ -75,5 +103,6 @@
                 </Grid>
             </Viewbox>
         </StackPanel>
+        <!-- <view:NetworkDockView x:Name="networkView" Grid.Row="1" DataContext="{Binding network:NetworkDockViewModel}" NeuralNetworkParameters="{Binding Path=Parameters}" HorizontalAlignment="Center" HorizontalContentAlignment="Center" /> -->
     </Grid>
 </Window>

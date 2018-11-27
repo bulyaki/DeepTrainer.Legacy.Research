@@ -55,22 +55,22 @@ namespace DeepTrainer
 		NativeNeuralNetworkParameters->UnLoadDatafile();
 	}
 
-	void NeuralNetworkParameters::SetInputs(const unsigned int inputs)
+	void NeuralNetworkParameters::SetInputCount(const unsigned int inputs)
 	{
 		NativeNeuralNetworkParameters->SetInputCount(inputs);
 	}
 
-	void NeuralNetworkParameters::SetOutputs(const unsigned int outputs)
+	void NeuralNetworkParameters::SetOutputCount(const unsigned int outputs)
 	{
 		NativeNeuralNetworkParameters->SetOutputCount(outputs);
 	}
 
-	unsigned int NeuralNetworkParameters::GetInputs()
+	unsigned int NeuralNetworkParameters::GetInputCount()
 	{
 		return NativeNeuralNetworkParameters->GetInputCount();
 	}
 
-	unsigned int NeuralNetworkParameters::GetOutputs()
+	unsigned int NeuralNetworkParameters::GetOutputCount()
 	{
 		return NativeNeuralNetworkParameters->GetOutputCount();
 	}

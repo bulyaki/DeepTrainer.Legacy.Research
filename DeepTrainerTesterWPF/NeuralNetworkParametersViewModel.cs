@@ -1,4 +1,5 @@
 ﻿using DeepTrainer;
+using DeepTrainerTesterWPF.ViewModel.Network;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,12 +10,12 @@ using System.Windows;
 
 namespace DeepTrainerTesterWPF
 {
-    public class NeuralNetworkParametersViewModel : NotifyPropertyChangedBase
+    public partial class NeuralNetworkParametersViewModel : NotifyPropertyChangedBase
     {
         public NeuralNetworkParametersViewModel() { }
         public NeuralNetworkParametersViewModel(ref NeuralNetworkParameters parameters, ref NeuralNetwork network)
         {
-            Network = network;
+            NeuralNetwork = network;
             Parameters = parameters;
 
             _selectedAlgorithmEntry = "Distributed Resilient Propagation";
@@ -43,14 +44,16 @@ namespace DeepTrainerTesterWPF
                 TriggerUpDownMaxValuePropertyChanged();
             } }
         public NeuralNetworkParameters Parameters { get; set; }
-        public NeuralNetwork Network { get; set; }
+        public NeuralNetwork NeuralNetwork { get; set; }
+        public List<uint> Neurons { get; set; }
 
         public void InitializeNetwork(List<uint> neurons)
         {
             if (!string.IsNullOrEmpty(FileName))
             {
+                Neurons = neurons;
                 Parameters = new NeuralNetworkParameters(FileName, neurons);
-                Network = new NeuralNetwork(Parameters);
+                NeuralNetwork = new NeuralNetwork(Parameters);
             }
         }
 
@@ -104,6 +107,7 @@ namespace DeepTrainerTesterWPF
             OnPropertyChanged("UpDownLayer6Visible");
             OnPropertyChanged("UpDownLayer7Visible");
             OnPropertyChanged("UpDownLayer8Visible");
+            UpdateNetwork();
         }
 
         private void TriggerUpDownMaxValuePropertyChanged()
@@ -123,6 +127,7 @@ namespace DeepTrainerTesterWPF
                 TriggerUpDownVisiblePropertyChanged();
             }
         }
+
         private uint _inputOutputSum = 6;
         private Visibility _upDownLayer1Visible;
         private Visibility _upDownLayer2Visible;
@@ -150,6 +155,81 @@ namespace DeepTrainerTesterWPF
         public Visibility UpDownLayer6Visible { get { if (_sliderValue >= 6) _upDownLayer6Visible = Visibility.Visible; else _upDownLayer6Visible = Visibility.Hidden; return _upDownLayer6Visible; } set { _upDownLayer6Visible = value; OnPropertyChanged(); } }
         public Visibility UpDownLayer7Visible { get { if (_sliderValue >= 7) _upDownLayer7Visible = Visibility.Visible; else _upDownLayer7Visible = Visibility.Hidden; return _upDownLayer7Visible; } set { _upDownLayer7Visible = value; OnPropertyChanged(); } }
         public Visibility UpDownLayer8Visible { get { if (_sliderValue >= 8) _upDownLayer8Visible = Visibility.Visible; else _upDownLayer8Visible = Visibility.Hidden; return _upDownLayer8Visible; } set { _upDownLayer8Visible = value; OnPropertyChanged(); } }
+
+        private uint _upDownLayer1Value = 10;
+        private uint _upDownLayer2Value = 10;
+        private uint _upDownLayer3Value = 10;
+        private uint _upDownLayer4Value = 10;
+        private uint _upDownLayer5Value = 10;
+        private uint _upDownLayer6Value = 10;
+        private uint _upDownLayer7Value = 10;
+        private uint _upDownLayer8Value = 10;
+
+        public uint UpDownLayer1Value { get { return _upDownLayer1Value; } set { _upDownLayer1Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer2Value { get { return _upDownLayer2Value; } set { _upDownLayer2Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer3Value { get { return _upDownLayer3Value; } set { _upDownLayer3Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer4Value { get { return _upDownLayer4Value; } set { _upDownLayer4Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer5Value { get { return _upDownLayer5Value; } set { _upDownLayer5Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer6Value { get { return _upDownLayer6Value; } set { _upDownLayer6Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer7Value { get { return _upDownLayer7Value; } set { _upDownLayer7Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer8Value { get { return _upDownLayer8Value; } set { _upDownLayer8Value = value; OnPropertyChanged(); } }
+
+        public void PopulateWithNetworkData(List<uint> neuronCounts)
+        {
+            this.network = new NetworkViewModel();
+
+            for (int layer = 0; layer < neuronCounts.Count - 1; layer++)
+            {
+                List<NodeViewModel> prevNodes = new List<NodeViewModel>();
+                List<NodeViewModel> nodes = new List<NodeViewModel>();
+                for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
+                {
+                    NodeViewModel node = CreateNode("Node", new Point(50 + layer * 250, 20 + prevNeuron * 100), false);
+                    prevNodes.Add(node);
+                    node.X = 50 + layer * 250;
+                    node.Y = 20 + prevNeuron * 100;
+                }
+
+                for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
+                {
+                    NodeViewModel node = CreateNode("Node", new Point(50 + (layer + 1) * 250, 20 + neuron * 100), false);
+                    nodes.Add(node);
+                }
+
+                for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
+                {
+                    for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
+                    {
+                        ConnectionViewModel connection = new ConnectionViewModel();
+                        connection.SourceConnector = prevNodes[prevNeuron].OutputConnectors[0];
+                        connection.DestConnector = nodes[neuron].InputConnectors[0];
+
+                        network.Connections.Add(connection);
+                    }
+                }
+            }
+        }
+
+        public void UpdateNetwork()
+        {
+            Application.Current.Dispatcher.Invoke(new Action(() =>
+            {
+                var neurons = new List<uint>();
+                neurons.Add((uint)UpDownLayerInputValue);
+                if (UpDownLayer1Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer1Value);
+                if (UpDownLayer2Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer2Value);
+                if (UpDownLayer3Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer3Value);
+                if (UpDownLayer4Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer4Value);
+                if (UpDownLayer5Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer5Value);
+                if (UpDownLayer6Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer6Value);
+                if (UpDownLayer7Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer7Value);
+                if (UpDownLayer8Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer8Value);
+                neurons.Add((uint)UpDownLayerOutputValue);
+
+                InitializeNetwork(neurons);
+                PopulateWithNetworkData(neurons);
+            }));
+        }
 
     }
 }

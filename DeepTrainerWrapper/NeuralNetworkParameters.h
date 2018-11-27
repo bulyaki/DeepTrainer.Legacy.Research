@@ -24,10 +24,10 @@ namespace DeepTrainer
 		!NeuralNetworkParameters();
 		~NeuralNetworkParameters();
 		void UnLoadDatafile();
-		void SetInputs(const unsigned int inputs);
-		void SetOutputs(const unsigned int outputs);
-		unsigned int GetInputs();
-		unsigned int GetOutputs();
+		void SetInputCount(const unsigned int inputs);
+		void SetOutputCount(const unsigned int outputs);
+		unsigned int GetInputCount();
+		unsigned int GetOutputCount();
 		static unsigned int GetDataDimensionCount(System::String ^filename);
 		shared_ptr<CNeuralNetworkParameters> GetNative();
 
