@@ -14,7 +14,7 @@ namespace DeepTrainer
 	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork) :
 		NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
 		, NN(*NeuralNetwork)
-		, Activation(ActivationFactory::Create(neuralNetwork.Parameters->Activation))
+		, Activation(ActivationFactory::CreateOrRetrieve(neuralNetwork.Parameters->Activation))
 		, TempMeanSquareError(0.0)
 		, LearnRate(0.003)
 		, Connections(0)

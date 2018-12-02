@@ -89,9 +89,11 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 				MetaWeightGradientNegative.AddLayerParameterMatrix(layers[layer]);
 			}
 
+			auto activationFunction = ActivationFactory::CreateOrRetrieve(Parameters->Activation);
+			
 			NeuronInputs[layer] = 0.0;
 			NeuronOutputs[layer] = 0.0;
-			Bias[layer].Rand(-0.5, 0.5);
+			Bias[layer].Rand(0.0, 1.0);
 			BiasGradient[layer] = 0.0;
 			BiasUpdate[layer] = 0.0;
 			PreviousBiasGradient[layer].Rand(-0.5, 0.5);
@@ -106,10 +108,11 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 			MetaBiasGradientZero[layer] = 0.0;
 			MetaBiasGradientNegative[layer] = 0.0;
 
-			Weight[layer].Rand(-0.5, 0.5);
+			Weight[layer].Rand(activationFunction->GetNormalizationLowerBound(), activationFunction->GetNormalizationUpperBound());
 			WeightGradient[layer] = 0.0;
 			WeightUpdate[layer] = 0.0;
-			PreviousWeightGradient[layer].Rand(-0.5, 0.5);
+
+			PreviousWeightGradient[layer] = 0.0;
 			PreviousWeightUpdate[layer] = 0.0;
 			MetaWeightGradient[layer] = 0.1;
 
@@ -471,7 +474,7 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData, ActivationFactory::EA
 				TempTargetData->Set(rows, columns, loadedData.Get(columns, inputCount + rows));
 		}
 
-		auto activationFunction = ActivationFactory::Create(activation);
+		auto activationFunction = ActivationFactory::CreateOrRetrieve(activation);
 
 		TempInputData->NormalizeRows(
 			activationFunction->GetNormalizationLowerBound(), 

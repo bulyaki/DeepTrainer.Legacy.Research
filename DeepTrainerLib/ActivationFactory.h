@@ -2,12 +2,6 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-#ifdef NNTRAINERLIB_EXPORTS
-#define NNTRAINERLIB_API __declspec(dllexport)
-#else
-#define NNTRAINERLIB_API __declspec(dllimport)
-#endif
-
 #pragma once
 
 #include "Activation.h"
@@ -20,7 +14,7 @@ class ActivationFactory
 public:
 	enum EActivation { Sigmoid, HyperbolicTangent, ArcusTangent, ReLU, PReLU, ELU, SoftPlus };
 
-	static IActivation * Create(EActivation activation)
+	static IActivation * CreateOrRetrieve(EActivation activation)
 	{
 		static ActivationFactory instance;
 		return instance.ActivationMap[activation];

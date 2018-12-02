@@ -3,6 +3,7 @@ using DeepTrainerTesterWPF.ViewModel.Network;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -41,6 +42,11 @@ namespace DeepTrainerTesterWPF
             _activationEntries.Add(new ActivationEntry("ELU"));
             _activationEntries.Add(new ActivationEntry("SoftPlus"));
 
+        }
+
+        public bool IsFileLoaded
+        {
+            get { return File.Exists(FileName); }
         }
         private readonly IList<ActivationEntry> _activationEntries;
         private String _selectedActivationEntry;

@@ -61,8 +61,8 @@ public:
 	virtual MatrixType GetSteepness()const { return Steepness; };
 	virtual void SetSteepness(const MatrixType value) { Steepness = value; };
 private:
-	MatrixType NormalizationUpperBound = 1.9;
-	MatrixType NormalizationLowerBound = -1.9;
+	MatrixType NormalizationUpperBound = 1.0;
+	MatrixType NormalizationLowerBound = -1.0;
 	MatrixType Steepness = 1.0;
 };
 
@@ -81,8 +81,8 @@ public:
 	virtual MatrixType GetSteepness() const { return Steepness; };
 	virtual void SetSteepness(const MatrixType value) { Steepness = value; };
 private:
-	MatrixType NormalizationUpperBound = 0.99;
-	MatrixType NormalizationLowerBound = 0.01;
+	MatrixType NormalizationUpperBound = 0.5;
+	MatrixType NormalizationLowerBound = -0.5;
 	MatrixType Steepness = 1.0;
 };
 
@@ -102,7 +102,7 @@ public:
 	virtual void SetSteepness(const MatrixType value) { Steepness = value; };
 private:
 	MatrixType NormalizationUpperBound = 0.9;
-	MatrixType NormalizationLowerBound = -0.9;
+	MatrixType NormalizationLowerBound = 0.1;
 	MatrixType Steepness = 1.0;
 };
 
@@ -112,7 +112,7 @@ public:
 	ELUActivation() {};
 	virtual ~ELUActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) const { return In < 0.0 ? 0.01*exp(In) - 1 : In; }
+	virtual MatrixType Forward(MatrixType In) const { return In < 0.0 ? 0.01 * exp(In) - 1 : In; }
 	virtual void Backward(MatrixType& In, const MatrixType Out) const { In = In < 0.0 ? Out + 0.01 : 1.0; };
 	virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(const MatrixType value) { NormalizationUpperBound = value; };
@@ -122,7 +122,7 @@ public:
 	virtual void SetSteepness(const MatrixType value) { Steepness = value; };
 private:
 	MatrixType NormalizationUpperBound = 0.9;
-	MatrixType NormalizationLowerBound = -0.9;
+	MatrixType NormalizationLowerBound = 0.0;
 	MatrixType Steepness = 1.0;
 };
 
@@ -142,6 +142,6 @@ public:
 	virtual void SetSteepness(const MatrixType value) { Steepness = value; };
 private:
 	MatrixType NormalizationUpperBound = 0.9;
-	MatrixType NormalizationLowerBound = -0.9;
+	MatrixType NormalizationLowerBound = -0.1;
 	MatrixType Steepness = 1.0;
 };

@@ -23,7 +23,7 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="10,10,10,-8" MinHeight="200" MaxHeight="200" MinWidth="220" HorizontalAlignment="Center" Width="674">
             <Viewbox Grid.Row="0" Width="610" Stretch="UniformToFill" HorizontalAlignment="Center">
-                <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" Width="580">
+                <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="197" Width="580">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="25"/>
                         <RowDefinition Height="85"/>
@@ -107,7 +107,8 @@
                           DisplayMemberPath="Name"
                           SelectedValuePath="Name" 
                           SelectedValue="{Binding Path=SelectedActivationEntry}" Height="22"/>
-                    <Button Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" x:Name="btnStart" Content="Apply settings" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Click="button_Click" Height="20" IsDefault="True"/>
+                    <Button Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" x:Name="btnApply" Content="Apply settings" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Click="btnApply_Click"  Height="20" IsDefault="True" Margin="0,0,0,-5"/>
+                    <Button Grid.Row="5" Grid.Column="7" Grid.ColumnSpan="2" x:Name="btnCancel" Content="Cancel" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Click="btnCancel_Click"  Height="20" Margin="0,0,0,-5" IsCancel="True"/>
 
                 </Grid>
             </Viewbox>

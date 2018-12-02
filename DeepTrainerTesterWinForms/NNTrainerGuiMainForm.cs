@@ -90,14 +90,13 @@ namespace DeepTrainerGui
         void InitializeNetwork(string filename)
         {
             EActivation activation = EActivation.Sigmoid;
-            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            synchronizationContext.Send(new SendOrPostCallback((o) =>
             {
-                activation = (EActivation)comboBox1.SelectedIndex;
+                activation = (EActivation)comboBox2.SelectedIndex;
             }), null);
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 64, 64, 8 }, activation);
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 }, activation);
             parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 16, 32, 16, 5 }, activation);
-
             network = new NeuralNetwork(parameters);
         }
 

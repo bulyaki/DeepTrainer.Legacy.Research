@@ -3,6 +3,7 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -44,12 +45,6 @@ namespace DeepTrainerTesterWPF
         #endregion // INotifyPropertyChanged
 
 
-        private void button_Click(object sender, RoutedEventArgs e)
-        {
-            ViewModel.UpdateNetwork();
-            DialogResult = true;
-        }
-
         private void btnLoadCSV_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog();
@@ -69,6 +64,20 @@ namespace DeepTrainerTesterWPF
                 {
                     ViewModel.FileName = dlg.FileName;
                 }));
+            }
+        }
+
+        private void btnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+        }
+
+        private void btnApply_Click(object sender, RoutedEventArgs e)
+        {
+            if (File.Exists(ViewModel.FileName))
+            {
+                ViewModel.UpdateNetwork();
+                DialogResult = true;
             }
         }
     }
