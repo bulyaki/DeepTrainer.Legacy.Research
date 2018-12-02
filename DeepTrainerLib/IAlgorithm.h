@@ -10,8 +10,8 @@ class IAlgorithm
 {
 public:
 	virtual double Learn() = 0;
-	virtual CMatrix ActivateForward(const IMatrix &In) = 0;
-	virtual CMatrix ActivateBack(const IMatrix &Out) = 0;
+	virtual CMatrix ActivateForward(const IMatrix &Inputs) = 0;
+	virtual void ActivateBack(IMatrix& Inputs, const IMatrix &Outputs) = 0;
 	virtual void PropagateForward() = 0;
 	virtual void PropagateBack() = 0;
 	virtual void Test() = 0;

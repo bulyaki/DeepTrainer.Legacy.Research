@@ -101,6 +101,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="ActivationEntry.cs" />
     <Compile Include="AdornedControl\AdornedControl.cs" />
     <Compile Include="AdornedControl\AdornerEventArgs.cs" />
     <Compile Include="NeuralNetworkParametersViewModelNetworkView.cs" />

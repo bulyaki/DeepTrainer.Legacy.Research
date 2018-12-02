@@ -155,6 +155,8 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Activation.h" />
+    <ClInclude Include="ActivationFactory.h" />
     <ClInclude Include="Backpropagation.h" />
     <ClInclude Include="DistributedBatchBackpropagation.h" />
     <ClInclude Include="BackpropagationBase.h" />
@@ -174,6 +176,8 @@
     <ClInclude Include="LayerParameterCollection.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Activation.cpp" />
+    <ClCompile Include="ActivationFactory.cpp" />
     <ClCompile Include="Backpropagation.cpp" />
     <ClInclude Include="BlockMatrix.h" />
     <ClCompile Include="BlockMatrix.cpp" />
@@ -181,6 +185,7 @@
     <ClCompile Include="BackpropagationBase.cpp" />
     <ClCompile Include="BatchBackpropagation.cpp" />
     <ClCompile Include="DistributedResilientPropagation.cpp" />
+    <ClCompile Include="IActivation.h" />
     <ClCompile Include="Matrix.cpp" />
     <ClCompile Include="MatrixPartitionContainer.cpp" />
     <ClCompile Include="NeuralNetwork.cpp" />

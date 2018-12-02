@@ -30,6 +30,35 @@ namespace DeepTrainerTesterWPF
             _blockSizeEntries = new List<BlockSizeEntry>();
             _blockSizeEntries.Add(new BlockSizeEntry("4x4 float"));
             _blockSizeEntries.Add(new BlockSizeEntry(_selectedBlockSizeEntry));
+
+            _selectedActivationEntry = "TanH";
+            _activationEntries = new List<ActivationEntry>();
+            _activationEntries.Add(new ActivationEntry("Sigmoid"));
+            _activationEntries.Add(new ActivationEntry("TanH"));
+            _activationEntries.Add(new ActivationEntry("ArcTan"));
+            _activationEntries.Add(new ActivationEntry("ReLU"));
+            _activationEntries.Add(new ActivationEntry("PReLU"));
+            _activationEntries.Add(new ActivationEntry("ELU"));
+            _activationEntries.Add(new ActivationEntry("SoftPlus"));
+
+        }
+        private readonly IList<ActivationEntry> _activationEntries;
+        private String _selectedActivationEntry;
+
+        public IList<ActivationEntry> ActivationEntries
+        {
+            get { return _activationEntries; }
+        }
+
+        public String SelectedActivationEntry
+        {
+            get { return _selectedActivationEntry; }
+            set
+            {
+                if (_selectedActivationEntry == value) return;
+                _selectedActivationEntry = value;
+                OnPropertyChanged();
+            }
         }
 
         private readonly IList<AlgorithmEntry> _algorithmEntries;
@@ -52,7 +81,20 @@ namespace DeepTrainerTesterWPF
             if (!string.IsNullOrEmpty(FileName))
             {
                 Neurons = neurons;
-                Parameters = new NeuralNetworkParameters(FileName, neurons);
+                EActivation activation = EActivation.HyperbolicTangent;
+                switch (SelectedActivationEntry)
+                {
+                    default:
+                    case "Sigmoid": activation = EActivation.Sigmoid; break;
+                    case "TanH": activation = EActivation.HyperbolicTangent; break;
+                    case "ArcTan": activation = EActivation.ArcusTangent; break;
+                    case "ReLU": activation = EActivation.ReLU; break;
+                    case "PReLU": activation = EActivation.PReLU; break;
+                    case "ELU": activation = EActivation.ELU; break;
+                    case "SoftPlus": activation = EActivation.SoftPlus; break;
+                }
+
+                Parameters = new NeuralNetworkParameters(FileName, neurons, activation);
                 NeuralNetwork = new NeuralNetwork(Parameters);
             }
         }

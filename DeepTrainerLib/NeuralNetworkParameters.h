@@ -10,13 +10,15 @@
 #define NNTRAINERLIB_API __declspec(dllimport)
 #endif
 
+#include "Matrix.h"
+#include "IActivation.h"
+#include "ActivationFactory.h"
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
 #include <math.h>
 #include <fstream>
 #include <vector>
-#include "Matrix.h"
 
 using namespace std;
 
@@ -24,7 +26,7 @@ class CNeuralNetworkParameters
 {
 public:
 	NNTRAINERLIB_API CNeuralNetworkParameters();
-	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection);
+	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, ActivationFactory::EActivation activation);
 	NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
@@ -34,6 +36,7 @@ public:
 	NNTRAINERLIB_API void UnLoadDatafile();
 	NNTRAINERLIB_API void InitNetwork();
 	NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
+	NNTRAINERLIB_API void SetActivation(ActivationFactory::EActivation);
 	NNTRAINERLIB_API void SetInputCount(const uint);
 	NNTRAINERLIB_API void SetOutputCount(const uint);
 	NNTRAINERLIB_API uint GetInputCount();
@@ -43,7 +46,9 @@ public:
 	char CSVSeparator;
 	char CSVFloatPoint;
 	string CSVFileName;
-	shared_ptr<vector<uint>> NeuronCountCollection;
+	vector<uint> NeuronCountCollection;
+	ActivationFactory::EActivation Activation;
+
 private:
 	static void GetCSVSeparator(const string& filename, char& separator, char& floatPoint);
 	static uint GetCSVRows(const string &);

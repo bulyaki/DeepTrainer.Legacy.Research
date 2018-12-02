@@ -3,6 +3,8 @@
 //***************************************************************************
 
 #include "NeuralNetwork.h"
+#include "IActivation.h"
+#include "ActivationFactory.h"
 #include <time.h>
 #include <exception>
 #include <stdexcept>
@@ -19,7 +21,7 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 {
 	try
 	{
-		auto layers = *Parameters->NeuronCountCollection;
+		auto layers = Parameters->NeuronCountCollection;
 		LayerCount = layers.size();
 		if (LayerCount < 3)
 		{
@@ -202,11 +204,11 @@ CNeuralNetwork::~CNeuralNetwork()
 CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
 	Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
 {
-	auto layers = *Parameters->NeuronCountCollection;
+	auto layers = Parameters->NeuronCountCollection;
 	LayerCount = other.LayerCount;
 
-	InputCount = (*Parameters->NeuronCountCollection)[0];
-	OutputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
+	InputCount = (Parameters->NeuronCountCollection)[0];
+	OutputCount = (Parameters->NeuronCountCollection)[(Parameters->NeuronCountCollection).size() - 1];
 
 	InitializeLayers(InputCount, OutputCount);
 	NeuronOutputs.AddLayerParameterVector(InputCount);
@@ -270,8 +272,8 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 		LayerCount = other.LayerCount;
 		Parameters = other.Parameters;
 
-		InputCount = (*Parameters->NeuronCountCollection)[0];
-		OutputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
+		InputCount = (Parameters->NeuronCountCollection)[0];
+		OutputCount = (Parameters->NeuronCountCollection)[(Parameters->NeuronCountCollection).size() - 1];
 
 		InitializeLayers(InputCount, OutputCount);
 		NeuronOutputs.AddLayerParameterVector(InputCount);
@@ -341,9 +343,9 @@ void CNeuralNetwork::Save(const string &filename)
 		ofstream outputStream(filename, ofstream::out);
 		if (outputStream)
 		{
-			uint layerCount = Parameters->NeuronCountCollection->size();
+			uint layerCount = Parameters->NeuronCountCollection.size();
 			outputStream.write((const char *)&layerCount, sizeof(uint));
-			std::copy(Parameters->NeuronCountCollection->begin(), Parameters->NeuronCountCollection->end(), ostream_iterator<uint>(outputStream));
+			std::copy(Parameters->NeuronCountCollection.begin(), Parameters->NeuronCountCollection.end(), ostream_iterator<uint>(outputStream));
 			InBounds->Write(outputStream);
 			OutBounds->Write(outputStream);
 			for (uint layer = 0; layer < layerCount; layer++)
@@ -395,9 +397,9 @@ void CNeuralNetwork::Load(const string &filename)
 		{
 			inputStream.read((char *)&layers, sizeof(uint));
 
-			Parameters->NeuronCountCollection->clear();
-			Parameters->NeuronCountCollection->resize(layers);
-			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter((*Parameters->NeuronCountCollection)));
+			Parameters->NeuronCountCollection.clear();
+			Parameters->NeuronCountCollection.resize(layers);
+			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter((Parameters->NeuronCountCollection)));
 			CNeuralNetworkParameters parameters(*Parameters);
 			*this = ::CNeuralNetwork(parameters);
 
@@ -441,13 +443,13 @@ void CNeuralNetwork::Load(const string &filename)
 
 void CNeuralNetwork::Initialize()
 {
-	Initialize(Parameters->LoadDatafile(Parameters->CSVFileName));
+	Initialize(Parameters->LoadDatafile(Parameters->CSVFileName), Parameters->Activation);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // Prepare the network for training
 //
-void CNeuralNetwork::Initialize(const IMatrix& loadedData)
+void CNeuralNetwork::Initialize(const IMatrix& loadedData, ActivationFactory::EActivation activation )
 {
 	try
 	{
@@ -457,8 +459,8 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 		TestIndex.resize(TrainingDataRowCount);
 		TrainIndex.clear();
 		TrainIndex.resize(TrainingDataRowCount);
-		uint inputCount = (*Parameters->NeuronCountCollection)[0];
-		uint outputCount = (*Parameters->NeuronCountCollection)[(*Parameters->NeuronCountCollection).size() - 1];
+		uint inputCount = (Parameters->NeuronCountCollection)[0];
+		uint outputCount = (Parameters->NeuronCountCollection)[(Parameters->NeuronCountCollection).size() - 1];
 		auto TempInputData = make_shared<CMatrix>(CMatrix(inputCount, TrainingDataRowCount));
 		auto TempTargetData = make_shared<CMatrix>(CMatrix(outputCount, TrainingDataRowCount));
 		for (unsigned long columns = 0; columns < TrainingDataRowCount; columns++)
@@ -468,8 +470,17 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData)
 			for (unsigned long rows = 0; rows < outputCount; rows++)
 				TempTargetData->Set(rows, columns, loadedData.Get(columns, inputCount + rows));
 		}
-		TempInputData->NormalizeRows(-0.9, 0.9, *(InBounds));
-		TempTargetData->NormalizeRows(-0.9, 0.9, *(OutBounds));
+
+		auto activationFunction = ActivationFactory::Create(activation);
+
+		TempInputData->NormalizeRows(
+			activationFunction->GetNormalizationLowerBound(), 
+			activationFunction->GetNormalizationUpperBound(),
+			*(InBounds));
+		TempTargetData->NormalizeRows(
+			activationFunction->GetNormalizationLowerBound(), 
+			activationFunction->GetNormalizationUpperBound(), 
+			*(OutBounds));
 
 		if (TestSetRatio != 0)
 		{

@@ -177,7 +177,6 @@ namespace DeepTrainer
 					d->WeightGradient[layer] = 0.0;
 					d->BiasGradient[layer] = 0.0;
 				}
-				
 			}
 
 			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);

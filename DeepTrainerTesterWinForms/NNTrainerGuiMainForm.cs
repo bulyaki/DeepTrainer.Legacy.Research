@@ -83,13 +83,21 @@ namespace DeepTrainerGui
         {
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
+            comboBox2.SelectedIndex = 0;
+            comboBox1.SelectedIndex = 0;
         }
 
         void InitializeNetwork(string filename)
         {
-            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 32, 32, 8 });
-            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 });
-            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 16, 32, 16, 5 });
+            EActivation activation = EActivation.Sigmoid;
+            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            {
+                activation = (EActivation)comboBox1.SelectedIndex;
+            }), null);
+            parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 64, 64, 8 }, activation);
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 }, activation);
+            //parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 16, 32, 16, 5 }, activation);
+
             network = new NeuralNetwork(parameters);
         }
 
@@ -252,7 +260,7 @@ namespace DeepTrainerGui
 
                 CancellationToken cancellationToken = cancellationTokenSource.Token;
                 uint selection = (uint)comboBox1.SelectedIndex;
-                Task.Factory.StartNew(() =>
+                Task.Run(() =>
                 {
                     Start(selection, cancellationToken);
                 }, cancellationToken);
@@ -304,6 +312,7 @@ namespace DeepTrainerGui
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
                 comboBox1.Enabled = false;
+                comboBox2.Enabled = false;
                 label1.Text = "Hardware thread count = " + hardwareThreadCount.ToString();
             }), null);
 
@@ -333,7 +342,7 @@ namespace DeepTrainerGui
                     kcpsPreviousTime = DateTime.Now;
                 }
 
-                Task.Factory.StartNew(() => { UpdateTextBox(); }, ct);
+                Task.Run(() => { UpdateTextBox(); }, ct);
 #if DEBUG                
                 if (iteration % 2 == 0)
 #else
@@ -351,7 +360,7 @@ namespace DeepTrainerGui
                         outputs.Clear();
                         for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
                     }
-                    Task.Factory.StartNew(() => { UpdateUI(ct); }, ct);
+                    Task.Run(() => { UpdateUI(ct); }, ct);
                 }
             }
         }

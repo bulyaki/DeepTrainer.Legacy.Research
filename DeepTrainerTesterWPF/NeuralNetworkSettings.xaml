@@ -80,7 +80,7 @@
                         </Grid>
                     </GroupBox>
                     <Label Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="1" x:Name="label" Content="Algorithm:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="11" Width="62"/>
-                    <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4" 
+                    <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" 
                           x:Name="algorithmSelectCombo" 
                           HorizontalAlignment="Stretch" 
                           VerticalAlignment="Bottom" 
@@ -89,8 +89,8 @@
                           SelectedValuePath="Name" 
                           SelectedValue="{Binding Path=SelectedAlgorithmEntry}" Height="22"/>
 
-                    <Label Grid.Row="4" Grid.Column="6" Grid.ColumnSpan="1" Content="Block-size:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="11" Width="62"/>
-                    <ComboBox Grid.Row="4" Grid.Column="7" Grid.ColumnSpan="2" 
+                    <Label Grid.Row="4" Grid.Column="4" Grid.ColumnSpan="1" Content="Block-size:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="11" Width="62"/>
+                    <ComboBox Grid.Row="4" Grid.Column="5" Grid.ColumnSpan="2" 
                           x:Name="blockSizeSelectCombo" 
                           HorizontalAlignment="Stretch" 
                           VerticalAlignment="Bottom" 
@@ -98,6 +98,15 @@
                           DisplayMemberPath="Name"
                           SelectedValuePath="Name" 
                           SelectedValue="{Binding Path=SelectedBlockSizeEntry}" Height="22"/>
+                    <Label Grid.Row="4" Grid.Column="7" Grid.ColumnSpan="1" Content="Activation:" HorizontalAlignment="Left" VerticalAlignment="Top" Height="26" FontSize="11" Width="62"/>
+                    <ComboBox Grid.Row="4" Grid.Column="8" Grid.ColumnSpan="2" 
+                          x:Name="activationSelectCombo" 
+                          HorizontalAlignment="Stretch" 
+                          VerticalAlignment="Bottom" 
+                          ItemsSource="{Binding Path=ActivationEntries}" 
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Name" 
+                          SelectedValue="{Binding Path=SelectedActivationEntry}" Height="22"/>
                     <Button Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" x:Name="btnStart" Content="Apply settings" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Click="button_Click" Height="20" IsDefault="True"/>
 
                 </Grid>

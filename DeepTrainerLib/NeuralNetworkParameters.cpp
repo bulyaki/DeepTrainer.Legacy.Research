@@ -14,18 +14,20 @@
 
 
 CNeuralNetworkParameters::CNeuralNetworkParameters() :
+	Activation(ActivationFactory::EActivation::Sigmoid),
 	CSVSeparator(','),
 	CSVFloatPoint('.'),
-	NeuronCountCollection(make_shared<vector<uint>>(vector<uint>())),
+	NeuronCountCollection(vector<uint>()),
 	CSVFileName("")
 {
 
 }
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection) :
+CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, ActivationFactory::EActivation activation) :
+	Activation(activation),
 	CSVSeparator(','), 
 	CSVFloatPoint('.'),
-	NeuronCountCollection(make_shared<vector<uint>>(neuronCountCollection)),
+	NeuronCountCollection(neuronCountCollection),
 	CSVFileName(filename)
 {
 	GetCSVSeparator(filename, CSVSeparator, CSVFloatPoint);
@@ -34,16 +36,18 @@ CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const
 }
 
 CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other) :
+	Activation(other.Activation),
 	CSVSeparator(other.CSVSeparator),
 	CSVFloatPoint(other.CSVFloatPoint),
-	NeuronCountCollection(make_shared<vector<uint>>(vector<uint>(*other.NeuronCountCollection))),
+	NeuronCountCollection(vector<uint>(other.NeuronCountCollection)),
 	CSVFileName(other.CSVFileName)
 {
-	NeuronCountCollection->resize(other.NeuronCountCollection->size());
-	copy(cbegin(*other.NeuronCountCollection), cend(*other.NeuronCountCollection), begin(*NeuronCountCollection));
+	NeuronCountCollection.resize(other.NeuronCountCollection.size());
+	copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
 }
 
 CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other) :
+	Activation(move(other.Activation)),
 	CSVSeparator(move(other.CSVSeparator)),
 	CSVFloatPoint(move(other.CSVFloatPoint)),
 	NeuronCountCollection(move(other.NeuronCountCollection)),
@@ -55,9 +59,10 @@ CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetwo
 {
 	if (this != &other)
 	{
-		NeuronCountCollection->resize(other.NeuronCountCollection->size());
-		copy(cbegin(*other.NeuronCountCollection), cend(*other.NeuronCountCollection), begin(*NeuronCountCollection));
+		NeuronCountCollection.resize(other.NeuronCountCollection.size());
+		copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
 		CSVFileName = other.CSVFileName;
+		Activation = other.Activation;
 	}
 	return *this;
 }
@@ -68,6 +73,7 @@ CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkPara
 	{
 		NeuronCountCollection = move(other.NeuronCountCollection);
 		CSVFileName = move(other.CSVFileName);
+		Activation = move(other.Activation);
 	}
 	return *this;
 }
@@ -76,31 +82,36 @@ CNeuralNetworkParameters::~CNeuralNetworkParameters()
 {
 }
 
+void CNeuralNetworkParameters::SetActivation(ActivationFactory::EActivation activation)
+{
+	Activation = activation;
+}
+
 uint CNeuralNetworkParameters::GetInputCount()
 {
-	return (*NeuronCountCollection)[0];
+	return (NeuronCountCollection)[0];
 }
 
 uint CNeuralNetworkParameters::GetOutputCount()
 {
-	return (*NeuronCountCollection)[(*NeuronCountCollection).size() - 1];
+	return (NeuronCountCollection)[(NeuronCountCollection).size() - 1];
 }
 
 void CNeuralNetworkParameters::SetInputCount(const uint inputs)
 {
-	(*NeuronCountCollection)[0] = inputs;
+	(NeuronCountCollection)[0] = inputs;
 }
 
 void CNeuralNetworkParameters::SetOutputCount(const uint outputs)
 {
-	(*NeuronCountCollection)[(*NeuronCountCollection).size() - 1] = outputs;
+	(NeuronCountCollection)[(NeuronCountCollection).size() - 1] = outputs;
 }
 
 void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
 {
 	try
 	{
-		NeuronCountCollection = make_shared<vector<uint>>(layers);
+		NeuronCountCollection = vector<uint>(layers);
 	}
 	catch (const int e)
 	{

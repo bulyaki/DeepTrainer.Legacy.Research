@@ -4,6 +4,7 @@
 
 #pragma once
 #include "IAlgorithm.h"
+#include "Activation.h"
 #include "Matrix.h"
 #include "LayerParameterCollection.h"
 #include "NeuralNetwork.h"
@@ -11,7 +12,9 @@
 
 namespace DeepTrainer
 {
-	class CBackpropagationBase : public IAlgorithm, public Regularization
+	using namespace std;
+
+	class CBackpropagationBase : public IAlgorithm
 	{
 	public:
 		NNTRAINERLIB_API CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
@@ -27,14 +30,16 @@ namespace DeepTrainer
 		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
 		unsigned long long Connections;
 		long double TempMeanSquareError;
+		MatrixType LearnRate;
 
 	protected:
-		CMatrix ActivateForward(const IMatrix &);
-		CMatrix ActivateBack(const IMatrix &);
+		const IActivation* Activation;
+
+		CMatrix ActivateForward(const IMatrix& Inputs);
+		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs);
 		void PropagateBack();
 		void PropagateBack(CNeuralNetwork &nn);
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;
-	private:
 	};
 }

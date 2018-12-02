@@ -220,6 +220,7 @@ void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &M
 	}
 }
 
+
 void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
 	__m128 rightRow[MatrixPartitionSize];

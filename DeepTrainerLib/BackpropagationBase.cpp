@@ -6,16 +6,17 @@
 #include <iostream>
 #include <stdexcept>
 #include <stdlib.h>
+#include "ActivationFactory.h"
 #include "BackpropagationBase.h"
 
 namespace DeepTrainer
 {
-
-	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
-		: Regularization()
-		, NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
+	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork) :
+		NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
 		, NN(*NeuralNetwork)
+		, Activation(ActivationFactory::Create(neuralNetwork.Parameters->Activation))
 		, TempMeanSquareError(0.0)
+		, LearnRate(0.003)
 		, Connections(0)
 	{
 	}
@@ -33,6 +34,7 @@ namespace DeepTrainer
 			NN = *NeuralNetwork;
 			TempMeanSquareError = other.TempMeanSquareError;
 			Connections = other.Connections;
+			Activation = other.Activation;
 		}
 		return *this;
 	}
@@ -45,23 +47,26 @@ namespace DeepTrainer
 			NN = *NeuralNetwork;
 			TempMeanSquareError = move(other.TempMeanSquareError);
 			Connections = move(other.Connections);
+			Activation = move(other.Activation);
 		}
 		return *this;
 	}
 
 	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(move(*other.NeuralNetwork))),
-		NN(*NeuralNetwork),
-		TempMeanSquareError(move(other.TempMeanSquareError)),
-		Connections(move(other.Connections))
+		NeuralNetwork(make_shared<CNeuralNetwork>(move(*other.NeuralNetwork)))
+		, NN(*NeuralNetwork)
+		, Activation(move(other.Activation))
+		, TempMeanSquareError(move(other.TempMeanSquareError))
+		, Connections(move(other.Connections))
 	{
 	}
 
 	CBackpropagationBase::CBackpropagationBase(const CBackpropagationBase& other) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(*other.NeuralNetwork)),
-		NN(*NeuralNetwork),
-		TempMeanSquareError(other.TempMeanSquareError),
-		Connections(other.Connections)
+		NeuralNetwork(make_shared<CNeuralNetwork>(*other.NeuralNetwork))
+		, NN(*NeuralNetwork)
+		, Activation(other.Activation)
+		, TempMeanSquareError(other.TempMeanSquareError)
+		, Connections(other.Connections)
 	{
 	}
 
@@ -84,7 +89,7 @@ namespace DeepTrainer
 					NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer]);
 					Connections += (NN.Weight[layer].GetRows() * NN.Weight[layer].GetColumns());
 				}
-				NN.NeuronInputs[NN.LayerCount - 1] = ActivateBack(NN.NeuronOutputs[NN.LayerCount - 1]);
+				ActivateBack(NN.NeuronInputs[NN.LayerCount - 1], NN.NeuronOutputs[NN.LayerCount - 1]);
 				*NN.TestOutput = NN.NeuronOutputs[NN.LayerCount - 1];
 				NN.Error[NN.LayerCount - 1] = (*NN.TestTarget - *NN.TestOutput);
 				NN.Error[NN.LayerCount - 1] *= NN.NeuronInputs[NN.LayerCount - 1];
@@ -146,7 +151,8 @@ namespace DeepTrainer
 		{
 			CMatrix out(In.GetRows(), In.GetColumns());
 			for (uint index = 0; index < In.GetRows(); index++)
-				out.Set(index, 0, tanh(0.5 * In.Get(index, 0)));
+				out.Set(index, 0, Activation->Forward( In.Get(index, 0) ) ); 
+
 			return out;
 		}
 		catch (const exception &e)
@@ -159,18 +165,17 @@ namespace DeepTrainer
 	///////////////////////////////////////////////////////////////////////////////
 	// Derivative of Activation Function
 	//
-	CMatrix CBackpropagationBase::ActivateBack(const IMatrix &Out)
+	void CBackpropagationBase::ActivateBack(IMatrix& Inputs, const IMatrix &Outputs)
 	{
 		try
 		{
-			CMatrix in(Out.GetRows(), Out.GetColumns());
-			long MatrixType temp_neuron;
-			for (uint index = 0; index < Out.GetRows(); index++)
+			MatrixType tempInput;
+			for (uint index = 0; index < Outputs.GetRows(); index++)
 			{
-				temp_neuron = Out.Get(index, 0);
-				in.Set(index, 0, 0.5 * (1.0 - temp_neuron*temp_neuron));
+				tempInput = Inputs.Get(index, 0);
+				Activation->Backward(tempInput, Outputs.Get(index, 0));
+				Inputs.Set(index, 0, tempInput);
 			}
-			return in;
 		}
 		catch (const exception &e)
 		{
@@ -187,7 +192,7 @@ namespace DeepTrainer
 			{
 				if (layer == nn.LayerCount - 1)
 				{
-					nn.NeuronInputs[layer] = ActivateBack(nn.NeuronOutputs[layer]);
+					ActivateBack(nn.NeuronInputs[layer], nn.NeuronOutputs[layer]);
 					nn.Error[layer] = (*nn.Target - *nn.Output);
 					nn.Error[layer] *= nn.NeuronInputs[layer];
 					MatrixType TempError = nn.Error[layer].Average();
@@ -195,7 +200,7 @@ namespace DeepTrainer
 				}
 				else
 				{
-					nn.NeuronInputs[layer] = ActivateBack(nn.NeuronOutputs[layer]);
+					ActivateBack(nn.NeuronInputs[layer], nn.NeuronOutputs[layer]);
 					nn.Error[layer] = (nn.Error[layer + 1].Transpose() * nn.Weight[layer + 1]).Transpose();
 					nn.Error[layer + 1].Transpose(); // switch back to normal
 					nn.Error[layer].Transpose();
@@ -221,7 +226,7 @@ namespace DeepTrainer
 			{
 				if (layer == NN.LayerCount - 1)
 				{
-					NN.NeuronInputs[layer] = ActivateBack(NN.NeuronOutputs[layer]);
+					ActivateBack(NN.NeuronInputs[layer], NN.NeuronOutputs[layer]);
 					NN.Error[layer] = (*NN.Target - *NN.Output);
 					NN.Error[layer] *= NN.NeuronInputs[layer];
 					MatrixType TempError = NN.Error[layer].Average();
@@ -229,7 +234,7 @@ namespace DeepTrainer
 				}
 				else
 				{
-					NN.NeuronInputs[layer] = ActivateBack(NN.NeuronOutputs[layer]);
+					ActivateBack(NN.NeuronInputs[layer], NN.NeuronOutputs[layer]);
 					NN.Error[layer] = (NN.Error[layer + 1].Transpose() * NN.Weight[layer + 1]).Transpose();
 					NN.Error[layer + 1].Transpose(); // switch back to normal
 					NN.Error[layer].Transpose();
