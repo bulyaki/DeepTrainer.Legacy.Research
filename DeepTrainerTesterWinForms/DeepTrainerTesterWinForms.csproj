@@ -7,8 +7,8 @@
     <ProjectGuid>{06B9E6DA-E4E9-476A-93BE-1B0006622585}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>NNTrainerTesterWinForms</RootNamespace>
-    <AssemblyName>NNTrainerTesterWinForms</AssemblyName>
+    <RootNamespace>DeepTrainerTesterWinForms</RootNamespace>
+    <AssemblyName>DeepTrainerTesterWinForms</AssemblyName>
     <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>

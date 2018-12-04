@@ -104,11 +104,16 @@ namespace DeepTrainerGui
                 */
             
             parameters = new NeuralNetworkParameters(
-                filename,
-                new List<uint> { 1, 32, 64, 32, 5 },
-                new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent});
+                filename,                                   // Path to CSV file containing Input & Target data
+                new List<uint> { 1, 32, 64, 32, 5 },        // Neuron count in each layer. First is number of inputs, last is number of outputs
+                new List<ActivationType> {                  // List of activation functions in each layer.
+                    ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.HyperbolicTangent});     // Activation function of the output layer
 
-            network = new NeuralNetwork(parameters);
+            network = new NeuralNetwork(parameters);        // Initializing the network with parameters
         }
 
         public void Initialize()

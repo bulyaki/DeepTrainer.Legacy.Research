@@ -41,23 +41,27 @@ namespace DeepTrainerTesterWPF
             _activationEntries.Add(new ActivationEntry("PReLU"));
             _activationEntries.Add(new ActivationEntry("ELU"));
             _activationEntries.Add(new ActivationEntry("SoftPlus"));
-
         }
 
         public bool IsFileLoaded
         {
             get { return File.Exists(FileName); }
         }
+
+        public NeuralNetworkParameters Parameters { get; set; }
+        public NeuralNetwork NeuralNetwork { get; set; }
+        public List<uint> Neurons { get; set; }
+
         private readonly IList<ActivationEntry> _activationEntries;
         private String _selectedActivationEntryLayerInput = "Linear";
-        private String _selectedActivationEntryLayer1 = "ReLU";
-        private String _selectedActivationEntryLayer2 = "ReLU";
-        private String _selectedActivationEntryLayer3 = "ReLU";
-        private String _selectedActivationEntryLayer4 = "ReLU";
-        private String _selectedActivationEntryLayer5 = "ReLU";
-        private String _selectedActivationEntryLayer6 = "ReLU";
-        private String _selectedActivationEntryLayer7 = "ReLU";
-        private String _selectedActivationEntryLayer8 = "ReLU";
+        private String _selectedActivationEntryLayer1 = "PReLU";
+        private String _selectedActivationEntryLayer2 = "PReLU";
+        private String _selectedActivationEntryLayer3 = "PReLU";
+        private String _selectedActivationEntryLayer4 = "PReLU";
+        private String _selectedActivationEntryLayer5 = "PReLU";
+        private String _selectedActivationEntryLayer6 = "PReLU";
+        private String _selectedActivationEntryLayer7 = "PReLU";
+        private String _selectedActivationEntryLayer8 = "PReLU";
         private String _selectedActivationEntryLayerOutput = "TanH";
 
         public IList<ActivationEntry> ActivationEntries
@@ -87,9 +91,68 @@ namespace DeepTrainerTesterWPF
                 UpDownLayerOutputValue = _inputOutputSum - 1;
                 TriggerUpDownMaxValuePropertyChanged();
             } }
-        public NeuralNetworkParameters Parameters { get; set; }
-        public NeuralNetwork NeuralNetwork { get; set; }
-        public List<uint> Neurons { get; set; }
+
+        public IList<AlgorithmEntry> AlgorithmEntries
+        {
+            get { return _algorithmEntries; }
+        }
+
+        public String SelectedAlgorithmEntry
+        {
+            get { return _selectedAlgorithmEntry; }
+            set
+            {
+                if (_selectedAlgorithmEntry == value) return;
+                _selectedAlgorithmEntry = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private uint _inputOutputSum = 6;
+        private Visibility _upDownLayer1Visible;
+        private Visibility _upDownLayer2Visible;
+        private Visibility _upDownLayer3Visible;
+        private Visibility _upDownLayer4Visible;
+        private Visibility _upDownLayer5Visible;
+        private Visibility _upDownLayer6Visible;
+        private Visibility _upDownLayer7Visible;
+        private Visibility _upDownLayer8Visible;
+
+        private uint _upDownLayerInputValue = 5;
+        private uint _upDownLayerOutputValue = 1;
+
+        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { _upDownLayerInputValue = value; _upDownLayerOutputValue = _inputOutputSum - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
+        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { _upDownLayerOutputValue = value; _upDownLayerInputValue = _inputOutputSum - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
+
+        public uint UpDownLayerOutputMaxValue { get { return _inputOutputSum - _upDownLayerInputValue; } }
+        public uint UpDownLayerInputMaxValue { get { return _inputOutputSum - _upDownLayerOutputValue; } }
+
+        public Visibility UpDownLayer1Visible { get { if (_sliderValue >= 1) _upDownLayer1Visible = Visibility.Visible; else _upDownLayer1Visible = Visibility.Hidden; return _upDownLayer1Visible; } set { _upDownLayer1Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer2Visible { get { if (_sliderValue >= 2) _upDownLayer2Visible = Visibility.Visible; else _upDownLayer2Visible = Visibility.Hidden; return _upDownLayer2Visible; } set { _upDownLayer2Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer3Visible { get { if (_sliderValue >= 3) _upDownLayer3Visible = Visibility.Visible; else _upDownLayer3Visible = Visibility.Hidden; return _upDownLayer3Visible; } set { _upDownLayer3Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer4Visible { get { if (_sliderValue >= 4) _upDownLayer4Visible = Visibility.Visible; else _upDownLayer4Visible = Visibility.Hidden; return _upDownLayer4Visible; } set { _upDownLayer4Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer5Visible { get { if (_sliderValue >= 5) _upDownLayer5Visible = Visibility.Visible; else _upDownLayer5Visible = Visibility.Hidden; return _upDownLayer5Visible; } set { _upDownLayer5Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer6Visible { get { if (_sliderValue >= 6) _upDownLayer6Visible = Visibility.Visible; else _upDownLayer6Visible = Visibility.Hidden; return _upDownLayer6Visible; } set { _upDownLayer6Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer7Visible { get { if (_sliderValue >= 7) _upDownLayer7Visible = Visibility.Visible; else _upDownLayer7Visible = Visibility.Hidden; return _upDownLayer7Visible; } set { _upDownLayer7Visible = value; OnPropertyChanged(); } }
+        public Visibility UpDownLayer8Visible { get { if (_sliderValue >= 8) _upDownLayer8Visible = Visibility.Visible; else _upDownLayer8Visible = Visibility.Hidden; return _upDownLayer8Visible; } set { _upDownLayer8Visible = value; OnPropertyChanged(); } }
+
+        private uint _upDownLayer1Value = 10;
+        private uint _upDownLayer2Value = 10;
+        private uint _upDownLayer3Value = 10;
+        private uint _upDownLayer4Value = 10;
+        private uint _upDownLayer5Value = 10;
+        private uint _upDownLayer6Value = 10;
+        private uint _upDownLayer7Value = 10;
+        private uint _upDownLayer8Value = 10;
+
+        public uint UpDownLayer1Value { get { return _upDownLayer1Value; } set { _upDownLayer1Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer2Value { get { return _upDownLayer2Value; } set { _upDownLayer2Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer3Value { get { return _upDownLayer3Value; } set { _upDownLayer3Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer4Value { get { return _upDownLayer4Value; } set { _upDownLayer4Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer5Value { get { return _upDownLayer5Value; } set { _upDownLayer5Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer6Value { get { return _upDownLayer6Value; } set { _upDownLayer6Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer7Value { get { return _upDownLayer7Value; } set { _upDownLayer7Value = value; OnPropertyChanged(); } }
+        public uint UpDownLayer8Value { get { return _upDownLayer8Value; } set { _upDownLayer8Value = value; OnPropertyChanged(); } }
 
         public ActivationType ToActivationType(String value)
         {
@@ -126,21 +189,6 @@ namespace DeepTrainerTesterWPF
             return !string.IsNullOrEmpty(FileName);
         }
 
-        public IList<AlgorithmEntry> AlgorithmEntries
-        {
-            get { return _algorithmEntries; }
-        }
-
-        public String SelectedAlgorithmEntry
-        {
-            get { return _selectedAlgorithmEntry; }
-            set
-            {
-                if (_selectedAlgorithmEntry == value) return;
-                _selectedAlgorithmEntry = value;
-                OnPropertyChanged();
-            }
-        }
 
         private readonly IList<BlockSizeEntry> _blockSizeEntries;
         private String _selectedBlockSizeEntry;
@@ -191,52 +239,6 @@ namespace DeepTrainerTesterWPF
                 TriggerUpDownVisiblePropertyChanged();
             }
         }
-
-        private uint _inputOutputSum = 6;
-        private Visibility _upDownLayer1Visible;
-        private Visibility _upDownLayer2Visible;
-        private Visibility _upDownLayer3Visible;
-        private Visibility _upDownLayer4Visible;
-        private Visibility _upDownLayer5Visible;
-        private Visibility _upDownLayer6Visible;
-        private Visibility _upDownLayer7Visible;
-        private Visibility _upDownLayer8Visible;
-
-        private uint _upDownLayerInputValue = 5;
-        private uint _upDownLayerOutputValue = 1;
-
-        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { _upDownLayerInputValue = value; _upDownLayerOutputValue = _inputOutputSum - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
-        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { _upDownLayerOutputValue = value; _upDownLayerInputValue = _inputOutputSum - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
-
-        public uint UpDownLayerOutputMaxValue { get { return _inputOutputSum - _upDownLayerInputValue; } }
-        public uint UpDownLayerInputMaxValue { get { return _inputOutputSum - _upDownLayerOutputValue; } }
-
-        public Visibility UpDownLayer1Visible { get { if (_sliderValue >= 1) _upDownLayer1Visible = Visibility.Visible; else _upDownLayer1Visible = Visibility.Hidden; return _upDownLayer1Visible; } set { _upDownLayer1Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer2Visible { get { if (_sliderValue >= 2) _upDownLayer2Visible = Visibility.Visible; else _upDownLayer2Visible = Visibility.Hidden; return _upDownLayer2Visible; } set { _upDownLayer2Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer3Visible { get { if (_sliderValue >= 3) _upDownLayer3Visible = Visibility.Visible; else _upDownLayer3Visible = Visibility.Hidden; return _upDownLayer3Visible; } set { _upDownLayer3Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer4Visible { get { if (_sliderValue >= 4) _upDownLayer4Visible = Visibility.Visible; else _upDownLayer4Visible = Visibility.Hidden; return _upDownLayer4Visible; } set { _upDownLayer4Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer5Visible { get { if (_sliderValue >= 5) _upDownLayer5Visible = Visibility.Visible; else _upDownLayer5Visible = Visibility.Hidden; return _upDownLayer5Visible; } set { _upDownLayer5Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer6Visible { get { if (_sliderValue >= 6) _upDownLayer6Visible = Visibility.Visible; else _upDownLayer6Visible = Visibility.Hidden; return _upDownLayer6Visible; } set { _upDownLayer6Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer7Visible { get { if (_sliderValue >= 7) _upDownLayer7Visible = Visibility.Visible; else _upDownLayer7Visible = Visibility.Hidden; return _upDownLayer7Visible; } set { _upDownLayer7Visible = value; OnPropertyChanged(); } }
-        public Visibility UpDownLayer8Visible { get { if (_sliderValue >= 8) _upDownLayer8Visible = Visibility.Visible; else _upDownLayer8Visible = Visibility.Hidden; return _upDownLayer8Visible; } set { _upDownLayer8Visible = value; OnPropertyChanged(); } }
-
-        private uint _upDownLayer1Value = 10;
-        private uint _upDownLayer2Value = 10;
-        private uint _upDownLayer3Value = 10;
-        private uint _upDownLayer4Value = 10;
-        private uint _upDownLayer5Value = 10;
-        private uint _upDownLayer6Value = 10;
-        private uint _upDownLayer7Value = 10;
-        private uint _upDownLayer8Value = 10;
-
-        public uint UpDownLayer1Value { get { return _upDownLayer1Value; } set { _upDownLayer1Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer2Value { get { return _upDownLayer2Value; } set { _upDownLayer2Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer3Value { get { return _upDownLayer3Value; } set { _upDownLayer3Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer4Value { get { return _upDownLayer4Value; } set { _upDownLayer4Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer5Value { get { return _upDownLayer5Value; } set { _upDownLayer5Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer6Value { get { return _upDownLayer6Value; } set { _upDownLayer6Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer7Value { get { return _upDownLayer7Value; } set { _upDownLayer7Value = value; OnPropertyChanged(); } }
-        public uint UpDownLayer8Value { get { return _upDownLayer8Value; } set { _upDownLayer8Value = value; OnPropertyChanged(); } }
 
         public void PopulateWithNetworkData(List<uint> neuronCounts)
         {
