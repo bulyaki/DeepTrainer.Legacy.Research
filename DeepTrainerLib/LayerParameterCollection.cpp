@@ -14,22 +14,28 @@ LayerParameterCollection::LayerParameterCollection(const LayerParameterCollectio
 	: FirstIndexValue(other.FirstIndexValue)
 {
 	layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+	activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(vector<shared_ptr<IActivation>>());
 	for (uint i = 0; i < other.layerParameters->size(); ++i)
 	{
 		layerParameters->push_back(make_shared<CMatrix>(*(*other.layerParameters)[i]));
-}	
+		activationFunctions->push_back(ActivationFactory::CreateOrRetrieve((*other.activationFunctions)[i]->GetActivationType()));
+	}	
 }
 
 LayerParameterCollection::LayerParameterCollection(LayerParameterCollection &&other)
 	: FirstIndexValue(other.FirstIndexValue)
 {
 	layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+	activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(vector<shared_ptr<IActivation>>());
 	for (uint i = 0; i < other.layerParameters->size(); ++i)
 	{
 		layerParameters->push_back(make_shared<CMatrix>(*(*other.layerParameters)[i]));
+		activationFunctions->push_back(ActivationFactory::CreateOrRetrieve((*other.activationFunctions)[i]->GetActivationType()));
 		(*other.layerParameters)[i] = nullptr;
+		(*other.activationFunctions)[i] = nullptr;
 	}
 	other.layerParameters = nullptr;
+	other.activationFunctions = nullptr;
 }
 
 LayerParameterCollection& LayerParameterCollection::operator=(const LayerParameterCollection &other)
@@ -38,9 +44,11 @@ LayerParameterCollection& LayerParameterCollection::operator=(const LayerParamet
 	{
 		FirstIndexValue = other.FirstIndexValue;
 		layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+		activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(vector<shared_ptr<IActivation>>());
 		for (uint i = 0; i < other.layerParameters->size(); ++i)
 		{
 			layerParameters->push_back(make_shared<CMatrix>(*(*other.layerParameters)[i]));
+			activationFunctions->push_back(ActivationFactory::CreateOrRetrieve((*other.activationFunctions)[i]->GetActivationType()));
 		}
 	}
 	return *this;
@@ -52,12 +60,16 @@ LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterColl
 	{
 		FirstIndexValue = other.FirstIndexValue;
 		layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(vector<shared_ptr<IMatrix>>());
+		activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(vector<shared_ptr<IActivation>>());
 		for (uint i = 0; i < other.layerParameters->size(); ++i)
 		{
 			layerParameters->push_back(make_shared<CMatrix>(*(*other.layerParameters)[i]));
+			activationFunctions->push_back(ActivationFactory::CreateOrRetrieve((*other.activationFunctions)[i]->GetActivationType()));
 			(*other.layerParameters)[i] = nullptr;
+			(*other.activationFunctions)[i] = nullptr;
 		}
 		other.layerParameters = nullptr;
+		other.activationFunctions = nullptr;
 	}
 	return *this;
 }
@@ -65,8 +77,10 @@ LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterColl
 LayerParameterCollection::LayerParameterCollection(uint firstIndexValue)
 	: FirstIndexValue(firstIndexValue)
 {
-	auto tempData = new vector<shared_ptr<IMatrix>>();
-	layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(*tempData);
+	auto tempLayerParameters = new vector<shared_ptr<IMatrix>>();
+	layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(*tempLayerParameters);
+	auto tempActivationFunctions = new vector<shared_ptr<IActivation>>();
+	activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(*tempActivationFunctions);
 }
 
 IMatrix& LayerParameterCollection::operator[](uint layerIndex)
@@ -119,6 +133,21 @@ void LayerParameterCollection::AddLayerParameterMatrix(const IMatrix &matrix)
 LayerParameterCollection LayerParameterCollection::Create(uint firstIndexValue)
 {
 	return LayerParameterCollection(firstIndexValue);
+}
+
+void LayerParameterCollection::AddActivation(EActivation activation)
+{
+	activationFunctions->push_back(ActivationFactory::CreateOrRetrieve(activation));
+}
+
+IActivation& LayerParameterCollection::GetActivation(uint layerIndex) const
+{
+	if (layerIndex < FirstIndexValue || layerIndex >(activationFunctions->size() - 1 + FirstIndexValue))
+	{
+		throw invalid_argument("index out of range");
+	}
+
+	return *(*activationFunctions)[layerIndex - FirstIndexValue];
 }
 
 int LayerParameterCollection::LastLayerNeuronCount()

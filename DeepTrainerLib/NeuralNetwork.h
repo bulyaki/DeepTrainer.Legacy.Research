@@ -94,7 +94,7 @@ public:
 	NNTRAINERLIB_API void Save(const string &filename);
 
 protected:
-	void Initialize(const IMatrix& loadedData, ActivationFactory::EActivation activation);
+	void Initialize(const IMatrix& loadedData);
 	void GetSummedGradient();
 	void Backpropagation(void);
 	void InitializeLayers(uint inputCount, uint outputCount);

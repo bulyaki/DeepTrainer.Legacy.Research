@@ -31,7 +31,7 @@ namespace DeepTrainerTesterWPF
         public DataFitModel DataFitModel { get; set; } = new DataFitModel();
         public ErrorsModel ErrorsModel { get; set; } = new ErrorsModel();
 
-        public uint? OutputCount { get { return parameters?.GetOutputCount(); } }
+        public uint? OutputCount { get { return parameters?.GetOutputCount() + 1; } }
         private uint selectedOutput = 1;
         public uint SelectedOutput { get { return selectedOutput; } set { if (value < OutputCount.Value) { selectedOutput = value; OnPropertyChanged(); } } }
     }

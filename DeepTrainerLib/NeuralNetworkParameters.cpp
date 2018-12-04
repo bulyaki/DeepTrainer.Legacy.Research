@@ -14,7 +14,7 @@
 
 
 CNeuralNetworkParameters::CNeuralNetworkParameters() :
-	Activation(ActivationFactory::EActivation::Sigmoid),
+	ActivationFunctions(EActivation::Sigmoid),
 	CSVSeparator(','),
 	CSVFloatPoint('.'),
 	NeuronCountCollection(vector<uint>()),
@@ -23,8 +23,8 @@ CNeuralNetworkParameters::CNeuralNetworkParameters() :
 
 }
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, ActivationFactory::EActivation activation) :
-	Activation(activation),
+CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, const vector<EActivation>& activationFunctions) :
+	ActivationFunctions(activationFunctions),
 	CSVSeparator(','), 
 	CSVFloatPoint('.'),
 	NeuronCountCollection(neuronCountCollection),
@@ -36,7 +36,7 @@ CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const
 }
 
 CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other) :
-	Activation(other.Activation),
+	ActivationFunctions(other.ActivationFunctions),
 	CSVSeparator(other.CSVSeparator),
 	CSVFloatPoint(other.CSVFloatPoint),
 	NeuronCountCollection(vector<uint>(other.NeuronCountCollection)),
@@ -47,7 +47,7 @@ CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameter
 }
 
 CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other) :
-	Activation(move(other.Activation)),
+	ActivationFunctions(move(other.ActivationFunctions)),
 	CSVSeparator(move(other.CSVSeparator)),
 	CSVFloatPoint(move(other.CSVFloatPoint)),
 	NeuronCountCollection(move(other.NeuronCountCollection)),
@@ -62,7 +62,7 @@ CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetwo
 		NeuronCountCollection.resize(other.NeuronCountCollection.size());
 		copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
 		CSVFileName = other.CSVFileName;
-		Activation = other.Activation;
+		ActivationFunctions = other.ActivationFunctions;
 	}
 	return *this;
 }
@@ -73,7 +73,7 @@ CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkPara
 	{
 		NeuronCountCollection = move(other.NeuronCountCollection);
 		CSVFileName = move(other.CSVFileName);
-		Activation = move(other.Activation);
+		ActivationFunctions = move(other.ActivationFunctions);
 	}
 	return *this;
 }
@@ -82,9 +82,9 @@ CNeuralNetworkParameters::~CNeuralNetworkParameters()
 {
 }
 
-void CNeuralNetworkParameters::SetActivation(ActivationFactory::EActivation activation)
+void CNeuralNetworkParameters::SetActivation(const vector<EActivation>& activationFunctions)
 {
-	Activation = activation;
+	ActivationFunctions = activationFunctions;
 }
 
 uint CNeuralNetworkParameters::GetInputCount()

@@ -9,16 +9,31 @@
 #include "mtype.h"
 
 using namespace std;
+using namespace placeholders;
+
+enum EActivation { 
+	Linear = -3,
+	Input = -2, 
+	Output = -1, 
+	Sigmoid = 0, 
+	HyperbolicTangent = 1, 
+	ArcusTangent = 2, 
+	ReLU = 3, 
+	PReLU = 4, 
+	ELU = 5, 
+	SoftPlus = 6
+};
 
 class IActivation
 {
 public:
-	virtual MatrixType Forward(const MatrixType) const = 0;
-	virtual void Backward(MatrixType&, const MatrixType) const = 0;
+	virtual MatrixType Forward(MatrixType) = 0;
+	virtual void Backward(MatrixType&, MatrixType) = 0;
 	virtual MatrixType GetNormalizationUpperBound() const = 0;
-	virtual void SetNormalizationUpperBound(const MatrixType) = 0;
+	virtual void SetNormalizationUpperBound(MatrixType) = 0;
 	virtual MatrixType GetNormalizationLowerBound() const = 0;
-	virtual void SetNormalizationLowerBound(const MatrixType) = 0;
+	virtual void SetNormalizationLowerBound(MatrixType) = 0;
 	virtual MatrixType GetSteepness() const = 0;
-	virtual void SetSteepness(const MatrixType) = 0;
+	virtual void SetSteepness(MatrixType) = 0;
+	virtual EActivation GetActivationType() = 0;
 };

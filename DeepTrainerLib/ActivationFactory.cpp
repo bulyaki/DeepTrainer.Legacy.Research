@@ -6,4 +6,4 @@
 
 #pragma hdrstop
 
-map<ActivationFactory::EActivation, IActivation *> ActivationFactory::ActivationMap;
+map<EActivation, shared_ptr<IActivation>> ActivationFactory::ActivationMap;

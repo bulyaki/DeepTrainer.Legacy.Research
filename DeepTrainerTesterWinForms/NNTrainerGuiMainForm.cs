@@ -89,14 +89,25 @@ namespace DeepTrainerGui
 
         void InitializeNetwork(string filename)
         {
-            EActivation activation = EActivation.Sigmoid;
+            ActivationType activation = ActivationType.Sigmoid;
             synchronizationContext.Send(new SendOrPostCallback((o) =>
             {
-                activation = (EActivation)comboBox2.SelectedIndex;
+                activation = (ActivationType)comboBox2.SelectedIndex;
             }), null);
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 13, 64, 64, 8 }, activation);
             //parameters = new NeuralNetworkParameters(filename, new List<uint> { 2, 20, 20, 5 }, activation);
-            parameters = new NeuralNetworkParameters(filename, new List<uint> { 1, 16, 32, 16, 5 }, activation);
+            /*
+            parameters = new NeuralNetworkParameters(
+                filename, 
+                new List<uint> { 13, 64, 64, 8 },
+                new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent });
+                */
+            
+            parameters = new NeuralNetworkParameters(
+                filename,
+                new List<uint> { 1, 32, 64, 32, 5 },
+                new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent});
+
             network = new NeuralNetwork(parameters);
         }
 
@@ -104,15 +115,15 @@ namespace DeepTrainerGui
         {
             iteration = 0;
 
-            matrixInternalsForm.textBox1.Text = "Weight";
-            matrixInternalsForm.textBox2.Text = "WeightGradient";
-            matrixInternalsForm.textBox3.Text = "WeightUpdate";
-            matrixInternalsForm.textBox4.Text = "Bias";
-            matrixInternalsForm.textBox5.Text = "BiasGradient";
-            matrixInternalsForm.textBox6.Text = "BiasUpdate";
-            matrixInternalsForm.textBox7.Text = "PreviousWeightGradient";
-            matrixInternalsForm.textBox8.Text = "PreviousWeightUpdate";
-            matrixInternalsForm.textBox9.Text = "MetaWeightGradient";
+            matrixInternalsForm.textBox1.Text  = "Weight";
+            matrixInternalsForm.textBox2.Text  = "WeightGradient";
+            matrixInternalsForm.textBox3.Text  = "WeightUpdate";
+            matrixInternalsForm.textBox4.Text  = "Bias";
+            matrixInternalsForm.textBox5.Text  = "BiasGradient";
+            matrixInternalsForm.textBox6.Text  = "BiasUpdate";
+            matrixInternalsForm.textBox7.Text  = "PreviousWeightGradient";
+            matrixInternalsForm.textBox8.Text  = "PreviousWeightUpdate";
+            matrixInternalsForm.textBox9.Text  = "MetaWeightGradient";
             matrixInternalsForm.textBox10.Text = "PreviousBiasGradient";
             matrixInternalsForm.textBox11.Text = "PreviousBiasUpdate";
             matrixInternalsForm.textBox12.Text = "MetaBiasGradient";

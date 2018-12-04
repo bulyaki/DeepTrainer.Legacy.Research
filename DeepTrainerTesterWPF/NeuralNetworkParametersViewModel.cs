@@ -32,8 +32,8 @@ namespace DeepTrainerTesterWPF
             _blockSizeEntries.Add(new BlockSizeEntry("4x4 float"));
             _blockSizeEntries.Add(new BlockSizeEntry(_selectedBlockSizeEntry));
 
-            _selectedActivationEntry = "TanH";
             _activationEntries = new List<ActivationEntry>();
+            _activationEntries.Add(new ActivationEntry("Linear"));
             _activationEntries.Add(new ActivationEntry("Sigmoid"));
             _activationEntries.Add(new ActivationEntry("TanH"));
             _activationEntries.Add(new ActivationEntry("ArcTan"));
@@ -49,23 +49,32 @@ namespace DeepTrainerTesterWPF
             get { return File.Exists(FileName); }
         }
         private readonly IList<ActivationEntry> _activationEntries;
-        private String _selectedActivationEntry;
+        private String _selectedActivationEntryLayerInput = "Linear";
+        private String _selectedActivationEntryLayer1 = "ReLU";
+        private String _selectedActivationEntryLayer2 = "ReLU";
+        private String _selectedActivationEntryLayer3 = "ReLU";
+        private String _selectedActivationEntryLayer4 = "ReLU";
+        private String _selectedActivationEntryLayer5 = "ReLU";
+        private String _selectedActivationEntryLayer6 = "ReLU";
+        private String _selectedActivationEntryLayer7 = "ReLU";
+        private String _selectedActivationEntryLayer8 = "ReLU";
+        private String _selectedActivationEntryLayerOutput = "TanH";
 
         public IList<ActivationEntry> ActivationEntries
         {
             get { return _activationEntries; }
         }
 
-        public String SelectedActivationEntry
-        {
-            get { return _selectedActivationEntry; }
-            set
-            {
-                if (_selectedActivationEntry == value) return;
-                _selectedActivationEntry = value;
-                OnPropertyChanged();
-            }
-        }
+        public String SelectedActivationEntryLayerInput { get { return _selectedActivationEntryLayerInput; } set { if (_selectedActivationEntryLayerInput == value) return; _selectedActivationEntryLayerInput = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer1 { get { return _selectedActivationEntryLayer1; } set { if (_selectedActivationEntryLayer1 == value) return; _selectedActivationEntryLayer1 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer2 { get { return _selectedActivationEntryLayer2; } set { if (_selectedActivationEntryLayer2 == value) return; _selectedActivationEntryLayer2 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer3 { get { return _selectedActivationEntryLayer3; } set { if (_selectedActivationEntryLayer3 == value) return; _selectedActivationEntryLayer3 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer4 { get { return _selectedActivationEntryLayer4; } set { if (_selectedActivationEntryLayer4 == value) return; _selectedActivationEntryLayer4 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer5 { get { return _selectedActivationEntryLayer5; } set { if (_selectedActivationEntryLayer5 == value) return; _selectedActivationEntryLayer5 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer6 { get { return _selectedActivationEntryLayer6; } set { if (_selectedActivationEntryLayer6 == value) return; _selectedActivationEntryLayer6 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer7 { get { return _selectedActivationEntryLayer7; } set { if (_selectedActivationEntryLayer7 == value) return; _selectedActivationEntryLayer7 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayer8 { get { return _selectedActivationEntryLayer8; } set { if (_selectedActivationEntryLayer8 == value) return; _selectedActivationEntryLayer8 = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayerOutput { get { return _selectedActivationEntryLayerOutput; } set { if (_selectedActivationEntryLayerOutput == value) return; _selectedActivationEntryLayerOutput = value; OnPropertyChanged(); } }
 
         private readonly IList<AlgorithmEntry> _algorithmEntries;
         private String _selectedAlgorithmEntry;
@@ -82,25 +91,32 @@ namespace DeepTrainerTesterWPF
         public NeuralNetwork NeuralNetwork { get; set; }
         public List<uint> Neurons { get; set; }
 
-        public void InitializeNetwork(List<uint> neurons)
+        public ActivationType ToActivationType(String value)
+        {
+            switch (value)
+            {
+                default:
+                case "Linear": return ActivationType.Linear;
+                case "Sigmoid": return ActivationType.Sigmoid;
+                case "TanH": return ActivationType.HyperbolicTangent;
+                case "ArcTan": return ActivationType.ArcusTangent;
+                case "ReLU": return ActivationType.ReLU;
+                case "PReLU": return ActivationType.PReLU;
+                case "ELU": return ActivationType.ELU;
+                case "SoftPlus": return ActivationType.SoftPlus;
+            }
+        }
+
+        public void InitializeNetwork(List<uint> neurons, List<ActivationType> activationFunctions)
         {
             if (!string.IsNullOrEmpty(FileName))
             {
                 Neurons = neurons;
-                EActivation activation = EActivation.HyperbolicTangent;
-                switch (SelectedActivationEntry)
-                {
-                    default:
-                    case "Sigmoid": activation = EActivation.Sigmoid; break;
-                    case "TanH": activation = EActivation.HyperbolicTangent; break;
-                    case "ArcTan": activation = EActivation.ArcusTangent; break;
-                    case "ReLU": activation = EActivation.ReLU; break;
-                    case "PReLU": activation = EActivation.PReLU; break;
-                    case "ELU": activation = EActivation.ELU; break;
-                    case "SoftPlus": activation = EActivation.SoftPlus; break;
-                }
-
-                Parameters = new NeuralNetworkParameters(FileName, neurons, activation);
+        
+                Parameters = new NeuralNetworkParameters(
+                    FileName, 
+                    neurons,
+                    activationFunctions);
                 NeuralNetwork = new NeuralNetwork(Parameters);
             }
         }
@@ -263,18 +279,21 @@ namespace DeepTrainerTesterWPF
             Application.Current.Dispatcher.Invoke(new Action(() =>
             {
                 var neurons = new List<uint>();
+                var activationFunctions = new List<ActivationType>();
+                activationFunctions.Add(ActivationType.Linear);
                 neurons.Add((uint)UpDownLayerInputValue);
-                if (UpDownLayer1Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer1Value);
-                if (UpDownLayer2Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer2Value);
-                if (UpDownLayer3Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer3Value);
-                if (UpDownLayer4Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer4Value);
-                if (UpDownLayer5Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer5Value);
-                if (UpDownLayer6Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer6Value);
-                if (UpDownLayer7Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer7Value);
-                if (UpDownLayer8Visible == Visibility.Visible) neurons.Add((uint)UpDownLayer8Value);
+                if (UpDownLayer1Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer1Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer1)); }
+                if (UpDownLayer2Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer2Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer2)); }
+                if (UpDownLayer3Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer3Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer3)); }
+                if (UpDownLayer4Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer4Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer4)); }
+                if (UpDownLayer5Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer5Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer5)); }
+                if (UpDownLayer6Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer6Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer6)); }
+                if (UpDownLayer7Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer7Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer7)); }
+                if (UpDownLayer8Visible == Visibility.Visible) { neurons.Add((uint)UpDownLayer8Value); activationFunctions.Add(ToActivationType(SelectedActivationEntryLayer8)); }
                 neurons.Add((uint)UpDownLayerOutputValue);
+                activationFunctions.Add(ToActivationType(SelectedActivationEntryLayerOutput));
 
-                InitializeNetwork(neurons);
+                InitializeNetwork(neurons, activationFunctions);
                 PopulateWithNetworkData(neurons);
             }));
         }

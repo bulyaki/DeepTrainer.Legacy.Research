@@ -9,21 +9,30 @@
 namespace DeepTrainer
 {
 
-	NeuralNetworkParameters::NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, EActivation activation)
+	NeuralNetworkParameters::NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions)
 	{
-		std::vector<unsigned int> vec;
-		vec.resize(layerCounts->Count);
+		std::vector<unsigned int> vecLayers;
+		vecLayers.resize(layerCounts->Count);
 		int index = 0;
 		for each (double v in layerCounts)
 		{
-			vec[index++] = v;
+			vecLayers[index++] = v;
 		}
+
+		std::vector<EActivation> vecActivation;
+		vecActivation.resize(activationFunctions->Count);
+		index = 0;
+		for each (ActivationType v in activationFunctions)
+		{
+			vecActivation[index++] = ConvertActivation(v);
+		}
+
 		msclr::interop::marshal_context context;
 
 		NativeNeuralNetworkParameters = new CNeuralNetworkParameters(
 			context.marshal_as<std::string>(filename), 
-			vec, 
-			ConvertActivation(activation));
+			vecLayers, 
+			vecActivation);
 	}
 
 	NeuralNetworkParameters::!NeuralNetworkParameters()
@@ -54,24 +63,35 @@ namespace DeepTrainer
 		return gcnew Matrix(matrix);
 	}
 
-
-	ActivationFactory::EActivation NeuralNetworkParameters::ConvertActivation(EActivation activation)
+	EActivation NeuralNetworkParameters::ConvertActivation(ActivationType activation)
 	{
 		switch (activation)
 		{
 		default:
-		case EActivation::Sigmoid: return ActivationFactory::EActivation::Sigmoid;
-		case EActivation::HyperbolicTangent: ActivationFactory::EActivation::HyperbolicTangent;
-		case EActivation::ArcusTangent: return ActivationFactory::EActivation::ArcusTangent;
-		case EActivation::ReLU: return ActivationFactory::EActivation::ReLU;
-		case EActivation::PReLU: return ActivationFactory::EActivation::PReLU;
-		case EActivation::ELU: return ActivationFactory::EActivation::ELU;
-		case EActivation::SoftPlus: return ActivationFactory::EActivation::SoftPlus;
+		case ActivationType::Linear: return EActivation::Linear;
+		case ActivationType::Input: return EActivation::Input;
+		case ActivationType::Output: return EActivation::Output;
+		case ActivationType::Sigmoid: return EActivation::Sigmoid;
+		case ActivationType::HyperbolicTangent: EActivation::HyperbolicTangent;
+		case ActivationType::ArcusTangent: return EActivation::ArcusTangent;
+		case ActivationType::ReLU: return EActivation::ReLU;
+		case ActivationType::PReLU: return EActivation::PReLU;
+		case ActivationType::ELU: return EActivation::ELU;
+		case ActivationType::SoftPlus: return EActivation::SoftPlus;
 		}
 	}
-	void NeuralNetworkParameters::SetActivation(EActivation activation)
+
+	void NeuralNetworkParameters::SetActivation(List<ActivationType>^ activationFunctions)
 	{
-		NativeNeuralNetworkParameters->SetActivation(ConvertActivation(activation));
+		std::vector<EActivation> vecActivation;
+		vecActivation.resize(activationFunctions->Count);
+		int index = 0;
+		for each (ActivationType v in activationFunctions)
+		{
+			vecActivation[index++] = ConvertActivation(v);
+		}
+
+		NativeNeuralNetworkParameters->SetActivation(vecActivation);
 	}
 
 	void NeuralNetworkParameters::UnLoadDatafile()

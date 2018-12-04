@@ -12,9 +12,7 @@ using namespace std;
 class ActivationFactory
 {
 public:
-	enum EActivation { Sigmoid, HyperbolicTangent, ArcusTangent, ReLU, PReLU, ELU, SoftPlus };
-
-	static IActivation * CreateOrRetrieve(EActivation activation)
+	static shared_ptr<IActivation> CreateOrRetrieve(EActivation activation)
 	{
 		static ActivationFactory instance;
 		return instance.ActivationMap[activation];
@@ -23,15 +21,18 @@ public:
 private:
 	ActivationFactory()
 	{
-		ActivationMap[Sigmoid] = new SigmoidActivation();
-		ActivationMap[HyperbolicTangent] = new HyperbolicTangentActivation();
-		ActivationMap[ArcusTangent] = new ArcusTangentActivation();
-		ActivationMap[ReLU] = new ReLUActivation();
-		ActivationMap[PReLU] = new PReLUActivation();
-		ActivationMap[ELU] = new ELUActivation();
-		ActivationMap[SoftPlus] = new SoftPlusActivation();
+		ActivationMap[Input] = make_shared<LinearActivation>(LinearActivation());
+		ActivationMap[Output] = make_shared<LinearActivation>(LinearActivation());
+		ActivationMap[Linear] = make_shared<LinearActivation>(LinearActivation());
+		ActivationMap[Sigmoid] = make_shared<SigmoidActivation>(SigmoidActivation());
+		ActivationMap[HyperbolicTangent] = make_shared<HyperbolicTangentActivation>(HyperbolicTangentActivation());
+		ActivationMap[ArcusTangent] = make_shared<ArcusTangentActivation>(ArcusTangentActivation());
+		ActivationMap[ReLU] = make_shared<ReLUActivation>(ReLUActivation());
+		ActivationMap[PReLU] = make_shared<PReLUActivation>(PReLUActivation());
+		ActivationMap[ELU] = make_shared<ELUActivation>(ELUActivation());
+		ActivationMap[SoftPlus] = make_shared<SoftPlusActivation>(SoftPlusActivation());
 	}
 	ActivationFactory(ActivationFactory const&);
 	void operator=(ActivationFactory const&);
-	static map<EActivation, IActivation *> ActivationMap;
+	static map<EActivation, shared_ptr<IActivation>> ActivationMap;
 };

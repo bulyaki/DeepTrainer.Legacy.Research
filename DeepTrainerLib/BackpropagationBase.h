@@ -33,10 +33,8 @@ namespace DeepTrainer
 		MatrixType LearnRate;
 
 	protected:
-		const IActivation* Activation;
-
-		CMatrix ActivateForward(const IMatrix& Inputs);
-		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs);
+		CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);
+		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &);
 		void PropagateBack();
 		void PropagateBack(CNeuralNetwork &nn);
 		shared_ptr<CNeuralNetwork> NeuralNetwork;

@@ -26,7 +26,7 @@ class CNeuralNetworkParameters
 {
 public:
 	NNTRAINERLIB_API CNeuralNetworkParameters();
-	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, ActivationFactory::EActivation activation);
+	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
 	NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
@@ -36,7 +36,7 @@ public:
 	NNTRAINERLIB_API void UnLoadDatafile();
 	NNTRAINERLIB_API void InitNetwork();
 	NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
-	NNTRAINERLIB_API void SetActivation(ActivationFactory::EActivation);
+	NNTRAINERLIB_API void SetActivation(const vector<EActivation>& );
 	NNTRAINERLIB_API void SetInputCount(const uint);
 	NNTRAINERLIB_API void SetOutputCount(const uint);
 	NNTRAINERLIB_API uint GetInputCount();
@@ -47,7 +47,7 @@ public:
 	char CSVFloatPoint;
 	string CSVFileName;
 	vector<uint> NeuronCountCollection;
-	ActivationFactory::EActivation Activation;
+	vector<EActivation> ActivationFunctions;
 
 private:
 	static void GetCSVSeparator(const string& filename, char& separator, char& floatPoint);

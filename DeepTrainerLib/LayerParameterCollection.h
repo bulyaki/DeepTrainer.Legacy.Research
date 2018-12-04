@@ -3,13 +3,14 @@
 //***************************************************************************
 #pragma once
 
+#include "Matrix.h"
+#include "ActivationFactory.h"
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
 #include <math.h>
 #include <memory>
 #include <vector>
-#include "Matrix.h"
 
 #ifdef NNTRAINERLIB_EXPORTS
 #define NNTRAINERLIB_API __declspec(dllexport)
@@ -33,10 +34,14 @@ public:
 	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(uint currentLayerNeuronCount, uint previousLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(uint currentLayerNeuronCount);
 	virtual NNTRAINERLIB_API void AddLayerParameterMatrix(const IMatrix &matrix);
+	virtual NNTRAINERLIB_API void AddActivation(EActivation activation);
+	virtual NNTRAINERLIB_API IActivation& GetActivation(uint layerIndex) const;
 	static NNTRAINERLIB_API LayerParameterCollection Create(uint firstIndexValue = 0);
 
 private:
+
 	int LastLayerNeuronCount();
 	shared_ptr<vector<shared_ptr<IMatrix>>> layerParameters;
+	shared_ptr<vector<shared_ptr<IActivation>>> activationFunctions;
 	uint FirstIndexValue;
 };

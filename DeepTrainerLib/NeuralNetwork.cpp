@@ -33,11 +33,14 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 
 		InitializeLayers(InputCount, OutputCount);
 		NeuronOutputs.AddLayerParameterVector(InputCount);
-
+		NeuronOutputs.AddActivation(EActivation::Input);
 		for (uint layer = 1; layer < LayerCount; layer++)
 		{
 			NeuronInputs.AddLayerParameterVector(layers[layer]);
+			NeuronInputs.AddActivation(Parameters->ActivationFunctions[layer]);
 			NeuronOutputs.AddLayerParameterVector(layers[layer]);
+			NeuronOutputs.AddActivation(Parameters->ActivationFunctions[layer]);
+
 			Bias.AddLayerParameterVector(layers[layer]);
 			BiasGradient.AddLayerParameterVector(layers[layer]);
 			BiasUpdate.AddLayerParameterVector(layers[layer]);
@@ -89,7 +92,7 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 				MetaWeightGradientNegative.AddLayerParameterMatrix(layers[layer]);
 			}
 
-			auto activationFunction = ActivationFactory::CreateOrRetrieve(Parameters->Activation);
+			auto activationFunction = ActivationFactory::CreateOrRetrieve(Parameters->ActivationFunctions[layer]);
 			
 			NeuronInputs[layer] = 0.0;
 			NeuronOutputs[layer] = 0.0;
@@ -215,11 +218,13 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
 
 	InitializeLayers(InputCount, OutputCount);
 	NeuronOutputs.AddLayerParameterVector(InputCount);
-
+	NeuronOutputs.AddActivation(EActivation::Input);
 	for (uint layer = 1; layer < LayerCount; layer++)
 	{
 		NeuronInputs.AddLayerParameterVector(other.NeuronInputs[layer]);
+		NeuronInputs.AddActivation(Parameters->ActivationFunctions[layer]);
 		NeuronOutputs.AddLayerParameterVector(other.NeuronOutputs[layer]);
+		NeuronOutputs.AddActivation(Parameters->ActivationFunctions[layer]);
 		Bias.AddLayerParameterVector(other.Bias[layer]);
 		BiasGradient.AddLayerParameterVector(other.BiasGradient[layer]);
 		BiasUpdate.AddLayerParameterVector(other.BiasUpdate[layer]);
@@ -280,11 +285,13 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 
 		InitializeLayers(InputCount, OutputCount);
 		NeuronOutputs.AddLayerParameterVector(InputCount);
-
+		NeuronOutputs.AddActivation(EActivation::Input);
 		for (uint layer = 1; layer < LayerCount; layer++)
 		{
 			NeuronInputs.AddLayerParameterVector(other.NeuronInputs[layer]);
 			NeuronOutputs.AddLayerParameterVector(other.NeuronOutputs[layer]);
+			NeuronInputs.AddActivation(Parameters->ActivationFunctions[layer]);
+			NeuronOutputs.AddActivation(Parameters->ActivationFunctions[layer]);
 			Bias.AddLayerParameterVector(other.Bias[layer]);
 			BiasGradient.AddLayerParameterVector(other.BiasGradient[layer]);
 			BiasUpdate.AddLayerParameterVector(other.BiasUpdate[layer]);
@@ -446,13 +453,13 @@ void CNeuralNetwork::Load(const string &filename)
 
 void CNeuralNetwork::Initialize()
 {
-	Initialize(Parameters->LoadDatafile(Parameters->CSVFileName), Parameters->Activation);
+	Initialize(Parameters->LoadDatafile(Parameters->CSVFileName));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // Prepare the network for training
 //
-void CNeuralNetwork::Initialize(const IMatrix& loadedData, ActivationFactory::EActivation activation )
+void CNeuralNetwork::Initialize( const IMatrix& loadedData )
 {
 	try
 	{
@@ -474,15 +481,13 @@ void CNeuralNetwork::Initialize(const IMatrix& loadedData, ActivationFactory::EA
 				TempTargetData->Set(rows, columns, loadedData.Get(columns, inputCount + rows));
 		}
 
-		auto activationFunction = ActivationFactory::CreateOrRetrieve(activation);
-
 		TempInputData->NormalizeRows(
-			activationFunction->GetNormalizationLowerBound(), 
-			activationFunction->GetNormalizationUpperBound(),
+			-0.9, 
+			0.9,
 			*(InBounds));
 		TempTargetData->NormalizeRows(
-			activationFunction->GetNormalizationLowerBound(), 
-			activationFunction->GetNormalizationUpperBound(), 
+			-0.9, 
+			0.9, 
 			*(OutBounds));
 
 		if (TestSetRatio != 0)

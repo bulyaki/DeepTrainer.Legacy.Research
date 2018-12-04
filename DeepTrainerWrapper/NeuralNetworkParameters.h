@@ -15,7 +15,19 @@ using namespace System::Collections::Generic;
 
 namespace DeepTrainer
 {
-	public enum class EActivation { Sigmoid, HyperbolicTangent, ArcusTangent, ReLU, PReLU, ELU, SoftPlus };
+	public enum class ActivationType
+	{ 
+		Linear = -3,
+		Input = -2,
+		Output = -1,
+		Sigmoid = 0,
+		HyperbolicTangent = 1,
+		ArcusTangent = 2,
+		ReLU = 3,
+		PReLU = 4,
+		ELU = 5,
+		SoftPlus = 6
+	};
 
 	public ref class NeuralNetworkParameters
 	{
@@ -23,7 +35,7 @@ namespace DeepTrainer
 		CNeuralNetworkParameters *NativeNeuralNetworkParameters;
 	public:
 
-		NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, EActivation activation);
+		NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
 		!NeuralNetworkParameters();
 		~NeuralNetworkParameters();
 		void UnLoadDatafile();
@@ -31,8 +43,8 @@ namespace DeepTrainer
 		void SetOutputCount(const unsigned int outputs);
 		unsigned int GetInputCount();
 		unsigned int GetOutputCount();
-		ActivationFactory::EActivation ConvertActivation(EActivation activation);
-		void SetActivation(EActivation activation);
+		EActivation ConvertActivation(ActivationType activation);
+		void SetActivation(List<ActivationType>^ activation);
 		static unsigned int GetDataDimensionCount(System::String ^filename);
 		shared_ptr<CNeuralNetworkParameters> GetNative();
 
