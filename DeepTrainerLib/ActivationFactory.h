@@ -22,7 +22,6 @@ private:
 	ActivationFactory()
 	{
 		ActivationMap[Input] = make_shared<LinearActivation>(LinearActivation());
-		ActivationMap[Output] = make_shared<LinearActivation>(LinearActivation());
 		ActivationMap[Linear] = make_shared<LinearActivation>(LinearActivation());
 		ActivationMap[Sigmoid] = make_shared<SigmoidActivation>(SigmoidActivation());
 		ActivationMap[HyperbolicTangent] = make_shared<HyperbolicTangentActivation>(HyperbolicTangentActivation());

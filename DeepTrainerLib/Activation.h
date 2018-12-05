@@ -14,8 +14,8 @@ public:
 	LinearActivation() {};
 	virtual ~LinearActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return In; }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = Out; };
+	virtual MatrixType Forward(MatrixType In) { return Steepness*In; }
+	virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness; };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -28,6 +28,8 @@ private:
 	MatrixType NormalizationLowerBound = 0.0;
 	MatrixType Steepness = 1.0;
 };
+
+typedef LinearActivation InputActivation;
 
 class SigmoidActivation : public IActivation
 {

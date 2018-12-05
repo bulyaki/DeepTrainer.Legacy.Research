@@ -14,7 +14,6 @@ using namespace placeholders;
 enum EActivation { 
 	Linear = -3,
 	Input = -2, 
-	Output = -1, 
 	Sigmoid = 0, 
 	HyperbolicTangent = 1, 
 	ArcusTangent = 2, 

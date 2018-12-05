@@ -15,6 +15,7 @@ using System.Diagnostics;
 namespace DeepTrainerGui
 {
     using DeepTrainer;
+    using System.IO;
 
     public partial class NNTrainerGuiMainForm : Form
     {
@@ -29,7 +30,6 @@ namespace DeepTrainerGui
         private uint currentOutput = 0;
         object mutex = new object();
         object mutex2 = new object();
-
 
         public List<uint> neuronCounts;
         public NeuralNetwork network;
@@ -102,10 +102,23 @@ namespace DeepTrainerGui
                 new List<uint> { 13, 64, 64, 8 },
                 new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent });
                 */
-            
+            /*
+                        parameters = new NeuralNetworkParameters(
+                            filename,                                   // Path to CSV file containing Input & Target data
+                            new List<uint> { 13, 16, 32, 32, 16, 8 },       // Neuron count in each layer. First is number of inputs, last is number of outputs
+                            new List<ActivationType> {                  // List of activation functions in each layer.
+                                ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
+                                ActivationType.ReLU,                   // Activation functions of hidden layers
+                                ActivationType.ReLU,                   // Activation functions of hidden layers
+                                ActivationType.ReLU,                   // Activation functions of hidden layers
+                                ActivationType.PReLU,                   // Activation functions of hidden layers
+                                ActivationType.HyperbolicTangent});     // Activation function of the output layer
+            */
+
+            DataTable data = LoadCsvFile(filename);
             parameters = new NeuralNetworkParameters(
-                filename,                                   // Path to CSV file containing Input & Target data
-                new List<uint> { 1, 32, 64, 32, 5 },        // Neuron count in each layer. First is number of inputs, last is number of outputs
+                data,                                   // Path to CSV file containing Input & Target data
+                new List<uint> { 1, 8, 16, 32, 5 },        // Neuron count in each layer. First is number of inputs, last is number of outputs
                 new List<ActivationType> {                  // List of activation functions in each layer.
                     ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
                     ActivationType.PReLU,                   // Activation functions of hidden layers
@@ -114,6 +127,46 @@ namespace DeepTrainerGui
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
 
             network = new NeuralNetwork(parameters);        // Initializing the network with parameters
+        }
+
+        public DataTable LoadCsvFile(String fileName)
+        {
+            DataTable dataTable = new DataTable();
+            string Fulltext;
+            if (File.Exists(fileName))
+            {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    while (!sr.EndOfStream)
+                    {
+                        Fulltext = sr.ReadToEnd().ToString();
+                        string[] rows = Fulltext.Split('\n');
+                        for (int i = 0; i < rows.Count() - 1; i++)
+                        {
+                            string[] rowValues = rows[i].Split(',');
+                            {
+                                if (i == 0)
+                                {
+                                    for (int j = 0; j < rowValues.Count(); j++)
+                                    {
+                                        dataTable.Columns.Add(rowValues[j]);
+                                    }
+                                }
+                                else
+                                {
+                                    DataRow dr = dataTable.NewRow();
+                                    for (int k = 0; k < rowValues.Count(); k++)
+                                    {
+                                        dr[k] = rowValues[k].ToString();
+                                    }
+                                    dataTable.Rows.Add(dr);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return dataTable;
         }
 
         public void Initialize()
@@ -353,11 +406,11 @@ namespace DeepTrainerGui
                     synchronizationContext.Post(new SendOrPostCallback((o) =>
                     {
                         textBox1.Text = "kCpS = " + kcps.ToString();
+                        textBox17.Text = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
                     }), null);
                     kcpsPreviousTime = DateTime.Now;
                 }
 
-                Task.Run(() => { UpdateTextBox(); }, ct);
 #if DEBUG                
                 if (iteration % 2 == 0)
 #else
@@ -375,17 +428,12 @@ namespace DeepTrainerGui
                         outputs.Clear();
                         for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
                     }
-                    Task.Run(() => { UpdateUI(ct); }, ct);
+                    synchronizationContext.Post(new SendOrPostCallback((o) =>
+                    {
+                        UpdateUI(ct);
+                    }), null);
                 }
             }
-        }
-
-        public void UpdateTextBox()
-        {
-            synchronizationContext.Post(new SendOrPostCallback((o) =>
-            {
-                textBox17.Text = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
-            }), null);
         }
 
         public async void UpdateUI(CancellationToken ct)

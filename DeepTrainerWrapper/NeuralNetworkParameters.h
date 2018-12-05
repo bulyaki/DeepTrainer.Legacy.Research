@@ -19,7 +19,6 @@ namespace DeepTrainer
 	{ 
 		Linear = -3,
 		Input = -2,
-		Output = -1,
 		Sigmoid = 0,
 		HyperbolicTangent = 1,
 		ArcusTangent = 2,
@@ -36,6 +35,8 @@ namespace DeepTrainer
 	public:
 
 		NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
+		NeuralNetworkParameters(Matrix ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
+		NeuralNetworkParameters(System::Data::DataTable ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
 		!NeuralNetworkParameters();
 		~NeuralNetworkParameters();
 		void UnLoadDatafile();
@@ -50,5 +51,10 @@ namespace DeepTrainer
 
 	private:
 		Matrix^ LoadDatafile(String ^filename);
+		template <class T, class U>
+		Boolean IsInstance(U);
+		template <class T, class U>
+		Nullable<T> AsInstance(U);
+
 	};
 }

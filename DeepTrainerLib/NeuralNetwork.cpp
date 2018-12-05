@@ -149,6 +149,8 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 		Iteration = 0;
 		TestSetRatio = 0;
 		TestingFrequency = 0;
+
+		Data = Parameters->GetInputData();
 		Initialize();
 	}
 	catch (const exception &e)
@@ -256,7 +258,7 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
 		MetaWeightGradientZero.AddLayerParameterMatrix(other.MetaWeightGradientZero[layer]);
 		MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
 	}
-
+	Data = other.Data;
 	TargetData = other.TargetData;
 	InputData = other.InputData;
 	OutputData = other.OutputData;
@@ -323,7 +325,7 @@ CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)
 			MetaWeightGradientZero.AddLayerParameterMatrix(other.MetaWeightGradientZero[layer]);
 			MetaWeightGradientNegative.AddLayerParameterMatrix(other.MetaWeightGradientNegative[layer]);
 		}
-
+		Data = other.Data;
 		TargetData = other.TargetData;
 		InputData = other.InputData;
 		OutputData = other.OutputData;
@@ -453,7 +455,10 @@ void CNeuralNetwork::Load(const string &filename)
 
 void CNeuralNetwork::Initialize()
 {
-	Initialize(Parameters->LoadDatafile(Parameters->CSVFileName));
+	if (Data != nullptr)
+	{
+		Initialize(*Data);
+	}
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -26,13 +26,17 @@ class CNeuralNetworkParameters
 {
 public:
 	NNTRAINERLIB_API CNeuralNetworkParameters();
-	NNTRAINERLIB_API CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
+	NNTRAINERLIB_API CNeuralNetworkParameters(const string& filename, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
+	NNTRAINERLIB_API CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
 	NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
 	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(CNeuralNetworkParameters&& other);
 	NNTRAINERLIB_API ~CNeuralNetworkParameters();
 	NNTRAINERLIB_API CMatrix LoadDatafile(const string &filename);
+	NNTRAINERLIB_API bool StoreDatafile(const string &filename);
+	NNTRAINERLIB_API shared_ptr<CMatrix> GetInputData();
+	NNTRAINERLIB_API void SetInputData(const CMatrix& data);
 	NNTRAINERLIB_API void UnLoadDatafile();
 	NNTRAINERLIB_API void InitNetwork();
 	NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
@@ -48,11 +52,11 @@ public:
 	string CSVFileName;
 	vector<uint> NeuronCountCollection;
 	vector<EActivation> ActivationFunctions;
-
 private:
 	static void GetCSVSeparator(const string& filename, char& separator, char& floatPoint);
 	static uint GetCSVRows(const string &);
 	static long GetFileSize(const string &filename);
+	shared_ptr<CMatrix> InputData;
 };
 //---------------------------------------------------------------------------
 
