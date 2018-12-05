@@ -15,6 +15,7 @@ using System.Diagnostics;
 namespace DeepTrainerGui
 {
     using DeepTrainer;
+    using System.Data.OleDb;
     using System.IO;
 
     public partial class NNTrainerGuiMainForm : Form
@@ -102,20 +103,20 @@ namespace DeepTrainerGui
                 new List<uint> { 13, 64, 64, 8 },
                 new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent });
                 */
-            /*
-                        parameters = new NeuralNetworkParameters(
-                            filename,                                   // Path to CSV file containing Input & Target data
-                            new List<uint> { 13, 16, 32, 32, 16, 8 },       // Neuron count in each layer. First is number of inputs, last is number of outputs
-                            new List<ActivationType> {                  // List of activation functions in each layer.
-                                ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
-                                ActivationType.ReLU,                   // Activation functions of hidden layers
-                                ActivationType.ReLU,                   // Activation functions of hidden layers
-                                ActivationType.ReLU,                   // Activation functions of hidden layers
-                                ActivationType.PReLU,                   // Activation functions of hidden layers
-                                ActivationType.HyperbolicTangent});     // Activation function of the output layer
-            */
 
             DataTable data = LoadCsvFile(filename);
+
+            parameters = new NeuralNetworkParameters(
+                data,                                       // Path to CSV file containing Input & Target data
+                new List<uint> { 13, 16, 32, 32, 16, 8 },   // Neuron count in each layer. First is number of inputs, last is number of outputs
+                new List<ActivationType> {                  // List of activation functions in each layer.
+                    ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
+                    ActivationType.PReLU,                    // Activation functions of hidden layers
+                    ActivationType.PReLU,                    // Activation functions of hidden layers
+                    ActivationType.PReLU,                    // Activation functions of hidden layers
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.HyperbolicTangent});     // Activation function of the output layer
+            /*
             parameters = new NeuralNetworkParameters(
                 data,                                   // Path to CSV file containing Input & Target data
                 new List<uint> { 1, 8, 16, 32, 5 },        // Neuron count in each layer. First is number of inputs, last is number of outputs
@@ -125,7 +126,7 @@ namespace DeepTrainerGui
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
-
+            */
             network = new NeuralNetwork(parameters);        // Initializing the network with parameters
         }
 
@@ -133,8 +134,18 @@ namespace DeepTrainerGui
         {
             DataTable dataTable = new DataTable();
             string Fulltext;
+            char separator = ';';
             if (File.Exists(fileName))
             {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
                 using (StreamReader sr = new StreamReader(fileName))
                 {
                     while (!sr.EndOfStream)
@@ -143,24 +154,24 @@ namespace DeepTrainerGui
                         string[] rows = Fulltext.Split('\n');
                         for (int i = 0; i < rows.Count() - 1; i++)
                         {
-                            string[] rowValues = rows[i].Split(',');
+                            string[] rowValues = rows[i].Split(separator);
                             {
                                 if (i == 0)
                                 {
                                     for (int j = 0; j < rowValues.Count(); j++)
                                     {
-                                        dataTable.Columns.Add(rowValues[j]);
+                                        if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
+                                        dataTable.Columns.Add(j.ToString());
                                     }
                                 }
-                                else
+                                DataRow dr = dataTable.NewRow();
+                                for (int k = 0; k < rowValues.Count(); k++)
                                 {
-                                    DataRow dr = dataTable.NewRow();
-                                    for (int k = 0; k < rowValues.Count(); k++)
-                                    {
-                                        dr[k] = rowValues[k].ToString();
-                                    }
-                                    dataTable.Rows.Add(dr);
+                                    string tempStr = rowValues[k].ToString();
+                                    if (string.IsNullOrEmpty(tempStr)) break;
+                                    dr[k] = tempStr.Replace(',', '.');
                                 }
+                                dataTable.Rows.Add(dr);
                             }
                         }
                     }

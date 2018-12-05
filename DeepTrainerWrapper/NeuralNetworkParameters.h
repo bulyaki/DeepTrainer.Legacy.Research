@@ -39,7 +39,6 @@ namespace DeepTrainer
 		NeuralNetworkParameters(System::Data::DataTable ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
 		!NeuralNetworkParameters();
 		~NeuralNetworkParameters();
-		void UnLoadDatafile();
 		void SetInputCount(const unsigned int inputs);
 		void SetOutputCount(const unsigned int outputs);
 		unsigned int GetInputCount();
@@ -55,6 +54,5 @@ namespace DeepTrainer
 		Boolean IsInstance(U);
 		template <class T, class U>
 		Nullable<T> AsInstance(U);
-
 	};
 }

@@ -162,6 +162,7 @@
     <ClInclude Include="BackpropagationBase.h" />
     <ClInclude Include="BatchBackpropagation.h" />
     <ClInclude Include="DistributedResilientPropagation.h" />
+    <ClInclude Include="FileUtility.h" />
     <ClInclude Include="IAlgorithm.h" />
     <ClInclude Include="IMatrix.h" />
     <ClInclude Include="Regularization.h" />

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "NeuralNetworkParameters.h"
+#include "../DeepTrainerLib/FileUtility.h"
 
 namespace DeepTrainer
 {
@@ -171,13 +172,13 @@ namespace DeepTrainer
 	unsigned int NeuralNetworkParameters::GetDataDimensionCount(System::String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		return CNeuralNetworkParameters::GetCSVColumns(context.marshal_as<std::string>(filename));
+		return FileUtility::GetCSVColumns(context.marshal_as<std::string>(filename));
 	}
 
 	Matrix^ NeuralNetworkParameters::LoadDatafile(System::String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		CMatrix &matrix = NativeNeuralNetworkParameters->LoadDatafile(context.marshal_as<std::string>(filename));
+		CMatrix &matrix = FileUtility::LoadDatafile(context.marshal_as<std::string>(filename));
 		return gcnew Matrix(matrix);
 	}
 
@@ -209,11 +210,6 @@ namespace DeepTrainer
 		}
 
 		NativeNeuralNetworkParameters->SetActivation(vecActivation);
-	}
-
-	void NeuralNetworkParameters::UnLoadDatafile()
-	{
-		NativeNeuralNetworkParameters->UnLoadDatafile();
 	}
 
 	void NeuralNetworkParameters::SetInputCount(const unsigned int inputs)
