@@ -8,14 +8,23 @@
 
 using namespace placeholders;
 
+//////////////////////////////////////////////////////////////////////////////
+/// All these functions are thread safe because in case of reentry they  
+/// are not modifying any static data, they only work on the input.
+/// In this instance const means thread safety as well.
+/// As soon as you need an activation function that needs to store a 
+/// static state you will have to use the Threading::Locker class to protect
+/// the function from re-entry.
+//////////////////////////////////////////////////////////////////////////////
+
 class LinearActivation : public IActivation
 {
 public:
 	LinearActivation() {};
 	virtual ~LinearActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return Steepness*In; }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness; };
+	virtual MatrixType Forward(MatrixType In) const { return Steepness*In; }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = Steepness; };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -37,8 +46,8 @@ public:
 	SigmoidActivation() {};
 	virtual ~SigmoidActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return 1.0 / (1.0 + exp(-(Steepness * In))); }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness * Out * (1.0 - Out); };
+	virtual MatrixType Forward(MatrixType In) const { return 1.0 / (1.0 + exp(-(Steepness * In))); }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = Steepness * Out * (1.0 - Out); };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -58,8 +67,8 @@ public:
 	HyperbolicTangentActivation() {};
 	virtual ~HyperbolicTangentActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return tanh(Steepness * In); }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness * (1.0 - Out * Out); };
+	virtual MatrixType Forward(MatrixType In) const { return tanh(Steepness * In); }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = Steepness * (1.0 - Out * Out); };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -79,8 +88,8 @@ public:
 	ArcusTangentActivation() {};
 	virtual ~ArcusTangentActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return atan(Steepness * In); }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness / (Steepness * Steepness * In * In + 1); };
+	virtual MatrixType Forward(MatrixType In) const { return atan(Steepness * In); }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = Steepness / (Steepness * Steepness * In * In + 1); };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -100,8 +109,8 @@ public:
 	ReLUActivation() {};
 	virtual ~ReLUActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.0 : In; }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? 0.0 : 1.0; };
+	virtual MatrixType Forward(MatrixType In) const { return In < 0.0 ? 0.0 : In; }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = In < 0.0 ? 0.0 : 1.0; };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -121,8 +130,8 @@ public:
 	PReLUActivation() {};
 	virtual ~PReLUActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.01 * In : /*Steepness * */ In; }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? 0.01 : Steepness; };
+	virtual MatrixType Forward(MatrixType In) const { return In < 0.0 ? 0.01 * In : /*Steepness * */ In; }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = In < 0.0 ? 0.01 : Steepness; };
 	virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -142,8 +151,8 @@ public:
 	ELUActivation() {};
 	virtual ~ELUActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.01 * exp(In) - 1 : In; }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? Out + 0.01 : 1.0; };
+	virtual MatrixType Forward(MatrixType In) const { return In < 0.0 ? 0.01 * exp(In) - 1 : In; }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = In < 0.0 ? Out + 0.01 : 1.0; };
 	virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -163,8 +172,8 @@ public:
 	SoftPlusActivation() {};
 	virtual ~SoftPlusActivation() {};
 
-	virtual MatrixType Forward(MatrixType In) { return log(1.0 + exp(In)); }
-	virtual void Backward(MatrixType& In, MatrixType Out) { In = 1.0 / (1.0 + exp(-In)); };
+	virtual MatrixType Forward(MatrixType In) const { return log(1.0 + exp(In)); }
+	virtual void Backward(MatrixType& In, MatrixType Out) const { In = 1.0 / (1.0 + exp(-In)); };
 	virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 	virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 	virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };

@@ -26,8 +26,8 @@ enum EActivation {
 class IActivation
 {
 public:
-	virtual MatrixType Forward(MatrixType) = 0;
-	virtual void Backward(MatrixType&, MatrixType) = 0;
+	virtual MatrixType Forward(MatrixType) const = 0;
+	virtual void Backward(MatrixType&, MatrixType) const = 0;
 	virtual MatrixType GetNormalizationUpperBound() const = 0;
 	virtual void SetNormalizationUpperBound(MatrixType) = 0;
 	virtual MatrixType GetNormalizationLowerBound() const = 0;

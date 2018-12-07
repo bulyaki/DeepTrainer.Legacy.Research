@@ -106,6 +106,7 @@ namespace DeepTrainerGui
 
             DataTable data = LoadCsvFile(filename);
 
+            /*
             parameters = new NeuralNetworkParameters(
                 data,                                       // Path to CSV file containing Input & Target data
                 new List<uint> { 13, 16, 32, 32, 16, 8 },   // Neuron count in each layer. First is number of inputs, last is number of outputs
@@ -116,7 +117,7 @@ namespace DeepTrainerGui
                     ActivationType.PReLU,                    // Activation functions of hidden layers
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
-            /*
+            */
             parameters = new NeuralNetworkParameters(
                 data,                                   // Path to CSV file containing Input & Target data
                 new List<uint> { 1, 8, 16, 32, 5 },        // Neuron count in each layer. First is number of inputs, last is number of outputs
@@ -126,7 +127,6 @@ namespace DeepTrainerGui
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
-            */
             network = new NeuralNetwork(parameters);        // Initializing the network with parameters
         }
 

@@ -22,6 +22,7 @@ CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
 	try
 	{
 		auto layers = Parameters->NeuronCountCollection;
+		auto activationFunctions = Parameters->ActivationFunctions;
 		LayerCount = layers.size();
 		if (LayerCount < 3)
 		{
@@ -165,7 +166,6 @@ void CNeuralNetwork::InitializeLayers(uint inputCount, uint outputCount)
 	// Outputs start with zero index because the input vectors are represented
 	// as the outputs of the 0th layer.
 	NeuronOutputs = LayerParameterCollection::Create(0);
-
 	// All other parameters are indexed from 1
 	NeuronInputs = LayerParameterCollection::Create(1);
 	Weight = LayerParameterCollection::Create(1);
