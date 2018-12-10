@@ -9,7 +9,6 @@
 
 namespace DeepTrainer
 {
-
 	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork) :
 		CBackpropagationBase(neuralNetwork),
 		UpdateIncrement(1.2),

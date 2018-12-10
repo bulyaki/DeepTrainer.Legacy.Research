@@ -21,42 +21,45 @@
 #include "BlockMatrix.h"
 #include "mtype.h"
 
-using namespace std;
-
-namespace Threading { class Locker; }
-
-//---------------------------------------------------------------------------
-
-class MatrixPartitionContainer
+namespace DeepTrainer
 {
-public:
-	MatrixPartitionContainer(
-		function<weak_ptr<vector<MatrixType>>()> inMatrixProvider,
-		function<uint()> inColumnCountProvider,
-		function<uint()> inRowCountProvider,
-		function<uint()> inOriginalColumnCountProvider,
-		function<bool()> inIsTransposedProvider);
+	using namespace std;
 
-	vector<vector<BlockMatrix>> Partitions;
-	uint PartitionedRows = 0;
-	uint PartitionedColumns = 0;
-	const int PartitionBlockSize = MatrixPartitionSize;
-	void Invalidate() { doPartitionsExist = false; }
-	void MultiplyAndAdd(CMatrix&, IMatrix&);
+	namespace Threading { class Locker; }
 
-	function<uint()> RowCountProvider;
-	function<uint()> ColumnCountProvider;
-	function<uint()> OriginalColumnCountProvider;
-	function<bool()> IsTransposedProvider;
-	function<weak_ptr<vector<MatrixType>>()> MatrixProvider;
+	class MatrixPartitionContainer
+	{
+	public:
+		MatrixPartitionContainer(
+			function<weak_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>>()> inMatrixProvider,
+			function<uint()> inColumnCountProvider,
+			function<uint()> inRowCountProvider,
+			function<uint()> inOriginalColumnCountProvider,
+			function<bool()> inIsTransposedProvider);
 
-private:
-	MatrixPartitionContainer() {};
+		vector<vector<BlockMatrix>> Partitions;
+		uint PartitionedRows = 0;
+		uint PartitionedColumns = 0;
+		const int PartitionBlockSize = MatrixPartitionSize;
+		void Invalidate() { doPartitionsExist = false; }
+		void MultiplyAndAdd(CMatrix&, IMatrix&);
+#ifdef __DEEPTRAINERCUDA__
+		void CUDAMultiply(CMatrix& inLeftMatrix, CMatrix& inRightMatrix, CMatrix& outMatrix);
+#endif
+		function<uint()> RowCountProvider;
+		function<uint()> ColumnCountProvider;
+		function<uint()> OriginalColumnCountProvider;
+		function<bool()> IsTransposedProvider;
+		function<weak_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>>()> MatrixProvider;
 
-	bool doPartitionsExist = false;
-	typedef void(CMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
+	private:
+		MatrixPartitionContainer() {};
 
-public:
-	void UpdatePartitions();
-	void CreatePartitions();
-};
+		bool doPartitionsExist = false;
+		typedef void(CMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
+
+	public:
+		void UpdatePartitions();
+		void CreatePartitions();
+	};
+}

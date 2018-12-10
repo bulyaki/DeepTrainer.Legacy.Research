@@ -7,31 +7,34 @@
 #include "Activation.h"
 #include <map>
 
-using namespace std;
-
-class ActivationFactory
+namespace DeepTrainer
 {
-public:
-	static shared_ptr<IActivation> CreateOrRetrieve(EActivation activation)
-	{
-		static ActivationFactory instance;
-		return instance.ActivationMap[activation];
-	}
+	using namespace std;
 
-private:
-	ActivationFactory()
+	class ActivationFactory
 	{
-		ActivationMap[Input] = make_shared<LinearActivation>(LinearActivation());
-		ActivationMap[Linear] = make_shared<LinearActivation>(LinearActivation());
-		ActivationMap[Sigmoid] = make_shared<SigmoidActivation>(SigmoidActivation());
-		ActivationMap[HyperbolicTangent] = make_shared<HyperbolicTangentActivation>(HyperbolicTangentActivation());
-		ActivationMap[ArcusTangent] = make_shared<ArcusTangentActivation>(ArcusTangentActivation());
-		ActivationMap[ReLU] = make_shared<ReLUActivation>(ReLUActivation());
-		ActivationMap[PReLU] = make_shared<PReLUActivation>(PReLUActivation());
-		ActivationMap[ELU] = make_shared<ELUActivation>(ELUActivation());
-		ActivationMap[SoftPlus] = make_shared<SoftPlusActivation>(SoftPlusActivation());
-	}
-	ActivationFactory(ActivationFactory const&);
-	void operator=(ActivationFactory const&);
-	static map<EActivation, shared_ptr<IActivation>> ActivationMap;
-};
+	public:
+		static shared_ptr<IActivation> CreateOrRetrieve(EActivation activation)
+		{
+			static ActivationFactory instance;
+			return instance.ActivationMap[activation];
+		}
+
+	private:
+		ActivationFactory()
+		{
+			ActivationMap[Input] = make_shared<LinearActivation>(LinearActivation());
+			ActivationMap[Linear] = make_shared<LinearActivation>(LinearActivation());
+			ActivationMap[Sigmoid] = make_shared<SigmoidActivation>(SigmoidActivation());
+			ActivationMap[HyperbolicTangent] = make_shared<HyperbolicTangentActivation>(HyperbolicTangentActivation());
+			ActivationMap[ArcusTangent] = make_shared<ArcusTangentActivation>(ArcusTangentActivation());
+			ActivationMap[ReLU] = make_shared<ReLUActivation>(ReLUActivation());
+			ActivationMap[PReLU] = make_shared<PReLUActivation>(PReLUActivation());
+			ActivationMap[ELU] = make_shared<ELUActivation>(ELUActivation());
+			ActivationMap[SoftPlus] = make_shared<SoftPlusActivation>(SoftPlusActivation());
+		}
+		ActivationFactory(ActivationFactory const&);
+		void operator=(ActivationFactory const&);
+		static map<EActivation, shared_ptr<IActivation>> ActivationMap;
+	};
+}

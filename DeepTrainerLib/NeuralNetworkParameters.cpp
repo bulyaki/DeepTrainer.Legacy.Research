@@ -11,134 +11,133 @@
 #include "NeuralNetworkParameters.h"
 #include "FileUtility.h"
 
-#pragma hdrstop
-
-
-CNeuralNetworkParameters::CNeuralNetworkParameters()
-	: ActivationFunctions(EActivation::Sigmoid)
-	, NeuronCountCollection(vector<uint>())
-	, InputData(nullptr)
+namespace DeepTrainer
 {
-}
+	CNeuralNetworkParameters::CNeuralNetworkParameters()
+		: ActivationFunctions(EActivation::Sigmoid)
+		, NeuronCountCollection(vector<uint>())
+		, InputData(nullptr)
+	{
+	}
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, const vector<EActivation>& activationFunctions)
-	: ActivationFunctions(activationFunctions)
-	, NeuronCountCollection(neuronCountCollection)
-{
-	StoreDatafile(filename);
-}
+	CNeuralNetworkParameters::CNeuralNetworkParameters(const string &filename, const vector<uint> &neuronCountCollection, const vector<EActivation>& activationFunctions)
+		: ActivationFunctions(activationFunctions)
+		, NeuronCountCollection(neuronCountCollection)
+	{
+		StoreDatafile(filename);
+	}
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions)
-	: ActivationFunctions(activationFunctions)
-	, NeuronCountCollection(neuronCountCollection)
-	, InputData(nullptr)
-{
-	SetInputData(inputData);
-}
+	CNeuralNetworkParameters::CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions)
+		: ActivationFunctions(activationFunctions)
+		, NeuronCountCollection(neuronCountCollection)
+		, InputData(nullptr)
+	{
+		SetInputData(inputData);
+	}
 
 
-CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other)
-	: ActivationFunctions(other.ActivationFunctions)
-	, NeuronCountCollection(vector<uint>(other.NeuronCountCollection))
-	, InputData(other.InputData)
-{
-	NeuronCountCollection.resize(other.NeuronCountCollection.size());
-	copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
-}
-
-CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other)
-	: ActivationFunctions(move(other.ActivationFunctions))
-	, NeuronCountCollection(move(other.NeuronCountCollection))
-	, InputData(move(other.InputData))
-{
-}
-
-CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetworkParameters& other)
-{
-	if (this != &other)
+	CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other)
+		: ActivationFunctions(other.ActivationFunctions)
+		, NeuronCountCollection(vector<uint>(other.NeuronCountCollection))
+		, InputData(other.InputData)
 	{
 		NeuronCountCollection.resize(other.NeuronCountCollection.size());
 		copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
-		ActivationFunctions = other.ActivationFunctions;
-		InputData = other.InputData;
 	}
-	return *this;
-}
 
-CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkParameters&& other)
-{
-	if (this != &other)
+	CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other)
+		: ActivationFunctions(move(other.ActivationFunctions))
+		, NeuronCountCollection(move(other.NeuronCountCollection))
+		, InputData(move(other.InputData))
 	{
-		NeuronCountCollection = move(other.NeuronCountCollection);
-		ActivationFunctions = move(other.ActivationFunctions);
-		InputData = move(other.InputData);
 	}
-	return *this;
-}
 
-CNeuralNetworkParameters::~CNeuralNetworkParameters()
-{
-}
-
-void CNeuralNetworkParameters::SetActivation(const vector<EActivation>& activationFunctions)
-{
-	ActivationFunctions = activationFunctions;
-}
-
-uint CNeuralNetworkParameters::GetInputCount()
-{
-	return (NeuronCountCollection)[0];
-}
-
-uint CNeuralNetworkParameters::GetOutputCount()
-{
-	return (NeuronCountCollection)[(NeuronCountCollection).size() - 1];
-}
-
-void CNeuralNetworkParameters::SetInputCount(const uint inputs)
-{
-	(NeuronCountCollection)[0] = inputs;
-}
-
-void CNeuralNetworkParameters::SetOutputCount(const uint outputs)
-{
-	(NeuronCountCollection)[(NeuronCountCollection).size() - 1] = outputs;
-}
-
-void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
-{
-	try
+	CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetworkParameters& other)
 	{
-		NeuronCountCollection = vector<uint>(layers);
+		if (this != &other)
+		{
+			NeuronCountCollection.resize(other.NeuronCountCollection.size());
+			copy(cbegin(other.NeuronCountCollection), cend(other.NeuronCountCollection), begin(NeuronCountCollection));
+			ActivationFunctions = other.ActivationFunctions;
+			InputData = other.InputData;
+		}
+		return *this;
 	}
-	catch (const int e)
+
+	CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkParameters&& other)
 	{
-		exit(e);
+		if (this != &other)
+		{
+			NeuronCountCollection = move(other.NeuronCountCollection);
+			ActivationFunctions = move(other.ActivationFunctions);
+			InputData = move(other.InputData);
+		}
+		return *this;
 	}
-}
 
-bool CNeuralNetworkParameters::StoreDatafile(const string &filename)
-{
-	bool ret = true;
-	try
+	CNeuralNetworkParameters::~CNeuralNetworkParameters()
 	{
-		InputData = make_shared<CMatrix>(FileUtility::LoadDatafile(filename));
 	}
-	catch (const std::exception&)
+
+	void CNeuralNetworkParameters::SetActivation(const vector<EActivation>& activationFunctions)
 	{
-		ret = false;
+		ActivationFunctions = activationFunctions;
 	}
-	return ret;
-}
 
-void CNeuralNetworkParameters::SetInputData(const CMatrix& data)
-{
-	CMatrix tempData = data;
-	InputData = make_shared<CMatrix>(data);
-}
+	uint CNeuralNetworkParameters::GetInputCount()
+	{
+		return (NeuronCountCollection)[0];
+	}
 
-shared_ptr<CMatrix> CNeuralNetworkParameters::GetInputData()
-{
-	return InputData;
-}
+	uint CNeuralNetworkParameters::GetOutputCount()
+	{
+		return (NeuronCountCollection)[(NeuronCountCollection).size() - 1];
+	}
 
+	void CNeuralNetworkParameters::SetInputCount(const uint inputs)
+	{
+		(NeuronCountCollection)[0] = inputs;
+	}
+
+	void CNeuralNetworkParameters::SetOutputCount(const uint outputs)
+	{
+		(NeuronCountCollection)[(NeuronCountCollection).size() - 1] = outputs;
+	}
+
+	void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
+	{
+		try
+		{
+			NeuronCountCollection = vector<uint>(layers);
+		}
+		catch (const int e)
+		{
+			exit(e);
+		}
+	}
+
+	bool CNeuralNetworkParameters::StoreDatafile(const string &filename)
+	{
+		bool ret = true;
+		try
+		{
+			InputData = make_shared<CMatrix>(FileUtility::LoadDatafile(filename));
+		}
+		catch (const std::exception&)
+		{
+			ret = false;
+		}
+		return ret;
+	}
+
+	void CNeuralNetworkParameters::SetInputData(const CMatrix& data)
+	{
+		CMatrix tempData = data;
+		InputData = make_shared<CMatrix>(data);
+	}
+
+	shared_ptr<CMatrix> CNeuralNetworkParameters::GetInputData()
+	{
+		return InputData;
+	}
+}

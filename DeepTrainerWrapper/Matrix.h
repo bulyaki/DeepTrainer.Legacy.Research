@@ -1,7 +1,9 @@
 //***************************************************************************
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
+
 #pragma once
+
 #include "../DeepTrainerLib/Matrix.h"
 
 namespace DeepTrainer
@@ -20,7 +22,7 @@ namespace DeepTrainer
 		Matrix(unsigned int size);
 		Matrix(const Matrix %other);
 		Matrix(const CMatrix &other);
-		property double default[System::UInt32, System::UInt32]{ double get(System::UInt32 row, System::UInt32 column); void set(System::UInt32 row, System::UInt32 column, double value); };
+		property double default[System::UInt64, System::UInt64]{ double get(System::UInt64 row, System::UInt64 column); void set(System::UInt64 row, System::UInt64 column, double value); };
 		property double Columns{ double get(); };
 		property double Rows { double get(); };
 		property Matrix ^Row[unsigned int] { Matrix ^get(unsigned int row); void set(unsigned int row, Matrix ^value); };

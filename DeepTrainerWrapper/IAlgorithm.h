@@ -8,7 +8,7 @@ using namespace System;
 
 namespace DeepTrainer
 {
-	public interface class IAlgorithm
+	public interface class ITrainingAlgorithm
 	{
 		virtual double Learn();
 		virtual unsigned long long GetConnections();

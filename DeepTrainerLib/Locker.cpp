@@ -7,14 +7,17 @@
 #include <mutex>
 #include "Locker.h"
 
-namespace Threading
+namespace DeepTrainer
 {
-	Lock::Lock(Locker &l) : lock(l)
+	namespace Threading
 	{
-		l.m.lock();
-	}
-	Lock::~Lock()
-	{
-		lock.m.unlock();
+		Lock::Lock(Locker &l) : lock(l)
+		{
+			l.m.lock();
+		}
+		Lock::~Lock()
+		{
+			lock.m.unlock();
+		}
 	}
 }

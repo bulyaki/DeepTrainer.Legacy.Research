@@ -20,34 +20,35 @@
 #include <fstream>
 #include <vector>
 
-using namespace std;
-
-class CNeuralNetworkParameters
+namespace DeepTrainer
 {
-public:
-	NNTRAINERLIB_API CNeuralNetworkParameters();
-	NNTRAINERLIB_API CNeuralNetworkParameters(const string& filename, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
-	NNTRAINERLIB_API CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
-	NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
-	NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
-	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
-	NNTRAINERLIB_API CNeuralNetworkParameters& operator=(CNeuralNetworkParameters&& other);
-	NNTRAINERLIB_API ~CNeuralNetworkParameters();
-	NNTRAINERLIB_API bool StoreDatafile(const string &filename);
-	NNTRAINERLIB_API shared_ptr<CMatrix> GetInputData();
-	NNTRAINERLIB_API void SetInputData(const CMatrix& data);
-	NNTRAINERLIB_API void InitNetwork();
-	NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
-	NNTRAINERLIB_API void SetActivation(const vector<EActivation>& );
-	NNTRAINERLIB_API void SetInputCount(const uint);
-	NNTRAINERLIB_API void SetOutputCount(const uint);
-	NNTRAINERLIB_API uint GetInputCount();
-	NNTRAINERLIB_API uint GetOutputCount();
-public:
-	vector<uint> NeuronCountCollection;
-	vector<EActivation> ActivationFunctions;
-private:
-	shared_ptr<CMatrix> InputData;
-};
-//---------------------------------------------------------------------------
+	using namespace std;
 
+	class CNeuralNetworkParameters
+	{
+	public:
+		NNTRAINERLIB_API CNeuralNetworkParameters();
+		NNTRAINERLIB_API CNeuralNetworkParameters(const string& filename, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
+		NNTRAINERLIB_API CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivation> &activationFunctions);
+		NNTRAINERLIB_API CNeuralNetworkParameters(const CNeuralNetworkParameters& other);
+		NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
+		NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
+		NNTRAINERLIB_API CNeuralNetworkParameters& operator=(CNeuralNetworkParameters&& other);
+		NNTRAINERLIB_API ~CNeuralNetworkParameters();
+		NNTRAINERLIB_API bool StoreDatafile(const string &filename);
+		NNTRAINERLIB_API shared_ptr<CMatrix> GetInputData();
+		NNTRAINERLIB_API void SetInputData(const CMatrix& data);
+		NNTRAINERLIB_API void InitNetwork();
+		NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
+		NNTRAINERLIB_API void SetActivation(const vector<EActivation>&);
+		NNTRAINERLIB_API void SetInputCount(const uint);
+		NNTRAINERLIB_API void SetOutputCount(const uint);
+		NNTRAINERLIB_API uint GetInputCount();
+		NNTRAINERLIB_API uint GetOutputCount();
+	public:
+		vector<uint> NeuronCountCollection;
+		vector<EActivation> ActivationFunctions;
+	private:
+		shared_ptr<CMatrix> InputData;
+	};
+}

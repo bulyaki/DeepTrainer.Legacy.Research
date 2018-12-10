@@ -23,7 +23,7 @@ namespace DeepTrainerTesterWPF
         public List<uint> neuronCounts;
         public NeuralNetwork network;
         public NeuralNetworkParameters parameters;
-        public IAlgorithm algorithm;
+        public ITrainingAlgorithm algorithm;
         public double MeanSquareError = 0;
         public uint iteration = 0;
         public uint Iterations = 10000;

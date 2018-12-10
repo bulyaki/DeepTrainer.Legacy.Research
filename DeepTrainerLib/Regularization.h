@@ -3,19 +3,23 @@
 //***************************************************************************
 
 #pragma once
+
 #include "IMatrix.h"
-class CMatrix;
 
-class Regularization
+namespace DeepTrainer
 {
-public:
-	Regularization()
-		: LearnRate(0.003)
-		, RegularizationConstant(0.01)
-		, L2Multiplier([this](unsigned long TrainingPatterns) { return 1.0 - (LearnRate * RegularizationConstant) / ((MatrixType)TrainingPatterns);})
-	{}
-	MatrixType LearnRate;
-	MatrixType RegularizationConstant;
-	function<MatrixType(unsigned long TrainingPatterns)> L2Multiplier;
-};
+	class CMatrix;
 
+	class Regularization
+	{
+	public:
+		Regularization()
+			: LearnRate(0.003)
+			, RegularizationConstant(0.01)
+			, L2Multiplier([this](unsigned long TrainingPatterns) { return 1.0 - (LearnRate * RegularizationConstant) / ((MatrixType)TrainingPatterns); })
+		{}
+		MatrixType LearnRate;
+		MatrixType RegularizationConstant;
+		function<MatrixType(unsigned long TrainingPatterns)> L2Multiplier;
+	};
+}

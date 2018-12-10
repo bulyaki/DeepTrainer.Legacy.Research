@@ -3,19 +3,22 @@
 //***************************************************************************
 
 #pragma once
+
 #include "IMatrix.h"
 #include "IActivation.h"
 
-class CMatrix;
-
-class IAlgorithm
+namespace DeepTrainer
 {
-public:
-	virtual double Learn() = 0;
-	virtual CMatrix ActivateForward(const IMatrix& Inputs, IActivation &) = 0;
-	virtual void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &) = 0;
-	virtual void PropagateForward() = 0;
-	virtual void PropagateBack() = 0;
-	virtual void Test() = 0;
-};
+	class CMatrix;
 
+	class IAlgorithm
+	{
+	public:
+		virtual double Learn() = 0;
+		virtual CMatrix ActivateForward(const IMatrix& Inputs, IActivation &) = 0;
+		virtual void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &) = 0;
+		virtual void PropagateForward() = 0;
+		virtual void PropagateBack() = 0;
+		virtual void Test() = 0;
+	};
+}

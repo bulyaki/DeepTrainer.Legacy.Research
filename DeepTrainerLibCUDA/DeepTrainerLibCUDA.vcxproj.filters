@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Cuda">
+      <UniqueIdentifier>{7ae32309-177b-462f-a34b-ca0ebae61662}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <CudaCompile Include="cudaMatrixMultiplierKernel.cu">
+      <Filter>Cuda</Filter>
+    </CudaCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CudaMatrix.cuh">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="CudaLayer.cuh">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="..\DeepTrainerLib\Activation.h" />
+    <ClInclude Include="..\DeepTrainerLib\ActivationFactory.h" />
+    <ClInclude Include="..\DeepTrainerLib\Backpropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\BackpropagationBase.h" />
+    <ClInclude Include="..\DeepTrainerLib\BatchBackpropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\BlockMatrix.h" />
+    <ClInclude Include="..\DeepTrainerLib\DistributedBatchBackpropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\DistributedResilientPropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\FileUtility.h" />
+    <ClInclude Include="..\DeepTrainerLib\IActivation.h" />
+    <ClInclude Include="..\DeepTrainerLib\IAlgorithm.h" />
+    <ClInclude Include="..\DeepTrainerLib\IMatrix.h" />
+    <ClInclude Include="..\DeepTrainerLib\LayerParameterCollection.h" />
+    <ClInclude Include="..\DeepTrainerLib\Locker.h" />
+    <ClInclude Include="..\DeepTrainerLib\Matrix.h" />
+    <ClInclude Include="..\DeepTrainerLib\MatrixAllocator.h" />
+    <ClInclude Include="..\DeepTrainerLib\MatrixPartitionContainer.h" />
+    <ClInclude Include="..\DeepTrainerLib\NeuralNetwork.h" />
+    <ClInclude Include="..\DeepTrainerLib\NeuralNetworkParameters.h" />
+    <ClInclude Include="..\DeepTrainerLib\Regularization.h" />
+    <ClInclude Include="..\DeepTrainerLib\ResilientPropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\targetver.h" />
+    <ClInclude Include="cudaMatrixMultiplierKernel.cuh">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="CudaMatrixOperations.cuh">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="CudaNeuralNetwork.cuh">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="..\DeepTrainerLib\mtype.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\DeepTrainerLib\Activation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\ActivationFactory.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\Backpropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\BackpropagationBase.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\BatchBackpropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\BlockMatrix.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DistributedBatchBackpropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DistributedResilientPropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\LayerParameterCollection.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\Locker.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\Matrix.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\MatrixPartitionContainer.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\NeuralNetwork.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\NeuralNetworkParameters.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\ResilientPropagation.cpp" />
+  </ItemGroup>
+</Project>

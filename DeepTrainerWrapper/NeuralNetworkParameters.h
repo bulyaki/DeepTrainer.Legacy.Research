@@ -3,6 +3,7 @@
 //***************************************************************************
 
 #pragma once
+
 #include <string>
 #include <msclr\marshal_cppstd.h>
 #include "../DeepTrainerLib/NeuralNetworkParameters.h"

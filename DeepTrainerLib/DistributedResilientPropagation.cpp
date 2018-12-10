@@ -2,7 +2,6 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-
 #include "DistributedResilientPropagation.h"
 #include "Locker.h"
 #include <iostream>

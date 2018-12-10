@@ -6,10 +6,10 @@
 
 #include "BackpropagationBase.h"
 
-namespace Threading { class Locker; }
-
 namespace DeepTrainer
 {
+	namespace Threading { class Locker; }
+
 	class CResilientPropagation : public CBackpropagationBase
 	{
 	public:

@@ -3,6 +3,7 @@
 //***************************************************************************
 
 #pragma once
+
 #include "IAlgorithm.h"
 #include "Activation.h"
 #include "Matrix.h"

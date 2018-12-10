@@ -5,5 +5,7 @@
 #include "ActivationFactory.h"
 
 #pragma hdrstop
-
-map<EActivation, shared_ptr<IActivation>> ActivationFactory::ActivationMap;
+namespace DeepTrainer
+{
+	map<EActivation, shared_ptr<IActivation>> ActivationFactory::ActivationMap;
+}

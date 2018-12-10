@@ -10,7 +10,7 @@
 
 namespace DeepTrainer
 {
-	public ref class Backpropagation : IAlgorithm
+	public ref class Backpropagation : ITrainingAlgorithm
 	{
 	public:
 		Backpropagation(NeuralNetwork ^neuralNetwork);

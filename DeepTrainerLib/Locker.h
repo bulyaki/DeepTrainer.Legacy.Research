@@ -6,24 +6,27 @@
 
 #include <mutex>
 
-using namespace std;
-
-namespace Threading
+namespace DeepTrainer
 {
-	class Locker
-	{
-	public:
-		Locker() = default;
-		Locker(const Locker&) = default;
-		mutex m;
-	};
+	using namespace std;
 
-	class Lock
+	namespace Threading
 	{
-		Locker &lock;
+		class Locker
+		{
+		public:
+			Locker() = default;
+			Locker(const Locker&) = default;
+			mutex m;
+		};
 
-	public:
-		Lock(Locker &l);
-		~Lock();
-	};
+		class Lock
+		{
+			Locker &lock;
+
+		public:
+			Lock(Locker &l);
+			~Lock();
+		};
+	}
 }

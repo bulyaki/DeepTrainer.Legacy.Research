@@ -3,6 +3,7 @@ using DeepTrainerTesterWPF.ViewModel.Network;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -170,14 +171,65 @@ namespace DeepTrainerTesterWPF
             }
         }
 
+        public DataTable LoadCsvFile(String fileName)
+        {
+            DataTable dataTable = new DataTable();
+            string Fulltext;
+            char separator = ';';
+            if (File.Exists(fileName))
+            {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    while (!sr.EndOfStream)
+                    {
+                        Fulltext = sr.ReadToEnd().ToString();
+                        string[] rows = Fulltext.Split('\n');
+                        for (int i = 0; i < rows.Count() - 1; i++)
+                        {
+                            string[] rowValues = rows[i].Split(separator);
+                            {
+                                if (i == 0)
+                                {
+                                    for (int j = 0; j < rowValues.Count(); j++)
+                                    {
+                                        if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
+                                        dataTable.Columns.Add(j.ToString());
+                                    }
+                                }
+                                DataRow dr = dataTable.NewRow();
+                                for (int k = 0; k < rowValues.Count(); k++)
+                                {
+                                    string tempStr = rowValues[k].ToString();
+                                    if (string.IsNullOrEmpty(tempStr)) break;
+                                    dr[k] = tempStr.Replace(',', '.');
+                                }
+                                dataTable.Rows.Add(dr);
+                            }
+                        }
+                    }
+                }
+            }
+            return dataTable;
+        }
+
         public void InitializeNetwork(List<uint> neurons, List<ActivationType> activationFunctions)
         {
             if (!string.IsNullOrEmpty(FileName))
             {
                 Neurons = neurons;
-        
+                DataTable data = LoadCsvFile(FileName);
+
                 Parameters = new NeuralNetworkParameters(
-                    FileName, 
+                    data, 
                     neurons,
                     activationFunctions);
                 NeuralNetwork = new NeuralNetwork(Parameters);

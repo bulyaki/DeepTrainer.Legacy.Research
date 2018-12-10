@@ -10,7 +10,7 @@
 
 namespace DeepTrainer
 {
-	public ref class DistributedBatchBackpropagation : IAlgorithm
+	public ref class DistributedBatchBackpropagation : ITrainingAlgorithm
 	{
 	public:
 		DistributedBatchBackpropagation(NeuralNetwork ^neuralNetwork);

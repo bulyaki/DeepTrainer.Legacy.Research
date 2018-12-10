@@ -8,95 +8,95 @@
 #include "LayerParameterCollection.h"
 #include "NeuralNetworkParameters.h"
 
-#define MAX_LAYERS 102
-using namespace std;
-
-
-class CNeuralNetwork
+namespace DeepTrainer
 {
-public:
-	uint LayerCount;
-	unsigned long LearnIterations;
-	unsigned long Iteration;
-	long double MeanSquareError;
-	long double TestMeanSquareError;
-	double TestSetRatio;
-	unsigned long TestingFrequency;
-	uint InputCount;
-	uint OutputCount;
-	uint TrainingDataRowCount;
-	uint TrainingDataColumnCount;
+	using namespace std;
 
-	shared_ptr<CNeuralNetworkParameters> Parameters;
+	class CNeuralNetwork
+	{
+	public:
+		uint LayerCount;
+		unsigned long LearnIterations;
+		unsigned long Iteration;
+		long double MeanSquareError;
+		long double TestMeanSquareError;
+		double TestSetRatio;
+		unsigned long TestingFrequency;
+		uint InputCount;
+		uint OutputCount;
+		uint TrainingDataRowCount;
+		uint TrainingDataColumnCount;
 
-	vector<uint> TestIndex;
-	vector<uint> TrainIndex;
+		shared_ptr<CNeuralNetworkParameters> Parameters;
 
-	shared_ptr<IMatrix> InBounds;
-	shared_ptr<IMatrix> OutBounds;
+		vector<uint> TestIndex;
+		vector<uint> TrainIndex;
 
-	shared_ptr<IMatrix> Data;
-	shared_ptr<IMatrix> InputData;
-	shared_ptr<IMatrix> OutputData;
-	shared_ptr<IMatrix> TargetData;
-	shared_ptr<IMatrix> TestInputData;
-	shared_ptr<IMatrix> TestOutputData;
-	shared_ptr<IMatrix> TestTargetData;
-	shared_ptr<IMatrix> NetworkInput;
-	shared_ptr<IMatrix> NetworkTestInput;
-	shared_ptr<IMatrix> Output;
-	shared_ptr<IMatrix> Target;
-	shared_ptr<IMatrix> TestOutput;
-	shared_ptr<IMatrix> TestTarget;
+		shared_ptr<IMatrix> InBounds;
+		shared_ptr<IMatrix> OutBounds;
 
-	LayerParameterCollection Weight;
-	LayerParameterCollection WeightGradient;
-	LayerParameterCollection WeightUpdate;
+		shared_ptr<IMatrix> Data;
+		shared_ptr<IMatrix> InputData;
+		shared_ptr<IMatrix> OutputData;
+		shared_ptr<IMatrix> TargetData;
+		shared_ptr<IMatrix> TestInputData;
+		shared_ptr<IMatrix> TestOutputData;
+		shared_ptr<IMatrix> TestTargetData;
+		shared_ptr<IMatrix> NetworkInput;
+		shared_ptr<IMatrix> NetworkTestInput;
+		shared_ptr<IMatrix> Output;
+		shared_ptr<IMatrix> Target;
+		shared_ptr<IMatrix> TestOutput;
+		shared_ptr<IMatrix> TestTarget;
 
-	LayerParameterCollection Bias;
-	LayerParameterCollection BiasGradient;
-	LayerParameterCollection BiasUpdate;
+		LayerParameterCollection Weight;
+		LayerParameterCollection WeightGradient;
+		LayerParameterCollection WeightUpdate;
 
-	LayerParameterCollection PreviousWeightGradient;
-	LayerParameterCollection PreviousWeightUpdate;
-	LayerParameterCollection MetaWeightGradient;
+		LayerParameterCollection Bias;
+		LayerParameterCollection BiasGradient;
+		LayerParameterCollection BiasUpdate;
 
-	LayerParameterCollection PreviousBiasGradient;
-	LayerParameterCollection PreviousBiasUpdate;
-	LayerParameterCollection MetaBiasGradient;
+		LayerParameterCollection PreviousWeightGradient;
+		LayerParameterCollection PreviousWeightUpdate;
+		LayerParameterCollection MetaWeightGradient;
 
-	LayerParameterCollection NeuronInputs;
-	LayerParameterCollection NeuronOutputs;
-	LayerParameterCollection Error;
+		LayerParameterCollection PreviousBiasGradient;
+		LayerParameterCollection PreviousBiasUpdate;
+		LayerParameterCollection MetaBiasGradient;
 
-	LayerParameterCollection WeightDecision;
-	LayerParameterCollection WeightUpdatePositive;
-	LayerParameterCollection WeightUpdateZero;
-	LayerParameterCollection WeightUpdateNegative;
-	LayerParameterCollection MetaWeightGradientPositive;
-	LayerParameterCollection MetaWeightGradientZero;
-	LayerParameterCollection MetaWeightGradientNegative;
+		LayerParameterCollection NeuronInputs;
+		LayerParameterCollection NeuronOutputs;
+		LayerParameterCollection Error;
 
-	LayerParameterCollection BiasDecision;
-	LayerParameterCollection BiasUpdatePositive;
-	LayerParameterCollection BiasUpdateZero;
-	LayerParameterCollection BiasUpdateNegative;
-	LayerParameterCollection MetaBiasGradientPositive;
-	LayerParameterCollection MetaBiasGradientZero;
-	LayerParameterCollection MetaBiasGradientNegative;
+		LayerParameterCollection WeightDecision;
+		LayerParameterCollection WeightUpdatePositive;
+		LayerParameterCollection WeightUpdateZero;
+		LayerParameterCollection WeightUpdateNegative;
+		LayerParameterCollection MetaWeightGradientPositive;
+		LayerParameterCollection MetaWeightGradientZero;
+		LayerParameterCollection MetaWeightGradientNegative;
 
-	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetworkParameters &parameters);
-	NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetwork &other);
-	NNTRAINERLIB_API CNeuralNetwork& operator=(const CNeuralNetwork& other);
-	NNTRAINERLIB_API ~CNeuralNetwork();
-	NNTRAINERLIB_API void Initialize();
-	NNTRAINERLIB_API void Load(const string &filename);
-	NNTRAINERLIB_API void Save(const string &filename);
+		LayerParameterCollection BiasDecision;
+		LayerParameterCollection BiasUpdatePositive;
+		LayerParameterCollection BiasUpdateZero;
+		LayerParameterCollection BiasUpdateNegative;
+		LayerParameterCollection MetaBiasGradientPositive;
+		LayerParameterCollection MetaBiasGradientZero;
+		LayerParameterCollection MetaBiasGradientNegative;
 
-protected:
-	void Initialize(const IMatrix& loadedData);
-	void GetSummedGradient();
-	void Backpropagation(void);
-	void InitializeLayers(uint inputCount, uint outputCount);
-};
+		NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetworkParameters &parameters);
+		NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetwork &other);
+		NNTRAINERLIB_API CNeuralNetwork& operator=(const CNeuralNetwork& other);
+		NNTRAINERLIB_API ~CNeuralNetwork();
+		NNTRAINERLIB_API void Initialize();
+		NNTRAINERLIB_API void Load(const string &filename);
+		NNTRAINERLIB_API void Save(const string &filename);
 
+	protected:
+		void Initialize(const IMatrix& loadedData);
+		void GetSummedGradient();
+		void Backpropagation(void);
+		void InitializeLayers(uint inputCount, uint outputCount);
+	};
+}

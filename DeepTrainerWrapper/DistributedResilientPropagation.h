@@ -10,7 +10,7 @@
 
 namespace DeepTrainer
 {
-	public ref class DistributedResilientPropagation : IAlgorithm
+	public ref class DistributedResilientPropagation : ITrainingAlgorithm
 	{
 	public:
 		DistributedResilientPropagation(NeuralNetwork ^neuralNetwork);

@@ -30,12 +30,12 @@ namespace DeepTrainer
 		NativeMatrix = new CMatrix(*other.NativeMatrix);
 	}
 
-	void Matrix::default::set(System::UInt32 row, System::UInt32 column, double value)
+	void Matrix::default::set(System::UInt64 row, System::UInt64 column, double value)
 	{
 		NativeMatrix->Set(row, column, value);
 	}
 
-	double Matrix::default::get(System::UInt32 row, System::UInt32 column)
+	double Matrix::default::get(System::UInt64 row, System::UInt64 column)
 	{
 		return NativeMatrix->Get(row, column);
 	}
