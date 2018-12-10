@@ -172,9 +172,8 @@ namespace DeepTrainer
 		cmC.values = outMatrix.GetVector()->data();
 
 		
-		//MatrixMultiply(cmA, cmB, cmC);
-		
 		MatMul(cmA, cmB, cmC);
+
 		for (int i = 0; i < outMatrix.GetVector()->size(); ++i)
 		{
 			outMatrix.GetVector()->data()[i] = cmC.values[i];
