@@ -15,19 +15,20 @@
 #include <thrust/system/cpp/memory.h>
 template<typename T> using add_pointer = std::add_pointer<T>;
 template<typename T> struct add_lvalue_reference { typedef T& type; };
-template<typename T>            struct make_const;
-template<typename T>            struct make_const< T*                      > { typedef const T* type; };
-template<typename T>            struct make_const< const T*                > { typedef const T* type; };
+template<typename T> struct make_const;
+template<typename T> struct make_const<T*> { typedef const T* type; };
+template<typename T> struct make_const<const T*> { typedef const T* type; };
 
-template<typename T, typename U>            __host__ __device__ T naked_cast(U* ptr) { return reinterpret_cast<T>(ptr); }
-template<typename T>                       __host__ __device__ T naked_cast(T* ptr) { return ptr; }
+template<typename T, typename U> __host__ __device__ T naked_cast(U* ptr) { return reinterpret_cast<T>(ptr); }
+template<typename T> __host__ __device__ T naked_cast(T* ptr) { return ptr; }
 
 template<typename T> struct void_cast;
 template<typename T> struct void_cast<const T*> { __host__ __device__ inline void* operator()(const T* ptr) { return reinterpret_cast<void*>(const_cast<T*>(ptr)); } };
 template<typename T> struct void_cast { __host__ __device__ inline void* operator()(T ptr) { return reinterpret_cast<void*>(ptr); } };
 
 template<typename T>
-struct default_host_delete {
+struct default_host_delete 
+{
 	__host__ __device__ constexpr default_host_delete() noexcept {}
 	template<typename U> __host__ __device__ default_host_delete(const default_host_delete<U>& src) noexcept {}
 	__host__ __device__ inline void operator()(T* ptr) const 

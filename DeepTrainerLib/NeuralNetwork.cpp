@@ -579,3 +579,6 @@ namespace DeepTrainer
 		}
 	}
 }
+
+
+

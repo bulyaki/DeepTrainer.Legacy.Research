@@ -11,7 +11,7 @@ namespace DeepTrainer
 	class CBackpropagation : public CBackpropagationBase
 	{
 	public:
-		NNTRAINERLIB_API CBackpropagation(const CNeuralNetwork& neuralNetwork);
+		NNTRAINERLIB_API explicit CBackpropagation(const CNeuralNetwork& neuralNetwork);
 		NNTRAINERLIB_API ~CBackpropagation();
 		NNTRAINERLIB_API CBackpropagation(const CBackpropagation& other);
 		NNTRAINERLIB_API CBackpropagation(CBackpropagation&& other);

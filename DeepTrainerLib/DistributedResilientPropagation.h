@@ -18,7 +18,7 @@ namespace DeepTrainer
 		double UpdateMinimum;
 		double UpdateMaximum;
 	public:
-		NNTRAINERLIB_API CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
+		NNTRAINERLIB_API explicit CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
 		NNTRAINERLIB_API ~CDistributedResilientPropagation();
 		NNTRAINERLIB_API CDistributedResilientPropagation(const CDistributedResilientPropagation& other);
 		NNTRAINERLIB_API CDistributedResilientPropagation(CDistributedResilientPropagation&& other);

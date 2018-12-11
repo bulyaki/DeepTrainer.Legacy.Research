@@ -22,7 +22,7 @@ namespace DeepTrainerTesterWinForms.Properties {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "15.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    internal class Resources {
+    public class Resources {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -36,7 +36,7 @@ namespace DeepTrainerTesterWinForms.Properties {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Resources.ResourceManager ResourceManager {
+        public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("DeepTrainerTesterWinForms.Properties.Resources", typeof(Resources).Assembly);
@@ -51,12 +51,142 @@ namespace DeepTrainerTesterWinForms.Properties {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Globalization.CultureInfo Culture {
+        public static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
             set {
                 resourceCulture = value;
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0,103;0,016;1,01;0,019;0,013;0,038;0,07;0,043;0,031;0,002;0,002;0,004;0;5,610981554;0,20566833;3,519082555;66913,5;835;1045;1055;999
+        ///0,138;0,01;1,02;0,014;0,02;0,034;0,07;0,038;0,03;0,002;0,002;0,004;0;5,35185988;0,16491442;3,942994983;66942,5;863;1260;1061;1270
+        ///0,044;0,01;0,2;0,014;0,021;0,036;0,07;0,041;0,032;0,002;0,002;0,004;0,004;4,185595754;0,176141922;7,21482625;66913,5;833;1514;1041;953
+        ///0,093;0,184;0,526;0,014;0,027;0,004;0,1;0,04;0,03;0,002;0,002;0,004;0;5,251715491;0,188654684;5,134318924;67888 [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string F5 {
+            get {
+                return ResourceManager.GetString("F5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 5,610981554;0,20566833;3,519082555;66913,5;1045;999;1902;;;;;0
+        ///5,35185988;0,16491442;3,942994983;66942,5;1260;1270;2493;;;;;0
+        ///4,185595754;0,176141922;7,21482625;66913,5;1514;953;1370;;;;;0
+        ///5,251715491;0,188654684;5,134318924;67888;1014;800;1495;;;;;0
+        ///4,040019362;0,181603501;7,328264352;67888;1014;723;1185;;;;;0
+        ///3,854414184;0,157602979;7,388900574;67888;1017;678;1002;;;;;0
+        ///3,82428669;0,156395407;7,413480113;67888;1014;684;1061;;;;;0
+        ///3,824575454;0,160546412;7,426991577;67888;1016;706;1120;;;;;0
+        ///3,9073 [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string I5 {
+            get {
+                return ResourceManager.GetString("I5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -180;31120,76224
+        ///-179,9;31136,15531
+        ///-179,8;31151,70675
+        ///-179,7;31167,41075
+        ///-179,6;31183,26149
+        ///-179,5;31199,25314
+        ///-179,4;31215,37985
+        ///-179,3;31231,63575
+        ///-179,2;31248,01498
+        ///-179,1;31264,51164
+        ///-179;31281,11985
+        ///-178,9;31297,83368
+        ///-178,8;31314,64723
+        ///-178,7;31331,55458
+        ///-178,6;31348,54977
+        ///-178,5;31365,62689
+        ///-178,4;31382,77996
+        ///-178,3;31400,00305
+        ///-178,2;31417,29019
+        ///-178,1;31434,63541
+        ///-178;31452,03275
+        ///-177,9;31469,47623
+        ///-177,8;31486,95987
+        ///-177,7;31504,4777
+        ///-177,6;31522,02374
+        ///-177,5;31539,59199        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string sin {
+            get {
+                return ResourceManager.GetString("sin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -180;-0,004450848
+        ///-179,9;-0,004098966
+        ///-179,8;-0,003705713
+        ///-179,7;-0,003274977
+        ///-179,6;-0,00281102
+        ///-179,5;-0,002318443
+        ///-179,4;-0,00180214
+        ///-179,3;-0,001267244
+        ///-179,2;-0,000719082
+        ///-179,1;-0,000163119
+        ///-179;0,000395096
+        ///-178,9;0,000949985
+        ///-178,8;0,001495997
+        ///-178,7;0,002027665
+        ///-178,6;0,002539657
+        ///-178,5;0,003026833
+        ///-178,4;0,003484295
+        ///-178,3;0,003907436
+        ///-178,2;0,004291989
+        ///-178,1;0,004634066
+        ///-178;0,004930199
+        ///-177,9;0,005177376
+        ///-177,8;0,005373071
+        ///-177,7;0,005515271
+        ///-177,6;0,005602492
+        ///-177,5;0,0 [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string SINX_per_X {
+            get {
+                return ResourceManager.GetString("SINX_per_X", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -75,5625,-421875,31640625,-2373046875,8.660254038
+        ///-74.9,5610.01,-420189.749,31472212.2,-2357268694,8.654478609
+        ///-74.8,5595.04,-418508.992,31304472.6,-2341574551,8.648699324
+        ///-74.7,5580.09,-416832.723,31137404.41,-2325964109,8.642916175
+        ///-74.6,5565.16,-415160.936,30971005.83,-2310437035,8.637129153
+        ///-74.5,5550.25,-413493.625,30805275.06,-2294992992,8.631338251
+        ///-74.4,5535.36,-411830.784,30640210.33,-2279631649,8.625543461
+        ///-74.3,5520.49,-410172.407,30475809.84,-2264352671,8.619744776
+        ///-74.2,5505.64,-408518. [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string sqr_sqrt_1500_rows {
+            get {
+                return ResourceManager.GetString("sqr_sqrt_1500_rows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -750,562500,-421875000,316406250000,-237304687499839,27.38612788
+        ///-749.9,562350.01,-421706272.5,316237533747,-237146526556716,27.38430207
+        ///-749.8,562200.04,-421537590,316068884976,-236988449954846,27.38247615
+        ///-749.7,562050.09,-421368952.5,315900303669,-236830457660496,27.3806501
+        ///-749.6,561900.16,-421200359.9,315731789808,-236672549639936,27.37882393
+        ///-749.5,561750.25,-421031812.4,315563343375,-236514725859450,27.37699764
+        ///-749.4,561600.36,-420863309.8,315394964352,-236356986285327,27.37517123
+        ///-749.3,5614 [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string sqr_sqrt_15000_rows {
+            get {
+                return ResourceManager.GetString("sqr_sqrt_15000_rows", resourceCulture);
             }
         }
     }

@@ -69,12 +69,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="MatrixInternalsForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="MatrixInternalsForm.Designer.cs">
-      <DependentUpon>MatrixInternalsForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="NNTrainerGuiMainForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -83,14 +77,11 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="MatrixInternalsForm.resx">
-      <DependentUpon>MatrixInternalsForm.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="NNTrainerGuiMainForm.resx">
       <DependentUpon>NNTrainerGuiMainForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
@@ -117,6 +108,10 @@
       <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
       <Name>DeepTrainerWrapper</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DataFiles\" />
+    <Folder Include="Resources\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
