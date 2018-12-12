@@ -35,7 +35,7 @@
                          DocumentsSource="{Binding Documents}"
                          AnchorablesSource="{Binding Anchorables}" >
             <dock:DockingManager.Theme>
-                <dock:AeroTheme/>
+                <dock:GenericTheme/>
             </dock:DockingManager.Theme>
             <dock:DockingManager.Resources>
 

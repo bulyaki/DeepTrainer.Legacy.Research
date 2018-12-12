@@ -49,9 +49,9 @@ namespace DeepTrainerGui
         Matrix tempOutputs;
         Thread worker = null;
         public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
-
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
         bool IsWorkerBusy = false;
+        bool IsUIUpdating = false;
         public DataTable MatrixToDataTable(Matrix matrix)
         {
             DataTable ret = new DataTable();
@@ -183,25 +183,35 @@ namespace DeepTrainerGui
 
 
 #if DEBUG
-                    if (iteration % 2 == 0)
+                    if (iteration % 2 == 0 && !IsUIUpdating)
 #else
-                    //if (iteration % 1 == 0)
+                    if (iteration % 5 == 0 && !IsUIUpdating)
 #endif
                     {
-                        errorList.Add(MeanSquareError);
-                        iterationList.Add(iteration);
-                        tempTargets = network.GetTargets(currentOutput);
-                        tempOutputs = network.GetOutputs(currentOutput);
-                        targets.Clear();
-                        for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
-                        outputs.Clear();
-                        for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
-                        synchronizationContext.Post(new SendOrPostCallback((o) =>
+                        if (Monitor.TryEnter(mutex))
                         {
-                            UpdateUI(ct);
-                        }), null);
-                    }
+                            try
+                            {
+                                errorList.Add(MeanSquareError);
+                                iterationList.Add(iteration);
+                                tempTargets = network.GetTargets(currentOutput);
+                                tempOutputs = network.GetOutputs(currentOutput);
+                                targets.Clear();
+                                for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
+                                outputs.Clear();
+                                for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
+                                synchronizationContext.Post(new SendOrPostCallback((o) =>
+                                {
+                                    UpdateUI(ct);
+                                }), null);
 
+                            }
+                            finally
+                            {
+                                Monitor.Exit(mutex);
+                            }
+                        }
+                    }
                     if (iteration % 1000 == 0)
                     {
                         localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / 1000), null));
@@ -228,12 +238,12 @@ namespace DeepTrainerGui
                 new List<uint> { 1, 64, 128, 64, 5 },            // Neuron count in each layer. First is number of inputs, last is number of outputs
                 new List<ActivationType> {                  // List of activation functions in each layer.
                     ActivationType.Linear,                  // First represents the input layer. No activation needed here. Always Linear.
-//                    ActivationType.PReLU,                   // Activation functions of hidden layers
-//                    ActivationType.PReLU,                   // Activation functions of hidden layers
-//                    ActivationType.PReLU,                   // Activation functions of hidden layers
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+                    ActivationType.PReLU,                   // Activation functions of hidden layers
+//                    ActivationType.HyperbolicTangent,
+//                    ActivationType.HyperbolicTangent,
+//                    ActivationType.HyperbolicTangent,
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
 
             network = new NeuralNetwork(parameters);        // Initializing the network with parameters
@@ -283,7 +293,7 @@ namespace DeepTrainerGui
         void InitializeNetworkFromString(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
             DataTable data = LoadCSVFromString(inputData);
-
+            networkSetupControl1.DataColumns = (uint)(int)data.Columns.Count;
             parameters = new NeuralNetworkParameters(
                 data,
                 neurons,
@@ -345,11 +355,28 @@ namespace DeepTrainerGui
             return dataTable;
         }
 
-        public string LoadCsvFileToString(String fileName)
+        public string LoadCsvFileToString(String fileName, out uint dataColumns)
         {
             string fulltext ="";
+            char separator = ';';
+            dataColumns = 2;
             if (File.Exists(fileName))
             {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    string[] columns = firstLine.Split(separator);
+                    dataColumns = (uint)(int)columns.Count();
+                }
                 using (StreamReader sr = new StreamReader(fileName))
                 {
                     fulltext = sr.ReadToEnd().ToString();
@@ -438,42 +465,31 @@ namespace DeepTrainerGui
                 CancellationToken cancellationToken = cancellationTokenSource.Token;
                 uint selection = (uint)comboAlgorithm.SelectedIndex;
 
-                StartSample(LoadCsvFileToString(FileName),
-                    new List<uint> { 1, 64, 128, 64, 5 },
-                    new List<ActivationType> {
-                        ActivationType.Linear,
-                        ActivationType.HyperbolicTangent,
-                        ActivationType.HyperbolicTangent,
-                        ActivationType.HyperbolicTangent,
-                        ActivationType.HyperbolicTangent});
-                worker.Start();
+                uint dataColumns = 2;
+                string inputString = LoadCsvFileToString(FileName, out dataColumns);
+                networkSetupControl1.DataColumns = dataColumns;
+                networkSetupControl1.DataInputs = 1;
             }
         }
 
-        public async void UpdateUI(CancellationToken ct)
+        public void UpdateUI(CancellationToken ct)
         {
             if (ct.IsCancellationRequested)
             {
                 return;
             }
-
-            synchronizationContext.Post(new SendOrPostCallback((o) =>
+            try
             {
+                IsUIUpdating = true;
                 lock (mutex2)
                 {
                     chart2.Series.First().Points.DataBindXY(iterationList, errorList);
                     chart1.Series.First().Points.DataBindXY(targets, outputs);
                 }
-            }), null);
-        }
-
-        private void NNTrainerGuiMainForm_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (IsWorkerBusy)
+            }
+            finally
             {
-                cancellationTokenSource.Cancel();
-                //worker.Abort();
-                workerResetEvent.WaitOne();
+                IsUIUpdating = false;
             }
         }
 
@@ -485,25 +501,48 @@ namespace DeepTrainerGui
             currentOutput = (uint)numericUpDown1.Value;
         }
 
+        void EnableSettings(bool enable)
+        {
+            networkSetupControl1.Enabled = enable;
+            btnLoadCSV.Enabled = enable;
+            btnStart.Enabled = enable;
+            btnStop.Enabled = !enable;
+        }
 
-        void StartSample(string inputData, List<uint> neurons, List<ActivationType> activations)
+        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
         {
             StopTraining();
             InitializeWorker();
+
+            EnableSettings(false);
 
             cancellationTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = cancellationTokenSource.Token;
 
             uint selection = (uint)comboAlgorithm.SelectedIndex;
             kcpsPreviousTime = DateTime.Now;
+            if (inputCount != 0 && outputCount != 0)
+            {
+                networkSetupControl1.DataColumns = inputCount + outputCount;
+            }
+
+            if (inputCount != 0)
+            {
+                networkSetupControl1.DataInputs = inputCount;
+            }
+
+            if (outputCount != 0)
+            {
+                networkSetupControl1.DataOutputs = outputCount;
+            }
 
             worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
             {
                 selection,
                 cancellationToken,
                 inputData,
-                neurons,
-                activations
+                networkSetupControl1.GetNeurons(),
+                networkSetupControl1.GetActivationFunctions()
             })));
             IsWorkerBusy = false;
             worker.Start();
@@ -511,74 +550,32 @@ namespace DeepTrainerGui
 
         private void btnSample1_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sqr_sqrt_1500_rows,
-                new List<uint> { 1, 64, 128, 64, 5 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sqr_sqrt_1500_rows, 1, 5);
         }
 
         private void btnSample2_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sqr_sqrt_15000_rows,
-                new List<uint> { 1, 64, 128, 64, 5 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sqr_sqrt_15000_rows, 1, 5);
         }
 
         private void btnSample3_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sin,
-                new List<uint> { 1, 64, 128, 64, 1 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.sin, 1, 1);
         }
 
         private void btnSample4_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.I5,
-                new List<uint> { 3, 64, 128, 64, 4 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.I5, 4, 3);
         }
 
         private void btnSample5_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.F5,
-                new List<uint> { 8, 64, 128, 64, 13 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.F5, 7, 14);
         }
 
         private void btnSample6_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTesterWinForms.Properties.Resources.SINX_per_X,
-                new List<uint> { 1, 64, 128, 64, 1 },
-                new List<ActivationType> {
-                    ActivationType.Linear,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent,
-                    ActivationType.HyperbolicTangent});
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.SINX_per_X, 1, 1);
         }
 
         private void StopTraining()
@@ -586,7 +583,6 @@ namespace DeepTrainerGui
             if (IsWorkerBusy)
             {
                 cancellationTokenSource.Cancel();
-                //worker.Abort();
                 workerResetEvent.WaitOne();
 
                 targets.Clear();
@@ -607,13 +603,30 @@ namespace DeepTrainerGui
                 textBoxKcps.Text = "";
                 textBoxError.Text = "";
                 progressBar1.Value = 0;
+                EnableSettings(true);
             }
 
+        }
+
+        private void btnStart_Click(object sender, EventArgs e)
+        {
+            uint dataColumns = 2;
+            string inputString = LoadCsvFileToString(FileName, out dataColumns);
+            StartSample(inputString, 1, dataColumns - 1);
         }
 
         private void btnStop_Click(object sender, EventArgs e)
         {
             StopTraining();
+        }
+
+        private void NNTrainerGuiMainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (IsWorkerBusy)
+            {
+                cancellationTokenSource.Cancel();
+                workerResetEvent.WaitOne();
+            }
         }
     }
 }

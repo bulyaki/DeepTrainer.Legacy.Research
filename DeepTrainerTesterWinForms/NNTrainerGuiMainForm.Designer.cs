@@ -28,12 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea4 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend4 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series4 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NNTrainerGuiMainForm));
             this.btnLoadCSV = new System.Windows.Forms.Button();
             this.textBoxError = new System.Windows.Forms.TextBox();
@@ -47,16 +47,18 @@
             this.numericUpDown1 = new System.Windows.Forms.NumericUpDown();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.btnStart = new System.Windows.Forms.Button();
+            this.networkSetupControl1 = new DeepTrainerTesterWinForms.NetworkSetupControl();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
             this.btnStop = new System.Windows.Forms.Button();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.btnSample6 = new System.Windows.Forms.RadioButton();
             this.btnSample4 = new System.Windows.Forms.RadioButton();
             this.btnSample5 = new System.Windows.Forms.RadioButton();
             this.btnSample1 = new System.Windows.Forms.RadioButton();
             this.btnSample2 = new System.Windows.Forms.RadioButton();
             this.btnSample3 = new System.Windows.Forms.RadioButton();
             this.comboAlgorithm = new System.Windows.Forms.ComboBox();
-            this.btnSample6 = new System.Windows.Forms.RadioButton();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
@@ -75,7 +77,7 @@
             // 
             // btnLoadCSV
             // 
-            this.btnLoadCSV.Location = new System.Drawing.Point(9, 48);
+            this.btnLoadCSV.Location = new System.Drawing.Point(9, 192);
             this.btnLoadCSV.Name = "btnLoadCSV";
             this.btnLoadCSV.Size = new System.Drawing.Size(75, 23);
             this.btnLoadCSV.TabIndex = 0;
@@ -85,14 +87,14 @@
             // 
             // textBoxError
             // 
-            this.textBoxError.Location = new System.Drawing.Point(9, 172);
+            this.textBoxError.Location = new System.Drawing.Point(9, 316);
             this.textBoxError.Name = "textBoxError";
             this.textBoxError.Size = new System.Drawing.Size(203, 20);
             this.textBoxError.TabIndex = 32;
             // 
             // textBoxKcps
             // 
-            this.textBoxKcps.Location = new System.Drawing.Point(218, 172);
+            this.textBoxKcps.Location = new System.Drawing.Point(218, 316);
             this.textBoxKcps.Name = "textBoxKcps";
             this.textBoxKcps.Size = new System.Drawing.Size(203, 20);
             this.textBoxKcps.TabIndex = 38;
@@ -121,47 +123,47 @@
             // 
             this.splitContainer1.Panel2.Controls.Add(this.chart1);
             this.splitContainer1.Panel2.Controls.Add(this.panel1);
-            this.splitContainer1.Size = new System.Drawing.Size(598, 716);
-            this.splitContainer1.SplitterDistance = 315;
+            this.splitContainer1.Size = new System.Drawing.Size(636, 853);
+            this.splitContainer1.SplitterDistance = 369;
             this.splitContainer1.TabIndex = 40;
             // 
             // chart2
             // 
             this.chart2.BorderlineDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Dot;
-            chartArea3.Name = "ChartArea1";
-            this.chart2.ChartAreas.Add(chartArea3);
+            chartArea1.Name = "ChartArea1";
+            this.chart2.ChartAreas.Add(chartArea1);
             this.chart2.Dock = System.Windows.Forms.DockStyle.Fill;
-            legend3.Name = "Legend1";
-            this.chart2.Legends.Add(legend3);
+            legend1.Name = "Legend1";
+            this.chart2.Legends.Add(legend1);
             this.chart2.Location = new System.Drawing.Point(0, 0);
             this.chart2.Name = "chart2";
-            series3.ChartArea = "ChartArea1";
-            series3.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
-            series3.Legend = "Legend1";
-            series3.MarkerStyle = System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle;
-            series3.Name = "Series1";
-            series3.XValueMember = "X";
-            series3.YValueMembers = "Y";
-            series3.YValuesPerPoint = 3;
-            this.chart2.Series.Add(series3);
-            this.chart2.Size = new System.Drawing.Size(598, 315);
+            series1.ChartArea = "ChartArea1";
+            series1.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+            series1.Legend = "Legend1";
+            series1.MarkerStyle = System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle;
+            series1.Name = "Series1";
+            series1.XValueMember = "X";
+            series1.YValueMembers = "Y";
+            series1.YValuesPerPoint = 3;
+            this.chart2.Series.Add(series1);
+            this.chart2.Size = new System.Drawing.Size(636, 369);
             this.chart2.TabIndex = 35;
             this.chart2.Text = "chart2";
             // 
             // chart1
             // 
-            chartArea4.Name = "ChartArea1";
-            this.chart1.ChartAreas.Add(chartArea4);
+            chartArea2.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea2);
             this.chart1.Dock = System.Windows.Forms.DockStyle.Fill;
-            legend4.Name = "Legend1";
-            this.chart1.Legends.Add(legend4);
+            legend2.Name = "Legend1";
+            this.chart1.Legends.Add(legend2);
             this.chart1.Location = new System.Drawing.Point(0, 0);
             this.chart1.Name = "chart1";
-            series4.ChartArea = "ChartArea1";
-            series4.Legend = "Legend1";
-            series4.Name = "Series1";
-            this.chart1.Series.Add(series4);
-            this.chart1.Size = new System.Drawing.Size(598, 355);
+            series2.ChartArea = "ChartArea1";
+            series2.Legend = "Legend1";
+            series2.Name = "Series1";
+            this.chart1.Series.Add(series2);
+            this.chart1.Size = new System.Drawing.Size(636, 438);
             this.chart1.TabIndex = 0;
             this.chart1.Text = "chart1";
             // 
@@ -170,9 +172,9 @@
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.numericUpDown1);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel1.Location = new System.Drawing.Point(0, 355);
+            this.panel1.Location = new System.Drawing.Point(0, 438);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(598, 42);
+            this.panel1.Size = new System.Drawing.Size(636, 42);
             this.panel1.TabIndex = 1;
             // 
             // label2
@@ -195,6 +197,7 @@
             // splitContainer2
             // 
             this.splitContainer2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitContainer2.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
             this.splitContainer2.Location = new System.Drawing.Point(0, 0);
             this.splitContainer2.Name = "splitContainer2";
             this.splitContainer2.Orientation = System.Windows.Forms.Orientation.Horizontal;
@@ -206,12 +209,14 @@
             // splitContainer2.Panel2
             // 
             this.splitContainer2.Panel2.Controls.Add(this.splitContainer1);
-            this.splitContainer2.Size = new System.Drawing.Size(598, 941);
-            this.splitContainer2.SplitterDistance = 221;
+            this.splitContainer2.Size = new System.Drawing.Size(636, 1227);
+            this.splitContainer2.SplitterDistance = 370;
             this.splitContainer2.TabIndex = 41;
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.btnStart);
+            this.groupBox1.Controls.Add(this.networkSetupControl1);
             this.groupBox1.Controls.Add(this.progressBar1);
             this.groupBox1.Controls.Add(this.btnStop);
             this.groupBox1.Controls.Add(this.groupBox2);
@@ -223,14 +228,38 @@
             this.groupBox1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupBox1.Location = new System.Drawing.Point(0, 0);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(598, 221);
+            this.groupBox1.Size = new System.Drawing.Size(636, 370);
             this.groupBox1.TabIndex = 42;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Network Parameters";
             // 
+            // btnStart
+            // 
+            this.btnStart.Location = new System.Drawing.Point(90, 192);
+            this.btnStart.Name = "btnStart";
+            this.btnStart.Size = new System.Drawing.Size(75, 23);
+            this.btnStart.TabIndex = 50;
+            this.btnStart.Text = "Start";
+            this.btnStart.UseVisualStyleBackColor = true;
+            this.btnStart.Click += new System.EventHandler(this.btnStart_Click);
+            // 
+            // networkSetupControl1
+            // 
+            this.networkSetupControl1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.networkSetupControl1.DataColumns = ((uint)(2u));
+            this.networkSetupControl1.DataInputs = ((uint)(1u));
+            this.networkSetupControl1.DataOutputs = ((uint)(1u));
+            this.networkSetupControl1.Location = new System.Drawing.Point(9, 46);
+            this.networkSetupControl1.MaximumSize = new System.Drawing.Size(622, 125);
+            this.networkSetupControl1.MinimumSize = new System.Drawing.Size(622, 125);
+            this.networkSetupControl1.Name = "networkSetupControl1";
+            this.networkSetupControl1.Size = new System.Drawing.Size(622, 125);
+            this.networkSetupControl1.TabIndex = 49;
+            // 
             // progressBar1
             // 
-            this.progressBar1.Location = new System.Drawing.Point(9, 198);
+            this.progressBar1.Location = new System.Drawing.Point(9, 342);
             this.progressBar1.Name = "progressBar1";
             this.progressBar1.Size = new System.Drawing.Size(583, 16);
             this.progressBar1.Step = 1;
@@ -239,7 +268,7 @@
             // 
             // btnStop
             // 
-            this.btnStop.Location = new System.Drawing.Point(90, 48);
+            this.btnStop.Location = new System.Drawing.Point(171, 192);
             this.btnStop.Name = "btnStop";
             this.btnStop.Size = new System.Drawing.Size(75, 23);
             this.btnStop.TabIndex = 47;
@@ -255,12 +284,24 @@
             this.groupBox2.Controls.Add(this.btnSample1);
             this.groupBox2.Controls.Add(this.btnSample2);
             this.groupBox2.Controls.Add(this.btnSample3);
-            this.groupBox2.Location = new System.Drawing.Point(9, 77);
+            this.groupBox2.Location = new System.Drawing.Point(9, 221);
             this.groupBox2.Name = "groupBox2";
             this.groupBox2.Size = new System.Drawing.Size(506, 89);
             this.groupBox2.TabIndex = 46;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Train Sample Datasets";
+            // 
+            // btnSample6
+            // 
+            this.btnSample6.Appearance = System.Windows.Forms.Appearance.Button;
+            this.btnSample6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSample6.Location = new System.Drawing.Point(256, 26);
+            this.btnSample6.Name = "btnSample6";
+            this.btnSample6.Size = new System.Drawing.Size(75, 52);
+            this.btnSample6.TabIndex = 46;
+            this.btnSample6.Text = "Sin(x)/x";
+            this.btnSample6.UseVisualStyleBackColor = true;
+            this.btnSample6.Click += new System.EventHandler(this.btnSample6_Click);
             // 
             // btnSample4
             // 
@@ -337,25 +378,14 @@
             this.comboAlgorithm.Size = new System.Drawing.Size(321, 21);
             this.comboAlgorithm.TabIndex = 40;
             // 
-            // btnSample6
-            // 
-            this.btnSample6.Appearance = System.Windows.Forms.Appearance.Button;
-            this.btnSample6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSample6.Location = new System.Drawing.Point(256, 26);
-            this.btnSample6.Name = "btnSample6";
-            this.btnSample6.Size = new System.Drawing.Size(75, 52);
-            this.btnSample6.TabIndex = 46;
-            this.btnSample6.Text = "Sin(x)/x";
-            this.btnSample6.UseVisualStyleBackColor = true;
-            this.btnSample6.Click += new System.EventHandler(this.btnSample6_Click);
-            // 
             // NNTrainerGuiMainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(598, 941);
+            this.ClientSize = new System.Drawing.Size(636, 1227);
             this.Controls.Add(this.splitContainer2);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MinimumSize = new System.Drawing.Size(652, 39);
             this.Name = "NNTrainerGuiMainForm";
             this.Text = "DeepTrainer Test Application";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.NNTrainerGuiMainForm_FormClosing);
@@ -404,6 +434,8 @@
         private System.Windows.Forms.Button btnStop;
         private System.Windows.Forms.ProgressBar progressBar1;
         private System.Windows.Forms.RadioButton btnSample6;
+        private DeepTrainerTesterWinForms.NetworkSetupControl networkSetupControl1;
+        private System.Windows.Forms.Button btnStart;
     }
 }
 

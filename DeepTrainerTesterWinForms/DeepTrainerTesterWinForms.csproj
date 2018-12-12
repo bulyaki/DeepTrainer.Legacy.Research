@@ -69,6 +69,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="NetworkSetupControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="NetworkSetupControl.Designer.cs">
+      <DependentUpon>NetworkSetupControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="NNTrainerGuiMainForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -77,6 +83,9 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="NetworkSetupControl.resx">
+      <DependentUpon>NetworkSetupControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="NNTrainerGuiMainForm.resx">
       <DependentUpon>NNTrainerGuiMainForm.cs</DependentUpon>
     </EmbeddedResource>
