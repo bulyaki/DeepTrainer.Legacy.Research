@@ -1,4 +1,8 @@
-﻿using System;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -153,12 +157,11 @@ namespace DeepTrainerTesterWinForms
         public List<ActivationType> GetActivationFunctions()
         {
             List<ActivationType> ret = new List<ActivationType>();
-            List<ActivationType> types = Enum.GetValues(typeof(ActivationType)).Cast<ActivationType>().ToList();
             synchronizationContext.Send(new SendOrPostCallback((o) =>
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    if (comboBoxes[i].Visible) ret.Add(types[comboBoxes[i].SelectedIndex]);
+                    if (comboBoxes[i].Visible) ret.Add(Utility.ToActivationType(comboBoxes[i].SelectedItem as String));
                 }
             }), null);
 

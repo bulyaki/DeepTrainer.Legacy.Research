@@ -67,27 +67,50 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+    <Reference Include="WeifenLuo.WinFormsUI.Docking, Version=3.0.6.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481, processorArchitecture=MSIL">
+      <HintPath>..\packages\DockPanelSuite.3.0.6\lib\net40\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DataType.cs" />
+    <Compile Include="DataVisualizationBase.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DockWindowFactory.cs" />
+    <Compile Include="Interfaces\IDataConsumer.cs" />
+    <Compile Include="Interfaces\IDataProvider.cs" />
     <Compile Include="NetworkSetupControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="NetworkSetupControl.Designer.cs">
       <DependentUpon>NetworkSetupControl.cs</DependentUpon>
     </Compile>
-    <Compile Include="NNTrainerGuiMainForm.cs">
+    <Compile Include="DeepTrainerGuiMainForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NNTrainerGuiMainForm.Designer.cs">
-      <DependentUpon>NNTrainerGuiMainForm.cs</DependentUpon>
+    <Compile Include="DeepTrainerGuiMainForm.Designer.cs">
+      <DependentUpon>DeepTrainerGuiMainForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ErrorsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ErrorsForm.Designer.cs">
+      <DependentUpon>ErrorsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RegressionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RegressionForm.Designer.cs">
+      <DependentUpon>RegressionForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Utility.cs" />
     <EmbeddedResource Include="NetworkSetupControl.resx">
       <DependentUpon>NetworkSetupControl.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NNTrainerGuiMainForm.resx">
-      <DependentUpon>NNTrainerGuiMainForm.cs</DependentUpon>
+    <EmbeddedResource Include="DeepTrainerGuiMainForm.resx">
+      <DependentUpon>DeepTrainerGuiMainForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
@@ -99,6 +122,13 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
+    <EmbeddedResource Include="ErrorsForm.resx">
+      <DependentUpon>ErrorsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="RegressionForm.resx">
+      <DependentUpon>RegressionForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

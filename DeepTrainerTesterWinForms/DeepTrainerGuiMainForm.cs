@@ -1,4 +1,8 @@
-﻿using System;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -14,11 +18,13 @@ using System.Diagnostics;
 
 namespace DeepTrainerGui
 {
+    using DeepTrainerTesterWinForms.Interfaces;
     using DeepTrainer;
-    using System.Data.OleDb;
     using System.IO;
+    using DeepTrainerTesterWinForms;
+    using WeifenLuo.WinFormsUI.Docking;
 
-    public partial class NNTrainerGuiMainForm : Form
+    public partial class NNTrainerGuiMainForm : Form, IDataProvider
     {
         [DllImport("kernel32.dll")]
         static extern uint GetCurrentThreadId();
@@ -30,51 +36,67 @@ namespace DeepTrainerGui
         private string FileName = string.Empty;
         private uint currentOutput = 0;
         private uint maxIterations = 100000;
-        object mutex = new object();
         object mutex2 = new object();
 
         public List<uint> neuronCounts;
         public NeuralNetwork network;
         public NeuralNetworkParameters parameters;
         public ITrainingAlgorithm algorithm;
-
+        private List<DataVisualizationBase> dockWindowCollection = new List<DataVisualizationBase>();
         public double MeanSquareError = 0;
         public uint iteration = 0;
         List<double> errorList = new List<double>();
         List<uint> iterationList = new List<uint>();
-        List<double> targets = new List<double>();
-        List<double> outputs = new List<double>();
+        List<List<double>> targets = new List<List<double>>();
+        List<List<double>> outputs = new List<List<double>>();
         List<Task> runningTasks = new List<Task>();
         Matrix tempTargets;
         Matrix tempOutputs;
         Thread worker = null;
         public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
+
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
         bool IsWorkerBusy = false;
         bool IsUIUpdating = false;
-        public DataTable MatrixToDataTable(Matrix matrix)
+
+        #region IDataProvider implementation
+
+        public object SharedProviderMutex { get; set; } = new object();
+
+        public object GetData(EDataType dataType)
         {
-            DataTable ret = new DataTable();
-            for(uint i = 0; i < matrix.Columns; ++i)
+            switch (dataType)
             {
-                DataColumn column = ret.Columns.Add();
-                
-                for (uint j = 0; j < matrix.Rows; ++j)
-                {
-                    DataRow row = ret.Rows.Add();
-                    ret.Rows[(int)j][(int)i] = matrix[j, i];
-                }
+                case EDataType.TargetOutputRegression:
+                    return Tuple.Create<List<List<double>>, List<List<double>>, NeuralNetworkParameters>(targets, outputs, parameters);
+                case EDataType.ErrorHistory:
+                    return Tuple.Create<List<uint>, List<double>>(iterationList, errorList);
+                default:
+                    return null;
             }
-            return ret;
         }
+
+        #endregion //IDataProvider
 
         public NNTrainerGuiMainForm()
         {
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
+        }
+
+        private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
+        {
             comboAlgorithm.SelectedIndex = 4;
             progressBar1.Value = 0;
             InitializeWorker();
+
+            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this);
+            dockWindowCollection.Add(dockWindow);
+            dockWindow.Show(this.dockPanel, DockState.Document);
+
+            var dockWindow2 = DockWindowFactory.Create(EDataType.ErrorHistory, this);
+            dockWindowCollection.Add(dockWindow2);
+            dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
         }
 
         public void InitializeWorker()
@@ -85,16 +107,6 @@ namespace DeepTrainerGui
             outputs.Clear();
             iterationList.Clear();
             errorList.Clear();
-            numericUpDown1.Value = 0;
-            chart1.Series.First().ChartType = SeriesChartType.FastPoint;
-            chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
-            chart1.Series.First().Points.DataBindXY(targets, outputs);
-            chart1.Legends.Clear();
-            chart2.Series.First().ChartType = SeriesChartType.FastLine;
-            chart2.Series.First().MarkerStyle = MarkerStyle.Circle;
-            chart2.Series.First().Points.DataBindXY(iterationList, errorList);
-            chart2.Legends.Clear();
-            chart2.DataBind();
             comboAlgorithm.Enabled = true;
             textBoxKcps.Text = "";
             textBoxError.Text = "";
@@ -177,41 +189,51 @@ namespace DeepTrainerGui
                         {
                             textBoxKcps.Text = "kCpS = " + kcps.ToString();
                             textBoxError.Text = "Iteration = " + iteration.ToString() + ", Error = " + MeanSquareError.ToString("R") + "\r\n";
+
+
                         }), null);
                         kcpsPreviousTime = DateTime.Now;
                     }
 
-
 #if DEBUG
-                    if (iteration % 2 == 0 && !IsUIUpdating)
+                           if (iteration % 2 == 0)
 #else
-                    if (iteration % 5 == 0 && !IsUIUpdating)
+                    if (iteration % 5 == 0)
 #endif
                     {
-                        if (Monitor.TryEnter(mutex))
+                        synchronizationContext.Post(new SendOrPostCallback((o) =>
                         {
-                            try
+                            if (Monitor.TryEnter(SharedProviderMutex))
                             {
-                                errorList.Add(MeanSquareError);
-                                iterationList.Add(iteration);
-                                tempTargets = network.GetTargets(currentOutput);
-                                tempOutputs = network.GetOutputs(currentOutput);
-                                targets.Clear();
-                                for (uint i = 0; i < tempTargets.Columns; i++) targets.Add(tempTargets[0, i]);
-                                outputs.Clear();
-                                for (uint i = 0; i < tempOutputs.Columns; i++) outputs.Add(tempOutputs[0, i]);
-                                synchronizationContext.Post(new SendOrPostCallback((o) =>
+                                try
                                 {
-                                    UpdateUI(ct);
-                                }), null);
+                                    errorList.Add(MeanSquareError);
+                                    iterationList.Add(iteration);
+                                    var outputCount = parameters.GetOutputCount();
+                                    List<List<double>> tempTargetList = new List<List<double>>();
+                                    List<List<double>> tempOutputList = new List<List<double>>();
+                                    for (uint j = 0; j < outputCount; ++j)
+                                    {
+                                        tempTargets = network.GetTargets(j);
+                                        tempOutputs = network.GetOutputs(j);
+                                        tempTargetList.Add(new List<double>());
+                                        tempOutputList.Add(new List<double>());
+                                        for (uint i = 0; i < tempTargets.Columns; i++) tempTargetList[(int)j].Add(tempTargets[0, i]);
+                                        for (uint i = 0; i < tempOutputs.Columns; i++) tempOutputList[(int)j].Add(tempOutputs[0, i]);
+                                        targets = tempTargetList;
+                                        outputs = tempOutputList;
+                                    }
+                                }
+                                finally
+                                {
+                                    Monitor.Exit(SharedProviderMutex);
+                                }
+                            }
+                        }), null);
 
-                            }
-                            finally
-                            {
-                                Monitor.Exit(mutex);
-                            }
-                        }
                     }
+
+
                     if (iteration % 1000 == 0)
                     {
                         localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / 1000), null));
@@ -231,7 +253,7 @@ namespace DeepTrainerGui
 
         void InitializeNetworkFromFilename(string filename, List<uint> neurons, List<ActivationType> activations)
         {
-            DataTable data = LoadCsvFile(filename);
+            DataTable data = Utility.LoadCsvFile(filename);
 
             parameters = new NeuralNetworkParameters(
                 data,                                       // Path to CSV file containing Input & Target data
@@ -292,7 +314,7 @@ namespace DeepTrainerGui
         }
         void InitializeNetworkFromString(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
-            DataTable data = LoadCSVFromString(inputData);
+            DataTable data = Utility.LoadCSVFromString(inputData);
             networkSetupControl1.DataColumns = (uint)(int)data.Columns.Count;
             parameters = new NeuralNetworkParameters(
                 data,
@@ -302,138 +324,6 @@ namespace DeepTrainerGui
             network = new NeuralNetwork(parameters);
         }
 
-        public static Stream StreamFromString(string s)
-        {
-            var stream = new MemoryStream();
-            var writer = new StreamWriter(stream);
-            writer.Write(s);
-            writer.Flush();
-            stream.Position = 0;
-            return stream;
-        }
-
-        public DataTable LoadCSVFromString(String input)
-        {
-            DataTable dataTable = new DataTable();
-            char separator = ';';
-            using (Stream stream = StreamFromString(input))
-            {
-                using (StreamReader sr = new StreamReader(stream))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
-            }
-
-            string[] rows = input.Split('\n');
-            for (int i = 0; i < rows.Count() - 1; i++)
-            {
-                string[] rowValues = rows[i].Split(separator);
-                {
-                    if (i == 0)
-                    {
-                        for (int j = 0; j < rowValues.Count(); j++)
-                        {
-                            if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
-                            dataTable.Columns.Add(j.ToString());
-                        }
-                    }
-                    DataRow dr = dataTable.NewRow();
-                    for (int k = 0; k < rowValues.Count(); k++)
-                    {
-                        string tempStr = rowValues[k].ToString();
-                        if (string.IsNullOrEmpty(tempStr)) break;
-                        dr[k] = tempStr.Replace(',', '.');
-                    }
-                    dataTable.Rows.Add(dr);
-                }
-            }
-            return dataTable;
-        }
-
-        public string LoadCsvFileToString(String fileName, out uint dataColumns)
-        {
-            string fulltext ="";
-            char separator = ';';
-            dataColumns = 2;
-            if (File.Exists(fileName))
-            {
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    string[] columns = firstLine.Split(separator);
-                    dataColumns = (uint)(int)columns.Count();
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    fulltext = sr.ReadToEnd().ToString();
-                }
-            }
-            return fulltext;
-        }
-
-        public DataTable LoadCsvFile(String fileName)
-        {
-            DataTable dataTable = new DataTable();
-            string Fulltext;
-            char separator = ';';
-            if (File.Exists(fileName))
-            {
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    while (!sr.EndOfStream)
-                    {
-                        Fulltext = sr.ReadToEnd().ToString();
-                        string[] rows = Fulltext.Split('\n');
-                        for (int i = 0; i < rows.Count() - 1; i++)
-                        {
-                            string[] rowValues = rows[i].Split(separator);
-                            {
-                                if (i == 0)
-                                {
-                                    for (int j = 0; j < rowValues.Count(); j++)
-                                    {
-                                        if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
-                                        dataTable.Columns.Add(j.ToString());
-                                    }
-                                }
-                                DataRow dr = dataTable.NewRow();
-                                for (int k = 0; k < rowValues.Count(); k++)
-                                {
-                                    string tempStr = rowValues[k].ToString();
-                                    if (string.IsNullOrEmpty(tempStr)) break;
-                                    dr[k] = tempStr.Replace(',', '.');
-                                }
-                                dataTable.Rows.Add(dr);
-                            }
-                        }
-                    }
-                }
-            }
-            return dataTable;
-        }
 
         public void Initialize()
         {
@@ -466,39 +356,10 @@ namespace DeepTrainerGui
                 uint selection = (uint)comboAlgorithm.SelectedIndex;
 
                 uint dataColumns = 2;
-                string inputString = LoadCsvFileToString(FileName, out dataColumns);
+                string inputString = Utility.LoadCsvFileToString(FileName, out dataColumns);
                 networkSetupControl1.DataColumns = dataColumns;
                 networkSetupControl1.DataInputs = 1;
             }
-        }
-
-        public void UpdateUI(CancellationToken ct)
-        {
-            if (ct.IsCancellationRequested)
-            {
-                return;
-            }
-            try
-            {
-                IsUIUpdating = true;
-                lock (mutex2)
-                {
-                    chart2.Series.First().Points.DataBindXY(iterationList, errorList);
-                    chart1.Series.First().Points.DataBindXY(targets, outputs);
-                }
-            }
-            finally
-            {
-                IsUIUpdating = false;
-            }
-        }
-
-        private void numericUpDown1_ValueChanged(object sender, EventArgs e)
-        {
-            var maxOutputs = parameters.GetOutputCount();
-            if (numericUpDown1.Value >= maxOutputs) numericUpDown1.Value = maxOutputs - 1;
-            if (numericUpDown1.Value < 0) numericUpDown1.Value = 0;
-            currentOutput = (uint)numericUpDown1.Value;
         }
 
         void EnableSettings(bool enable)
@@ -589,29 +450,19 @@ namespace DeepTrainerGui
                 outputs.Clear();
                 iterationList.Clear();
                 errorList.Clear();
-                numericUpDown1.Value = 0;
-                chart1.Series.First().ChartType = SeriesChartType.FastPoint;
-                chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
-                chart1.Series.First().Points.DataBindXY(targets, outputs);
-                chart1.Legends.Clear();
-                chart2.Series.First().ChartType = SeriesChartType.FastLine;
-                chart2.Series.First().MarkerStyle = MarkerStyle.Circle;
-                chart2.Series.First().Points.DataBindXY(iterationList, errorList);
-                chart2.Legends.Clear();
-                chart2.DataBind();
                 comboAlgorithm.Enabled = true;
                 textBoxKcps.Text = "";
                 textBoxError.Text = "";
                 progressBar1.Value = 0;
                 EnableSettings(true);
             }
-
         }
+
 
         private void btnStart_Click(object sender, EventArgs e)
         {
             uint dataColumns = 2;
-            string inputString = LoadCsvFileToString(FileName, out dataColumns);
+            string inputString = Utility.LoadCsvFileToString(FileName, out dataColumns);
             StartSample(inputString, 1, dataColumns - 1);
         }
 
@@ -627,6 +478,30 @@ namespace DeepTrainerGui
                 cancellationTokenSource.Cancel();
                 workerResetEvent.WaitOne();
             }
+        }
+
+        private void btnRegression_Click(object sender, EventArgs e)
+        {
+            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this);
+            dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
+            dockWindowCollection.Add(dockWindow);
+        }
+
+        private void btnErrors_Click(object sender, EventArgs e)
+        {
+            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this);
+            dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
+            dockWindowCollection.Add(dockWindow);
+        }
+
+        private void dockPanel_ContentAdded(object sender, WeifenLuo.WinFormsUI.Docking.DockContentEventArgs e)
+        {
+
+        }
+
+        private void dockPanel_ContentRemoved(object sender, WeifenLuo.WinFormsUI.Docking.DockContentEventArgs e)
+        {
+
         }
     }
 }
