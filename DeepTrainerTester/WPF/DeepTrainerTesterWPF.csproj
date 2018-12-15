@@ -284,7 +284,7 @@
     <Resource Include="View\Resources\tick_16.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\DeepTrainerWrapper\DeepTrainerWrapper.vcxproj">
+    <ProjectReference Include="..\..\DeepTrainerWrapper\DeepTrainerWrapper.vcxproj">
       <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
       <Name>DeepTrainerWrapper</Name>
     </ProjectReference>

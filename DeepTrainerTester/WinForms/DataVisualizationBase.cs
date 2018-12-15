@@ -27,7 +27,6 @@ namespace DeepTrainerTesterWinForms
 
             this.ResumeLayout(false);
             updateTimer.Interval = 100;
-            updateTimer.Start();
             DockPanel = new DockPanel();
             DockPanel.DocumentStyle = DocumentStyle.DockingMdi;
         }

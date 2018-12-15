@@ -130,6 +130,24 @@ namespace DeepTrainerTesterWinForms
             return fulltext;
         }
 
+        public static bool IsCSV(string filename)
+        {
+            bool ret = true;
+            try
+            {
+                var table = LoadCsvFile(filename);
+                if (table.Columns.Count < 2 || table.Rows.Count < 1)
+                {
+                    ret = false;
+                }
+            }
+            catch(Exception)
+            {
+                ret = false;
+            }
+            return ret;
+        }
+
         public static DataTable LoadCsvFile(String fileName)
         {
             DataTable dataTable = new DataTable();

@@ -49,6 +49,10 @@
       <Filter>Cuda</Filter>
     </ClInclude>
     <ClInclude Include="..\DeepTrainerLib\mtype.h" />
+    <ClInclude Include="CudaBase.h">
+      <Filter>Cuda</Filter>
+    </ClInclude>
+    <ClInclude Include="..\DeepTrainerLib\DeviceSharedPtr.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\DeepTrainerLib\Activation.cpp" />

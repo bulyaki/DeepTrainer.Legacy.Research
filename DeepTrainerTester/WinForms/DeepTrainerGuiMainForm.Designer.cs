@@ -1,0 +1,289 @@
+﻿namespace DeepTrainerGui
+{
+    partial class NNTrainerGuiMainForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NNTrainerGuiMainForm));
+            this.dockPanel = new WeifenLuo.WinFormsUI.Docking.DockPanel();
+            this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.statusThreadCount = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusError = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusIteration = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusSpeed = new System.Windows.Forms.ToolStripStatusLabel();
+            this.progressBar = new System.Windows.Forms.ToolStripProgressBar();
+            this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+            this.controlToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
+            this.startLearningToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.stopLearningToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.visualizationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.addTargetOutputRegressionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.addErrorsChartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.sampleDataToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.quadraticCubicToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.sineWaveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.sinxx3600SamplesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.hotRollingProjectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.hotRollingProject30282x21DatasetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.statusStrip.SuspendLayout();
+            this.menuStrip1.SuspendLayout();
+            this.SuspendLayout();
+            // 
+            // dockPanel
+            // 
+            this.dockPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dockPanel.Location = new System.Drawing.Point(0, 24);
+            this.dockPanel.Name = "dockPanel";
+            this.dockPanel.Size = new System.Drawing.Size(636, 683);
+            this.dockPanel.TabIndex = 46;
+            // 
+            // statusStrip
+            // 
+            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.statusThreadCount,
+            this.statusError,
+            this.statusIteration,
+            this.statusSpeed,
+            this.progressBar});
+            this.statusStrip.Location = new System.Drawing.Point(0, 685);
+            this.statusStrip.Name = "statusStrip";
+            this.statusStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
+            this.statusStrip.Size = new System.Drawing.Size(636, 22);
+            this.statusStrip.TabIndex = 49;
+            this.statusStrip.Text = "statusStrip1";
+            this.statusStrip.Resize += new System.EventHandler(this.statusStrip_Resize);
+            // 
+            // statusThreadCount
+            // 
+            this.statusThreadCount.Name = "statusThreadCount";
+            this.statusThreadCount.Size = new System.Drawing.Size(137, 17);
+            this.statusThreadCount.Text = "Hardware threads in use:";
+            this.statusThreadCount.TextChanged += new System.EventHandler(this.statusStrip_Resize);
+            // 
+            // statusError
+            // 
+            this.statusError.Name = "statusError";
+            this.statusError.Size = new System.Drawing.Size(41, 17);
+            this.statusError.Text = "| Error:";
+            this.statusError.TextChanged += new System.EventHandler(this.statusStrip_Resize);
+            // 
+            // statusIteration
+            // 
+            this.statusIteration.Name = "statusIteration";
+            this.statusIteration.Size = new System.Drawing.Size(60, 17);
+            this.statusIteration.Text = "| Iteration:";
+            this.statusIteration.TextChanged += new System.EventHandler(this.statusStrip_Resize);
+            // 
+            // statusSpeed
+            // 
+            this.statusSpeed.Name = "statusSpeed";
+            this.statusSpeed.Size = new System.Drawing.Size(54, 17);
+            this.statusSpeed.Text = "| Speed:  ";
+            this.statusSpeed.TextChanged += new System.EventHandler(this.statusStrip_Resize);
+            // 
+            // progressBar
+            // 
+            this.progressBar.AutoSize = false;
+            this.progressBar.Name = "progressBar";
+            this.progressBar.Size = new System.Drawing.Size(200, 16);
+            this.progressBar.Step = 1;
+            this.progressBar.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
+            // 
+            // menuStrip1
+            // 
+            this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.controlToolStripMenuItem,
+            this.visualizationToolStripMenuItem,
+            this.sampleDataToolStripMenuItem});
+            this.menuStrip1.Location = new System.Drawing.Point(0, 0);
+            this.menuStrip1.Name = "menuStrip1";
+            this.menuStrip1.Size = new System.Drawing.Size(636, 24);
+            this.menuStrip1.TabIndex = 54;
+            this.menuStrip1.Text = "menuStrip1";
+            // 
+            // controlToolStripMenuItem
+            // 
+            this.controlToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.toolStripSeparator1,
+            this.startLearningToolStripMenuItem,
+            this.stopLearningToolStripMenuItem});
+            this.controlToolStripMenuItem.Name = "controlToolStripMenuItem";
+            this.controlToolStripMenuItem.Size = new System.Drawing.Size(59, 20);
+            this.controlToolStripMenuItem.Text = "Control";
+            this.controlToolStripMenuItem.DropDownOpening += new System.EventHandler(this.controlToolStripMenuItem_DropDownOpening);
+            // 
+            // toolStripSeparator1
+            // 
+            this.toolStripSeparator1.Name = "toolStripSeparator1";
+            this.toolStripSeparator1.Size = new System.Drawing.Size(177, 6);
+            // 
+            // startLearningToolStripMenuItem
+            // 
+            this.startLearningToolStripMenuItem.Name = "startLearningToolStripMenuItem";
+            this.startLearningToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.startLearningToolStripMenuItem.Text = "Start Learning";
+            this.startLearningToolStripMenuItem.Click += new System.EventHandler(this.startLearningToolStripMenuItem_Click);
+            // 
+            // stopLearningToolStripMenuItem
+            // 
+            this.stopLearningToolStripMenuItem.Name = "stopLearningToolStripMenuItem";
+            this.stopLearningToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stopLearningToolStripMenuItem.Text = "Stop Learning";
+            this.stopLearningToolStripMenuItem.Click += new System.EventHandler(this.stopLearningToolStripMenuItem_Click);
+            // 
+            // visualizationToolStripMenuItem
+            // 
+            this.visualizationToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.addTargetOutputRegressionToolStripMenuItem,
+            this.addErrorsChartToolStripMenuItem});
+            this.visualizationToolStripMenuItem.Name = "visualizationToolStripMenuItem";
+            this.visualizationToolStripMenuItem.Size = new System.Drawing.Size(85, 20);
+            this.visualizationToolStripMenuItem.Text = "Visualization";
+            // 
+            // addTargetOutputRegressionToolStripMenuItem
+            // 
+            this.addTargetOutputRegressionToolStripMenuItem.Name = "addTargetOutputRegressionToolStripMenuItem";
+            this.addTargetOutputRegressionToolStripMenuItem.Size = new System.Drawing.Size(267, 22);
+            this.addTargetOutputRegressionToolStripMenuItem.Text = "Add Target/Output Regression Chart";
+            this.addTargetOutputRegressionToolStripMenuItem.Click += new System.EventHandler(this.addTargetOutputRegressionToolStripMenuItem_Click);
+            // 
+            // addErrorsChartToolStripMenuItem
+            // 
+            this.addErrorsChartToolStripMenuItem.Name = "addErrorsChartToolStripMenuItem";
+            this.addErrorsChartToolStripMenuItem.Size = new System.Drawing.Size(267, 22);
+            this.addErrorsChartToolStripMenuItem.Text = "Add Errors Chart";
+            this.addErrorsChartToolStripMenuItem.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
+            // 
+            // sampleDataToolStripMenuItem
+            // 
+            this.sampleDataToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.quadraticCubicToolStripMenuItem,
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem,
+            this.sineWaveToolStripMenuItem,
+            this.sinxx3600SamplesToolStripMenuItem,
+            this.hotRollingProjectToolStripMenuItem,
+            this.hotRollingProject30282x21DatasetToolStripMenuItem});
+            this.sampleDataToolStripMenuItem.Name = "sampleDataToolStripMenuItem";
+            this.sampleDataToolStripMenuItem.Size = new System.Drawing.Size(84, 20);
+            this.sampleDataToolStripMenuItem.Text = "Sample data";
+            // 
+            // quadraticCubicToolStripMenuItem
+            // 
+            this.quadraticCubicToolStripMenuItem.Name = "quadraticCubicToolStripMenuItem";
+            this.quadraticCubicToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.quadraticCubicToolStripMenuItem.Text = "Various degree polynomials 1500 samples";
+            this.quadraticCubicToolStripMenuItem.Click += new System.EventHandler(this.quadraticCubicToolStripMenuItem_Click);
+            // 
+            // variousDegreePolynomials15000PatternsToolStripMenuItem
+            // 
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem.Name = "variousDegreePolynomials15000PatternsToolStripMenuItem";
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem.Text = "Various degree polynomials 15000 samples";
+            this.variousDegreePolynomials15000PatternsToolStripMenuItem.Click += new System.EventHandler(this.variousDegreePolynomials15000PatternsToolStripMenuItem_Click);
+            // 
+            // sineWaveToolStripMenuItem
+            // 
+            this.sineWaveToolStripMenuItem.Name = "sineWaveToolStripMenuItem";
+            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.sineWaveToolStripMenuItem.Text = "Sine wave 3600 samples";
+            this.sineWaveToolStripMenuItem.Click += new System.EventHandler(this.sineWaveToolStripMenuItem_Click);
+            // 
+            // sinxx3600SamplesToolStripMenuItem
+            // 
+            this.sinxx3600SamplesToolStripMenuItem.Name = "sinxx3600SamplesToolStripMenuItem";
+            this.sinxx3600SamplesToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.sinxx3600SamplesToolStripMenuItem.Text = "Sin(x)/x 3600 samples";
+            this.sinxx3600SamplesToolStripMenuItem.Click += new System.EventHandler(this.sinxx3600SamplesToolStripMenuItem_Click);
+            // 
+            // hotRollingProjectToolStripMenuItem
+            // 
+            this.hotRollingProjectToolStripMenuItem.Name = "hotRollingProjectToolStripMenuItem";
+            this.hotRollingProjectToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.hotRollingProjectToolStripMenuItem.Text = "Hot Rolling project 30282x7 dataset";
+            this.hotRollingProjectToolStripMenuItem.Click += new System.EventHandler(this.hotRollingProjectToolStripMenuItem_Click);
+            // 
+            // hotRollingProject30282x21DatasetToolStripMenuItem
+            // 
+            this.hotRollingProject30282x21DatasetToolStripMenuItem.Name = "hotRollingProject30282x21DatasetToolStripMenuItem";
+            this.hotRollingProject30282x21DatasetToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.hotRollingProject30282x21DatasetToolStripMenuItem.Text = "Hot Rolling project 30282x21 dataset";
+            this.hotRollingProject30282x21DatasetToolStripMenuItem.Click += new System.EventHandler(this.hotRollingProject30282x21DatasetToolStripMenuItem_Click);
+            // 
+            // NNTrainerGuiMainForm
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(636, 707);
+            this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.dockPanel);
+            this.Controls.Add(this.menuStrip1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.IsMdiContainer = true;
+            this.MainMenuStrip = this.menuStrip1;
+            this.MinimumSize = new System.Drawing.Size(652, 39);
+            this.Name = "NNTrainerGuiMainForm";
+            this.Text = "DeepTrainer Test Application";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.NNTrainerGuiMainForm_FormClosing);
+            this.Load += new System.EventHandler(this.NNTrainerGuiMainForm_Load);
+            this.statusStrip.ResumeLayout(false);
+            this.statusStrip.PerformLayout();
+            this.menuStrip1.ResumeLayout(false);
+            this.menuStrip1.PerformLayout();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+        private System.Windows.Forms.TextBox textBox16;
+        public WeifenLuo.WinFormsUI.Docking.DockPanel dockPanel;
+        private System.Windows.Forms.StatusStrip statusStrip;
+        private System.Windows.Forms.ToolStripStatusLabel statusThreadCount;
+        private System.Windows.Forms.ToolStripStatusLabel statusError;
+        private System.Windows.Forms.ToolStripStatusLabel statusIteration;
+        private System.Windows.Forms.ToolStripProgressBar progressBar;
+        private System.Windows.Forms.ToolStripStatusLabel statusSpeed;
+        private System.Windows.Forms.MenuStrip menuStrip1;
+        private System.Windows.Forms.ToolStripMenuItem controlToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+        private System.Windows.Forms.ToolStripMenuItem startLearningToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem stopLearningToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem visualizationToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem addTargetOutputRegressionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem addErrorsChartToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem sampleDataToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem quadraticCubicToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem variousDegreePolynomials15000PatternsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem sineWaveToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem sinxx3600SamplesToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem hotRollingProjectToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem hotRollingProject30282x21DatasetToolStripMenuItem;
+    }
+}
+

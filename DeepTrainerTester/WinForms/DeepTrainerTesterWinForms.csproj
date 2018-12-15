@@ -99,6 +99,12 @@
     <Compile Include="ErrorsForm.Designer.cs">
       <DependentUpon>ErrorsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="SettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SettingsForm.Designer.cs">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="RegressionForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -125,6 +131,9 @@
     <EmbeddedResource Include="ErrorsForm.resx">
       <DependentUpon>ErrorsForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="SettingsForm.resx">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="RegressionForm.resx">
       <DependentUpon>RegressionForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -143,7 +152,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\DeepTrainerWrapper\DeepTrainerWrapper.vcxproj">
+    <ProjectReference Include="..\..\DeepTrainerWrapper\DeepTrainerWrapper.vcxproj">
       <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
       <Name>DeepTrainerWrapper</Name>
     </ProjectReference>

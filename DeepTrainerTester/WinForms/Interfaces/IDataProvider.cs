@@ -16,6 +16,7 @@ namespace DeepTrainerTesterWinForms.Interfaces
         //bool IsDataReady { get; set; }
         object SharedProviderMutex { get; set; }
         object GetData(EDataType dataType);
+        void ResetData();
         //bool IsRegistered(int identifier);
         //void RegisterConsumer(int identifier, EDataType dataType);
         //void UnregisterConsumer(int identifier);

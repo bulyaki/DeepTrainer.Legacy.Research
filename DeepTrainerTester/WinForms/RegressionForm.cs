@@ -22,6 +22,7 @@ namespace DeepTrainerTesterWinForms
     {
         private object mutex = new object();
         private uint currentOutput = 0;
+        public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; numericUpDown1.Value = value; } }
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
         #region Data shared from learn thread
@@ -40,19 +41,25 @@ namespace DeepTrainerTesterWinForms
         public override void Initialize()
         {
             base.Initialize();
-            currentOutput = 0;
+            CurrentOutput = 0;
             numericUpDown1.Value = 0;
             chart1.Series.First().ChartType = SeriesChartType.FastPoint;
             chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
+            chart1.Series.First().LabelFormat = "{0.00}";
+            chart1.ChartAreas[0].AxisX.LabelStyle.Format = "{0.00}";
+            chart1.ChartAreas[0].AxisX.LabelAutoFitStyle = LabelAutoFitStyles.WordWrap | LabelAutoFitStyles.LabelsAngleStep45 | LabelAutoFitStyles.DecreaseFont;
             chart1.Legends.Clear();
             Text = "Output-Target Regression";
+            updateTimer.Start();
         }
 
-        public RegressionForm(IDataProvider dataProvider)
+        public RegressionForm(IDataProvider dataProvider, NeuralNetworkParameters parameters)
         {
             InitializeComponent();
             Initialize();
             this.DataProvider = dataProvider;
+            this.parameters = parameters;
+            DataProvider?.ResetData();
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)
@@ -81,9 +88,9 @@ namespace DeepTrainerTesterWinForms
 
         public override void UpdateWindow()
         {
-            if (currentOutput < targets.Count && currentOutput < outputs.Count)
+            if (CurrentOutput < targets.Count && CurrentOutput < outputs.Count)
             {
-                chart1.Series.First().Points.DataBindXY(targets[(int)currentOutput], outputs[(int)currentOutput]);
+                chart1.Series.First().Points.DataBindXY(targets[(int)CurrentOutput], outputs[(int)CurrentOutput]);
             }
         }
 
@@ -92,7 +99,8 @@ namespace DeepTrainerTesterWinForms
             var maxOutputs = parameters.GetOutputCount();
             if (numericUpDown1.Value >= maxOutputs) numericUpDown1.Value = maxOutputs - 1;
             if (numericUpDown1.Value < 0) numericUpDown1.Value = 0;
-            currentOutput = (uint)numericUpDown1.Value;
+            CurrentOutput = (uint)numericUpDown1.Value;
+            DataProvider?.ResetData();
         }
     }
 }

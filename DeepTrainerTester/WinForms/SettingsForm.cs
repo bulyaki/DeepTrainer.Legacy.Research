@@ -1,0 +1,126 @@
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Text;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
+using WeifenLuo.WinFormsUI.Docking;
+using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainer;
+using System.IO;
+
+namespace DeepTrainerTesterWinForms
+{
+    public partial class SettingsForm : DockContent
+    {
+        public int HashCode { get { return (int)((object)this).GetHashCode(); } }
+
+        #region Data shared from learn thread
+        private NeuralNetworkParameters parameters = null;
+        #endregion //Data shared from learn thread
+
+        public uint DataColumnCount { get; set; } = 2;
+        public List<uint> NeuronCount { get; set; } = new List<uint>();
+        public List<ActivationType> ActivationFunctions { get; set; } = new List<ActivationType>();
+        public String SelectedFilename { get; set; } = "";
+        public uint SelectedAlgorithm { get; set; }
+        public uint NumberOfIterations { get; set; } = 10000;
+
+        public void Initialize()
+        {
+            Text = "Setting up your neural network";
+        }
+
+        public SettingsForm()
+        {
+            InitializeComponent();
+            Initialize();
+            comboAlgorithm.SelectedIndex = 4;
+            FormBorderStyle = FormBorderStyle.FixedToolWindow;
+        }
+
+        public void Show(DockPanel dockPanel, DockState dockState, Rectangle floatWindowBounds)
+        {
+            Show(dockPanel, dockState);
+
+            if (DockHandler.FloatPane == null)
+            {
+                DockHandler.FloatPane = dockPanel.Theme.Extender.DockPaneFactory.CreateDockPane(this, DockState.Float, false);
+                DockHandler.FloatPane.FloatWindow.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+            }
+            if (DockHandler.PanelPane == null)
+            {
+                DockHandler.PanelPane = dockPanel.Theme.Extender.DockPaneFactory.CreateDockPane(this, DockState.DockTop, false);
+            }
+            DockHandler.PanelPane.DockWindow.Bounds = floatWindowBounds;
+            DockHandler.FloatPane.FloatWindow.Bounds = floatWindowBounds;
+        }
+
+        private void SettingsForm_Load(object sender, EventArgs e)
+        {
+        }
+
+        private void btnAccept_Click(object sender, EventArgs e)
+        {
+            NeuronCount = networkSetupControl1.GetNeurons();
+            ActivationFunctions = networkSetupControl1.GetActivationFunctions();
+            Close();
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void btnLoadCSV_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog dlg = new OpenFileDialog();
+            dlg.InitialDirectory = @"C:\";
+            dlg.Title = "Browse CSV Files";
+            dlg.CheckFileExists = true;
+            dlg.CheckPathExists = true;
+            dlg.DefaultExt = "csv";
+            dlg.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*";
+            dlg.FilterIndex = 1;
+            dlg.RestoreDirectory = true;
+            dlg.ReadOnlyChecked = true;
+            dlg.ShowReadOnly = true;
+
+            if (dlg.ShowDialog() == DialogResult.OK)
+            {
+                this.label2.Text = "Selected file: ";
+                SelectedFilename = string.Empty;
+                if (File.Exists(dlg.FileName))
+                {
+                    uint selection = (uint)comboAlgorithm.SelectedIndex;
+                    uint dataColumns = 2;
+                    if (Utility.IsCSV(SelectedFilename))
+                    {
+                        SelectedFilename = dlg.FileName;
+                        this.label2.Text = "Selected file: " + SelectedFilename;
+                        string inputString = Utility.LoadCsvFileToString(SelectedFilename, out dataColumns);
+                        if (dataColumns > 1)
+                        {
+                            networkSetupControl1.DataColumns = dataColumns;
+                            networkSetupControl1.DataInputs = 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            e.Cancel = true;
+            base.OnFormClosing(e);
+        }
+    }
+}

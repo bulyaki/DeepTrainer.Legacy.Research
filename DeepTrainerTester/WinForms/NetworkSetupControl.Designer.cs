@@ -39,7 +39,7 @@
             // trackBar1
             // 
             this.trackBar1.LargeChange = 1;
-            this.trackBar1.Location = new System.Drawing.Point(85, 19);
+            this.trackBar1.Location = new System.Drawing.Point(85, 16);
             this.trackBar1.Maximum = 8;
             this.trackBar1.Minimum = 1;
             this.trackBar1.Name = "trackBar1";
@@ -58,7 +58,7 @@
             this.groupSetup.Size = new System.Drawing.Size(615, 120);
             this.groupSetup.TabIndex = 21;
             this.groupSetup.TabStop = false;
-            this.groupSetup.Text = "Neural Network Setup";
+            this.groupSetup.Text = "Neural Network Topology";
             // 
             // label2
             // 

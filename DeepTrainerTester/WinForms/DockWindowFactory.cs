@@ -8,20 +8,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DeepTrainer;
+using WeifenLuo.WinFormsUI.Docking;
+using System.Drawing;
 
 namespace DeepTrainerTesterWinForms
 {
     public class DockWindowFactory
     {
-        public static DataVisualizationBase Create(EDataType dataType, IDataProvider dataProvider)
+        public static DataVisualizationBase Create(EDataType dataType, IDataProvider dataProvider, NeuralNetworkParameters parameters)
         {
             switch (dataType)
             {
                 default:
                 case EDataType.TargetOutputRegression:
-                    return new RegressionForm(dataProvider);
+                    return new RegressionForm(dataProvider, parameters);
                 case EDataType.ErrorHistory:
-                    return new ErrorsForm(dataProvider);
+                    return new ErrorsForm(dataProvider, parameters);
             }
         }
     }

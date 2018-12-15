@@ -22,6 +22,7 @@ namespace DeepTrainerTesterWinForms
     {
         private object mutex = new object();
         private uint currentOutput = 0;
+        private NeuralNetworkParameters parameters = null;
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
         #region Data shared from learn thread
@@ -43,13 +44,15 @@ namespace DeepTrainerTesterWinForms
             chart.Series.First().MarkerStyle = MarkerStyle.Circle;
             chart.Legends.Clear();
             Text = "Mean Squared Error";
+            updateTimer.Start();
         }
 
-        public ErrorsForm(IDataProvider dataProvider)
+        public ErrorsForm(IDataProvider dataProvider, NeuralNetworkParameters parameters)
         {
             InitializeComponent();
             Initialize();
             this.DataProvider = dataProvider;
+            this.parameters = parameters;
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)

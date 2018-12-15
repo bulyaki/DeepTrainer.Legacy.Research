@@ -127,6 +127,7 @@
       </UndefinePreprocessorDefinitions>
       <SDLCheck>false</SDLCheck>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <ShowIncludes>true</ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -159,6 +160,7 @@
     <ClInclude Include="Activation.h" />
     <ClInclude Include="ActivationFactory.h" />
     <ClInclude Include="Backpropagation.h" />
+    <ClInclude Include="DeviceSharedPtr.h" />
     <ClInclude Include="DistributedBatchBackpropagation.h" />
     <ClInclude Include="BackpropagationBase.h" />
     <ClInclude Include="BatchBackpropagation.h" />

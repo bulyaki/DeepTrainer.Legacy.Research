@@ -23,7 +23,6 @@
 
 namespace DeepTrainer
 {
-
 	using namespace std;
 
 	namespace Threading { class Locker; }

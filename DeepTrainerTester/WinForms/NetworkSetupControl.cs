@@ -125,8 +125,11 @@ namespace DeepTrainerTesterWinForms
         {
             numericUpDowns[0].Maximum = DataColumns - 1;
             numericUpDowns[9].Maximum = DataColumns - 1;
-            numericUpDowns[0].Value = DataInputs;
-            numericUpDowns[9].Value = DataColumns - DataInputs;
+            if (DataInputs < numericUpDowns[0].Maximum)
+            {
+                numericUpDowns[0].Value = DataInputs;
+                numericUpDowns[9].Value = DataColumns - DataInputs;
+            }
         }
 
         private void SetInputs()
