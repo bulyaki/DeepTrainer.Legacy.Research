@@ -61,6 +61,16 @@ namespace DeepTrainerTesterWinForms.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap error_chart {
+            get {
+                object obj = ResourceManager.GetObject("error_chart", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 0,103;0,016;1,01;0,019;0,013;0,038;0,07;0,043;0,031;0,002;0,002;0,004;0;5,610981554;0,20566833;3,519082555;66913,5;835;1045;1055;999
         ///0,138;0,01;1,02;0,014;0,02;0,034;0,07;0,038;0,03;0,002;0,002;0,004;0;5,35185988;0,16491442;3,942994983;66942,5;863;1260;1061;1270
         ///0,044;0,01;0,2;0,014;0,021;0,036;0,07;0,041;0,032;0,002;0,002;0,004;0,004;4,185595754;0,176141922;7,21482625;66913,5;833;1514;1041;953
@@ -86,6 +96,26 @@ namespace DeepTrainerTesterWinForms.Properties {
         public static string I5 {
             get {
                 return ResourceManager.GetString("I5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Play {
+            get {
+                object obj = ResourceManager.GetObject("Play", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap regression2 {
+            get {
+                object obj = ResourceManager.GetObject("regression2", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
         
@@ -124,32 +154,32 @@ namespace DeepTrainerTesterWinForms.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to -180;-0,004450848
-        ///-179,9;-0,004098966
-        ///-179,8;-0,003705713
-        ///-179,7;-0,003274977
-        ///-179,6;-0,00281102
-        ///-179,5;-0,002318443
-        ///-179,4;-0,00180214
-        ///-179,3;-0,001267244
-        ///-179,2;-0,000719082
-        ///-179,1;-0,000163119
-        ///-179;0,000395096
-        ///-178,9;0,000949985
-        ///-178,8;0,001495997
-        ///-178,7;0,002027665
-        ///-178,6;0,002539657
-        ///-178,5;0,003026833
-        ///-178,4;0,003484295
-        ///-178,3;0,003907436
-        ///-178,2;0,004291989
-        ///-178,1;0,004634066
-        ///-178;0,004930199
-        ///-177,9;0,005177376
-        ///-177,8;0,005373071
-        ///-177,7;0,005515271
-        ///-177,6;0,005602492
-        ///-177,5;0,0 [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to -180,-0.004450848
+        ///-179.9,-0.004098966
+        ///-179.8,-0.003705713
+        ///-179.7,-0.003274977
+        ///-179.6,-0.00281102
+        ///-179.5,-0.002318443
+        ///-179.4,-0.00180214
+        ///-179.3,-0.001267244
+        ///-179.2,-0.000719082
+        ///-179.1,-0.000163119
+        ///-179,0.000395096
+        ///-178.9,0.000949985
+        ///-178.8,0.001495997
+        ///-178.7,0.002027665
+        ///-178.6,0.002539657
+        ///-178.5,0.003026833
+        ///-178.4,0.003484295
+        ///-178.3,0.003907436
+        ///-178.2,0.004291989
+        ///-178.1,0.004634066
+        ///-178,0.004930199
+        ///-177.9,0.005177376
+        ///-177.8,0.005373071
+        ///-177.7,0.005515271
+        ///-177.6,0.005602492
+        ///-177.5,0.0 [rest of string was truncated]&quot;;.
         /// </summary>
         public static string SINX_per_X {
             get {
@@ -187,6 +217,16 @@ namespace DeepTrainerTesterWinForms.Properties {
         public static string sqr_sqrt_15000_rows {
             get {
                 return ResourceManager.GetString("sqr_sqrt_15000_rows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Stop {
+            get {
+                object obj = ResourceManager.GetObject("Stop", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
     }

@@ -13,34 +13,34 @@ namespace DeepTrainer
 {
 	using namespace Threading;
 
-	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork) :
-		CBackpropagationBase(neuralNetwork),
-		LearnRate(0.003),
-		Momentum(0.6),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
+	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork)
+		: CBackpropagationBase(neuralNetwork)
+		, LearnRate(0.1)
+		, Momentum(0.6)
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
+	{
+	}
+
+	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other)
+		: CBackpropagationBase(other) 
+		, LearnRate(move(other.LearnRate))
+		, Momentum(move(other.Momentum))
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
+	{
+	}
+
+	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CDistributedBatchBackpropagation& other)
+		: CBackpropagationBase(other)
+		, LearnRate(other.LearnRate)
+		, Momentum(other.Momentum)
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
 	CDistributedBatchBackpropagation::~CDistributedBatchBackpropagation()
-	{
-	}
-
-	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other) :
-		CBackpropagationBase(other),
-		LearnRate(move(other.LearnRate)),
-		Momentum(move(other.Momentum)),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
-	{
-	}
-
-	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CDistributedBatchBackpropagation& other) :
-		CBackpropagationBase(other),
-		LearnRate(other.LearnRate),
-		Momentum(other.Momentum),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -76,10 +76,6 @@ namespace DeepTrainer
 
 				PropagateForward(nn);
 				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
-				{
-					//Lock lock(*locker);
-					NN.OutputData->SetColumn(*nn.Output, VectorIndex);
-				}
 
 				PropagateBack(nn);
 
@@ -105,11 +101,12 @@ namespace DeepTrainer
 
 	void CDistributedBatchBackpropagation::UpdateWeights()
 	{
-		MatrixType PatternCount = NN.InputData->GetColumns();
 		for (uint layer = 1; layer < NN.LayerCount; layer++)
 		{
-			NN.Weight[layer] += (NN.WeightGradient[layer] * (-LearnRate) * Momentum + NN.PreviousWeightGradient[layer] * (1.0 - Momentum)) / PatternCount;
-				//- NN.WeightGradient[layer] * L2Multiplier(PatternCount);
+			NN.Weight[layer] +=
+				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
+					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
+				/ NN.InputData->GetColumns();
 
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
 			NN.WeightGradient[layer] = 0.0;

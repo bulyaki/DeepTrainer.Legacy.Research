@@ -170,7 +170,6 @@ namespace DeepTrainer
 		cmC.height = outMatrix.GetRows();
 		cmC.width = outMatrix.GetColumns();
 		cmC.values = outMatrix.GetVector()->data();
-
 		
 		MatMul(cmA, cmB, cmC);
 

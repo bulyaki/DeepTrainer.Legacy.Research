@@ -11,25 +11,25 @@
 namespace DeepTrainer
 {
 
-	CBatchBackpropagation::CBatchBackpropagation(const CNeuralNetwork& neuralNetwork) :
-		CBackpropagation(neuralNetwork),
-		BatchSize(1)
+	CBatchBackpropagation::CBatchBackpropagation(const CNeuralNetwork& neuralNetwork)
+		: CBackpropagation(neuralNetwork)
+		, BatchSize(1)
+	{
+	}
+
+	CBatchBackpropagation::CBatchBackpropagation(CBatchBackpropagation&& other)
+		: CBackpropagation(other)
+		, BatchSize(move(other.BatchSize))
+	{
+	}
+
+	CBatchBackpropagation::CBatchBackpropagation(const CBatchBackpropagation& other)
+		: CBackpropagation(other)
+		, BatchSize(other.BatchSize)
 	{
 	}
 
 	CBatchBackpropagation::~CBatchBackpropagation()
-	{
-	}
-
-	CBatchBackpropagation::CBatchBackpropagation(CBatchBackpropagation&& other) :
-		CBackpropagation(other),
-		BatchSize(move(other.BatchSize))
-	{
-	}
-
-	CBatchBackpropagation::CBatchBackpropagation(const CBatchBackpropagation& other) :
-		CBackpropagation(other),
-		BatchSize(other.BatchSize)
 	{
 	}
 

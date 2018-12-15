@@ -54,6 +54,15 @@ namespace DeepTrainer
 		return *this;
 	}
 
+	LayerParameterCollection::LayerParameterCollection(uint firstIndexValue)
+		: FirstIndexValue(firstIndexValue)
+	{
+		auto tempLayerParameters = new vector<shared_ptr<IMatrix>>();
+		layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(*tempLayerParameters);
+		auto tempActivationFunctions = new vector<shared_ptr<IActivation>>();
+		activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(*tempActivationFunctions);
+	}
+
 	LayerParameterCollection& LayerParameterCollection::operator=(LayerParameterCollection &&other)
 	{
 		if (this != &other)
@@ -72,15 +81,6 @@ namespace DeepTrainer
 			other.activationFunctions = nullptr;
 		}
 		return *this;
-	}
-
-	LayerParameterCollection::LayerParameterCollection(uint firstIndexValue)
-		: FirstIndexValue(firstIndexValue)
-	{
-		auto tempLayerParameters = new vector<shared_ptr<IMatrix>>();
-		layerParameters = make_shared<vector<shared_ptr<IMatrix>>>(*tempLayerParameters);
-		auto tempActivationFunctions = new vector<shared_ptr<IActivation>>();
-		activationFunctions = make_shared<vector<shared_ptr<IActivation>>>(*tempActivationFunctions);
 	}
 
 	IMatrix& LayerParameterCollection::operator[](uint layerIndex)

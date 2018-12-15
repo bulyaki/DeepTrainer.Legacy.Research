@@ -11,8 +11,8 @@
 
 namespace DeepTrainer
 {
-	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
+	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
+		: NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(0.0)
 		, LearnRate(0.003)
@@ -24,6 +24,21 @@ namespace DeepTrainer
 	{
 	}
 
+	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other)
+		: NeuralNetwork(make_shared<CNeuralNetwork>(move(*other.NeuralNetwork)))
+		, NN(*NeuralNetwork)
+		, TempMeanSquareError(move(other.TempMeanSquareError))
+		, Connections(move(other.Connections))
+	{
+	}
+
+	CBackpropagationBase::CBackpropagationBase(const CBackpropagationBase& other)
+		: NeuralNetwork(make_shared<CNeuralNetwork>(*other.NeuralNetwork))
+		, NN(*NeuralNetwork)
+		, TempMeanSquareError(other.TempMeanSquareError)
+		, Connections(other.Connections)
+	{
+	}
 
 	CBackpropagationBase& CBackpropagationBase::operator=(const CBackpropagationBase& other)
 	{
@@ -49,22 +64,6 @@ namespace DeepTrainer
 		return *this;
 	}
 
-	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(move(*other.NeuralNetwork)))
-		, NN(*NeuralNetwork)
-		, TempMeanSquareError(move(other.TempMeanSquareError))
-		, Connections(move(other.Connections))
-	{
-	}
-
-	CBackpropagationBase::CBackpropagationBase(const CBackpropagationBase& other) :
-		NeuralNetwork(make_shared<CNeuralNetwork>(*other.NeuralNetwork))
-		, NN(*NeuralNetwork)
-		, TempMeanSquareError(other.TempMeanSquareError)
-		, Connections(other.Connections)
-	{
-	}
-
 	///////////////////////////////////////////////////////////////////////////////
 	// Get the testing error
 	//
@@ -83,7 +82,7 @@ namespace DeepTrainer
 					NN.NeuronInputs[layer] = NN.Weight[layer] * NN.NeuronOutputs[layer - 1];
 					NN.NeuronInputs[layer] += NN.Bias[layer];
 
-					NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer], NN.NeuronOutputs.GetActivation(layer));
+					NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer], NN.NeuronInputs.GetActivation(layer));
 					Connections += (NN.Weight[layer].GetRows() * NN.Weight[layer].GetColumns());
 				}
 
@@ -110,7 +109,7 @@ namespace DeepTrainer
 			{
 				NN.NeuronInputs[layer] = NN.Weight[layer] * NN.NeuronOutputs[layer - 1];
 				NN.NeuronInputs[layer] += NN.Bias[layer];
-				NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer], NN.NeuronOutputs.GetActivation(layer));
+				NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer], NN.NeuronInputs.GetActivation(layer));
 			}
 			*NN.Output = NN.NeuronOutputs[NN.LayerCount - 1];
 		}
@@ -129,7 +128,7 @@ namespace DeepTrainer
 			{
 				nn.NeuronInputs[layer] = nn.Weight[layer] * nn.NeuronOutputs[layer - 1];
 				nn.NeuronInputs[layer] += nn.Bias[layer];
-				nn.NeuronOutputs[layer] = ActivateForward(nn.NeuronInputs[layer], NN.NeuronOutputs.GetActivation(layer));
+				nn.NeuronOutputs[layer] = ActivateForward(nn.NeuronInputs[layer], NN.NeuronInputs.GetActivation(layer));
 			}
 			*nn.Output = nn.NeuronOutputs[NN.LayerCount - 1];
 		}

@@ -9,12 +9,30 @@
 
 namespace DeepTrainer
 {
-	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork) :
-		CBackpropagationBase(neuralNetwork),
-		UpdateIncrement(1.2),
-		UpdateDecrement(0.5),
-		UpdateMaximum(50.0),
-		UpdateMinimum(0.000001)
+	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork)
+		: CBackpropagationBase(neuralNetwork)
+		, UpdateIncrement(1.2)
+		, UpdateDecrement(0.5)
+		, UpdateMaximum(50.0)
+		, UpdateMinimum(0.000001)
+	{
+	}
+
+	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other)
+		: CBackpropagationBase(other)
+		, UpdateIncrement(move(other.UpdateIncrement))
+		, UpdateDecrement(move(other.UpdateDecrement))
+		, UpdateMaximum(move(other.UpdateMaximum))
+		, UpdateMinimum(move(other.UpdateMinimum))
+	{
+	}
+
+	CResilientPropagation::CResilientPropagation(const CResilientPropagation& other)
+		: CBackpropagationBase(other)
+		, UpdateIncrement(other.UpdateIncrement)
+		, UpdateDecrement(other.UpdateDecrement)
+		, UpdateMaximum(other.UpdateMaximum)
+		, UpdateMinimum(other.UpdateMinimum)
 	{
 	}
 
@@ -49,24 +67,6 @@ namespace DeepTrainer
 			Connections = move(other.Connections);
 		}
 		return *this;
-	}
-
-	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other) :
-		CBackpropagationBase(other),
-		UpdateIncrement(move(other.UpdateIncrement)),
-		UpdateDecrement(move(other.UpdateDecrement)),
-		UpdateMaximum(move(other.UpdateMaximum)),
-		UpdateMinimum(move(other.UpdateMinimum))
-	{
-	}
-
-	CResilientPropagation::CResilientPropagation(const CResilientPropagation& other) :
-		CBackpropagationBase(other),
-		UpdateIncrement(other.UpdateIncrement),
-		UpdateDecrement(other.UpdateDecrement),
-		UpdateMaximum(other.UpdateMaximum),
-		UpdateMinimum(other.UpdateMinimum)
-	{
 	}
 
 	///////////////////////////////////////////////////////////////////////////////

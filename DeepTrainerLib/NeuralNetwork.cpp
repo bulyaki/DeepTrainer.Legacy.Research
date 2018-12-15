@@ -16,8 +16,8 @@
 
 namespace DeepTrainer
 {
-	CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters) :
-		Parameters(make_shared<CNeuralNetworkParameters>(parameters))
+	CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters)
+		: Parameters(make_shared<CNeuralNetworkParameters>(parameters))
 	{
 		try
 		{
@@ -160,57 +160,8 @@ namespace DeepTrainer
 		}
 	}
 
-	void CNeuralNetwork::InitializeLayers(uint inputCount, uint outputCount)
-	{
-		// Outputs start with zero index because the input vectors are represented
-		// as the outputs of the 0th layer.
-		NeuronOutputs = LayerParameterCollection::Create(0);
-
-		// All other parameters are indexed from 1
-		NeuronInputs = LayerParameterCollection::Create(1);
-		Weight = LayerParameterCollection::Create(1);
-		WeightGradient = LayerParameterCollection::Create(1);
-		WeightUpdate = LayerParameterCollection::Create(1);
-		Bias = LayerParameterCollection::Create(1);
-		BiasGradient = LayerParameterCollection::Create(1);
-		BiasUpdate = LayerParameterCollection::Create(1);
-		PreviousWeightGradient = LayerParameterCollection::Create(1);
-		PreviousWeightUpdate = LayerParameterCollection::Create(1);
-		MetaWeightGradient = LayerParameterCollection::Create(1);
-		PreviousBiasGradient = LayerParameterCollection::Create(1);
-		PreviousBiasUpdate = LayerParameterCollection::Create(1);
-		MetaBiasGradient = LayerParameterCollection::Create(1);
-		Error = LayerParameterCollection::Create(1);
-
-		WeightDecision = LayerParameterCollection::Create(1);
-		WeightUpdatePositive = LayerParameterCollection::Create(1);
-		WeightUpdateZero = LayerParameterCollection::Create(1);
-		WeightUpdateNegative = LayerParameterCollection::Create(1);
-		MetaWeightGradientPositive = LayerParameterCollection::Create(1);
-		MetaWeightGradientZero = LayerParameterCollection::Create(1);
-		MetaWeightGradientNegative = LayerParameterCollection::Create(1);
-		BiasDecision = LayerParameterCollection::Create(1);
-		BiasUpdatePositive = LayerParameterCollection::Create(1);
-		BiasUpdateZero = LayerParameterCollection::Create(1);
-		BiasUpdateNegative = LayerParameterCollection::Create(1);
-		MetaBiasGradientPositive = LayerParameterCollection::Create(1);
-		MetaBiasGradientZero = LayerParameterCollection::Create(1);
-		MetaBiasGradientNegative = LayerParameterCollection::Create(1);
-
-		InBounds = make_shared<CMatrix>(CMatrix(inputCount, 2));
-		OutBounds = make_shared<CMatrix>(CMatrix(outputCount, 2));
-		Output = make_shared<CMatrix>(CMatrix(outputCount, 1));
-		Target = make_shared<CMatrix>(CMatrix(outputCount, 1));
-		TestOutput = make_shared<CMatrix>(CMatrix(outputCount, 1));
-		TestTarget = make_shared<CMatrix>(CMatrix(outputCount, 1));
-	}
-
-	CNeuralNetwork::~CNeuralNetwork()
-	{
-	}
-
-	CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other) :
-		Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
+	CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other)
+		: Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
 	{
 		auto layers = Parameters->NeuronCountCollection;
 		LayerCount = other.LayerCount;
@@ -273,6 +224,55 @@ namespace DeepTrainer
 		Iteration = other.Iteration;
 		TestSetRatio = other.TestSetRatio;
 		TestingFrequency = other.TestingFrequency;
+	}
+
+	void CNeuralNetwork::InitializeLayers(uint inputCount, uint outputCount)
+	{
+		// Outputs start with zero index because the input vectors are represented
+		// as the outputs of the 0th layer.
+		NeuronOutputs = LayerParameterCollection::Create(0);
+
+		// All other parameters are indexed from 1
+		NeuronInputs = LayerParameterCollection::Create(1);
+		Weight = LayerParameterCollection::Create(1);
+		WeightGradient = LayerParameterCollection::Create(1);
+		WeightUpdate = LayerParameterCollection::Create(1);
+		Bias = LayerParameterCollection::Create(1);
+		BiasGradient = LayerParameterCollection::Create(1);
+		BiasUpdate = LayerParameterCollection::Create(1);
+		PreviousWeightGradient = LayerParameterCollection::Create(1);
+		PreviousWeightUpdate = LayerParameterCollection::Create(1);
+		MetaWeightGradient = LayerParameterCollection::Create(1);
+		PreviousBiasGradient = LayerParameterCollection::Create(1);
+		PreviousBiasUpdate = LayerParameterCollection::Create(1);
+		MetaBiasGradient = LayerParameterCollection::Create(1);
+		Error = LayerParameterCollection::Create(1);
+
+		WeightDecision = LayerParameterCollection::Create(1);
+		WeightUpdatePositive = LayerParameterCollection::Create(1);
+		WeightUpdateZero = LayerParameterCollection::Create(1);
+		WeightUpdateNegative = LayerParameterCollection::Create(1);
+		MetaWeightGradientPositive = LayerParameterCollection::Create(1);
+		MetaWeightGradientZero = LayerParameterCollection::Create(1);
+		MetaWeightGradientNegative = LayerParameterCollection::Create(1);
+		BiasDecision = LayerParameterCollection::Create(1);
+		BiasUpdatePositive = LayerParameterCollection::Create(1);
+		BiasUpdateZero = LayerParameterCollection::Create(1);
+		BiasUpdateNegative = LayerParameterCollection::Create(1);
+		MetaBiasGradientPositive = LayerParameterCollection::Create(1);
+		MetaBiasGradientZero = LayerParameterCollection::Create(1);
+		MetaBiasGradientNegative = LayerParameterCollection::Create(1);
+
+		InBounds = make_shared<CMatrix>(CMatrix(inputCount, 2));
+		OutBounds = make_shared<CMatrix>(CMatrix(outputCount, 2));
+		Output = make_shared<CMatrix>(CMatrix(outputCount, 1));
+		Target = make_shared<CMatrix>(CMatrix(outputCount, 1));
+		TestOutput = make_shared<CMatrix>(CMatrix(outputCount, 1));
+		TestTarget = make_shared<CMatrix>(CMatrix(outputCount, 1));
+	}
+
+	CNeuralNetwork::~CNeuralNetwork()
+	{
 	}
 
 	CNeuralNetwork& CNeuralNetwork::operator=(const CNeuralNetwork& other)

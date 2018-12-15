@@ -34,7 +34,7 @@ namespace DeepTrainerGui
         private DateTime previousTime = DateTime.Now;
         private DateTime kcpsPreviousTime = DateTime.Now;
         private string fileName = "";
-        private string FileName { get { return fileName; } set { if (!string.IsNullOrEmpty(value) && File.Exists(value)) { startLearningToolStripMenuItem.Enabled = true; fileName = value; } else { startLearningToolStripMenuItem.Enabled = false; }    } }
+        private string FileName { get { return fileName; } set { if (!string.IsNullOrEmpty(value) && File.Exists(value)) { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = true; fileName = value; } else { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false; }    } }
         private uint currentOutput = 0;
         private uint maxIterations = 100000;
         object mutex2 = new object();
@@ -99,7 +99,7 @@ namespace DeepTrainerGui
         {
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
-            startLearningToolStripMenuItem.Enabled = false;
+            startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
         }
 
         private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
@@ -107,6 +107,8 @@ namespace DeepTrainerGui
             // make settings appear first fully, not auto-hide
             settingsForm = new SettingsForm();
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
+            settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 260);
+            settingsForm.DockPanel.DockTopPortion = 220;
             settingsForm.AutoHidePortion = 220;
 
             // Initialize the settings form
@@ -132,8 +134,8 @@ namespace DeepTrainerGui
             dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
 
             // After initialization is done, hide the settings
-            settingsForm.DockState = DockState.DockTopAutoHide;
-            this.dockPanel.ActiveAutoHideContent = settingsForm;
+            //settingsForm.DockState = DockState.DockTopAutoHide;
+            //this.dockPanel.ActiveAutoHideContent = settingsForm;
         }
 
         public void InitializeWorker()
@@ -355,14 +357,15 @@ namespace DeepTrainerGui
         {
             if (!string.IsNullOrEmpty(FileName) && File.Exists(FileName) && enable)
             {
-                startLearningToolStripMenuItem.Enabled = true;
+                startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = true;
             }
             else
             {
-                startLearningToolStripMenuItem.Enabled = false;
+                startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
             }
-
-            stopLearningToolStripMenuItem.Enabled = !enable;
+            settingsForm.btnLoadCSV.Enabled = enable;
+            loadCSVToolStripMenuItem.Enabled = enable;
+            stopLearningToolStripButton.Enabled = stopLearningToolStripMenuItem.Enabled = !enable;
         }
 
         void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
@@ -431,10 +434,10 @@ namespace DeepTrainerGui
             var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
             dockWindowCollection.Add(dockWindow2);
             dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
-            (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - 1;
+            (dockWindow2 as RegressionForm).CurrentOutput = 0;
 
             DockPane previousPane = dockWindow2.Pane;
-            for (int i = 1; i <= maxPanes; ++i)
+            for (int i = 1; i < maxPanes; ++i)
             {
                 dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
                 dockWindowCollection.Add(dockWindow2);
@@ -453,18 +456,18 @@ namespace DeepTrainerGui
             {
                 cancellationTokenSource.Cancel();
                 workerResetEvent.WaitOne();
-
-                targets.Clear();
-                outputs.Clear();
-                iterationList.Clear();
-                errorList.Clear();
-                statusIteration.Text = " ";
-                statusThreadCount.Text = " ";
-                statusSpeed.Text = " ";
-                statusError.Text = " ";
-                progressBar.Value = 0;
-                EnableSettings(true);
             }
+
+            targets.Clear();
+            outputs.Clear();
+            iterationList.Clear();
+            errorList.Clear();
+            statusIteration.Text = " ";
+            statusThreadCount.Text = " ";
+            statusSpeed.Text = " ";
+            statusError.Text = " ";
+            progressBar.Value = 0;
+            EnableSettings(true);
             foreach (var dockWindow in dockWindowCollection)
             {
                 dockWindow.Close();
@@ -550,6 +553,21 @@ namespace DeepTrainerGui
             {
                 FileName = settingsForm.SelectedFilename;
             }
+        }
+
+        private void controlToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void toolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void loadCSVToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            settingsForm?.btnLoadCSV_Click(sender, e);
         }
     }
 }

@@ -35,7 +35,6 @@ namespace DeepTrainer
 		SetInputData(inputData);
 	}
 
-
 	CNeuralNetworkParameters::CNeuralNetworkParameters(const CNeuralNetworkParameters& other)
 		: ActivationFunctions(other.ActivationFunctions)
 		, NeuronCountCollection(vector<uint>(other.NeuronCountCollection))
@@ -52,6 +51,10 @@ namespace DeepTrainer
 	{
 	}
 
+	CNeuralNetworkParameters::~CNeuralNetworkParameters()
+	{
+	}
+
 	CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(const CNeuralNetworkParameters& other)
 	{
 		if (this != &other)
@@ -62,7 +65,7 @@ namespace DeepTrainer
 			InputData = other.InputData;
 		}
 		return *this;
-	}
+	} 
 
 	CNeuralNetworkParameters& CNeuralNetworkParameters::operator=(CNeuralNetworkParameters&& other)
 	{
@@ -73,10 +76,6 @@ namespace DeepTrainer
 			InputData = move(other.InputData);
 		}
 		return *this;
-	}
-
-	CNeuralNetworkParameters::~CNeuralNetworkParameters()
-	{
 	}
 
 	void CNeuralNetworkParameters::SetActivation(const vector<EActivation>& activationFunctions)

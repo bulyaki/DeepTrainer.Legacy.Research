@@ -51,16 +51,28 @@
             this.sinxx3600SamplesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.hotRollingProjectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.hotRollingProject30282x21DatasetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStrip = new System.Windows.Forms.ToolStrip();
+            this.startLearningToolStripButton = new System.Windows.Forms.ToolStripButton();
+            this.stopLearningToolStripButton = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripButton3 = new System.Windows.Forms.ToolStripButton();
+            this.toolStripButton4 = new System.Windows.Forms.ToolStripButton();
+            this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.loadCSVToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.loadNeuralNetworkStateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.saveNeuralNetworkStateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.statusStrip.SuspendLayout();
             this.menuStrip1.SuspendLayout();
+            this.toolStrip.SuspendLayout();
             this.SuspendLayout();
             // 
             // dockPanel
             // 
+            this.dockPanel.BackColor = System.Drawing.SystemColors.ControlDark;
             this.dockPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dockPanel.Location = new System.Drawing.Point(0, 24);
+            this.dockPanel.Location = new System.Drawing.Point(0, 49);
             this.dockPanel.Name = "dockPanel";
-            this.dockPanel.Size = new System.Drawing.Size(636, 683);
+            this.dockPanel.Size = new System.Drawing.Size(925, 803);
             this.dockPanel.TabIndex = 46;
             // 
             // statusStrip
@@ -71,10 +83,10 @@
             this.statusIteration,
             this.statusSpeed,
             this.progressBar});
-            this.statusStrip.Location = new System.Drawing.Point(0, 685);
+            this.statusStrip.Location = new System.Drawing.Point(0, 830);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.statusStrip.Size = new System.Drawing.Size(636, 22);
+            this.statusStrip.Size = new System.Drawing.Size(925, 22);
             this.statusStrip.TabIndex = 49;
             this.statusStrip.Text = "statusStrip1";
             this.statusStrip.Resize += new System.EventHandler(this.statusStrip_Resize);
@@ -118,12 +130,13 @@
             // menuStrip1
             // 
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.toolStripMenuItem1,
             this.controlToolStripMenuItem,
             this.visualizationToolStripMenuItem,
             this.sampleDataToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(636, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(925, 24);
             this.menuStrip1.TabIndex = 54;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -137,6 +150,7 @@
             this.controlToolStripMenuItem.Size = new System.Drawing.Size(59, 20);
             this.controlToolStripMenuItem.Text = "Control";
             this.controlToolStripMenuItem.DropDownOpening += new System.EventHandler(this.controlToolStripMenuItem_DropDownOpening);
+            this.controlToolStripMenuItem.Click += new System.EventHandler(this.controlToolStripMenuItem_Click);
             // 
             // toolStripSeparator1
             // 
@@ -235,13 +249,108 @@
             this.hotRollingProject30282x21DatasetToolStripMenuItem.Text = "Hot Rolling project 30282x21 dataset";
             this.hotRollingProject30282x21DatasetToolStripMenuItem.Click += new System.EventHandler(this.hotRollingProject30282x21DatasetToolStripMenuItem_Click);
             // 
+            // toolStrip
+            // 
+            this.toolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            this.toolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.startLearningToolStripButton,
+            this.stopLearningToolStripButton,
+            this.toolStripSeparator2,
+            this.toolStripButton3,
+            this.toolStripButton4});
+            this.toolStrip.Location = new System.Drawing.Point(0, 24);
+            this.toolStrip.Name = "toolStrip";
+            this.toolStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
+            this.toolStrip.Size = new System.Drawing.Size(925, 25);
+            this.toolStrip.TabIndex = 56;
+            // 
+            // startLearningToolStripButton
+            // 
+            this.startLearningToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.startLearningToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("startLearningToolStripButton.Image")));
+            this.startLearningToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.startLearningToolStripButton.Name = "startLearningToolStripButton";
+            this.startLearningToolStripButton.Size = new System.Drawing.Size(23, 22);
+            this.startLearningToolStripButton.Text = "toolStripButton1";
+            this.startLearningToolStripButton.ToolTipText = "Start learning";
+            this.startLearningToolStripButton.Click += new System.EventHandler(this.startLearningToolStripMenuItem_Click);
+            // 
+            // stopLearningToolStripButton
+            // 
+            this.stopLearningToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.stopLearningToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.Stop;
+            this.stopLearningToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.stopLearningToolStripButton.Name = "stopLearningToolStripButton";
+            this.stopLearningToolStripButton.Size = new System.Drawing.Size(23, 22);
+            this.stopLearningToolStripButton.Text = "Stop learning";
+            this.stopLearningToolStripButton.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stopLearningToolStripButton.Click += new System.EventHandler(this.stopLearningToolStripMenuItem_Click);
+            // 
+            // toolStripSeparator2
+            // 
+            this.toolStripSeparator2.Name = "toolStripSeparator2";
+            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 25);
+            // 
+            // toolStripButton3
+            // 
+            this.toolStripButton3.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripButton3.Image = global::DeepTrainerTesterWinForms.Properties.Resources.regression2;
+            this.toolStripButton3.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.toolStripButton3.Name = "toolStripButton3";
+            this.toolStripButton3.Size = new System.Drawing.Size(23, 22);
+            this.toolStripButton3.Text = "Add regression graph window";
+            this.toolStripButton3.Click += new System.EventHandler(this.addTargetOutputRegressionToolStripMenuItem_Click);
+            // 
+            // toolStripButton4
+            // 
+            this.toolStripButton4.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripButton4.Image = global::DeepTrainerTesterWinForms.Properties.Resources.error_chart;
+            this.toolStripButton4.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.toolStripButton4.Name = "toolStripButton4";
+            this.toolStripButton4.Size = new System.Drawing.Size(23, 22);
+            this.toolStripButton4.Text = "Add error graph window";
+            this.toolStripButton4.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
+            // 
+            // toolStripMenuItem1
+            // 
+            this.toolStripMenuItem1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.loadCSVToolStripMenuItem,
+            this.loadNeuralNetworkStateToolStripMenuItem,
+            this.saveNeuralNetworkStateToolStripMenuItem});
+            this.toolStripMenuItem1.Name = "toolStripMenuItem1";
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(37, 20);
+            this.toolStripMenuItem1.Text = "File";
+            this.toolStripMenuItem1.Click += new System.EventHandler(this.toolStripMenuItem1_Click);
+            // 
+            // loadCSVToolStripMenuItem
+            // 
+            this.loadCSVToolStripMenuItem.Name = "loadCSVToolStripMenuItem";
+            this.loadCSVToolStripMenuItem.Size = new System.Drawing.Size(215, 22);
+            this.loadCSVToolStripMenuItem.Text = "Load CSV";
+            this.loadCSVToolStripMenuItem.Click += new System.EventHandler(this.loadCSVToolStripMenuItem_Click);
+            // 
+            // loadNeuralNetworkStateToolStripMenuItem
+            // 
+            this.loadNeuralNetworkStateToolStripMenuItem.Enabled = false;
+            this.loadNeuralNetworkStateToolStripMenuItem.Name = "loadNeuralNetworkStateToolStripMenuItem";
+            this.loadNeuralNetworkStateToolStripMenuItem.Size = new System.Drawing.Size(215, 22);
+            this.loadNeuralNetworkStateToolStripMenuItem.Text = "Load Neural Network State";
+            // 
+            // saveNeuralNetworkStateToolStripMenuItem
+            // 
+            this.saveNeuralNetworkStateToolStripMenuItem.Enabled = false;
+            this.saveNeuralNetworkStateToolStripMenuItem.Name = "saveNeuralNetworkStateToolStripMenuItem";
+            this.saveNeuralNetworkStateToolStripMenuItem.Size = new System.Drawing.Size(215, 22);
+            this.saveNeuralNetworkStateToolStripMenuItem.Text = "Save Neural Network State";
+            // 
             // NNTrainerGuiMainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(636, 707);
+            this.ClientSize = new System.Drawing.Size(925, 852);
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.dockPanel);
+            this.Controls.Add(this.toolStrip);
             this.Controls.Add(this.menuStrip1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.IsMdiContainer = true;
@@ -255,6 +364,8 @@
             this.statusStrip.PerformLayout();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
+            this.toolStrip.ResumeLayout(false);
+            this.toolStrip.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -284,6 +395,16 @@
         private System.Windows.Forms.ToolStripMenuItem sinxx3600SamplesToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem hotRollingProjectToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem hotRollingProject30282x21DatasetToolStripMenuItem;
+        private System.Windows.Forms.ToolStrip toolStrip;
+        private System.Windows.Forms.ToolStripButton startLearningToolStripButton;
+        private System.Windows.Forms.ToolStripButton stopLearningToolStripButton;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
+        private System.Windows.Forms.ToolStripButton toolStripButton3;
+        private System.Windows.Forms.ToolStripButton toolStripButton4;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem loadCSVToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem loadNeuralNetworkStateToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem saveNeuralNetworkStateToolStripMenuItem;
     }
 }
 

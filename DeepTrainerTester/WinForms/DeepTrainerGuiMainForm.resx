@@ -118,12 +118,39 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <metadata name="statusStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
+    <value>115, 17</value>
   </metadata>
   <metadata name="menuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>126, 17</value>
+    <value>224, 17</value>
+  </metadata>
+  <metadata name="toolStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
   </metadata>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="startLearningToolStripButton.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQXSURBVFhH5VZJcBtFFPWJC3CAc9Ay0vQsEjnCHQ4cKW6c
+        UsUlkW2QLW+SomVkKZJ3mxPEiYjLSZzFcmIs7EheFVvxkjh22U5uTKXCEU4UFx+ons9vqcdQZTCSbbmo
+        4lW9+v9puv9/09Mzrbr/FJJFqSm5Qs5zefZIFMhPiWUZkN9pBfUt/vPZIVaQ9KGXbujdVKBzUd6Pr8g+
+        fulsoC1J+uCeG75+4aaDO24j+UQGbVF6lVgmH/EhtYU2T/TBXRczUOLQnpv2b6uQeCyBtkTmEsuu9/jQ
+        2kCbI/rAjguGdrH5DnJbpaV8zwU9T1XQFiSIzZM+7aX6Bp9yuojOEr1/2wW4/GWigYMc2b/lKj+WvPRr
+        fFG+wKedHiJooG/LBQNbKmXE3DDzA73tor3PVehckiCcd+5qC+IHfPrJEZ4W9d5Nld0p9D9Hbiq0FE2a
+        mpnEvdG1oQCuGhoRx7uK77/DyxwfQTTQ80yFPmxS4oZCD/K/00/ZqqhwZUWB8CMCkZwU5qWOh0DWrvds
+        qMBMdDNuqLQUj9BsbA+uGtuksQUC/qz4SyRHPuUlq0NgStBTawp0r8mUMbUmG2ZekV5XjOQqrsaMCIGs
+        uKrNyISXrgyBSUFnBbrW8PmuIosyLUWTlWic272uQLwgQzArQkfWOdw6e/5N3uJodEza9StFGVJoIrWK
+        sajQUjRZsWbzFbY3jOisCG2Tzv1A1tnA2/wz2jN2nR1GyaJS5rJED/Lj6idoBGuGpwm0PRB/DGTED3m7
+        w2gZRwO4dImCROPIWEE2WDR5HI31aPyxbITzBLD+7x0Tjk94u8Pw3bPpsUWp9PziSyVSHqvXpRuRaQQb
+        t2Yc0JYR0tr4vxzxzWiAfe87sUCZhP6ZV6GxuTYnYVMHtNwR1oMTROYtjkbzLZsexYkxduiUSf+SV6bn
+        JfA/dID3ju3ntvvCZ7x0ZWhCA2zJInMiZdTyomHmR2uCOTH8UyI03RLAd1eI8pLVwTtq09knNZqXIJrD
+        wyYnUhZNHtJ5NIFnAXvfm28L0HRbmPDdP/cuL1c9GketemgGD5ecCCFkMEcoiyZNHc6xA4hAKEsM35gA
+        jSPWF74x+8lPxYa0TQ/9gM3QRAjf2+C0k7JoMjiDml17JELrPWx8w/qb96bwBZ9+ctSjAfyGQwAbM17O
+        ioaZB6ZFGkLdnnHiHdvhyxHbAL5Wp/vPqP66Tfd/j0vNTOCGwk1FWX4ZV8X/0IlN7dBw3TrvHRUsfMrp
+        ov6aVfdPOiGIzRnxIKEB1F/dtMPFYctr74jlYz60NvCggQ68U3b3gSknNI/ZwXPVtt+YtrbwIbWF51s0
+        8MAJLXcd4Llmg0vDthvtaeltfrn2uHjV8rohbYVL31g2POlzbv7z2QENpDzD1s+5/D+gru4PtKjO0+Ea
+        3p4AAAAASUVORK5CYII=
+</value>
+  </data>
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         AAABAAYAAAAAAAEAIAD9EwAAZgAAAICAAAABACAAKAgBAGMUAABAQAAAAQAgAChCAACLHAEAMDAAAAEA

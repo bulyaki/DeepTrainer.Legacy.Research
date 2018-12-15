@@ -105,6 +105,7 @@
             this.Controls.Add(this.btnLoadCSV);
             this.DockAreas = ((WeifenLuo.WinFormsUI.Docking.DockAreas)(((WeifenLuo.WinFormsUI.Docking.DockAreas.Float | WeifenLuo.WinFormsUI.Docking.DockAreas.DockTop) 
             | WeifenLuo.WinFormsUI.Docking.DockAreas.DockBottom)));
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
             this.HideOnClose = true;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MinimumSize = new System.Drawing.Size(661, 0);
@@ -120,8 +121,8 @@
 
         public NetworkSetupControl networkSetupControl1;
         public System.Windows.Forms.ComboBox comboAlgorithm;
+        public System.Windows.Forms.Button btnLoadCSV;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Button btnLoadCSV;
         private System.Windows.Forms.Label label2;
     }
 }

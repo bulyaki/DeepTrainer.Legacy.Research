@@ -75,9 +75,6 @@ namespace DeepTrainer
 
 				PropagateForward(nn);
 				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
-				{
-					NN.OutputData->SetColumn(*nn.Output, VectorIndex);
-				}
 
 				PropagateBack(nn);
 

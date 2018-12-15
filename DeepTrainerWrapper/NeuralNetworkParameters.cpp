@@ -190,7 +190,7 @@ namespace DeepTrainer
 		case ActivationType::Linear: return EActivation::Linear;
 		case ActivationType::Input: return EActivation::Input;
 		case ActivationType::Sigmoid: return EActivation::Sigmoid;
-		case ActivationType::HyperbolicTangent: EActivation::HyperbolicTangent;
+		case ActivationType::HyperbolicTangent: return EActivation::HyperbolicTangent;
 		case ActivationType::ArcusTangent: return EActivation::ArcusTangent;
 		case ActivationType::ReLU: return EActivation::ReLU;
 		case ActivationType::PReLU: return EActivation::PReLU;

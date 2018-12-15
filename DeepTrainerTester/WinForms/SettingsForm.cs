@@ -80,7 +80,7 @@ namespace DeepTrainerTesterWinForms
             Close();
         }
 
-        private void btnLoadCSV_Click(object sender, EventArgs e)
+        public void btnLoadCSV_Click(object sender, EventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog();
             dlg.InitialDirectory = @"C:\";

@@ -49,8 +49,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 	}
@@ -66,8 +65,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 	}
@@ -83,8 +81,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 		if (Rows == other.GetRows() && Columns == other.GetColumns())
@@ -104,8 +101,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 		if (Rows == other.GetRows() && Columns == other.GetColumns())
@@ -125,8 +121,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 		matrix = move(other.matrix);
@@ -144,8 +139,7 @@ namespace DeepTrainer
 			[this] { return GetColumns(); },
 			[this] { return GetRows(); },
 			[this] { return Columns; },
-			[this] { return Transposed; }
-			))
+			[this] { return Transposed; }))
 	{
 		matrix->resize(Rows*Columns);
 		CMatrix &&tempRvalue = (CMatrix &&)other;

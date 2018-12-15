@@ -60,8 +60,8 @@ namespace DeepTrainer
 		HyperbolicTangentActivation() {};
 		virtual ~HyperbolicTangentActivation() {};
 
-		virtual MatrixType Forward(MatrixType In) { return tanh(Steepness * In); }
-		virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness * (1.0 - Out * Out); };
+		virtual MatrixType Forward(MatrixType In) { return tanh(0.5 * Steepness * In); }
+		virtual void Backward(MatrixType& In, MatrixType Out) { In = 0.5 * Steepness * (1.0 - Out * Out); };
 		virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 		virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 		virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };

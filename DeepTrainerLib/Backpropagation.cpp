@@ -8,9 +8,9 @@
 
 namespace DeepTrainer
 {
-	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) :
-		CBackpropagationBase(neuralNetwork),
-		Momentum(0.6)
+	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) 
+		: CBackpropagationBase(neuralNetwork)
+		, Momentum(0.6)
 	{
 	}
 
@@ -18,15 +18,15 @@ namespace DeepTrainer
 	{
 	}
 
-	CBackpropagation::CBackpropagation(CBackpropagation&& other) :
-		CBackpropagationBase(other),
-		Momentum(move(other.Momentum))
+	CBackpropagation::CBackpropagation(CBackpropagation&& other)
+		: CBackpropagationBase(other)
+		, Momentum(move(other.Momentum))
 	{
 	}
 
-	CBackpropagation::CBackpropagation(const CBackpropagation& other) :
-		CBackpropagationBase(other),
-		Momentum(other.Momentum)
+	CBackpropagation::CBackpropagation(const CBackpropagation& other)
+		: CBackpropagationBase(other)
+		, Momentum(other.Momentum)
 	{
 	}
 
