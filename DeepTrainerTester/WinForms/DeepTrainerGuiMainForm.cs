@@ -377,6 +377,19 @@ namespace DeepTrainerGui
         void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
         {
             StopTraining();
+            DockState restoreSettingsFormState = DockState.Unknown;
+            if (settingsForm.DockState == DockState.DockBottomAutoHide || settingsForm.DockState == DockState.DockTopAutoHide)
+            {
+                restoreSettingsFormState = settingsForm.DockState;
+                if (settingsForm.DockState == DockState.DockBottomAutoHide)
+                {
+                    settingsForm.DockState = DockState.DockBottom;
+                }
+                else if (settingsForm.DockState == DockState.DockTopAutoHide)
+                {
+                    settingsForm.DockState = DockState.DockTop;
+                }
+            }
             InitializeWorker();
 
             EnableSettings(false);
@@ -459,9 +472,13 @@ namespace DeepTrainerGui
                     (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
                     //previousPane = dockWindow2.Pane;
                 }
-
             }
             worker.Start();
+
+            if (restoreSettingsFormState != DockState.Unknown)
+            {
+                settingsForm.DockState = restoreSettingsFormState;
+            }
         }
 
         private void StopTraining()
