@@ -231,4 +231,25 @@ namespace DeepTrainer
 	{
 		return NativeNeuralNetworkParameters->GetOutputCount();
 	}
+
+	MatrixType NeuralNetworkParameters::NormalizationLowerBound::get()
+	{
+		return NativeNeuralNetworkParameters->GetNormalizationLowerBound();
+	}
+
+	void NeuralNetworkParameters::NormalizationLowerBound::set(MatrixType value)
+	{
+		NativeNeuralNetworkParameters->SetNormalizationLowerBound(value);
+	}
+
+	MatrixType NeuralNetworkParameters::NormalizationUpperBound::get()
+	{
+		return NativeNeuralNetworkParameters->GetNormalizationUpperBound();
+	}
+
+	void NeuralNetworkParameters::NormalizationUpperBound::set(MatrixType value)
+	{
+		NativeNeuralNetworkParameters->SetNormalizationUpperBound(value);
+	}
+
 }

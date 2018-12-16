@@ -487,12 +487,12 @@ namespace DeepTrainer
 			}
 
 			TempInputData->NormalizeRows(
-				-0.9,
-				0.9,
+				Parameters->GetNormalizationLowerBound(),
+				Parameters->GetNormalizationUpperBound(),
 				*(InBounds));
 			TempTargetData->NormalizeRows(
-				-0.9,
-				0.9,
+				Parameters->GetNormalizationLowerBound(),
+				Parameters->GetNormalizationUpperBound(),
 				*(OutBounds));
 
 			if (TestSetRatio != 0)

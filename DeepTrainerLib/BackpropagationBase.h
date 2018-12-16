@@ -25,7 +25,6 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
 		virtual double Learn() = 0;
-		//virtual double Learn(uint startDataIndex, uint endDataIndex) = 0;
 		NNTRAINERLIB_API void Test();
 		NNTRAINERLIB_API void PropagateForward();
 		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);

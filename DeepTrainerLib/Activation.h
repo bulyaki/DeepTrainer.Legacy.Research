@@ -180,3 +180,4 @@ namespace DeepTrainer
 		MatrixType Steepness = 1.0;
 	};
 }
+

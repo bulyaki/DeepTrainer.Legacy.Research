@@ -45,10 +45,17 @@ namespace DeepTrainer
 		NNTRAINERLIB_API void SetOutputCount(const uint);
 		NNTRAINERLIB_API uint GetInputCount();
 		NNTRAINERLIB_API uint GetOutputCount();
+		NNTRAINERLIB_API MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
+		NNTRAINERLIB_API void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
+		NNTRAINERLIB_API MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
+		NNTRAINERLIB_API void SetNormalizationLowerBound(MatrixType value) { NormalizationLowerBound = value; };
 	public:
 		vector<uint> NeuronCountCollection;
 		vector<EActivation> ActivationFunctions;
 	private:
+	private:
+		MatrixType NormalizationUpperBound;
+		MatrixType NormalizationLowerBound;
 		shared_ptr<CMatrix> InputData;
 	};
 }

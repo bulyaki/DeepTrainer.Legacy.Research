@@ -48,6 +48,8 @@ namespace DeepTrainer
 		void SetActivation(List<ActivationType>^ activation);
 		static unsigned int GetDataDimensionCount(System::String ^filename);
 		shared_ptr<CNeuralNetworkParameters> GetNative();
+		property MatrixType NormalizationLowerBound { MatrixType get(); void set(MatrixType); }
+		property MatrixType NormalizationUpperBound { MatrixType get(); void set(MatrixType); }
 
 	private:
 		Matrix^ LoadDatafile(String ^filename);

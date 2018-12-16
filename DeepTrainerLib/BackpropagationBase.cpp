@@ -20,10 +20,6 @@ namespace DeepTrainer
 	{
 	}
 
-	CBackpropagationBase::~CBackpropagationBase()
-	{
-	}
-
 	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other)
 		: NeuralNetwork(make_shared<CNeuralNetwork>(move(*other.NeuralNetwork)))
 		, NN(*NeuralNetwork)
@@ -37,6 +33,10 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(other.TempMeanSquareError)
 		, Connections(other.Connections)
+	{
+	}
+
+	CBackpropagationBase::~CBackpropagationBase()
 	{
 	}
 
