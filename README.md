@@ -10,7 +10,7 @@ DeepTrainer currently implements the following algorithms:
 - Resilient Propagation
 - Distributed Resilient Propagation
 
-With the following activation functions selectable for eack layer:
+With the following activation functions selectable for each layer:
 - Sigmoid
 - Hyperbolic tangent
 - Arcus tangent
