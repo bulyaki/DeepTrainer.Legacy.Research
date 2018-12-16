@@ -107,9 +107,9 @@ namespace DeepTrainerGui
             // make settings appear first fully, not auto-hide
             settingsForm = new SettingsForm();
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
-            settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 260);
-            settingsForm.DockPanel.DockTopPortion = 220;
-            settingsForm.AutoHidePortion = 220;
+            settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 250);
+            settingsForm.DockPanel.DockTopPortion = 250;
+            settingsForm.AutoHidePortion = 250;
 
             // Initialize the settings form
             SelectedAlgorithm = 4;
@@ -121,6 +121,9 @@ namespace DeepTrainerGui
             settingsForm.NeuronCount = NeuronCount = new List<uint> { 1, 32, 32, 32, 1 };
             settingsForm.ActivationFunctions = ActivationFunctions = new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent };
             settingsForm.NumberOfIterations = NumberOfIterations = 10000;
+
+            settingsForm.NormalizationLowerBound = -0.9f;
+            settingsForm.NormalizationUpperBound = 0.9f;
 
             progressBar.Value = 0;
             InitializeWorker();
@@ -216,7 +219,7 @@ namespace DeepTrainerGui
                     }
 
 #if DEBUG
-                           if (iteration % 2 == 0)
+                    if (iteration % 2 == 0)
 #else
                     if (iteration % 5 == 0)
 #endif
@@ -291,8 +294,23 @@ namespace DeepTrainerGui
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.PReLU,                   // Activation functions of hidden layers
                     ActivationType.HyperbolicTangent});     // Activation function of the output layer
-
+            parameters.NormalizationLowerBound = settingsForm.NormalizationLowerBound;
+            parameters.NormalizationUpperBound = settingsForm.NormalizationUpperBound;
             network = new NeuralNetwork(parameters);        // Initializing the network with parameters
+        }
+
+        void InitializeNetworkFromString(string inputData, List<uint> neurons, List<ActivationType> activations)
+        {
+            DataTable data = Utility.LoadCSVFromString(inputData);
+            settingsForm.networkSetupControl1.DataColumns = DataColumnCount = (uint)(int)data.Columns.Count;
+
+            parameters = new NeuralNetworkParameters(
+                data,
+                neurons,
+                activations);
+            parameters.NormalizationLowerBound = settingsForm.NormalizationLowerBound;
+            parameters.NormalizationUpperBound = settingsForm.NormalizationUpperBound;
+            network = new NeuralNetwork(parameters);
         }
 
         void InitializeAlgorithm(uint selectedAlgorithm)
@@ -334,18 +352,6 @@ namespace DeepTrainerGui
                 statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
             }), null);
 
-        }
-        void InitializeNetworkFromString(string inputData, List<uint> neurons, List<ActivationType> activations)
-        {
-            DataTable data = Utility.LoadCSVFromString(inputData);
-            settingsForm.networkSetupControl1.DataColumns = DataColumnCount  = (uint)(int)data.Columns.Count;
-
-            parameters = new NeuralNetworkParameters(
-                data,
-                neurons,
-                activations);
-
-            network = new NeuralNetwork(parameters);
         }
 
         public void Initialize()
@@ -430,25 +436,33 @@ namespace DeepTrainerGui
             var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters);
             dockWindowCollection.Add(dockWindow);
             dockWindow.Show(this.dockPanel, DockState.Document);
-
-            var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
-            dockWindowCollection.Add(dockWindow2);
-            dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
-            (dockWindow2 as RegressionForm).CurrentOutput = 0;
-
-            DockPane previousPane = dockWindow2.Pane;
-            for (int i = 1; i < maxPanes; ++i)
+            if (maxPanes == 1)
             {
-                dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
                 dockWindowCollection.Add(dockWindow2);
-                dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 /  ((double)maxPanes - (i - 1)));
-                (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
-                //previousPane = dockWindow2.Pane;
+                dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
+                (dockWindow2 as RegressionForm).CurrentOutput = 0;
             }
+            else
+            {
+                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                dockWindowCollection.Add(dockWindow2);
+                dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
+                (dockWindow2 as RegressionForm).CurrentOutput = 0;
 
+                DockPane previousPane = dockWindow2.Pane;
+                for (int i = 1; i < maxPanes; ++i)
+                {
+                    dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                    dockWindowCollection.Add(dockWindow2);
+                    dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
+                    (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
+                    //previousPane = dockWindow2.Pane;
+                }
+
+            }
             worker.Start();
         }
-
 
         private void StopTraining()
         {
@@ -457,7 +471,7 @@ namespace DeepTrainerGui
                 cancellationTokenSource.Cancel();
                 workerResetEvent.WaitOne();
             }
-
+            iteration = 0;
             targets.Clear();
             outputs.Clear();
             iterationList.Clear();

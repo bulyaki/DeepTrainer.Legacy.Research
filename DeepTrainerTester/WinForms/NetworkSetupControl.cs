@@ -62,6 +62,7 @@ namespace DeepTrainerTesterWinForms
                 comboBoxes[i].DropDownStyle = ComboBoxStyle.DropDownList;
                 comboBoxes[i].DropDownWidth = 160;
                 comboBoxes[i].TabIndex = tabIndex++;
+                comboBoxes[i].SelectedIndexChanged += comboBoxes_SelectedIndexChanged;
 
                 numericUpDowns[i].Location = new System.Drawing.Point(10 + i * 60, 65);
                 numericUpDowns[i].Name = "numericUpDown" + i.ToString();
@@ -88,6 +89,7 @@ namespace DeepTrainerTesterWinForms
 
             comboBoxes[0].SelectedIndex = 0;
             comboBoxes[0].Enabled = false;
+            comboBoxes[0].Visible = false;
             comboBoxes[9].SelectedIndex = 2;
 
             for (int i = 1; i < 9; i++)
@@ -97,6 +99,18 @@ namespace DeepTrainerTesterWinForms
 
             numericUpDowns[0].ValueChanged += NetworkSetupControl0_ValueChanged;
             numericUpDowns[9].ValueChanged += NetworkSetupControl9_ValueChanged; ;
+        }
+
+        private void comboBoxes_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ComboBox cb = sender as ComboBox;
+            if (cb != null)
+            {
+                if (chkLockActivationCombos.Checked)
+                {
+                    LockActivationsTo(cb.SelectedIndex);
+                }
+            }
         }
 
         private void NetworkSetupControl0_ValueChanged(object sender, EventArgs e)
@@ -114,7 +128,7 @@ namespace DeepTrainerTesterWinForms
         private void trackBar1_Scroll(object sender, EventArgs e)
         {
             int visibleCount = trackBar1.Value;
-            for (int i = 0; i < 9; i++)
+            for (int i = 1; i < 9; i++)
             {
                 comboBoxes[i].Visible = i <= visibleCount ? true : false;
                 numericUpDowns[i].Visible = i <= visibleCount ? true : false;
@@ -162,13 +176,40 @@ namespace DeepTrainerTesterWinForms
             List<ActivationType> ret = new List<ActivationType>();
             synchronizationContext.Send(new SendOrPostCallback((o) =>
             {
-                for (int i = 0; i < 10; i++)
+                ret.Add(Utility.ToActivationType(comboBoxes[0].SelectedItem as String));
+                for (int i = 1; i < 10; i++)
                 {
                     if (comboBoxes[i].Visible) ret.Add(Utility.ToActivationType(comboBoxes[i].SelectedItem as String));
                 }
             }), null);
 
             return ret;
+        }
+
+        private void LockActivationsTo(int index)
+        {
+            for (int i = 1; i < 10; i++)
+            {
+                comboBoxes[i].SelectedIndex = index;
+            }
+        }
+
+        private void LockActivations()
+        {
+            LockActivationsTo(comboBoxes[9].SelectedIndex);
+        }
+
+        private void chkLockActivationCombos_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkLockActivationCombos.Checked)
+            {
+                chkLockActivationCombos.ImageIndex = 0;
+                LockActivations();
+            }
+            else
+            {
+                chkLockActivationCombos.ImageIndex = 1;
+            }
         }
     }
 }

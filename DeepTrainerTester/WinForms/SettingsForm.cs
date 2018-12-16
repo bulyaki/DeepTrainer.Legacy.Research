@@ -33,6 +33,10 @@ namespace DeepTrainerTesterWinForms
         public String SelectedFilename { get; set; } = "";
         public uint SelectedAlgorithm { get; set; }
         public uint NumberOfIterations { get; set; } = 10000;
+        private float normalizationLowerBound;
+        private float normalizationUpperBound;
+        public float NormalizationLowerBound { get { return normalizationLowerBound; } set { normalizationLowerBound = value; numericUpDownNormalizationLowerBound.Value = (decimal)normalizationLowerBound; } }
+        public float NormalizationUpperBound { get { return normalizationUpperBound; } set { normalizationUpperBound = value; numericUpDownNormalizationUpperBound.Value = (decimal)normalizationUpperBound; } }
 
         public void Initialize()
         {
@@ -121,6 +125,16 @@ namespace DeepTrainerTesterWinForms
         {
             e.Cancel = true;
             base.OnFormClosing(e);
+        }
+
+        private void numericUpDownNormalizationLowerBound_ValueChanged(object sender, EventArgs e)
+        {
+            normalizationLowerBound = (float)numericUpDownNormalizationLowerBound.Value;
+        }
+
+        private void numericUpDownNormalizationUpperBound_ValueChanged(object sender, EventArgs e)
+        {
+            normalizationUpperBound = (float)numericUpDownNormalizationUpperBound.Value;
         }
     }
 }
