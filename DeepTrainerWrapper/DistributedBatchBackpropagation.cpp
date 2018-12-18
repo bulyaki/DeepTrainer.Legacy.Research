@@ -55,4 +55,9 @@ namespace DeepTrainer
 	{
 		return NativeBackpropagation->GetHardwareThreadCount();
 	}
+
+	NeuralNetwork^ DistributedBatchBackpropagation::GetNeuralNetwork()
+	{
+		return gcnew NeuralNetwork(NativeBackpropagation->GetNeuralNetwork());
+	}
 }

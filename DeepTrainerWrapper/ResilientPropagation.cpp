@@ -70,4 +70,9 @@ namespace DeepTrainer
 	{
 		NativeResilientPropagation->UpdateMinimum = value;
 	};
+
+	NeuralNetwork^ ResilientPropagation::GetNeuralNetwork()
+	{
+		return gcnew NeuralNetwork(NativeResilientPropagation->GetNeuralNetwork());
+	}
 }

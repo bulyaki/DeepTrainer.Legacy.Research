@@ -56,6 +56,15 @@
     <Prefer32Bit>true</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="SharpGL, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.2.4.0.0\lib\net40\SharpGL.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGL.SceneGraph, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.2.4.0.0\lib\net40\SharpGL.SceneGraph.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGL.WinForms, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.WinForms.2.4.0.0\lib\net40\SharpGL.WinForms.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Core" />
@@ -83,6 +92,12 @@
     <Compile Include="DockWindowFactory.cs" />
     <Compile Include="Interfaces\IDataConsumer.cs" />
     <Compile Include="Interfaces\IDataProvider.cs" />
+    <Compile Include="LayerParameterVisualizationForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LayerParameterVisualizationForm.Designer.cs">
+      <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="NetworkSetupControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -116,6 +131,9 @@
       <DependentUpon>RegressionForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Utility.cs" />
+    <EmbeddedResource Include="LayerParameterVisualizationForm.resx">
+      <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="NetworkSetupControl.resx">
       <DependentUpon>NetworkSetupControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -184,6 +202,27 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\unlock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\images_bar_graph.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_AutoHide.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Close.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Dock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Option.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_OptionOverflow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Pause.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -9,6 +9,7 @@
 namespace DeepTrainer
 {
 	using namespace System::Collections::Generic;
+	using namespace System::Runtime::InteropServices;
 
 	public ref class Matrix
 	{
@@ -22,11 +23,13 @@ namespace DeepTrainer
 		Matrix(unsigned int size);
 		Matrix(const Matrix %other);
 		Matrix(const CMatrix &other);
+		Matrix(Matrix^ other);
 		property double default[System::UInt64, System::UInt64]{ double get(System::UInt64 row, System::UInt64 column); void set(System::UInt64 row, System::UInt64 column, double value); };
 		property double Columns{ double get(); };
 		property double Rows { double get(); };
 		property Matrix ^Row[unsigned int] { Matrix ^get(unsigned int row); void set(unsigned int row, Matrix ^value); };
 		property Matrix ^Column[unsigned int]{ Matrix ^get(unsigned int column); void set(unsigned int column, Matrix ^value); };
+		void Normalize(MatrixType min, MatrixType max, [Out] MatrixType% MMin, [Out] MatrixType% MMax);
 		!Matrix();
 		~Matrix();
 		shared_ptr<IMatrix> GetNative();

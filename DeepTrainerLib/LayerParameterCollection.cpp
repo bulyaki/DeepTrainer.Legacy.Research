@@ -110,8 +110,7 @@ namespace DeepTrainer
 
 	void LayerParameterCollection::AddLayerParameterVector(const IMatrix &matrix)
 	{
-		layerParameters->push_back(make_shared<CMatrix>(CMatrix(matrix.GetRows(), 1)));
-		*(*layerParameters)[layerParameters->size() - 1] = matrix;
+		layerParameters->push_back(make_shared<CMatrix>(CMatrix(matrix)));
 	}
 
 	void LayerParameterCollection::AddLayerParameterMatrix(uint currentLayerNeuronCount, uint previousLayerNeuronCount)
@@ -126,8 +125,7 @@ namespace DeepTrainer
 
 	void LayerParameterCollection::AddLayerParameterMatrix(const IMatrix &matrix)
 	{
-		layerParameters->push_back(make_shared<CMatrix>(CMatrix(matrix.GetRows(), matrix.GetColumns())));
-		*(*layerParameters)[layerParameters->size() - 1] = matrix;
+		layerParameters->push_back(make_shared<CMatrix>(CMatrix(matrix)));
 	}
 
 	LayerParameterCollection LayerParameterCollection::Create(uint firstIndexValue)

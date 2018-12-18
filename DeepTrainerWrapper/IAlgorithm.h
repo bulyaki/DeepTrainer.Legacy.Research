@@ -12,5 +12,6 @@ namespace DeepTrainer
 	{
 		virtual double Learn();
 		virtual unsigned long long GetConnections();
+		virtual NeuralNetwork^ GetNeuralNetwork();
 	};
 }

@@ -252,4 +252,8 @@ namespace DeepTrainer
 		NativeNeuralNetworkParameters->SetNormalizationUpperBound(value);
 	}
 
+	unsigned int NeuralNetworkParameters::GetLayerCount()
+	{
+		return NativeNeuralNetworkParameters->NeuronCountCollection.size();
+	}
 }

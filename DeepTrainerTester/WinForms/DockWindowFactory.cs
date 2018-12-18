@@ -16,7 +16,7 @@ namespace DeepTrainerTesterWinForms
 {
     public class DockWindowFactory
     {
-        public static DataVisualizationBase Create(EDataType dataType, IDataProvider dataProvider, NeuralNetworkParameters parameters)
+        public static DataVisualizationBase Create(EDataType dataType, IDataProvider dataProvider, NeuralNetworkParameters parameters, NeuralNetwork network)
         {
             switch (dataType)
             {
@@ -25,6 +25,8 @@ namespace DeepTrainerTesterWinForms
                     return new RegressionForm(dataProvider, parameters);
                 case EDataType.ErrorHistory:
                     return new ErrorsForm(dataProvider, parameters);
+                case EDataType.LayerParameterMatrix:
+                    return new LayerParameterVisualizationForm(dataProvider, parameters, network);
             }
         }
     }

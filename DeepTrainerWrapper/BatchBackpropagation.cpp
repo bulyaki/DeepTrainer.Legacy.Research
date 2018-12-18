@@ -41,4 +41,9 @@ namespace DeepTrainer
 	{
 		NativeBatchBackpropagation->BatchSize = value;
 	};
+
+	NeuralNetwork^ BatchBackpropagation::GetNeuralNetwork()
+	{
+		return gcnew NeuralNetwork(NativeBatchBackpropagation->GetNeuralNetwork());
+	}
 }

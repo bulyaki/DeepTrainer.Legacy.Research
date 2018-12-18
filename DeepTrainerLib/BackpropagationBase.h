@@ -28,6 +28,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API void Test();
 		NNTRAINERLIB_API void PropagateForward();
 		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
+		NNTRAINERLIB_API CNeuralNetwork& GetNeuralNetwork();
 		unsigned long long Connections;
 		long double TempMeanSquareError;
 		MatrixType LearnRate;
@@ -37,6 +38,7 @@ namespace DeepTrainer
 		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &);
 		void PropagateBack();
 		void PropagateBack(CNeuralNetwork &nn);
+		unique_ptr<Threading::Locker> locker;
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;
 	};

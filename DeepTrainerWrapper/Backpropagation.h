@@ -20,6 +20,7 @@ namespace DeepTrainer
 		virtual unsigned long long GetConnections();
 		property double Momentum { double get(); void set(double value); };
 		property double LearnRate{ double get(); void set(double value); };
+		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:
 		CBackpropagation* NativeBackpropagation;
 	};

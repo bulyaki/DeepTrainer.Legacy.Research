@@ -2,24 +2,38 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-#include "DistributedResilientPropagation.h"
-#include "Locker.h"
 #include <iostream>
 #include <thread>
 #include <future>
+#include "DistributedResilientPropagation.h"
+#include "Locker.h"
 
 namespace DeepTrainer
 {
 	using namespace Threading;
 
-	CDistributedResilientPropagation::CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork) :
-		CResilientPropagation(neuralNetwork),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
+	CDistributedResilientPropagation::CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork)
+		: CResilientPropagation(neuralNetwork)
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
 	CDistributedResilientPropagation::~CDistributedResilientPropagation()
+	{
+	}
+
+	CDistributedResilientPropagation::CDistributedResilientPropagation(CDistributedResilientPropagation&& other)
+		: CResilientPropagation(other)
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
+	{
+	}
+
+	CDistributedResilientPropagation::CDistributedResilientPropagation(const CDistributedResilientPropagation& other) 
+		: CResilientPropagation(other)
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -44,20 +58,6 @@ namespace DeepTrainer
 			Connections = move(other.Connections);
 		}
 		return *this;
-	}
-
-	CDistributedResilientPropagation::CDistributedResilientPropagation(CDistributedResilientPropagation&& other) :
-		CResilientPropagation(other),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
-	{
-	}
-
-	CDistributedResilientPropagation::CDistributedResilientPropagation(const CDistributedResilientPropagation& other) :
-		CResilientPropagation(other),
-		distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>())),
-		locker(make_unique<Threading::Locker>())
-	{
 	}
 
 	///////////////////////////////////////////////////////////////////////////////

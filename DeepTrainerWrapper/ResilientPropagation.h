@@ -22,7 +22,7 @@ namespace DeepTrainer
 		property double UpdateDecrement { double get(); void set(double value); };
 		property double UpdateMinimum { double get(); void set(double value); };
 		property double UpdateMaximum { double get(); void set(double value); };
-
+		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:
 		CResilientPropagation* NativeResilientPropagation;
 	};

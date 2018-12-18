@@ -15,6 +15,7 @@ namespace DeepTrainerTesterWinForms
         ErrorHistory,
         TargetOutputRegression,
         TargetOutputGraph,
+        LayerParameterMatrix,
         NeuralNetworkSettings
     }
 }

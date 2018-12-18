@@ -23,6 +23,7 @@ namespace DeepTrainer
 		property double UpdateMinimum { double get(); void set(double value); };
 		property double UpdateMaximum { double get(); void set(double value); };
 		uint GetHardwareThreadCount();
+		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:
 		CDistributedResilientPropagation* NativeBackpropagation;
 	};

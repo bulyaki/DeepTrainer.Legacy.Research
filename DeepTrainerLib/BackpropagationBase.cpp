@@ -8,15 +8,19 @@
 #include <stdlib.h>
 #include "ActivationFactory.h"
 #include "BackpropagationBase.h"
+#include "Locker.h"
 
 namespace DeepTrainer
 {
+	using namespace Threading;
+
 	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
 		: NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(0.0)
 		, LearnRate(0.003)
 		, Connections(0)
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -25,6 +29,7 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(move(other.TempMeanSquareError))
 		, Connections(move(other.Connections))
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -33,6 +38,7 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(other.TempMeanSquareError)
 		, Connections(other.Connections)
+		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -212,6 +218,12 @@ namespace DeepTrainer
 			cout << e.what() << endl;
 			exit(-1);
 		}
+	}
+
+	CNeuralNetwork& CBackpropagationBase::GetNeuralNetwork()
+	{
+		Lock lock(*locker);
+		return NN;
 	}
 
 	///////////////////////////////////////////////////////////////////////////////

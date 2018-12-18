@@ -25,6 +25,11 @@ namespace DeepTrainer
 		NativeMatrix = new CMatrix(other);
 	}
 
+	Matrix::Matrix(Matrix^ other)
+	{
+		NativeMatrix = new CMatrix(*other->NativeMatrix);
+	}
+
 	Matrix::Matrix(const Matrix %other)
 	{
 		NativeMatrix = new CMatrix(*other.NativeMatrix);
@@ -90,4 +95,12 @@ namespace DeepTrainer
 		NativeMatrix = new CMatrix(other);
 	}
 
+	void Matrix::Normalize(MatrixType min, MatrixType max, [Out] MatrixType% MMin, [Out] MatrixType% MMax)
+	{
+		MatrixType mMin = 0.0;
+		MatrixType mMax = 0.0;
+		NativeMatrix->Normalize(min, max, mMin, mMax);
+		MMin = mMin;
+		MMax = mMax;
+	}
 }

@@ -20,9 +20,10 @@ namespace DeepTrainer
 	{
 	private:
 		CNeuralNetwork *NativeNeuralNetwork;
-	public:
 
+	public:
 		NeuralNetwork(NeuralNetworkParameters ^parameters);
+		NeuralNetwork(const CNeuralNetwork& other);
 		!NeuralNetwork();
 		~NeuralNetwork();
 		void Initialize();
@@ -30,6 +31,7 @@ namespace DeepTrainer
 		void Load(String ^filename);
 		double GetError();
 		shared_ptr<CNeuralNetwork> GetNative();
+		property uint Layers { uint get(); };
 		Matrix^ GetWeight(unsigned int index);
 		Matrix^ GetWeightGradient(unsigned int index);
 		Matrix^ GetWeightUpdate(unsigned int index);

@@ -10,6 +10,7 @@
 namespace DeepTrainer
 {
 	class CMatrix;
+	class CNeuralNetwork;
 
 	class IAlgorithm
 	{
@@ -20,5 +21,6 @@ namespace DeepTrainer
 		virtual void PropagateForward() = 0;
 		virtual void PropagateBack() = 0;
 		virtual void Test() = 0;
+		virtual CNeuralNetwork& GetNeuralNetwork() = 0;
 	};
 }

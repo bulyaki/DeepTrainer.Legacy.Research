@@ -42,6 +42,7 @@ namespace DeepTrainer
 		~NeuralNetworkParameters();
 		void SetInputCount(const unsigned int inputs);
 		void SetOutputCount(const unsigned int outputs);
+		unsigned int GetLayerCount();
 		unsigned int GetInputCount();
 		unsigned int GetOutputCount();
 		EActivation ConvertActivation(ActivationType activation);

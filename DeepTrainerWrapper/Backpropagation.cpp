@@ -50,4 +50,9 @@ namespace DeepTrainer
 	{
 		NativeBackpropagation->LearnRate = value;
 	};
+
+	NeuralNetwork^ Backpropagation::GetNeuralNetwork()
+	{
+		return gcnew NeuralNetwork(NativeBackpropagation->GetNeuralNetwork());
+	}
 }

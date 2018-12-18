@@ -37,16 +37,17 @@ namespace DeepTrainerTesterWinForms
         private float normalizationUpperBound;
         public float NormalizationLowerBound { get { return normalizationLowerBound; } set { normalizationLowerBound = value; numericUpDownNormalizationLowerBound.Value = (decimal)normalizationLowerBound; } }
         public float NormalizationUpperBound { get { return normalizationUpperBound; } set { normalizationUpperBound = value; numericUpDownNormalizationUpperBound.Value = (decimal)normalizationUpperBound; } }
-
+        private Action<string> OnDataFileSelected;
         public void Initialize()
         {
             Text = "Setting up your neural network";
         }
 
-        public SettingsForm()
+        public SettingsForm(Action<string> InOnDataFileSelected)
         {
             InitializeComponent();
             Initialize();
+            OnDataFileSelected = InOnDataFileSelected;
             comboAlgorithm.SelectedIndex = 4;
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
         }
@@ -106,7 +107,7 @@ namespace DeepTrainerTesterWinForms
                 {
                     uint selection = (uint)comboAlgorithm.SelectedIndex;
                     uint dataColumns = 2;
-                    if (Utility.IsCSV(SelectedFilename))
+                    if (Utility.IsCSV(dlg.FileName))
                     {
                         SelectedFilename = dlg.FileName;
                         this.label2.Text = "Selected file: " + SelectedFilename;
@@ -115,6 +116,10 @@ namespace DeepTrainerTesterWinForms
                         {
                             networkSetupControl1.DataColumns = dataColumns;
                             networkSetupControl1.DataInputs = 1;
+                            if (OnDataFileSelected != null)
+                            {
+                                OnDataFileSelected(SelectedFilename);
+                            }
                         }
                     }
                 }

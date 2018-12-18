@@ -70,7 +70,7 @@ namespace DeepTrainerTesterWinForms
                 numericUpDowns[i].Visible = i <= visibleCount ? true : false;
                 numericUpDowns[i].Minimum = 1;
                 numericUpDowns[i].Maximum = 256;
-                numericUpDowns[i].Value = 32;
+                numericUpDowns[i].Value = 16;
                 numericUpDowns[i].TabIndex = tabIndex++;
 
                 this.groupSetup.Controls.Add(comboBoxes[i]);

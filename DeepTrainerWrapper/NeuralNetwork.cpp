@@ -13,6 +13,11 @@ namespace DeepTrainer
 		NativeNeuralNetwork = new CNeuralNetwork(*parameters->GetNative());
 	}
 
+	NeuralNetwork::NeuralNetwork(const CNeuralNetwork& other)
+	{
+		NativeNeuralNetwork = new CNeuralNetwork(other);
+	}
+
 	NeuralNetwork::!NeuralNetwork()
 	{ 
 		delete NativeNeuralNetwork; 
@@ -133,5 +138,10 @@ namespace DeepTrainer
 	Matrix ^NeuralNetwork::GetOutputs(unsigned int output)
 	{
 		return gcnew Matrix(NativeNeuralNetwork->OutputData->GetRow(output));
+	}
+
+	uint NeuralNetwork::Layers::get()
+	{
+		return NativeNeuralNetwork->LayerCount;
 	}
 }

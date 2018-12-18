@@ -59,22 +59,29 @@ namespace DeepTrainerTesterWinForms
         {
             if (Monitor.TryEnter(DataProvider.SharedProviderMutex, 100))
             {
-                updateTimer.Enabled = false;
-
-                var data = DataProvider?.GetData(dataType);
-                if (data != null)
+                try
                 {
-                    Tuple<List<uint>, List<double>> tuple = data as Tuple<List<uint>, List<double>>; ;
+                    updateTimer.Enabled = false;
+
+                    var data = DataProvider?.GetData(dataType);
                     if (data != null)
                     {
-                        iterationList = tuple.Item1;
-                        errorList = tuple.Item2;
-                        UpdateWindow();
+                        Tuple<List<uint>, List<double>> tuple = data as Tuple<List<uint>, List<double>>; ;
+                        if (data != null)
+                        {
+                            iterationList = tuple.Item1;
+                            errorList = tuple.Item2;
+                            UpdateWindow();
+                        }
                     }
+
+                }
+                finally
+                {
+                    updateTimer.Enabled = true;
+                    Monitor.Exit(DataProvider.SharedProviderMutex);
                 }
 
-                updateTimer.Enabled = true;
-                Monitor.Exit(DataProvider.SharedProviderMutex);
             }
         }
 

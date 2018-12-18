@@ -20,7 +20,6 @@ namespace DeepTrainerTesterWinForms
 {
     public partial class RegressionForm : DataVisualizationBase, IDataConsumer
     {
-        private object mutex = new object();
         private uint currentOutput = 0;
         public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; numericUpDown1.Value = value; } }
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
@@ -66,23 +65,28 @@ namespace DeepTrainerTesterWinForms
         {
             if (Monitor.TryEnter(DataProvider.SharedProviderMutex, 100))
             {
-                updateTimer.Enabled = false;
-
-                var data = DataProvider?.GetData(dataType);
-                if (data != null)
+                try
                 {
-                    Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters> tuple = data as Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters>;
+                    updateTimer.Enabled = false;
+
+                    var data = DataProvider?.GetData(dataType);
                     if (data != null)
                     {
-                        targets = tuple.Item1;
-                        outputs = tuple.Item2;
-                        parameters = tuple.Item3;
-                        UpdateWindow();
+                        Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters> tuple = data as Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters>;
+                        if (tuple != null)
+                        {
+                            targets = tuple.Item1;
+                            outputs = tuple.Item2;
+                            parameters = tuple.Item3;
+                            UpdateWindow();
+                        }
                     }
                 }
-
-                updateTimer.Enabled = true;
-                Monitor.Exit(DataProvider.SharedProviderMutex);
+                finally
+                {
+                    updateTimer.Enabled = true;
+                    Monitor.Exit(DataProvider.SharedProviderMutex);
+                }
             }
         }
 

@@ -21,6 +21,7 @@ namespace DeepTrainer
 		property double Momentum { double get(); void set(double value); };
 		property double LearnRate{ double get(); void set(double value); };
 		uint GetHardwareThreadCount();
+		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:
 		CDistributedBatchBackpropagation* NativeBackpropagation;
 	};

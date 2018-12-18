@@ -55,7 +55,7 @@ namespace DeepTrainerGui
         Matrix tempTargets;
         Matrix tempOutputs;
         Thread worker = null;
-
+        bool IsLearningPaused = false;
         public uint DataColumnCount { get; set; } = 2;
         public List<uint> NeuronCount { get; set; } = new List<uint>();
         public List<ActivationType> ActivationFunctions { get; set; } = new List<ActivationType>();
@@ -80,6 +80,8 @@ namespace DeepTrainerGui
                     return Tuple.Create<List<List<double>>, List<List<double>>, NeuralNetworkParameters>(targets, outputs, parameters);
                 case EDataType.ErrorHistory:
                     return Tuple.Create<List<uint>, List<double>>(iterationList, errorList);
+                case EDataType.LayerParameterMatrix:
+                    return algorithm.GetNeuralNetwork();
                 default:
                     return null;
             }
@@ -100,12 +102,16 @@ namespace DeepTrainerGui
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
             startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
+            //dockPanel.Theme.Extender.DockPaneCaptionFactory = new DeepTrainerDockPaneCaptionFactory();
         }
 
         private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
         {
             // make settings appear first fully, not auto-hide
-            settingsForm = new SettingsForm();
+            settingsForm = new SettingsForm((string filename) => {
+                FileName = filename;
+                EnableSettings(true);
+            });
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
             settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 250);
             settingsForm.DockPanel.DockTopPortion = 250;
@@ -128,11 +134,11 @@ namespace DeepTrainerGui
             progressBar.Value = 0;
             InitializeWorker();
 
-            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
             dockWindowCollection.Add(dockWindow);
             dockWindow.Show(this.dockPanel, DockState.Document);
 
-            var dockWindow2 = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters);
+            var dockWindow2 = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
             dockWindowCollection.Add(dockWindow2);
             dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
 
@@ -199,7 +205,11 @@ namespace DeepTrainerGui
 
                 for (iteration = 0; iteration < maxIterations; iteration++)
                 {
-                    if (ct.IsCancellationRequested) return;
+                    while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
+                    {
+                        Thread.Sleep(200);
+                    }
+                    if (ct.IsCancellationRequested || e.Cancel) return;
                     var timeNow = DateTime.Now;
 
                     MeanSquareError = algorithm.Learn();
@@ -260,7 +270,6 @@ namespace DeepTrainerGui
                                 }
                             }
                         }), null);
-
                     }
 
 
@@ -372,6 +381,7 @@ namespace DeepTrainerGui
             settingsForm.btnLoadCSV.Enabled = enable;
             loadCSVToolStripMenuItem.Enabled = enable;
             stopLearningToolStripButton.Enabled = stopLearningToolStripMenuItem.Enabled = !enable;
+            pauseLearningToolStripButton.Enabled = pauseLearningToolStripMenuItem.Enabled = !enable;
         }
 
         void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
@@ -446,19 +456,44 @@ namespace DeepTrainerGui
             IsWorkerBusy = false;
 
             uint maxPanes = outputCount <= 5 ? outputCount : 5;
-            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters);
+            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
             dockWindowCollection.Add(dockWindow);
             dockWindow.Show(this.dockPanel, DockState.Document);
+
+            var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindowCollection.Add(topDockWindow);
+            topDockWindow.Show(dockWindow.Pane, DockAlignment.Top, 0.33f);
+            (topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+            (topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
+
+            var topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindowCollection.Add(topDockWindow2);
+            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0/4.0);
+            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
+
+            topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindowCollection.Add(topDockWindow2);
+            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 3.0);
+            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
+
+            topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindowCollection.Add(topDockWindow2);
+            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 2.0);
+            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
+
             if (maxPanes == 1)
             {
-                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                 dockWindowCollection.Add(dockWindow2);
                 dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
                 (dockWindow2 as RegressionForm).CurrentOutput = 0;
             }
             else
             {
-                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                 dockWindowCollection.Add(dockWindow2);
                 dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
                 (dockWindow2 as RegressionForm).CurrentOutput = 0;
@@ -466,7 +501,7 @@ namespace DeepTrainerGui
                 DockPane previousPane = dockWindow2.Pane;
                 for (int i = 1; i < maxPanes; ++i)
                 {
-                    dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+                    dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                     dockWindowCollection.Add(dockWindow2);
                     dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
                     (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
@@ -516,14 +551,14 @@ namespace DeepTrainerGui
 
         private void addTargetOutputRegressionToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters);
+            var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
             dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
             dockWindowCollection.Add(dockWindow);
         }
 
         private void addErrorsChartToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters);
+            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
             dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
             dockWindowCollection.Add(dockWindow);
         }
@@ -599,6 +634,18 @@ namespace DeepTrainerGui
         private void loadCSVToolStripMenuItem_Click(object sender, EventArgs e)
         {
             settingsForm?.btnLoadCSV_Click(sender, e);
+        }
+
+        private void toolStripButton1_Click(object sender, EventArgs e)
+        {
+            var dockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
+            dockWindowCollection.Add(dockWindow);
+        }
+
+        private void pauseLearningToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            IsLearningPaused = !IsLearningPaused;
         }
     }
 }
