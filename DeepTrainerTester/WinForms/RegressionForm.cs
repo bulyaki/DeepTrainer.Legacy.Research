@@ -11,10 +11,12 @@ using System.Text;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
+using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTesterWinForms.Interfaces;
 using DeepTrainer;
+using OxyPlot.Series;
+using OxyPlot;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -37,17 +39,14 @@ namespace DeepTrainerTesterWinForms
         public object SharedConsumerMutex { get; set; } = new object();
         #endregion
 
+        private ScatterSeries scatterSeries = new ScatterSeries();
+        private PlotModel regressionModel = new PlotModel();
+
         public override void Initialize()
         {
             base.Initialize();
             CurrentOutput = 0;
             numericUpDown1.Value = 0;
-            chart1.Series.First().ChartType = SeriesChartType.FastPoint;
-            chart1.Series.First().MarkerStyle = MarkerStyle.Circle;
-            chart1.Series.First().LabelFormat = "{0.00}";
-            chart1.ChartAreas[0].AxisX.LabelStyle.Format = "{0.00}";
-            chart1.ChartAreas[0].AxisX.LabelAutoFitStyle = LabelAutoFitStyles.WordWrap | LabelAutoFitStyles.LabelsAngleStep45 | LabelAutoFitStyles.DecreaseFont;
-            chart1.Legends.Clear();
             Text = "Output-Target Regression";
             updateTimer.Start();
         }
@@ -59,6 +58,17 @@ namespace DeepTrainerTesterWinForms
             this.DataProvider = dataProvider;
             this.parameters = parameters;
             DataProvider?.ResetData();
+            this.scatterSeries = new ScatterSeries()
+            {
+                Title = "Regression",
+                MarkerType = MarkerType.Circle,
+                MarkerSize = 1,
+                MarkerStrokeThickness = 0,
+                RenderInLegend = false,
+            };
+            this.regressionModel = new PlotModel();
+            this.regressionModel.Series.Add(scatterSeries);
+            this.plotView.Model = regressionModel;
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)
@@ -94,7 +104,9 @@ namespace DeepTrainerTesterWinForms
         {
             if (CurrentOutput < targets.Count && CurrentOutput < outputs.Count)
             {
-                chart1.Series.First().Points.DataBindXY(targets[(int)CurrentOutput], outputs[(int)CurrentOutput]);
+                scatterSeries.Points.Clear();
+                scatterSeries.Points.AddRange(targets[(int)CurrentOutput].Zip(outputs[(int)CurrentOutput], (a, b) => new ScatterPoint(a, b)));
+                regressionModel.InvalidatePlot(true);
             }
         }
 

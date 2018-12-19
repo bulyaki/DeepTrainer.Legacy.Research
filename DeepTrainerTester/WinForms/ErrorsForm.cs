@@ -11,10 +11,14 @@ using System.Text;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
+using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTesterWinForms.Interfaces;
 using DeepTrainer;
+using OxyPlot.Annotations;
+using OxyPlot.Axes;
+using OxyPlot.Series;
+using OxyPlot;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -24,10 +28,9 @@ namespace DeepTrainerTesterWinForms
         private uint currentOutput = 0;
         private NeuralNetworkParameters parameters = null;
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
-
+        private LineSeries lineSeries = new LineSeries();
+        private PlotModel errorsModel = new PlotModel();
         #region Data shared from learn thread
-        List<double> errorList = new List<double>();
-        List<uint> iterationList = new List<uint>();
         #endregion //Data shared from learn thread
 
         #region IDataConsumer implementation
@@ -40,9 +43,6 @@ namespace DeepTrainerTesterWinForms
         public override void Initialize()
         {
             base.Initialize();
-            chart.Series.First().ChartType = SeriesChartType.FastLine;
-            chart.Series.First().MarkerStyle = MarkerStyle.Circle;
-            chart.Legends.Clear();
             Text = "Mean Squared Error";
             updateTimer.Start();
         }
@@ -53,6 +53,17 @@ namespace DeepTrainerTesterWinForms
             Initialize();
             this.DataProvider = dataProvider;
             this.parameters = parameters;
+            this.lineSeries = new LineSeries()
+            {
+                Title = "Mean Squared Error",
+                MarkerType = MarkerType.Diamond,
+                MarkerSize = 0.5,
+                MarkerStrokeThickness = 0,
+                RenderInLegend = false,
+            };
+            this.errorsModel = new PlotModel();
+            this.errorsModel.Series.Add(lineSeries);
+            this.plotView.Model = errorsModel;
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)
@@ -66,11 +77,10 @@ namespace DeepTrainerTesterWinForms
                     var data = DataProvider?.GetData(dataType);
                     if (data != null)
                     {
-                        Tuple<List<uint>, List<double>> tuple = data as Tuple<List<uint>, List<double>>; ;
-                        if (data != null)
+                        var tuple = data as Tuple<uint, double>;
+                        if (tuple != null)
                         {
-                            iterationList = tuple.Item1;
-                            errorList = tuple.Item2;
+                            lineSeries.Points.Add(new DataPoint(tuple.Item1, tuple.Item2));
                             UpdateWindow();
                         }
                     }
@@ -87,9 +97,7 @@ namespace DeepTrainerTesterWinForms
 
         public override void UpdateWindow()
         {
-            chart.Series.First().Points.DataBindXY(iterationList, errorList);
-            chart.DataBind();
+            errorsModel.InvalidatePlot(true);
         }
-
     }
 }

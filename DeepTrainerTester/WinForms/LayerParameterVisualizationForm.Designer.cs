@@ -48,7 +48,7 @@
             this.openGLControl.OpenGLVersion = SharpGL.Version.OpenGLVersion.OpenGL2_1;
             this.openGLControl.RenderContextType = SharpGL.RenderContextType.FBO;
             this.openGLControl.RenderTrigger = SharpGL.RenderTrigger.TimerBased;
-            this.openGLControl.Size = new System.Drawing.Size(820, 450);
+            this.openGLControl.Size = new System.Drawing.Size(528, 360);
             this.openGLControl.TabIndex = 0;
             this.openGLControl.OpenGLInitialized += new System.EventHandler(this.openGLControl_OpenGLInitialized);
             this.openGLControl.OpenGLDraw += new SharpGL.RenderEventHandler(this.openGLControl_OpenGLDraw);
@@ -63,9 +63,9 @@
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.layersUpDown);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel1.Location = new System.Drawing.Point(0, 420);
+            this.panel1.Location = new System.Drawing.Point(0, 330);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(820, 30);
+            this.panel1.Size = new System.Drawing.Size(528, 30);
             this.panel1.TabIndex = 4;
             // 
             // comboParameter
@@ -78,7 +78,7 @@
             "Weight Updates",
             "Gradients",
             "Meta-Gradients"});
-            this.comboParameter.Location = new System.Drawing.Point(426, 5);
+            this.comboParameter.Location = new System.Drawing.Point(280, 5);
             this.comboParameter.Name = "comboParameter";
             this.comboParameter.Size = new System.Drawing.Size(92, 21);
             this.comboParameter.TabIndex = 5;
@@ -87,7 +87,7 @@
             // 
             this.label2.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(304, 8);
+            this.label2.Location = new System.Drawing.Point(158, 8);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(66, 13);
             this.label2.TabIndex = 4;
@@ -96,7 +96,7 @@
             // layersUpDown
             // 
             this.layersUpDown.Anchor = System.Windows.Forms.AnchorStyles.Top;
-            this.layersUpDown.Location = new System.Drawing.Point(374, 6);
+            this.layersUpDown.Location = new System.Drawing.Point(228, 6);
             this.layersUpDown.Maximum = new decimal(new int[] {
             1,
             0,
@@ -121,7 +121,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(820, 450);
+            this.ClientSize = new System.Drawing.Size(528, 360);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.openGLControl);
             this.Name = "LayerParameterVisualizationForm";

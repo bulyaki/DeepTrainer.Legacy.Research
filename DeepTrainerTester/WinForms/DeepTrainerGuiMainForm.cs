@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Threading;
-using System.Windows.Forms.DataVisualization.Charting;
+using OxyPlot.WindowsForms;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 
@@ -47,7 +47,6 @@ namespace DeepTrainerGui
         public double MeanSquareError = 0;
         public uint iteration = 0;
         List<double> errorList = new List<double>();
-        List<uint> iterationList = new List<uint>();
         List<List<double>> targets = new List<List<double>>();
         List<List<double>> outputs = new List<List<double>>();
         bool resetTargets = true;
@@ -79,7 +78,7 @@ namespace DeepTrainerGui
                 case EDataType.TargetOutputRegression:
                     return Tuple.Create<List<List<double>>, List<List<double>>, NeuralNetworkParameters>(targets, outputs, parameters);
                 case EDataType.ErrorHistory:
-                    return Tuple.Create<List<uint>, List<double>>(iterationList, errorList);
+                    return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
                 case EDataType.LayerParameterMatrix:
                     return algorithm.GetNeuralNetwork();
                 default:
@@ -134,6 +133,7 @@ namespace DeepTrainerGui
             progressBar.Value = 0;
             InitializeWorker();
 
+            /*
             var dockWindow = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
             dockWindowCollection.Add(dockWindow);
             dockWindow.Show(this.dockPanel, DockState.Document);
@@ -141,7 +141,7 @@ namespace DeepTrainerGui
             var dockWindow2 = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
             dockWindowCollection.Add(dockWindow2);
             dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
-
+            */
             // After initialization is done, hide the settings
             //settingsForm.DockState = DockState.DockTopAutoHide;
             //this.dockPanel.ActiveAutoHideContent = settingsForm;
@@ -153,7 +153,6 @@ namespace DeepTrainerGui
             IsWorkerBusy = false;
             targets.Clear();
             outputs.Clear();
-            iterationList.Clear();
             errorList.Clear();
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";
@@ -207,7 +206,7 @@ namespace DeepTrainerGui
                 {
                     while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
                     {
-                        Thread.Sleep(200);
+                        Thread.Sleep(500);
                     }
                     if (ct.IsCancellationRequested || e.Cancel) return;
                     var timeNow = DateTime.Now;
@@ -241,7 +240,6 @@ namespace DeepTrainerGui
                                 try
                                 {
                                     errorList.Add(MeanSquareError);
-                                    iterationList.Add(iteration);
                                     var outputCount = parameters.GetOutputCount();
                                     if (resetTargets)
                                     {
@@ -443,7 +441,7 @@ namespace DeepTrainerGui
             }
 
             InitializeAlgorithm(selectedAlgorithm);
-
+            
             worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
             {
                 selectedAlgorithm,
@@ -455,59 +453,63 @@ namespace DeepTrainerGui
 
             IsWorkerBusy = false;
 
-            uint maxPanes = outputCount <= 5 ? outputCount : 5;
-            var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
-            dockWindowCollection.Add(dockWindow);
-            dockWindow.Show(this.dockPanel, DockState.Document);
-
-            var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-            dockWindowCollection.Add(topDockWindow);
-            topDockWindow.Show(dockWindow.Pane, DockAlignment.Top, 0.33f);
-            (topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-            (topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
-
-            var topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-            dockWindowCollection.Add(topDockWindow2);
-            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0/4.0);
-            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
-
-            topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-            dockWindowCollection.Add(topDockWindow2);
-            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 3.0);
-            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
-
-            topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-            dockWindowCollection.Add(topDockWindow2);
-            topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 2.0);
-            (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-            (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
-
-            if (maxPanes == 1)
+            if (settingsForm.chkAutoGenerateViews.Checked)
             {
-                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
-                dockWindowCollection.Add(dockWindow2);
-                dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
-                (dockWindow2 as RegressionForm).CurrentOutput = 0;
-            }
-            else
-            {
-                var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
-                dockWindowCollection.Add(dockWindow2);
-                dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
-                (dockWindow2 as RegressionForm).CurrentOutput = 0;
+                uint maxPanes = outputCount <= 5 ? outputCount : 5;
+                var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, parameters, network);
+                dockWindowCollection.Add(dockWindow);
+                dockWindow.Show(this.dockPanel, DockState.Document);
 
-                DockPane previousPane = dockWindow2.Pane;
-                for (int i = 1; i < maxPanes; ++i)
+                var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                dockWindowCollection.Add(topDockWindow);
+                topDockWindow.Show(dockWindow.Pane, DockAlignment.Top, 0.33f);
+                (topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                (topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
+
+                var topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                dockWindowCollection.Add(topDockWindow2);
+                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 4.0);
+                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
+
+                topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                dockWindowCollection.Add(topDockWindow2);
+                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 3.0);
+                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
+
+                topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                dockWindowCollection.Add(topDockWindow2);
+                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 2.0);
+                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
+
+                if (maxPanes == 1)
                 {
-                    dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
+                    var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                     dockWindowCollection.Add(dockWindow2);
-                    dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
-                    (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
-                    //previousPane = dockWindow2.Pane;
+                    dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
+                    (dockWindow2 as RegressionForm).CurrentOutput = 0;
+                }
+                else
+                {
+                    var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
+                    dockWindowCollection.Add(dockWindow2);
+                    dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
+                    (dockWindow2 as RegressionForm).CurrentOutput = 0;
+
+                    DockPane previousPane = dockWindow2.Pane;
+                    for (int i = 1; i < maxPanes; ++i)
+                    {
+                        dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
+                        dockWindowCollection.Add(dockWindow2);
+                        dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
+                        (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
+                        //previousPane = dockWindow2.Pane;
+                    }
                 }
             }
+
             worker.Start();
 
             if (restoreSettingsFormState != DockState.Unknown)
@@ -526,7 +528,6 @@ namespace DeepTrainerGui
             iteration = 0;
             targets.Clear();
             outputs.Clear();
-            iterationList.Clear();
             errorList.Clear();
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";

@@ -112,7 +112,8 @@ namespace DeepTrainerTesterWinForms
             DestroyScene();
 
             InitializeGL();
-
+            this.ResizeRedraw = true;
+            this.openGLControl.Invalidate();
             CreateScene();
             gl.ClearColor((float)SystemColors.Control.R / 255.0f, (float)SystemColors.Control.G / 255.0f, (float)SystemColors.Control.B / 255.0f, 1.0f);
             DrawObjects();
@@ -226,7 +227,7 @@ namespace DeepTrainerTesterWinForms
         {
             try
             {
-                StartOfDisplayList = gl.GenLists(1);
+                StartOfDisplayList = gl.GenLists(2);
 
                 DrawGraph();
                 DrawCoords();
@@ -261,6 +262,7 @@ namespace DeepTrainerTesterWinForms
                 AspectRatio = (float)this.openGLControl.Width / (float)this.openGLControl.Height;
 
                 gl.Perspective(FoV, AspectRatio, Near, Far);
+                gl.Viewport(0, 0, (int)this.openGLControl.Width, (int)this.openGLControl.Height);
                 gl.Translate(0.0f, 0.0f, Trans);
 
                 gl.Rotate(CameraRotationX, 1.0, 0.0, 0.0);
@@ -496,28 +498,29 @@ namespace DeepTrainerTesterWinForms
                 gl.Vertex(1.2f, yy, 1.0f);
                 gl.Vertex(1.0f, yy, 0.9f);
                 gl.End();
+
                 if (localMatrix != null)
                 {
-                    for (ulong row = 1; row < localMatrix.Rows - 1; row++)
+                    for (ulong row = 0; row < localMatrix.Rows - 1; row++)
                     {
-                        for (ulong column = 1; column < localMatrix.Columns - 1; column++)
+                        for (ulong column = 0; column < localMatrix.Columns - 1; column++)
                         {
 
-                            X1 = (float)2.0f * ((row - 1.0f) / (float)MaxX) - 1.0f;
+                            X1 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
                             Y1 = (float)localMatrix[row, column];
-                            Z1 = -((float)2.0f * ((column - 1.0f) / (float)MaxZ) - 1.0f);
+                            Z1 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
 
-                            X2 = (float)2.0f * ((row - 1.0f) / (float)MaxX) - 1.0f;
+                            X2 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
                             Y2 = (float)localMatrix[row, column + 1];
-                            Z2 = -((float)2.0f * (((column - 1.0f) + 1.0f) / (float)MaxZ) - 1.0f);
+                            Z2 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
 
-                            X3 = (float)2.0f * (((row - 1.0f) + 1.0f) / (float)MaxX) - 1.0f;
+                            X3 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
                             Y3 = (float)localMatrix[row + 1, column + 1];
-                            Z3 = -((float)2.0f * (((column - 1.0f) + 1.0f) / (float)MaxZ) - 1.0f);
+                            Z3 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
 
-                            X4 = (float)2.0f * (((row - 1.0f) + 1.0f) / (float)MaxX) - 1.0f;
+                            X4 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
                             Y4 = (float)localMatrix[row + 1, column];
-                            Z4 = -((float)2.0f * ((column - 1.0f) / (float)MaxZ) - 1.0f);
+                            Z4 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
 
                             C1 = (Y1 + 1.0f) / 2.0f;
                             C2 = (Y2 + 1.0f) / 2.0f;
