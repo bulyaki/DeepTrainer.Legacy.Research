@@ -27,8 +27,7 @@ namespace DeepTrainerTesterWinForms
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
         #region Data shared from learn thread
-        private List<List<double>> targets = new List<List<double>>();
-        private List<List<double>> outputs = new List<List<double>>();
+        private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private NeuralNetworkParameters parameters = null;
         #endregion //Data shared from learn thread
 
@@ -82,12 +81,11 @@ namespace DeepTrainerTesterWinForms
                     var data = DataProvider?.GetData(dataType);
                     if (data != null)
                     {
-                        Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters> tuple = data as Tuple<List<List<double>>, List<List<double>>, NeuralNetworkParameters>;
+                        Tuple<List<List<ScatterPoint>>, NeuralNetworkParameters> tuple = data as Tuple<List<List<ScatterPoint>>, NeuralNetworkParameters>;
                         if (tuple != null)
                         {
-                            targets = tuple.Item1;
-                            outputs = tuple.Item2;
-                            parameters = tuple.Item3;
+                            regressionPoints = tuple.Item1;
+                            parameters = tuple.Item2;
                             UpdateWindow();
                         }
                     }
@@ -102,10 +100,10 @@ namespace DeepTrainerTesterWinForms
 
         public override void UpdateWindow()
         {
-            if (CurrentOutput < targets.Count && CurrentOutput < outputs.Count)
+            if (CurrentOutput < regressionPoints.Count)
             {
                 scatterSeries.Points.Clear();
-                scatterSeries.Points.AddRange(targets[(int)CurrentOutput].Zip(outputs[(int)CurrentOutput], (a, b) => new ScatterPoint(a, b)));
+                scatterSeries.Points.AddRange(regressionPoints[(int)CurrentOutput]);
                 regressionModel.InvalidatePlot(true);
             }
         }

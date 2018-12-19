@@ -23,6 +23,7 @@ namespace DeepTrainerGui
     using System.IO;
     using DeepTrainerTesterWinForms;
     using WeifenLuo.WinFormsUI.Docking;
+    using OxyPlot.Series;
 
     public partial class NNTrainerGuiMainForm : Form, IDataProvider
     {
@@ -47,8 +48,7 @@ namespace DeepTrainerGui
         public double MeanSquareError = 0;
         public uint iteration = 0;
         List<double> errorList = new List<double>();
-        List<List<double>> targets = new List<List<double>>();
-        List<List<double>> outputs = new List<List<double>>();
+        List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         bool resetTargets = true;
         List<Task> runningTasks = new List<Task>();
         Matrix tempTargets;
@@ -76,7 +76,7 @@ namespace DeepTrainerGui
             switch (dataType)
             {
                 case EDataType.TargetOutputRegression:
-                    return Tuple.Create<List<List<double>>, List<List<double>>, NeuralNetworkParameters>(targets, outputs, parameters);
+                    return Tuple.Create<List<List<ScatterPoint>>, NeuralNetworkParameters>(regressionPoints, parameters);
                 case EDataType.ErrorHistory:
                     return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
                 case EDataType.LayerParameterMatrix:
@@ -151,13 +151,13 @@ namespace DeepTrainerGui
         {
             worker = null;
             IsWorkerBusy = false;
-            targets.Clear();
-            outputs.Clear();
+            regressionPoints.Clear();
             errorList.Clear();
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";
             statusSpeed.Text = " ";
             statusError.Text = " ";
+            resetTargets = true;
             ProgressEvent = null;
             ProgressEvent += (s, a) => { progressBar.Value = a.ProgressPercentage; };
             progressBar.Value = 0;
@@ -243,23 +243,25 @@ namespace DeepTrainerGui
                                     var outputCount = parameters.GetOutputCount();
                                     if (resetTargets)
                                     {
-                                        List<List<double>> tempTargetList = new List<List<double>>();
+                                        regressionPoints = new List<List<ScatterPoint>>();
                                         for (uint j = 0; j < outputCount; ++j)
                                         {
                                             tempTargets = network.GetTargets(j);
-                                            tempTargetList.Add(new List<double>());
-                                            for (uint i = 0; i < tempTargets.Columns; i++) tempTargetList[(int)j].Add(tempTargets[0, i]);
-                                            targets = tempTargetList;
+                                            regressionPoints.Add(new List<ScatterPoint>());
+                                            for (uint i = 0; i < tempTargets.Columns; i++) regressionPoints[(int)j].Add(new ScatterPoint(tempTargets[0, i], 0.0));
                                         }
                                         resetTargets = false;
                                     }
-                                    List<List<double>> tempOutputList = new List<List<double>>();
                                     for (uint j = 0; j < outputCount; ++j)
                                     {
                                         tempOutputs = network.GetOutputs(j);
-                                        tempOutputList.Add(new List<double>());
-                                        for (uint i = 0; i < tempOutputs.Columns; i++) tempOutputList[(int)j].Add(tempOutputs[0, i]);
-                                        outputs = tempOutputList;
+                                        for (uint i = 0; i < tempOutputs.Columns; i++)
+                                        {
+                                            double x = regressionPoints[(int)j][(int)i].X;
+                                            double y = tempOutputs[0, i];
+                                            regressionPoints[(int)j][(int)i] = new ScatterPoint(x, y);
+                                        }
+
                                     }
                                 }
                                 finally
@@ -526,14 +528,14 @@ namespace DeepTrainerGui
                 workerResetEvent.WaitOne();
             }
             iteration = 0;
-            targets.Clear();
-            outputs.Clear();
+            regressionPoints.Clear();
             errorList.Clear();
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";
             statusSpeed.Text = " ";
             statusError.Text = " ";
             progressBar.Value = 0;
+            resetTargets = true;
             EnableSettings(true);
             foreach (var dockWindow in dockWindowCollection)
             {
