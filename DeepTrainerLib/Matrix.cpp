@@ -234,6 +234,25 @@ namespace DeepTrainer
 		return ret;
 	}
 
+	CMatrix CMatrix::Pow2()
+	{
+		CMatrix ret(GetRows(), GetColumns());
+		transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i) { return i * i; });
+		return ret;
+	}
+
+	CMatrix CMatrix::Pow(MatrixType exponent)
+	{
+		CMatrix ret(GetRows(), GetColumns());
+		transform(CBegin(), CEnd(), ret.Begin(), [exponent](MatrixType i) { return pow(i, exponent); });
+		return ret;
+	}
+
+	MatrixType CMatrix::Sum()
+	{
+		return accumulate(CBegin(), CEnd(), 0.0);
+	}
+
 	CMatrix CMatrix::operator*(IMatrix &RMatrix)
 	{
 		if (GetColumns() != RMatrix.GetRows())

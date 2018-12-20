@@ -32,11 +32,11 @@
             this.plotView = new OxyPlot.WindowsForms.PlotView();
             this.SuspendLayout();
             // 
-            // chart
+            // plotView
             // 
             this.plotView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.plotView.Location = new System.Drawing.Point(0, 0);
-            this.plotView.Name = "Regression";
+            this.plotView.Name = "plotView";
             this.plotView.PanCursor = System.Windows.Forms.Cursors.Hand;
             this.plotView.Size = new System.Drawing.Size(625, 464);
             this.plotView.TabIndex = 4;
@@ -51,6 +51,7 @@
             this.Controls.Add(this.plotView);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "ErrorsForm";
+            this.Text = "Mean Squared Error";
             this.ResumeLayout(false);
 
         }

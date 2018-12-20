@@ -170,8 +170,8 @@ namespace DeepTrainer
 					d->PreviousWeightGradient[layer] = d->WeightGradient[layer];
 					d->PreviousBiasGradient[layer] = d->BiasGradient[layer];
 					d->NeuronOutputs[layer] = NN.NeuronOutputs[layer];
-					d->WeightGradient[layer] = 0.0;
-					d->BiasGradient[layer] = 0.0;
+					d->WeightGradient[layer].Zero();
+					d->BiasGradient[layer].Zero();
 				}
 			}
 

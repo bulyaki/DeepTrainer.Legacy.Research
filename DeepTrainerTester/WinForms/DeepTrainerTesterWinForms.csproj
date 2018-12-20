@@ -103,6 +103,12 @@
     <Compile Include="LayerParameterVisualizationForm.Designer.cs">
       <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="MomentumControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="MomentumControl.Designer.cs">
+      <DependentUpon>MomentumControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="NetworkSetupControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -123,6 +129,12 @@
     <Compile Include="ErrorsForm.Designer.cs">
       <DependentUpon>ErrorsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="ComparisonForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ComparisonForm.Designer.cs">
+      <DependentUpon>ComparisonForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="SettingsForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -138,6 +150,9 @@
     <Compile Include="Utility.cs" />
     <EmbeddedResource Include="LayerParameterVisualizationForm.resx">
       <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MomentumControl.resx">
+      <DependentUpon>MomentumControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="NetworkSetupControl.resx">
       <DependentUpon>NetworkSetupControl.cs</DependentUpon>
@@ -157,6 +172,9 @@
     </Compile>
     <EmbeddedResource Include="ErrorsForm.resx">
       <DependentUpon>ErrorsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ComparisonForm.resx">
+      <DependentUpon>ComparisonForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="SettingsForm.resx">
       <DependentUpon>SettingsForm.cs</DependentUpon>

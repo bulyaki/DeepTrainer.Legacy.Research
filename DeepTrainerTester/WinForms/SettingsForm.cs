@@ -141,5 +141,10 @@ namespace DeepTrainerTesterWinForms
         {
             normalizationUpperBound = (float)numericUpDownNormalizationUpperBound.Value;
         }
+
+        private void chkAutoGenerateViews_CheckedChanged(object sender, EventArgs e)
+        {
+            chkAutoGenerate3DParameterViews.Enabled = chkAutoGenerateViews.Checked;
+        }
     }
 }

@@ -20,7 +20,7 @@ using OxyPlot;
 
 namespace DeepTrainerTesterWinForms
 {
-    public partial class RegressionForm : DataVisualizationBase, IDataConsumer
+    public partial class RegressionForm : DataVisualizationBase
     {
         private uint currentOutput = 0;
         public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; numericUpDown1.Value = value; } }

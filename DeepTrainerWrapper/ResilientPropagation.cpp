@@ -75,4 +75,5 @@ namespace DeepTrainer
 	{
 		return gcnew NeuralNetwork(NativeResilientPropagation->GetNeuralNetwork());
 	}
+
 }

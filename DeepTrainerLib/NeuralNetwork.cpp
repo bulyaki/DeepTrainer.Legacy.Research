@@ -94,56 +94,56 @@ namespace DeepTrainer
 
 				auto activationFunction = ActivationFactory::CreateOrRetrieve(Parameters->ActivationFunctions[layer]);
 
-				NeuronInputs[layer] = 0.0;
-				NeuronOutputs[layer] = 0.0;
+				NeuronInputs[layer].Zero();
+				NeuronOutputs[layer].Zero();
 				Bias[layer].Rand(0.0, 1.0);
-				BiasGradient[layer] = 0.0;
-				BiasUpdate[layer] = 0.0;
+				BiasGradient[layer].Zero();
+				BiasUpdate[layer].Zero();
 				PreviousBiasGradient[layer].Rand(-0.5, 0.5);
-				PreviousBiasUpdate[layer] = 0.0;
+				PreviousBiasUpdate[layer].Zero();
 				MetaBiasGradient[layer] = 0.1;
 
-				BiasDecision[layer] = 0.0;
-				BiasUpdatePositive[layer] = 0.0;
-				BiasUpdateZero[layer] = 0.0;
-				BiasUpdateNegative[layer] = 0.0;
-				MetaBiasGradientPositive[layer] = 0.0;
-				MetaBiasGradientZero[layer] = 0.0;
-				MetaBiasGradientNegative[layer] = 0.0;
+				BiasDecision[layer].Zero();
+				BiasUpdatePositive[layer].Zero();
+				BiasUpdateZero[layer].Zero();
+				BiasUpdateNegative[layer].Zero();
+				MetaBiasGradientPositive[layer].Zero();
+				MetaBiasGradientZero[layer].Zero();
+				MetaBiasGradientNegative[layer].Zero();
 
 				Weight[layer].Rand(activationFunction->GetNormalizationLowerBound(), activationFunction->GetNormalizationUpperBound());
-				WeightGradient[layer] = 0.0;
-				WeightUpdate[layer] = 0.0;
+				WeightGradient[layer].Zero();
+				WeightUpdate[layer].Zero();
 
-				PreviousWeightGradient[layer] = 0.0;
-				PreviousWeightUpdate[layer] = 0.0;
+				PreviousWeightGradient[layer].Zero();
+				PreviousWeightUpdate[layer].Zero();
 				MetaWeightGradient[layer] = 0.1;
 
-				WeightDecision[layer] = 0.0;
-				WeightUpdatePositive[layer] = 0.0;
-				WeightUpdateZero[layer] = 0.0;
-				WeightUpdateNegative[layer] = 0.0;
-				MetaWeightGradientPositive[layer] = 0.0;
-				MetaWeightGradientZero[layer] = 0.0;
-				MetaWeightGradientNegative[layer] = 0.0;
+				WeightDecision[layer].Zero();
+				WeightUpdatePositive[layer].Zero();
+				WeightUpdateZero[layer].Zero();
+				WeightUpdateNegative[layer].Zero();
+				MetaWeightGradientPositive[layer].Zero();
+				MetaWeightGradientZero[layer].Zero();
+				MetaWeightGradientNegative[layer].Zero();
 
-				Error[layer] = 0.0;
+				Error[layer].Zero();
 			}
 
 			InBounds = make_shared<CMatrix>(CMatrix(InputCount, 2));
 			OutBounds = make_shared<CMatrix>(CMatrix(OutputCount, 2));
 
-			NeuronOutputs[0] = 0.0;
+			NeuronOutputs[0].Zero();
 			NetworkInput = NeuronOutputs.Share(0);
 			NetworkTestInput = NeuronOutputs.Share(0);
 			Output = make_shared<CMatrix>(CMatrix(OutputCount, 1));
 			Target = make_shared<CMatrix>(CMatrix(OutputCount, 1));
 			TestOutput = make_shared<CMatrix>(CMatrix(OutputCount, 1));
 			TestTarget = make_shared<CMatrix>(CMatrix(OutputCount, 1));
-			*Output = 0.0;
-			*Target = 0.0;
-			*TestOutput = 0.0;
-			*TestTarget = 0.0;
+			Output->Zero();
+			Target->Zero();
+			TestOutput->Zero();
+			TestTarget->Zero();
 			MeanSquareError = 0.0;
 			TestMeanSquareError = 0.0;
 			Iteration = 0;

@@ -10,7 +10,7 @@
 
 namespace DeepTrainer
 {
-	public ref class DistributedBatchBackpropagation : ITrainingAlgorithm
+	public ref class DistributedBatchBackpropagation : IBackpropagationAlgorithm
 	{
 	public:
 		DistributedBatchBackpropagation(NeuralNetwork ^neuralNetwork);
@@ -18,8 +18,9 @@ namespace DeepTrainer
 		!DistributedBatchBackpropagation();
 		virtual double Learn();
 		virtual unsigned long long GetConnections();
-		property double Momentum { double get(); void set(double value); };
-		property double LearnRate{ double get(); void set(double value); };
+		virtual property MatrixType Momentum { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType LearnRate { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType L2Lambda { MatrixType get(); void set(MatrixType value); };
 		uint GetHardwareThreadCount();
 		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:

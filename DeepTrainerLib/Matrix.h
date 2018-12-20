@@ -68,7 +68,9 @@ namespace DeepTrainer
 		virtual NNTRAINERLIB_API CMatrix operator-(MatrixType);
 		virtual NNTRAINERLIB_API CMatrix operator*(MatrixType);
 		virtual NNTRAINERLIB_API CMatrix operator/(MatrixType);
-
+		virtual NNTRAINERLIB_API CMatrix Pow2();
+		virtual NNTRAINERLIB_API CMatrix Pow(MatrixType exponent);
+		virtual NNTRAINERLIB_API MatrixType Sum();
 		virtual NNTRAINERLIB_API CMatrix operator-();
 
 		virtual NNTRAINERLIB_API void Set(uint, uint, MatrixType);

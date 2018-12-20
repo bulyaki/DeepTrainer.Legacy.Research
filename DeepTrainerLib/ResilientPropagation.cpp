@@ -162,7 +162,7 @@ namespace DeepTrainer
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
 
 			//	Set the gradient matrix to zero.
-			NN.WeightGradient[layer] = 0.0;
+			NN.WeightGradient[layer].Zero();
 
 			//	BIASES
 			//	The method of determining biases is completely the same as in the
@@ -198,7 +198,7 @@ namespace DeepTrainer
 
 			NN.PreviousBiasUpdate[layer] = NN.BiasUpdate[layer];
 			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
-			NN.BiasGradient[layer] = 0.0;
+			NN.BiasGradient[layer].Zero();
 		}
 	}
 

@@ -15,8 +15,6 @@ namespace DeepTrainer
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork)
 		: CBackpropagationBase(neuralNetwork)
-		, LearnRate(0.1)
-		, Momentum(0.6)
 		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
 		, locker(make_unique<Threading::Locker>())
 	{
@@ -24,8 +22,6 @@ namespace DeepTrainer
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other)
 		: CBackpropagationBase(other) 
-		, LearnRate(move(other.LearnRate))
-		, Momentum(move(other.Momentum))
 		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
 		, locker(make_unique<Threading::Locker>())
 	{
@@ -33,8 +29,6 @@ namespace DeepTrainer
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CDistributedBatchBackpropagation& other)
 		: CBackpropagationBase(other)
-		, LearnRate(other.LearnRate)
-		, Momentum(other.Momentum)
 		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
 		, locker(make_unique<Threading::Locker>())
 	{
@@ -96,23 +90,6 @@ namespace DeepTrainer
 		{
 			cout << e.what() << endl;
 			exit(-1);
-		}
-	}
-
-	void CDistributedBatchBackpropagation::UpdateWeights()
-	{
-		for (uint layer = 1; layer < NN.LayerCount; layer++)
-		{
-			NN.Weight[layer] +=
-				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum)
-					+ NN.WeightGradient[layer] * Momentum * -LearnRate)
-				/ NN.InputData->GetColumns();
-
-			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
-			NN.WeightGradient[layer] = 0.0;
-
-			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
-			NN.BiasGradient[layer] = 0.0;
 		}
 	}
 
@@ -188,8 +165,8 @@ namespace DeepTrainer
 					d->PreviousWeightGradient[layer] = d->WeightGradient[layer];
 					d->PreviousBiasGradient[layer] = d->BiasGradient[layer];
 					d->NeuronOutputs[layer] = NN.NeuronOutputs[layer];
-					d->WeightGradient[layer] = 0.0;
-					d->BiasGradient[layer] = 0.0;
+					d->WeightGradient[layer].Zero();
+					d->BiasGradient[layer].Zero();
 				}
 			}
 

@@ -14,7 +14,7 @@ using System.Windows.Forms;
 
 namespace DeepTrainerTesterWinForms
 {
-    public partial class LayerParameterVisualizationForm : DataVisualizationBase, IDataConsumer
+    public partial class LayerParameterVisualizationForm : DataVisualizationBase
     {
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
@@ -24,16 +24,10 @@ namespace DeepTrainerTesterWinForms
         float MMin, MMax;
         float MaxX, MaxY, MaxZ;
         Matrix matrix;
-        bool WindowResized;
-        bool WindowDocked;
-        ulong iteration;
-        ulong TimerCount;
-        int PixelFormat;
         int MouseX;
         int MouseY;
         int FoV;
         float AspectRatio;
-        bool MRButtonDown, MLButtonDown, MMButtonDown;
         uint StartOfDisplayList;
         float nRange, xRange, yRange;
         float Near, Far, Trans;
@@ -52,8 +46,6 @@ namespace DeepTrainerTesterWinForms
         {
             InitializeComponent();
             
-            WindowResized = false;
-            WindowDocked = false;
             Near = 0.1f;
             Far = 10;
             Trans = -2.3f;
@@ -84,7 +76,6 @@ namespace DeepTrainerTesterWinForms
                 gl.Viewport(0, 0, (int)this.openGLControl.Width, (int)this.openGLControl.Height);
                 gl.MatrixMode(OpenGL.GL_MODELVIEW);
                 gl.LoadIdentity();
-                WindowResized = false;
                 gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
                 gl.Hint(OpenGL.GL_LINE_SMOOTH_HINT, OpenGL.GL_NICEST);
                 gl.Hint(OpenGL.GL_POLYGON_SMOOTH_HINT, OpenGL.GL_NICEST);
@@ -165,6 +156,11 @@ namespace DeepTrainerTesterWinForms
                     var data = DataProvider?.GetData(dataType);
                     if (data != null)
                     {
+                        if (neuralNetwork != null)
+                        {
+                            //neuralNetwork.Dispose();
+                            //neuralNetwork = null;
+                        }
                         neuralNetwork = data as NeuralNetwork;
                         if (neuralNetwork != null)
                         {
@@ -176,9 +172,10 @@ namespace DeepTrainerTesterWinForms
                                 case 2: this.matrix = neuralNetwork.GetWeightGradient((uint)this.layersUpDown.Value); break;
                                 case 3: this.matrix = neuralNetwork.GetMetaWeightGradient((uint)this.layersUpDown.Value); break;
                             }
-                            
                             DestroyScene();
                             CreateScene();
+                            this.matrix.Dispose();
+                            this.matrix = null;
                         }
                     }
                 }
@@ -192,17 +189,6 @@ namespace DeepTrainerTesterWinForms
 
         public override void UpdateWindow()
         {
-            if (Monitor.TryEnter(DataProvider.SharedProviderMutex, 100))
-            {
-                try
-                {
-                }
-                finally
-                {
-                    updateTimer.Enabled = true;
-                    Monitor.Exit(DataProvider.SharedProviderMutex);
-                }
-            }
         }
 
         private void openGLControl_OpenGLDraw(object sender, SharpGL.RenderEventArgs args)
@@ -211,12 +197,13 @@ namespace DeepTrainerTesterWinForms
             {
                 try
                 {
+                    gl.PushMatrix();
                     gl.Clear(OpenGL.GL_COLOR_BUFFER_BIT | OpenGL.GL_DEPTH_BUFFER_BIT);
                     RenderGL();
+                    gl.PopMatrix();
                 }
                 finally
                 {
-                    updateTimer.Enabled = true;
                     Monitor.Exit(DataProvider.SharedProviderMutex);
                 }
             }
@@ -225,37 +212,25 @@ namespace DeepTrainerTesterWinForms
         //---------------------------------------------------------------------------
         void CreateScene()
         {
-            try
-            {
-                StartOfDisplayList = gl.GenLists(2);
+            StartOfDisplayList = gl.GenLists(1);
 
-                DrawGraph();
-                DrawCoords();
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            gl.NewList(StartOfDisplayList, OpenGL.GL_COMPILE);
+            DrawCoords();
+            DrawGraph();
+            gl.EndList();
         }
 
         //---------------------------------------------------------------------------
         void DestroyScene()
         {
-            try
-            {
-                gl.DeleteLists(StartOfDisplayList, 2);
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            gl.DeleteLists(StartOfDisplayList, 1);
+            gl.Flush();
         }
 
         void RenderGL()
         {
             try
             {
-                gl.PushMatrix();
                 gl.LineWidth(0.5f);
                 gl.MatrixMode(OpenGL.GL_PROJECTION);
                 gl.LoadIdentity();
@@ -272,9 +247,6 @@ namespace DeepTrainerTesterWinForms
                 gl.LoadIdentity();
 
                 DrawObjects();
-
-                gl.Flush();
-                gl.PopMatrix();
             }
             catch (Exception ex)
             {
@@ -287,12 +259,12 @@ namespace DeepTrainerTesterWinForms
             try
             {
                 gl.LoadIdentity();
-                gl.PushMatrix();
+//                gl.PushMatrix();
                 gl.CallList(StartOfDisplayList);
                 gl.CallList(StartOfDisplayList + 1);
 
-                gl.PopMatrix();
-                gl.Flush();
+//                gl.PopMatrix();
+//                gl.Flush();
             }
             catch (Exception ex)
             {
@@ -309,7 +281,6 @@ namespace DeepTrainerTesterWinForms
                 //    gluQuadricDrawStyle(Coords, GLU_FILL);
                 //    gluQuadricNormals(Coords, GLU_SMOOTH);
                 
-                gl.NewList(StartOfDisplayList, OpenGL.GL_COMPILE);
                 gl.LineWidth(0.2f);
                 gl.Enable(OpenGL.GL_BLEND);
                 gl.Enable(OpenGL.GL_POLYGON_SMOOTH);
@@ -371,7 +342,7 @@ namespace DeepTrainerTesterWinForms
 
 
                 float scale = 0.2f;
-                gl.Color(0.0f, 0.0f, 0.0f, 1.0f);
+                gl.Color(0.0f, 0.0f, 0.0f, 0.5f);
 
                 gl.PushMatrix();
                 gl.Translate(1.0, 1.0, -0.9);
@@ -400,7 +371,6 @@ namespace DeepTrainerTesterWinForms
                 gl.DrawText3D("Arial", 10, 2, 0.1f, (MaxX + 1.0f).ToString());
                 gl.PopMatrix();
 
-                gl.EndList();
 
             }
             catch (Exception ex)
@@ -415,181 +385,181 @@ namespace DeepTrainerTesterWinForms
             if (matrix == null) return;
             try
             {
-                Matrix localMatrix = new Matrix(matrix);
-                float X1, Y1, Z1;
-                float X2, Y2, Z2;
-                float X3, Y3, Z3;
-                float X4, Y4, Z4;
-                float C1, C2, C3, C4;
-                localMatrix.Normalize(-1.0f, 1.0f, out MMin, out MMax);
-
-                gl.NewList(StartOfDisplayList + 1, OpenGL.GL_COMPILE);
-                float Transparency = 0.8f;
-                MaxX = (float)localMatrix.Rows - 1.0f;
-                MaxZ = (float)localMatrix.Columns - 1.0f;
-
-                gl.Enable(OpenGL.GL_DEPTH_TEST);
-                gl.Enable(OpenGL.GL_BLEND);
-                gl.BlendFunc(OpenGL.GL_ONE, OpenGL.GL_ZERO);
-                if (HQBlending)
+                using (Matrix localMatrix = new Matrix(matrix))
                 {
-                    gl.Enable(OpenGL.GL_POLYGON_SMOOTH);
-                    gl.Enable(OpenGL.GL_LINE_SMOOTH);
-                    gl.Hint(OpenGL.GL_PERSPECTIVE_CORRECTION_HINT, OpenGL.GL_FASTEST);
-                    gl.Hint(OpenGL.GL_POINT_SMOOTH_HINT, OpenGL.GL_FASTEST);
-                    gl.Hint(OpenGL.GL_LINE_SMOOTH_HINT, OpenGL.GL_FASTEST);
-                    gl.Hint(OpenGL.GL_POLYGON_SMOOTH_HINT, OpenGL.GL_FASTEST);
+                    float X1, Y1, Z1;
+                    float X2, Y2, Z2;
+                    float X3, Y3, Z3;
+                    float X4, Y4, Z4;
+                    float C1, C2, C3, C4;
+                    localMatrix.Normalize(-1.0f, 1.0f, out MMin, out MMax);
+
+                    float Transparency = 0.8f;
+                    MaxX = (float)localMatrix.Rows - 1.0f;
+                    MaxZ = (float)localMatrix.Columns - 1.0f;
+
+                    gl.Enable(OpenGL.GL_DEPTH_TEST);
+                    gl.Enable(OpenGL.GL_BLEND);
                     gl.BlendFunc(OpenGL.GL_ONE, OpenGL.GL_ZERO);
-                }
-                gl.LineWidth(0.5f);
-                gl.Color(0.35f, 0.35f, 1.0f, 1.0f);
-                gl.Begin(OpenGL.GL_LINE_STRIP);
-                gl.Vertex(-1.0f, 1.0f, 1.0f);
-                gl.Vertex(1.0f, 1.0f, 1.0f);
-                gl.Vertex(1.0f, -1.0f, 1.0f);
-                gl.Vertex(-1.0f, -1.0f, 1.0f);
-                gl.End();
-                gl.Begin(OpenGL.GL_LINE_LOOP);
-                gl.Vertex(1.0f, 1.0f, -1.0f);
-                gl.Vertex(1.0f, -1.0f, -1.0f);
-                gl.Vertex(-1.0f, -1.0f, -1.0f);
-                gl.Vertex(-1.0f, 1.0f, -1.0f);
-                gl.End();
-                gl.Begin(OpenGL.GL_LINES);
-                gl.Vertex(1.0f, 1.0f, 1.0f);
-                gl.Vertex(1.0f, 1.0f, -1.0f);
-                gl.Vertex(-1.0f, 1.0f, 1.0f);
-                gl.Vertex(-1.0f, 1.0f, -1.0f);
-                gl.Vertex(1.0f, -1.0f, 1.0f);
-                gl.Vertex(1.0f, -1.0f, -1.0f);
-                gl.Vertex(-1.0f, -1.0f, 1.0f);
-                gl.Vertex(-1.0f, -1.0f, -1.0f);
-                gl.End();
-
-                gl.Color(0.2f, 0.2f, 0.2f, 1.0f);
-                gl.LineWidth(0.5f);
-                double Multiplier = MMax - MMin;
-                if (Multiplier == 0)
-                {
-                    MMax = MMin = 0.000000000001f;
-                    Multiplier = 0.000000000001f;
-                }
-                double yy = (0.0 - MMin) / (Multiplier / 2.0) - 1.0;
-
-                gl.Begin(OpenGL.GL_LINES);
-                gl.Vertex(-1.0f, yy, -1.2f);
-                gl.Vertex(-1.0f, yy, 1.2f);
-                gl.Vertex(-1.0f, yy, -1.2f);
-                gl.Vertex(-1.1f, yy, -1.0f);
-                gl.Vertex(-1.0f, yy, -1.2f);
-                gl.Vertex(-0.9f, yy, -1.0f);
-
-                gl.Vertex(-1.0f, -1.2f, 1.0f);
-                gl.Vertex(-1.0f, 1.2f, 1.0f);
-                gl.Vertex(-1.0f, 1.2f, 1.0f);
-                gl.Vertex(-1.1f, 1.0f, 1.0f);
-                gl.Vertex(-1.0f, 1.2f, 1.0f);
-                gl.Vertex(-0.9f, 1.0f, 1.0f);
-
-                gl.Vertex(-1.2f, yy, 1.0f);
-                gl.Vertex(1.2f, yy, 1.0f);
-                gl.Vertex(1.2f, yy, 1.0f);
-                gl.Vertex(1.0f, yy, 1.1f);
-                gl.Vertex(1.2f, yy, 1.0f);
-                gl.Vertex(1.0f, yy, 0.9f);
-                gl.End();
-
-                if (localMatrix != null)
-                {
-                    for (ulong row = 0; row < localMatrix.Rows - 1; row++)
+                    if (HQBlending)
                     {
-                        for (ulong column = 0; column < localMatrix.Columns - 1; column++)
+                        gl.Enable(OpenGL.GL_POLYGON_SMOOTH);
+                        gl.Enable(OpenGL.GL_LINE_SMOOTH);
+                        gl.Hint(OpenGL.GL_PERSPECTIVE_CORRECTION_HINT, OpenGL.GL_FASTEST);
+                        gl.Hint(OpenGL.GL_POINT_SMOOTH_HINT, OpenGL.GL_FASTEST);
+                        gl.Hint(OpenGL.GL_LINE_SMOOTH_HINT, OpenGL.GL_FASTEST);
+                        gl.Hint(OpenGL.GL_POLYGON_SMOOTH_HINT, OpenGL.GL_FASTEST);
+                        gl.BlendFunc(OpenGL.GL_ONE, OpenGL.GL_ZERO);
+                    }
+                    gl.LineWidth(0.5f);
+                    gl.Color(0.35f, 0.35f, 1.0f, 1.0f);
+                    gl.Begin(OpenGL.GL_LINE_STRIP);
+                    gl.Vertex(-1.0f, 1.0f, 1.0f);
+                    gl.Vertex(1.0f, 1.0f, 1.0f);
+                    gl.Vertex(1.0f, -1.0f, 1.0f);
+                    gl.Vertex(-1.0f, -1.0f, 1.0f);
+                    gl.End();
+                    gl.Begin(OpenGL.GL_LINE_LOOP);
+                    gl.Vertex(1.0f, 1.0f, -1.0f);
+                    gl.Vertex(1.0f, -1.0f, -1.0f);
+                    gl.Vertex(-1.0f, -1.0f, -1.0f);
+                    gl.Vertex(-1.0f, 1.0f, -1.0f);
+                    gl.End();
+                    gl.Begin(OpenGL.GL_LINES);
+                    gl.Vertex(1.0f, 1.0f, 1.0f);
+                    gl.Vertex(1.0f, 1.0f, -1.0f);
+                    gl.Vertex(-1.0f, 1.0f, 1.0f);
+                    gl.Vertex(-1.0f, 1.0f, -1.0f);
+                    gl.Vertex(1.0f, -1.0f, 1.0f);
+                    gl.Vertex(1.0f, -1.0f, -1.0f);
+                    gl.Vertex(-1.0f, -1.0f, 1.0f);
+                    gl.Vertex(-1.0f, -1.0f, -1.0f);
+                    gl.End();
+
+                    gl.Color(0.2f, 0.2f, 0.2f, 1.0f);
+                    gl.LineWidth(0.5f);
+                    double Multiplier = MMax - MMin;
+                    if (Multiplier == 0)
+                    {
+                        MMax = MMin = 0.000000000001f;
+                        Multiplier = 0.000000000001f;
+                    }
+                    double yy = (0.0 - MMin) / (Multiplier / 2.0) - 1.0;
+
+                    gl.Begin(OpenGL.GL_LINES);
+                    gl.Vertex(-1.0f, yy, -1.2f);
+                    gl.Vertex(-1.0f, yy, 1.2f);
+                    gl.Vertex(-1.0f, yy, -1.2f);
+                    gl.Vertex(-1.1f, yy, -1.0f);
+                    gl.Vertex(-1.0f, yy, -1.2f);
+                    gl.Vertex(-0.9f, yy, -1.0f);
+
+                    gl.Vertex(-1.0f, -1.2f, 1.0f);
+                    gl.Vertex(-1.0f, 1.2f, 1.0f);
+                    gl.Vertex(-1.0f, 1.2f, 1.0f);
+                    gl.Vertex(-1.1f, 1.0f, 1.0f);
+                    gl.Vertex(-1.0f, 1.2f, 1.0f);
+                    gl.Vertex(-0.9f, 1.0f, 1.0f);
+
+                    gl.Vertex(-1.2f, yy, 1.0f);
+                    gl.Vertex(1.2f, yy, 1.0f);
+                    gl.Vertex(1.2f, yy, 1.0f);
+                    gl.Vertex(1.0f, yy, 1.1f);
+                    gl.Vertex(1.2f, yy, 1.0f);
+                    gl.Vertex(1.0f, yy, 0.9f);
+                    gl.End();
+
+                    if (localMatrix != null)
+                    {
+                        for (ulong row = 0; row < localMatrix.Rows - 1; row++)
                         {
-
-                            X1 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
-                            Y1 = (float)localMatrix[row, column];
-                            Z1 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
-
-                            X2 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
-                            Y2 = (float)localMatrix[row, column + 1];
-                            Z2 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
-
-                            X3 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
-                            Y3 = (float)localMatrix[row + 1, column + 1];
-                            Z3 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
-
-                            X4 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
-                            Y4 = (float)localMatrix[row + 1, column];
-                            Z4 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
-
-                            C1 = (Y1 + 1.0f) / 2.0f;
-                            C2 = (Y2 + 1.0f) / 2.0f;
-                            C3 = (Y3 + 1.0f) / 2.0f;
-                            C4 = (Y4 + 1.0f) / 2.0f;
-
-                            gl.LineWidth(1.0f);
-                            gl.Color(0.0f, 0.0f, 0.0f, 0.8f);
-
-                            gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
-                            gl.Begin(OpenGL.GL_LINE_LOOP);
-                            gl.Vertex(X1, Y1, Z1);
-                            gl.Vertex(X2, Y2, Z2);
-                            gl.Vertex(X3, Y3, Z3);
-                            gl.Vertex(X4, Y4, Z4);
-                            gl.End();
-                            if (HQBlending)
+                            for (ulong column = 0; column < localMatrix.Columns - 1; column++)
                             {
+
+                                X1 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
+                                Y1 = (float)localMatrix[row, column];
+                                Z1 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
+
+                                X2 = (float)2.0f * ((row - 0.0f) / (float)MaxX) - 1.0f;
+                                Y2 = (float)localMatrix[row, column + 1];
+                                Z2 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
+
+                                X3 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
+                                Y3 = (float)localMatrix[row + 1, column + 1];
+                                Z3 = -((float)2.0f * (((column - 0.0f) + 1.0f) / (float)MaxZ) - 1.0f);
+
+                                X4 = (float)2.0f * (((row - 0.0f) + 1.0f) / (float)MaxX) - 1.0f;
+                                Y4 = (float)localMatrix[row + 1, column];
+                                Z4 = -((float)2.0f * ((column - 0.0f) / (float)MaxZ) - 1.0f);
+
+                                C1 = (Y1 + 1.0f) / 2.0f;
+                                C2 = (Y2 + 1.0f) / 2.0f;
+                                C3 = (Y3 + 1.0f) / 2.0f;
+                                C4 = (Y4 + 1.0f) / 2.0f;
+
+                                gl.LineWidth(1.0f);
+                                gl.Color(0.0f, 0.0f, 0.0f, 0.8f);
+
+                                gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
                                 gl.Begin(OpenGL.GL_LINE_LOOP);
-                                gl.Vertex(X4, Y4, Z4);
-                                gl.Vertex(X3, Y3, Z3);
+                                gl.Vertex(X1, Y1, Z1);
                                 gl.Vertex(X2, Y2, Z2);
+                                gl.Vertex(X3, Y3, Z3);
+                                gl.Vertex(X4, Y4, Z4);
+                                gl.End();
+                                if (HQBlending)
+                                {
+                                    gl.Begin(OpenGL.GL_LINE_LOOP);
+                                    gl.Vertex(X4, Y4, Z4);
+                                    gl.Vertex(X3, Y3, Z3);
+                                    gl.Vertex(X2, Y2, Z2);
+                                    gl.Vertex(X1, Y1, Z1);
+                                    gl.End();
+                                }
+
+                                gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
+
+                                gl.Begin(OpenGL.GL_QUADS);
+                                gl.Color(1.0, C1, 0.0, Transparency);
+                                gl.Vertex(X1, Y1, Z1);
+                                gl.Color(1.0, C2, 0.0, Transparency);
+                                gl.Vertex(X2, Y2, Z2);
+                                gl.Color(1.0, C3, 0.0, Transparency);
+                                gl.Vertex(X3, Y3, Z3);
+                                gl.Color(1.0, C4, 0.0, Transparency);
+                                gl.Vertex(X4, Y4, Z4);
+                                gl.Color(1.0, C4, 0.0, Transparency);
+                                gl.Vertex(X4, Y4, Z4);
+                                gl.Color(1.0, C3, 0.0, Transparency);
+                                gl.Vertex(X3, Y3, Z3);
+                                gl.Color(1.0, C2, 0.0, Transparency);
+                                gl.Vertex(X2, Y2, Z2);
+                                gl.Color(1.0, C1, 0.0, Transparency);
                                 gl.Vertex(X1, Y1, Z1);
                                 gl.End();
                             }
-
-                            gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
-
-                            gl.Begin(OpenGL.GL_QUADS);
-                            gl.Color(1.0, C1, 0.0, Transparency);
-                            gl.Vertex(X1, Y1, Z1);
-                            gl.Color(1.0, C2, 0.0, Transparency);
-                            gl.Vertex(X2, Y2, Z2);
-                            gl.Color(1.0, C3, 0.0, Transparency);
-                            gl.Vertex(X3, Y3, Z3);
-                            gl.Color(1.0, C4, 0.0, Transparency);
-                            gl.Vertex(X4, Y4, Z4);
-                            gl.Color(1.0, C4, 0.0, Transparency);
-                            gl.Vertex(X4, Y4, Z4);
-                            gl.Color(1.0, C3, 0.0, Transparency);
-                            gl.Vertex(X3, Y3, Z3);
-                            gl.Color(1.0, C2, 0.0, Transparency);
-                            gl.Vertex(X2, Y2, Z2);
-                            gl.Color(1.0, C1, 0.0, Transparency);
-                            gl.Vertex(X1, Y1, Z1);
-                            gl.End();
                         }
                     }
+
+                    //float scale = 0.2f;
+                    //gl.Color(0.0f, 0.0f, 0.0f, 1.0f);
+                    //gl.PushMatrix();
+
+                    //TextOutGL->PrintText(AnsiString((double)MMax).SubString(1, 6), 1.0, 1.0, -0.9, scale);
+                    //TextOutGL->PrintText(AnsiString((double)MMin).SubString(1, 6), 1.0, -1.3, -0.9, scale);
+                    //gl.PopMatrix();
+
+                    //gl.PushMatrix();
+                    //gl.Rotate(-90f, 1.0f, 0.0f, 0.0f);
+                    //TextOutGL->PrintText(AnsiString((float)MaxZ + 1).SubString(1, 6), yy, 1.1, -1.0, scale);
+                    //gl.PopMatrix();
+
+                    //gl.PushMatrix();
+                    //gl.Rotate(-90f, 0.0f, 0.0f, 1.0f);
+                    //gl.Rotate(-90f, 0.0f, 1.0f, 0.0f);
+                    //TextOutGL->PrintText(AnsiString((float)MaxX + 1).SubString(1, 6), yy, 1.1, 0.7, scale);
+                    //gl.PopMatrix();
                 }
-
-                //float scale = 0.2f;
-                //gl.Color(0.0f, 0.0f, 0.0f, 1.0f);
-                //gl.PushMatrix();
-
-                //TextOutGL->PrintText(AnsiString((double)MMax).SubString(1, 6), 1.0, 1.0, -0.9, scale);
-                //TextOutGL->PrintText(AnsiString((double)MMin).SubString(1, 6), 1.0, -1.3, -0.9, scale);
-                //gl.PopMatrix();
-
-                //gl.PushMatrix();
-                //gl.Rotate(-90f, 1.0f, 0.0f, 0.0f);
-                //TextOutGL->PrintText(AnsiString((float)MaxZ + 1).SubString(1, 6), yy, 1.1, -1.0, scale);
-                //gl.PopMatrix();
-
-                //gl.PushMatrix();
-                //gl.Rotate(-90f, 0.0f, 0.0f, 1.0f);
-                //gl.Rotate(-90f, 0.0f, 1.0f, 0.0f);
-                //TextOutGL->PrintText(AnsiString((float)MaxX + 1).SubString(1, 6), yy, 1.1, 0.7, scale);
-                //gl.PopMatrix();
-                gl.EndList();
             }
             catch (Exception ex)
             {

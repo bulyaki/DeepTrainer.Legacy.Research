@@ -23,6 +23,8 @@ namespace DeepTrainerTesterWinForms
                 default:
                 case EDataType.TargetOutputRegression:
                     return new RegressionForm(dataProvider, parameters);
+                case EDataType.InputOutputGraph:
+                    return new ComparisonForm(dataProvider, parameters);
                 case EDataType.ErrorHistory:
                     return new ErrorsForm(dataProvider, parameters);
                 case EDataType.LayerParameterMatrix:

@@ -20,6 +20,12 @@ namespace DeepTrainer
 		virtual void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &) = 0;
 		virtual void PropagateForward() = 0;
 		virtual void PropagateBack() = 0;
+		virtual void SetLearnRate(MatrixType) = 0;
+		virtual void SetMomentum(MatrixType) = 0;
+		virtual void SetL2Lambda(MatrixType) = 0;
+		virtual MatrixType GetLearnRate() = 0;
+		virtual MatrixType GetMomentum() = 0;
+		virtual MatrixType GetL2Lambda() = 0;
 		virtual void Test() = 0;
 		virtual CNeuralNetwork& GetNeuralNetwork() = 0;
 	};

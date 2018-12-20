@@ -21,12 +21,9 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CDistributedBatchBackpropagation& operator=(CDistributedBatchBackpropagation&& other);
 		NNTRAINERLIB_API virtual double Learn();
 		NNTRAINERLIB_API uint GetHardwareThreadCount();
-		MatrixType LearnRate;
-		MatrixType Momentum;
 	protected:
 		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 		unique_ptr<Threading::Locker> locker;
-		virtual void UpdateWeights();
 		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
 	};
 }

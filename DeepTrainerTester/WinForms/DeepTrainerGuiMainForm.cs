@@ -49,6 +49,7 @@ namespace DeepTrainerGui
         public uint iteration = 0;
         List<double> errorList = new List<double>();
         List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
+        private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
         bool resetTargets = true;
         List<Task> runningTasks = new List<Task>();
         Matrix tempTargets;
@@ -73,17 +74,30 @@ namespace DeepTrainerGui
 
         public object GetData(EDataType dataType)
         {
-            switch (dataType)
+            if (Monitor.TryEnter(SharedProviderMutex, 100))
             {
-                case EDataType.TargetOutputRegression:
-                    return Tuple.Create<List<List<ScatterPoint>>, NeuralNetworkParameters>(regressionPoints, parameters);
-                case EDataType.ErrorHistory:
-                    return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
-                case EDataType.LayerParameterMatrix:
-                    return algorithm.GetNeuralNetwork();
-                default:
-                    return null;
+                try
+                {
+                    switch (dataType)
+                    {
+                        case EDataType.TargetOutputRegression:
+                            return Tuple.Create<List<List<ScatterPoint>>, NeuralNetworkParameters>(regressionPoints, parameters);
+                        case EDataType.ErrorHistory:
+                            return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
+                        case EDataType.LayerParameterMatrix:
+                            return algorithm.GetNeuralNetwork();
+                        case EDataType.InputOutputGraph:
+                            return Tuple.Create<List<List<List<ScatterPoint>>>, NeuralNetworkParameters>(comparisonPoints, parameters);
+                        default:
+                            return null;
+                    }
+                }
+                finally
+                {
+                    Monitor.Exit(SharedProviderMutex);
+                }
             }
+            return null;
         }
 
         public void ResetData()
@@ -152,6 +166,7 @@ namespace DeepTrainerGui
             worker = null;
             IsWorkerBusy = false;
             regressionPoints.Clear();
+            comparisonPoints.Clear();
             errorList.Clear();
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";
@@ -235,33 +250,81 @@ namespace DeepTrainerGui
                     {
                         synchronizationContext.Post(new SendOrPostCallback((o) =>
                         {
-                            if (Monitor.TryEnter(SharedProviderMutex))
+                            if (Monitor.TryEnter(SharedProviderMutex, 100))
                             {
                                 try
                                 {
+                                    bool isInputOutputGraphNeeded = dockWindowCollection.Find(v => (v as ComparisonForm) != null) != null;
+                                    bool isTargetutputRegressionNeeded = dockWindowCollection.Find(v => (v as RegressionForm) != null) != null;
+                                    var inputCount = parameters.GetInputCount();
                                     errorList.Add(MeanSquareError);
                                     var outputCount = parameters.GetOutputCount();
                                     if (resetTargets)
                                     {
-                                        regressionPoints = new List<List<ScatterPoint>>();
-                                        for (uint j = 0; j < outputCount; ++j)
+                                        if (isInputOutputGraphNeeded)
                                         {
-                                            tempTargets = network.GetTargets(j);
-                                            regressionPoints.Add(new List<ScatterPoint>());
-                                            for (uint i = 0; i < tempTargets.Columns; i++) regressionPoints[(int)j].Add(new ScatterPoint(tempTargets[0, i], 0.0));
+                                            comparisonPoints = new List<List<List<ScatterPoint>>>();
+                                            for (uint i = 0; i < inputCount; ++i)
+                                            {
+                                                comparisonPoints.Add(new List<List<ScatterPoint>>());
+                                                var tempInputs = network.GetInputs(i);
+                                                for (uint j = 0; j < outputCount; ++j)
+                                                {
+                                                    var tempTargets = network.GetTargets(j);
+                                                    comparisonPoints[(int)i].Add(new List<ScatterPoint>());
+                                                    for (uint k = 0; k < tempTargets.Columns; k++)
+                                                    {
+                                                        comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempTargets[0, k]));
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (isTargetutputRegressionNeeded)
+                                        {
+                                            regressionPoints = new List<List<ScatterPoint>>();
+                                            for (uint j = 0; j < outputCount; ++j)
+                                            {
+                                                tempTargets = network.GetTargets(j);
+                                                regressionPoints.Add(new List<ScatterPoint>());
+                                                for (uint i = 0; i < tempTargets.Columns; i++) regressionPoints[(int)j].Add(new ScatterPoint(tempTargets[0, i], 0.0));
+                                            }
                                         }
                                         resetTargets = false;
                                     }
-                                    for (uint j = 0; j < outputCount; ++j)
-                                    {
-                                        tempOutputs = network.GetOutputs(j);
-                                        for (uint i = 0; i < tempOutputs.Columns; i++)
-                                        {
-                                            double x = regressionPoints[(int)j][(int)i].X;
-                                            double y = tempOutputs[0, i];
-                                            regressionPoints[(int)j][(int)i] = new ScatterPoint(x, y);
-                                        }
 
+                                    if (isInputOutputGraphNeeded)
+                                    {
+                                        for (uint i = 0; i < inputCount; ++i)
+                                        {
+                                            var tempInputs = network.GetInputs(i);
+                                            for (uint j = 0; j < outputCount; ++j)
+                                            {
+                                                var tempOutputs = network.GetOutputs(j);
+                                                if (comparisonPoints[(int)i][(int)j].Count > tempOutputs.Columns)
+                                                {
+                                                    comparisonPoints[(int)i][(int)j].RemoveRange((int)tempOutputs.Columns, (int)tempOutputs.Columns);
+                                                }
+                                                for (uint k = 0; k < tempOutputs.Columns; k++)
+                                                {
+                                                    comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempOutputs[0, k]));
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    if (isTargetutputRegressionNeeded)
+                                    {
+                                        for (uint j = 0; j < outputCount; ++j)
+                                        {
+                                            tempOutputs = network.GetOutputs(j);
+                                            for (uint i = 0; i < tempOutputs.Columns; i++)
+                                            {
+                                                double x = regressionPoints[(int)j][(int)i].X;
+                                                double y = tempOutputs[0, i];
+                                                regressionPoints[(int)j][(int)i] = new ScatterPoint(x, y);
+                                            }
+                                        }
                                     }
                                 }
                                 finally
@@ -354,6 +417,16 @@ namespace DeepTrainerGui
                         hardwareThreadCount = (algorithm as DistributedResilientPropagation).GetHardwareThreadCount();
                         break;
                     }
+            }
+
+            var backpropAlgorithm = algorithm as IBackpropagationAlgorithm;
+            {
+                if (backpropAlgorithm != null)
+                {
+                    backpropAlgorithm.LearnRate = (float)settingsForm.counterLearnRate.Value;
+                    backpropAlgorithm.Momentum = (float)settingsForm.counterMomentum.Value;
+                    backpropAlgorithm.L2Lambda = (float)settingsForm.counterL2Lambda.Value;
+                }
             }
 
             synchronizationContext.Post(new SendOrPostCallback((o) =>
@@ -462,29 +535,32 @@ namespace DeepTrainerGui
                 dockWindowCollection.Add(dockWindow);
                 dockWindow.Show(this.dockPanel, DockState.Document);
 
-                var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-                dockWindowCollection.Add(topDockWindow);
-                topDockWindow.Show(dockWindow.Pane, DockAlignment.Top, 0.33f);
-                (topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                (topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
+                if (settingsForm.chkAutoGenerate3DParameterViews.Enabled && settingsForm.chkAutoGenerate3DParameterViews.Checked)
+                {
+                    var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                    dockWindowCollection.Add(topDockWindow);
+                    topDockWindow.Show(dockWindow.Pane, DockAlignment.Top, 0.2f);
+                    (topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                    (topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
 
-                var topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-                dockWindowCollection.Add(topDockWindow2);
-                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 4.0);
-                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
+                    var topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                    dockWindowCollection.Add(topDockWindow2);
+                    topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 4.0);
+                    (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                    (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
 
-                topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-                dockWindowCollection.Add(topDockWindow2);
-                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 3.0);
-                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
+                    topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                    dockWindowCollection.Add(topDockWindow2);
+                    topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 3.0);
+                    (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                    (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
 
-                topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
-                dockWindowCollection.Add(topDockWindow2);
-                topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 2.0);
-                (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
+                    topDockWindow2 = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+                    dockWindowCollection.Add(topDockWindow2);
+                    topDockWindow2.Show(topDockWindow.Pane, DockAlignment.Right, 1.0 / 2.0);
+                    (topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                    (topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
+                }
 
                 if (maxPanes == 1)
                 {
@@ -492,12 +568,21 @@ namespace DeepTrainerGui
                     dockWindowCollection.Add(dockWindow2);
                     dockWindow2.Show(dockWindow.Pane, DockAlignment.Right, 0.5);
                     (dockWindow2 as RegressionForm).CurrentOutput = 0;
+
+                    var comparisonDockWindow = DockWindowFactory.Create(EDataType.InputOutputGraph, this, parameters, network);
+                    dockWindowCollection.Add(comparisonDockWindow);
+                    comparisonDockWindow.Show(dockWindow2.Pane, DockAlignment.Bottom, 0.5);
+                    (comparisonDockWindow as ComparisonForm).CurrentInput = 0;
+                    (comparisonDockWindow as ComparisonForm).CurrentOutput = 0;
+
                 }
                 else
                 {
+                    List<RegressionForm> regressionForms = new List<RegressionForm>();
                     var dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                     dockWindowCollection.Add(dockWindow2);
-                    dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.5);
+                    dockWindow2.Show(dockWindow.Pane, DockAlignment.Bottom, 0.66);
+                    regressionForms.Add(dockWindow2 as RegressionForm);
                     (dockWindow2 as RegressionForm).CurrentOutput = 0;
 
                     DockPane previousPane = dockWindow2.Pane;
@@ -506,10 +591,24 @@ namespace DeepTrainerGui
                         dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                         dockWindowCollection.Add(dockWindow2);
                         dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
+                        regressionForms.Add(dockWindow2 as RegressionForm);
                         (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
                         //previousPane = dockWindow2.Pane;
                     }
+
+                    uint index = 0;
+                    foreach(var form in regressionForms)
+                    {
+                        var comparisonDockWindow = DockWindowFactory.Create(EDataType.InputOutputGraph, this, parameters, network);
+                        dockWindowCollection.Add(comparisonDockWindow);
+                        comparisonDockWindow.Show(form.Pane, DockAlignment.Bottom, 0.5);
+                        (comparisonDockWindow as ComparisonForm).CurrentInput = 0;
+                        (comparisonDockWindow as ComparisonForm).CurrentOutput = index++;
+                    }
+
+                    regressionForms.Clear();
                 }
+
             }
 
             worker.Start();
@@ -522,24 +621,33 @@ namespace DeepTrainerGui
 
         private void StopTraining()
         {
-            if (IsWorkerBusy)
+            Monitor.Enter(SharedProviderMutex);
+            try
             {
-                cancellationTokenSource.Cancel();
-                workerResetEvent.WaitOne();
+                if (IsWorkerBusy)
+                {
+                    cancellationTokenSource.Cancel();
+                    workerResetEvent.WaitOne();
+                }
+                iteration = 0;
+                regressionPoints.Clear();
+                comparisonPoints.Clear();
+                errorList.Clear();
+                statusIteration.Text = " ";
+                statusThreadCount.Text = " ";
+                statusSpeed.Text = " ";
+                statusError.Text = " ";
+                progressBar.Value = 0;
+                resetTargets = true;
+                EnableSettings(true);
+                foreach (var dockWindow in dockWindowCollection)
+                {
+                    dockWindow.Close();
+                }
             }
-            iteration = 0;
-            regressionPoints.Clear();
-            errorList.Clear();
-            statusIteration.Text = " ";
-            statusThreadCount.Text = " ";
-            statusSpeed.Text = " ";
-            statusError.Text = " ";
-            progressBar.Value = 0;
-            resetTargets = true;
-            EnableSettings(true);
-            foreach (var dockWindow in dockWindowCollection)
+            finally
             {
-                dockWindow.Close();
+                Monitor.Exit(SharedProviderMutex);
             }
         }
 
@@ -601,6 +709,11 @@ namespace DeepTrainerGui
             StartSample(DeepTrainerTesterWinForms.Properties.Resources.SINX_per_X, 1, 1);
         }
 
+        private void spiralToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            StartSample(DeepTrainerTesterWinForms.Properties.Resources.Spiral, 1, 1);
+        }
+
         private void hotRollingProjectToolStripMenuItem_Click(object sender, EventArgs e)
         {
             StartSample(DeepTrainerTesterWinForms.Properties.Resources.I5, 4, 3);
@@ -642,6 +755,13 @@ namespace DeepTrainerGui
         private void toolStripButton1_Click(object sender, EventArgs e)
         {
             var dockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, parameters, network);
+            dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
+            dockWindowCollection.Add(dockWindow);
+        }
+
+        private void toolStripButton2_Click(object sender, EventArgs e)
+        {
+            var dockWindow = DockWindowFactory.Create(EDataType.InputOutputGraph, this, parameters, network);
             dockWindow.Show(this.dockPanel, WeifenLuo.WinFormsUI.Docking.DockState.Float);
             dockWindowCollection.Add(dockWindow);
         }

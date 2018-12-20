@@ -63,6 +63,7 @@
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripButton3 = new System.Windows.Forms.ToolStripButton();
             this.toolStripButton4 = new System.Windows.Forms.ToolStripButton();
+            this.toolStripButton2 = new System.Windows.Forms.ToolStripButton();
             this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.btnSample1 = new System.Windows.Forms.ToolStripButton();
@@ -71,6 +72,8 @@
             this.btnSample4 = new System.Windows.Forms.ToolStripButton();
             this.btnSample5 = new System.Windows.Forms.ToolStripButton();
             this.btnSample6 = new System.Windows.Forms.ToolStripButton();
+            this.spiralToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripButton5 = new System.Windows.Forms.ToolStripButton();
             this.statusStrip.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             this.toolStrip.SuspendLayout();
@@ -198,26 +201,26 @@
             // toolStripSeparator1
             // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(177, 6);
+            this.toolStripSeparator1.Size = new System.Drawing.Size(151, 6);
             // 
             // startLearningToolStripMenuItem
             // 
             this.startLearningToolStripMenuItem.Name = "startLearningToolStripMenuItem";
-            this.startLearningToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.startLearningToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
             this.startLearningToolStripMenuItem.Text = "Start Learning";
             this.startLearningToolStripMenuItem.Click += new System.EventHandler(this.startLearningToolStripMenuItem_Click);
             // 
             // pauseLearningToolStripMenuItem
             // 
             this.pauseLearningToolStripMenuItem.Name = "pauseLearningToolStripMenuItem";
-            this.pauseLearningToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.pauseLearningToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
             this.pauseLearningToolStripMenuItem.Text = "Pause Learning";
             this.pauseLearningToolStripMenuItem.Click += new System.EventHandler(this.pauseLearningToolStripMenuItem_Click);
             // 
             // stopLearningToolStripMenuItem
             // 
             this.stopLearningToolStripMenuItem.Name = "stopLearningToolStripMenuItem";
-            this.stopLearningToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stopLearningToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
             this.stopLearningToolStripMenuItem.Text = "Stop Learning";
             this.stopLearningToolStripMenuItem.Click += new System.EventHandler(this.stopLearningToolStripMenuItem_Click);
             // 
@@ -251,6 +254,7 @@
             this.variousDegreePolynomials15000PatternsToolStripMenuItem,
             this.sineWaveToolStripMenuItem,
             this.sinxx3600SamplesToolStripMenuItem,
+            this.spiralToolStripMenuItem,
             this.hotRollingProjectToolStripMenuItem,
             this.hotRollingProject30282x21DatasetToolStripMenuItem});
             this.sampleDataToolStripMenuItem.Name = "sampleDataToolStripMenuItem";
@@ -310,12 +314,14 @@
             this.toolStripSeparator2,
             this.toolStripButton3,
             this.toolStripButton4,
+            this.toolStripButton2,
             this.toolStripButton1,
             this.toolStripSeparator3,
-            this.btnSample1,
+            this.toolStripButton5,
             this.btnSample2,
             this.btnSample3,
             this.btnSample4,
+            this.btnSample1,
             this.btnSample5,
             this.btnSample6});
             this.toolStrip.Location = new System.Drawing.Point(0, 24);
@@ -381,6 +387,16 @@
             this.toolStripButton4.Text = "Add error graph window";
             this.toolStripButton4.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
             // 
+            // toolStripButton2
+            // 
+            this.toolStripButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripButton2.Image = ((System.Drawing.Image)(resources.GetObject("toolStripButton2.Image")));
+            this.toolStripButton2.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.toolStripButton2.Name = "toolStripButton2";
+            this.toolStripButton2.Size = new System.Drawing.Size(24, 24);
+            this.toolStripButton2.Text = "toolStripButton2";
+            this.toolStripButton2.Click += new System.EventHandler(this.toolStripButton2_Click);
+            // 
             // toolStripButton1
             // 
             this.toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -402,10 +418,10 @@
             this.btnSample1.Image = ((System.Drawing.Image)(resources.GetObject("btnSample1.Image")));
             this.btnSample1.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnSample1.Name = "btnSample1";
-            this.btnSample1.Size = new System.Drawing.Size(114, 24);
-            this.btnSample1.Text = "Polynomials 1500x5";
+            this.btnSample1.Size = new System.Drawing.Size(78, 24);
+            this.btnSample1.Text = "Spiral 2200x2";
             this.btnSample1.ToolTipText = "Polynomials 1500x5";
-            this.btnSample1.Click += new System.EventHandler(this.quadraticCubicToolStripMenuItem_Click);
+            this.btnSample1.Click += new System.EventHandler(this.spiralToolStripMenuItem_Click);
             // 
             // btnSample2
             // 
@@ -461,6 +477,24 @@
             this.btnSample6.Text = "Hot rolling 30282x21";
             this.btnSample6.ToolTipText = "Hot rolling 30282x21";
             this.btnSample6.Click += new System.EventHandler(this.hotRollingProject30282x21DatasetToolStripMenuItem_Click);
+            // 
+            // spiralToolStripMenuItem
+            // 
+            this.spiralToolStripMenuItem.Name = "spiralToolStripMenuItem";
+            this.spiralToolStripMenuItem.Size = new System.Drawing.Size(298, 22);
+            this.spiralToolStripMenuItem.Text = "Spiral 2200 samples";
+            this.spiralToolStripMenuItem.Click += new System.EventHandler(this.spiralToolStripMenuItem_Click);
+            // 
+            // toolStripButton5
+            // 
+            this.toolStripButton5.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.toolStripButton5.Image = ((System.Drawing.Image)(resources.GetObject("toolStripButton5.Image")));
+            this.toolStripButton5.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.toolStripButton5.Name = "toolStripButton5";
+            this.toolStripButton5.Size = new System.Drawing.Size(114, 24);
+            this.toolStripButton5.Text = "Polynomials 1500x5";
+            this.toolStripButton5.ToolTipText = "Polynomials 1500x5";
+            this.toolStripButton5.Click += new System.EventHandler(this.quadraticCubicToolStripMenuItem_Click);
             // 
             // NNTrainerGuiMainForm
             // 
@@ -534,6 +568,9 @@
         private System.Windows.Forms.ToolStripButton toolStripButton1;
         private System.Windows.Forms.ToolStripMenuItem pauseLearningToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton pauseLearningToolStripButton;
+        private System.Windows.Forms.ToolStripButton toolStripButton2;
+        private System.Windows.Forms.ToolStripMenuItem spiralToolStripMenuItem;
+        private System.Windows.Forms.ToolStripButton toolStripButton5;
     }
 }
 

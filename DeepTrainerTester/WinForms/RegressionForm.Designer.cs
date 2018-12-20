@@ -66,11 +66,11 @@
             this.numericUpDown1.TabIndex = 3;
             this.numericUpDown1.ValueChanged += new System.EventHandler(this.numericUpDown1_ValueChanged);
             // 
-            // plotView1
+            // plotView
             // 
             this.plotView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.plotView.Location = new System.Drawing.Point(0, 0);
-            this.plotView.Name = "Regression";
+            this.plotView.Name = "plotView";
             this.plotView.PanCursor = System.Windows.Forms.Cursors.Hand;
             this.plotView.Size = new System.Drawing.Size(532, 434);
             this.plotView.TabIndex = 4;
@@ -86,6 +86,7 @@
             this.Controls.Add(this.panel1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "RegressionForm";
+            this.Text = "Regression";
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).EndInit();

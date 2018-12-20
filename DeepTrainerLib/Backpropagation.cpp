@@ -10,7 +10,6 @@ namespace DeepTrainer
 {
 	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) 
 		: CBackpropagationBase(neuralNetwork)
-		, Momentum(0.6)
 	{
 	}
 
@@ -20,13 +19,11 @@ namespace DeepTrainer
 
 	CBackpropagation::CBackpropagation(CBackpropagation&& other)
 		: CBackpropagationBase(other)
-		, Momentum(move(other.Momentum))
 	{
 	}
 
 	CBackpropagation::CBackpropagation(const CBackpropagation& other)
 		: CBackpropagationBase(other)
-		, Momentum(other.Momentum)
 	{
 	}
 
@@ -74,22 +71,6 @@ namespace DeepTrainer
 		{
 			cout << e.what() << endl;
 			exit(-1);
-		}
-	}
-
-	void CBackpropagation::UpdateWeights()
-	{
-		MatrixType PatternCount = NN.InputData->GetColumns();
-		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
-		{
-			NN.Weight[layer] += (NN.WeightGradient[layer] * (-LearnRate) * Momentum + NN.PreviousWeightGradient[layer] * (1.0 - Momentum)) / PatternCount;
-				//- NN.WeightGradient[layer] * L2Multiplier(PatternCount);
-
-			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
-			NN.WeightGradient[layer] = 0.0;
-
-			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
-			NN.BiasGradient[layer] = 0.0;
 		}
 	}
 

@@ -19,6 +19,8 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(0.0)
 		, LearnRate(0.003)
+		, Momentum(0.6)
+		, L2Lambda(0.01)
 		, Connections(0)
 		, locker(make_unique<Threading::Locker>())
 	{
@@ -29,6 +31,9 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(move(other.TempMeanSquareError))
 		, Connections(move(other.Connections))
+		, LearnRate(move(other.LearnRate))
+		, Momentum(move(other.Momentum))
+		, L2Lambda(move(other.L2Lambda))
 		, locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -38,6 +43,9 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(other.TempMeanSquareError)
 		, Connections(other.Connections)
+		, LearnRate(other.LearnRate)
+		, Momentum(other.Momentum)
+		, L2Lambda(other.L2Lambda)
 		, locker(make_unique<Threading::Locker>())
 	{
 	}
@@ -54,6 +62,9 @@ namespace DeepTrainer
 			NN = *NeuralNetwork;
 			TempMeanSquareError = other.TempMeanSquareError;
 			Connections = other.Connections;
+			LearnRate = other.LearnRate;
+			Momentum = other.Momentum;
+			L2Lambda = other.L2Lambda;
 		}
 		return *this;
 	}
@@ -66,6 +77,9 @@ namespace DeepTrainer
 			NN = *NeuralNetwork;
 			TempMeanSquareError = move(other.TempMeanSquareError);
 			Connections = move(other.Connections);
+			LearnRate = move(other.LearnRate);
+			Momentum = move(other.Momentum);
+			L2Lambda = move(other.L2Lambda);
 		}
 		return *this;
 	}
@@ -226,6 +240,20 @@ namespace DeepTrainer
 		return NN;
 	}
 
+	void CBackpropagationBase::UpdateWeights()
+	{
+		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
+		{
+			NN.Weight[layer] += (NN.PreviousWeightGradient[layer] * (1.0 - Momentum) + NN.WeightGradient[layer] * Momentum * -LearnRate - (NN.Weight[layer] * L2Lambda)) / (double)NN.InputData->GetColumns();
+
+			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
+			NN.WeightGradient[layer].Zero();
+
+			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
+			NN.BiasGradient[layer].Zero();
+		}
+	}
+
 	///////////////////////////////////////////////////////////////////////////////
 	// Backpropagation
 	//
@@ -259,4 +287,12 @@ namespace DeepTrainer
 			exit(-1);
 		}
 	}
+
+	void CBackpropagationBase::SetLearnRate(MatrixType value) { this->LearnRate = value; }
+	void CBackpropagationBase::SetMomentum(MatrixType value) { this->Momentum = value; }
+	void CBackpropagationBase::SetL2Lambda(MatrixType value) { this->L2Lambda = value; }
+	MatrixType CBackpropagationBase::GetLearnRate() { return LearnRate; }
+	MatrixType CBackpropagationBase::GetMomentum() { return Momentum; }
+	MatrixType CBackpropagationBase::GetL2Lambda() { return L2Lambda; }
+
 }

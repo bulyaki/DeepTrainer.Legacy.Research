@@ -24,20 +24,31 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
-		virtual double Learn() = 0;
 		NNTRAINERLIB_API void Test();
 		NNTRAINERLIB_API void PropagateForward();
 		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
 		NNTRAINERLIB_API CNeuralNetwork& GetNeuralNetwork();
+		NNTRAINERLIB_API virtual void SetLearnRate(MatrixType);
+		NNTRAINERLIB_API virtual void SetMomentum(MatrixType);
+		NNTRAINERLIB_API virtual void SetL2Lambda(MatrixType);
+		NNTRAINERLIB_API virtual MatrixType GetLearnRate();
+		NNTRAINERLIB_API virtual MatrixType GetMomentum();
+		NNTRAINERLIB_API virtual MatrixType GetL2Lambda();
+
+		virtual double Learn() = 0;
+
 		unsigned long long Connections;
 		long double TempMeanSquareError;
 		MatrixType LearnRate;
+		MatrixType Momentum;
+		MatrixType L2Lambda;
 
 	protected:
 		CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);
 		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &);
 		void PropagateBack();
 		void PropagateBack(CNeuralNetwork &nn);
+		void UpdateWeights();
 		unique_ptr<Threading::Locker> locker;
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;

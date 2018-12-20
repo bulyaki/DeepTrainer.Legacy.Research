@@ -48,6 +48,9 @@ namespace DeepTrainer
 		virtual CMatrix operator*(MatrixType) = 0;
 		virtual CMatrix operator/(MatrixType) = 0;
 
+		virtual CMatrix Pow2() = 0;
+		virtual CMatrix Pow(MatrixType exponent) = 0;
+		virtual MatrixType Sum() = 0;
 		virtual CMatrix operator-() = 0;
 
 		virtual void Set(uint, uint, MatrixType) = 0;

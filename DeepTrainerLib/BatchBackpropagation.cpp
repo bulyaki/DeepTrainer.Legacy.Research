@@ -66,6 +66,7 @@ namespace DeepTrainer
 				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
 
 				PropagateBack();
+
 				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
 					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
@@ -79,21 +80,6 @@ namespace DeepTrainer
 		{
 			cout << e.what() << endl;
 			exit(-1);
-		}
-	}
-
-	void CBatchBackpropagation::UpdateWeights()
-	{
-		MatrixType PatternCount = NN.InputData->GetColumns();
-		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
-		{
-			NN.Weight[layer] += (NN.WeightGradient[layer] * (-LearnRate) * Momentum + NN.PreviousWeightGradient[layer] * (1.0 - Momentum)) / PatternCount;
-
-			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
-			NN.WeightGradient[layer] = 0.0;
-
-			NN.PreviousBiasGradient[layer] = NN.BiasGradient[layer];
-			NN.BiasGradient[layer] = 0.0;
 		}
 	}
 
@@ -118,6 +104,7 @@ namespace DeepTrainer
 				}
 
 				CalculateGradients(BatchPosition, BatchEndPosition);
+
 				UpdateWeights();
 
 				BatchPosition = BatchEndPosition;

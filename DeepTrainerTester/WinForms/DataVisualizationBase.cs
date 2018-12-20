@@ -2,6 +2,7 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
+using DeepTrainerTesterWinForms.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -13,7 +14,7 @@ using WeifenLuo.WinFormsUI.Docking;
 
 namespace DeepTrainerTesterWinForms
 {
-    public class DataVisualizationBase : DockContent
+    public class DataVisualizationBase : DockContent, IDataConsumer
     {
         public virtual void Initialize()
         {
@@ -34,6 +35,11 @@ namespace DeepTrainerTesterWinForms
         protected System.ComponentModel.IContainer components;
         protected System.Windows.Forms.Timer updateTimer;
         public Size DefaultSize { get; set; }
+
+        public EDataType DataType { get; }
+        public IDataProvider DataProvider { get; set; }
+        public object SharedConsumerMutex { get; set; }
+
         public virtual void PeriodicUpdate(object sender, EventArgs e) { }
         public virtual void UpdateWindow() { }
 

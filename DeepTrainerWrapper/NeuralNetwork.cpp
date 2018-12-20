@@ -140,6 +140,11 @@ namespace DeepTrainer
 		return gcnew Matrix(NativeNeuralNetwork->OutputData->GetRow(output));
 	}
 
+	Matrix ^NeuralNetwork::GetInputs(unsigned int input)
+	{
+		return gcnew Matrix(NativeNeuralNetwork->InputData->GetRow(input));
+	}
+	
 	uint NeuralNetwork::Layers::get()
 	{
 		return NativeNeuralNetwork->LayerCount;
