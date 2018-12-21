@@ -17,6 +17,7 @@ using DeepTrainerTesterWinForms.Interfaces;
 using DeepTrainer;
 using OxyPlot.Series;
 using OxyPlot;
+using DeepTrainerGui;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -68,6 +69,7 @@ namespace DeepTrainerTesterWinForms
             this.regressionModel = new PlotModel();
             this.regressionModel.Series.Add(scatterSeries);
             this.plotView.Model = regressionModel;
+            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)

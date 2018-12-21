@@ -39,9 +39,6 @@ namespace DeepTrainer
 
 		unsigned long long Connections;
 		long double TempMeanSquareError;
-		MatrixType LearnRate;
-		MatrixType Momentum;
-		MatrixType L2Lambda;
 
 	protected:
 		CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);
@@ -52,5 +49,9 @@ namespace DeepTrainer
 		unique_ptr<Threading::Locker> locker;
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;
+
+		MatrixType LearnRate;
+		MatrixType Momentum;
+		MatrixType L2Lambda;
 	};
 }

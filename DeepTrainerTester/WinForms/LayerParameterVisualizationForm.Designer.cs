@@ -122,8 +122,8 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(528, 360);
-            this.Controls.Add(this.panel1);
             this.Controls.Add(this.openGLControl);
+            this.Controls.Add(this.panel1);
             this.Name = "LayerParameterVisualizationForm";
             this.Text = "LayerParameterVisualizationForm";
             ((System.ComponentModel.ISupportInitialize)(this.openGLControl)).EndInit();

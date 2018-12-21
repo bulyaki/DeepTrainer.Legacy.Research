@@ -31,44 +31,44 @@ namespace DeepTrainer
 		return NativeBackpropagation->Connections;
 	}
 
-	double DistributedResilientPropagation::UpdateDecrement::get()
+	MatrixType DistributedResilientPropagation::UpdateDecrement::get()
 	{
-		return NativeBackpropagation->UpdateDecrement;
+		return NativeBackpropagation->GetUpdateDecrement();
 	};
 
-	void DistributedResilientPropagation::UpdateDecrement::set(double value)
+	void DistributedResilientPropagation::UpdateDecrement::set(MatrixType value)
 	{
-		NativeBackpropagation->UpdateDecrement = value;
+		NativeBackpropagation->SetUpdateDecrement(value);
 	};
 
-	double DistributedResilientPropagation::UpdateIncrement::get()
+	MatrixType DistributedResilientPropagation::UpdateIncrement::get()
 	{
-		return NativeBackpropagation->UpdateIncrement;
+		return NativeBackpropagation->GetUpdateIncrement();
 	};
 
-	void DistributedResilientPropagation::UpdateIncrement::set(double value)
+	void DistributedResilientPropagation::UpdateIncrement::set(MatrixType value)
 	{
-		NativeBackpropagation->UpdateIncrement = value;
+		NativeBackpropagation->SetUpdateIncrement(value);
 	};
 
-	double DistributedResilientPropagation::UpdateMaximum::get()
+	MatrixType DistributedResilientPropagation::UpdateMaximum::get()
 	{
-		return NativeBackpropagation->UpdateMaximum;
+		return NativeBackpropagation->GetUpdateMaximum();
 	};
 
-	void DistributedResilientPropagation::UpdateMaximum::set(double value)
+	void DistributedResilientPropagation::UpdateMaximum::set(MatrixType value)
 	{
-		NativeBackpropagation->UpdateMaximum = value;
+		NativeBackpropagation->SetUpdateMaximum(value);
 	};
 
-	double DistributedResilientPropagation::UpdateMinimum::get()
+	MatrixType DistributedResilientPropagation::UpdateMinimum::get()
 	{
-		return NativeBackpropagation->UpdateMinimum;
+		return NativeBackpropagation->GetUpdateMinimum();
 	};
 
-	void DistributedResilientPropagation::UpdateMinimum::set(double value)
+	void DistributedResilientPropagation::UpdateMinimum::set(MatrixType value)
 	{
-		NativeBackpropagation->UpdateMinimum = value;
+		NativeBackpropagation->SetUpdateMinimum(value);
 	};
 
 	uint DistributedResilientPropagation::GetHardwareThreadCount()

@@ -24,13 +24,14 @@ namespace DeepTrainerGui
     using DeepTrainerTesterWinForms;
     using WeifenLuo.WinFormsUI.Docking;
     using OxyPlot.Series;
+    using DeepTrainerTesterWinForms.Properties;
 
-    public partial class NNTrainerGuiMainForm : Form, IDataProvider
+    public partial class DeepTrainerGuiMainForm : Form, IDataProvider
     {
         [DllImport("kernel32.dll")]
         static extern uint GetCurrentThreadId();
         CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-
+        internal static DeepTrainerTheme DockPanelSuiteTheme;
         private readonly SynchronizationContext synchronizationContext;
         private DateTime previousTime = DateTime.Now;
         private DateTime kcpsPreviousTime = DateTime.Now;
@@ -110,12 +111,30 @@ namespace DeepTrainerGui
         }
         #endregion //IDataProvider
 
-        public NNTrainerGuiMainForm()
+        public DeepTrainerGuiMainForm()
         {
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
             startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
-            //dockPanel.Theme.Extender.DockPaneCaptionFactory = new DeepTrainerDockPaneCaptionFactory();
+            DockPanelSuiteTheme = new DeepTrainerTheme(Utility.Decompress(Resources.vs2015light_vstheme));
+            DockPanelSuiteTheme.Apply(this.dockPanel);
+        }
+
+        private void RepaintWidgets(bool suspend = true)
+        {
+            if (suspend) dockPanel.SuspendLayout();
+            foreach (var p in dockPanel.Contents)
+            {
+                var dp = (p as DockContent);
+                if (dp != null)
+                {
+                    if (suspend) dp.SuspendLayout();
+                    dp.SetBounds(dp.Bounds.X, dp.Bounds.Y, dp.Bounds.Width + 1, dp.Bounds.Height - 1);
+                    dp.SetBounds(dp.Bounds.X, dp.Bounds.Y, dp.Bounds.Width - 1, dp.Bounds.Height + 1);
+                    if (suspend) dp.ResumeLayout();
+                }
+            }
+            if (suspend) dockPanel.ResumeLayout();
         }
 
         private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
@@ -125,6 +144,7 @@ namespace DeepTrainerGui
                 FileName = filename;
                 EnableSettings(true);
             });
+            
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
             settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 250);
             settingsForm.DockPanel.DockTopPortion = 250;
@@ -429,6 +449,17 @@ namespace DeepTrainerGui
                 }
             }
 
+            var rpropAlgorithm = algorithm as IResilientPropagationAlgorithm;
+            {
+                if (rpropAlgorithm != null)
+                {
+                    rpropAlgorithm.UpdateIncrement = (float)settingsForm.counterUpdateIncrement.Value;
+                    rpropAlgorithm.UpdateDecrement = (float)settingsForm.counterUpdateDecrement.Value;
+                    rpropAlgorithm.UpdateMinimum = (float)settingsForm.counterUpdateMin.Value;
+                    rpropAlgorithm.UpdateMaximum = (float)settingsForm.counterUpdateMax.Value;
+                }
+            }
+
             synchronizationContext.Post(new SendOrPostCallback((o) =>
             {
                 statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
@@ -591,7 +622,7 @@ namespace DeepTrainerGui
                         dockWindow2 = DockWindowFactory.Create(EDataType.TargetOutputRegression, this, parameters, network);
                         dockWindowCollection.Add(dockWindow2);
                         dockWindow2.Show(previousPane, DockAlignment.Right, 1.0 / ((double)maxPanes - (i - 1)));
-                        regressionForms.Add(dockWindow2 as RegressionForm);
+                        regressionForms.Insert(1, dockWindow2 as RegressionForm);
                         (dockWindow2 as RegressionForm).CurrentOutput = maxPanes - (uint)i;
                         //previousPane = dockWindow2.Pane;
                     }
@@ -769,6 +800,12 @@ namespace DeepTrainerGui
         private void pauseLearningToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IsLearningPaused = !IsLearningPaused;
+        }
+
+        private void menuToggleDockPanelCaptions_Click(object sender, EventArgs e)
+        {
+            DeepTrainerDockPaneCaption.DisableCaption = !menuToggleDockPanelCaptions.Checked;
+            RepaintWidgets();
         }
     }
 }

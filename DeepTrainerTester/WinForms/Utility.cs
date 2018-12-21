@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -196,6 +197,28 @@ namespace DeepTrainerTesterWinForms
                 }
             }
             return dataTable;
+        }
+
+        public static byte[] Decompress(byte[] fileToDecompress)
+        {
+            using (MemoryStream originalFileStream = new MemoryStream(fileToDecompress))
+            {
+                using (MemoryStream decompressedFileStream = new MemoryStream())
+                {
+                    using (GZipStream decompressionStream = new GZipStream(originalFileStream, CompressionMode.Decompress))
+                    {
+                        //Copy the decompression stream into the output file.
+                        byte[] buffer = new byte[4096];
+                        int numRead;
+                        while ((numRead = decompressionStream.Read(buffer, 0, buffer.Length)) != 0)
+                        {
+                            decompressedFileStream.Write(buffer, 0, numRead);
+                        }
+
+                        return decompressedFileStream.ToArray();
+                    }
+                }
+            }
         }
     }
 }

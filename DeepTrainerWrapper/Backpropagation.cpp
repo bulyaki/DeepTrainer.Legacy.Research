@@ -33,32 +33,32 @@ namespace DeepTrainer
 
 	MatrixType Backpropagation::Momentum::get()
 	{
-		return NativeBackpropagation->Momentum;
+		return NativeBackpropagation->GetMomentum();
 	};
 
 	void Backpropagation::Momentum::set(MatrixType value)
 	{
-		NativeBackpropagation->Momentum = value;
+		NativeBackpropagation->SetMomentum(value);
 	};
 
 	MatrixType Backpropagation::LearnRate::get()
 	{
-		return NativeBackpropagation->LearnRate;
+		return NativeBackpropagation->GetLearnRate();
 	};
 
 	void Backpropagation::LearnRate::set(MatrixType value)
 	{
-		NativeBackpropagation->LearnRate = value;
+		NativeBackpropagation->SetLearnRate(value);
 	};
 
 	MatrixType Backpropagation::L2Lambda::get()
 	{
-		return NativeBackpropagation->L2Lambda;
+		return NativeBackpropagation->GetL2Lambda();
 	};
 
 	void Backpropagation::L2Lambda::set(MatrixType value)
 	{
-		NativeBackpropagation->L2Lambda = value;
+		NativeBackpropagation->SetL2Lambda(value);
 	};
 
 	NeuralNetwork^ Backpropagation::GetNeuralNetwork()

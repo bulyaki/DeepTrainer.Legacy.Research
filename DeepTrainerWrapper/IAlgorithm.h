@@ -22,5 +22,13 @@ namespace DeepTrainer
 		virtual property MatrixType L2Lambda { MatrixType get(); void set(MatrixType value); };
 	};
 
+	public interface class IResilientPropagationAlgorithm : ITrainingAlgorithm
+	{
+		virtual property MatrixType UpdateIncrement { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateDecrement { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateMinimum { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateMaximum { MatrixType get(); void set(MatrixType value); };
+	};
 
 }
+

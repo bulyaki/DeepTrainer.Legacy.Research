@@ -16,6 +16,7 @@ using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTesterWinForms.Interfaces;
 using DeepTrainer;
 using System.IO;
+using DeepTrainerGui;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -50,6 +51,7 @@ namespace DeepTrainerTesterWinForms
             OnDataFileSelected = InOnDataFileSelected;
             comboAlgorithm.SelectedIndex = 4;
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
+            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         public void Show(DockPanel dockPanel, DockState dockState, Rectangle floatWindowBounds)
@@ -145,6 +147,30 @@ namespace DeepTrainerTesterWinForms
         private void chkAutoGenerateViews_CheckedChanged(object sender, EventArgs e)
         {
             chkAutoGenerate3DParameterViews.Enabled = chkAutoGenerateViews.Checked;
+        }
+
+        private void comboAlgorithm_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            SelectedAlgorithm = (uint)comboAlgorithm.SelectedIndex;
+            switch (SelectedAlgorithm)
+            {
+                default:
+                case 0:
+                case 1:
+                case 2:
+                    {
+                        groupBox2.Visible = true;
+                        groupBoxRProp.Visible = false;
+                    }
+                    break;
+                case 3:
+                case 4:
+                    {
+                        groupBox2.Visible = false;
+                        groupBoxRProp.Visible = true;
+                    }
+                    break;
+            }
         }
     }
 }

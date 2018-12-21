@@ -94,6 +94,12 @@
     <Compile Include="DataVisualizationBase.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="DeepTrainerDockPaneCaption.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="DeepTrainerTheme.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="DockWindowFactory.cs" />
     <Compile Include="Interfaces\IDataConsumer.cs" />
     <Compile Include="Interfaces\IDataProvider.cs" />
@@ -192,6 +198,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="Resources\vs2013dark.vstheme.gz" />
+    <None Include="Resources\vs2015blue.vstheme.gz" />
+    <None Include="Resources\vs2015dark.vstheme.gz" />
+    <None Include="Resources\vs2015light.vstheme.gz" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -246,6 +256,84 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Pause.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\compare.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Dockindicator_PaneDiamond_Hotspot.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockIndicator_PaneDiamond_HotspotIndex.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreCenter.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskDock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskDockFive.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabClose.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabList.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabOverflow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowAutoHide.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowClose.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowDock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowOption.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowCenter.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowTop.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

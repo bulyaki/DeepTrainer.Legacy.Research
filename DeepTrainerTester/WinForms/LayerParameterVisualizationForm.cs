@@ -1,4 +1,5 @@
 ﻿using DeepTrainer;
+using DeepTrainerGui;
 using DeepTrainerTesterWinForms.Interfaces;
 using SharpGL;
 using System;
@@ -61,6 +62,7 @@ namespace DeepTrainerTesterWinForms
             comboParameter.SelectedIndex = 0;
             layersUpDown.Maximum = parameters.GetLayerCount() - 1;
             Initialize();
+            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         private void InitializeGL()

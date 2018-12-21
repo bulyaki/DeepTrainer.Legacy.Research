@@ -19,6 +19,7 @@ using OxyPlot.Annotations;
 using OxyPlot.Axes;
 using OxyPlot.Series;
 using OxyPlot;
+using DeepTrainerGui;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -64,6 +65,7 @@ namespace DeepTrainerTesterWinForms
             this.errorsModel = new PlotModel();
             this.errorsModel.Series.Add(lineSeries);
             this.plotView.Model = errorsModel;
+            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)

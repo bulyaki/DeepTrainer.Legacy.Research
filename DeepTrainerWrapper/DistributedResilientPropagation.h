@@ -10,7 +10,7 @@
 
 namespace DeepTrainer
 {
-	public ref class DistributedResilientPropagation : ITrainingAlgorithm
+	public ref class DistributedResilientPropagation : IResilientPropagationAlgorithm
 	{
 	public:
 		DistributedResilientPropagation(NeuralNetwork ^neuralNetwork);
@@ -18,10 +18,10 @@ namespace DeepTrainer
 		!DistributedResilientPropagation();
 		virtual double Learn();
 		virtual unsigned long long GetConnections();
-		property double UpdateIncrement { double get(); void set(double value); };
-		property double UpdateDecrement { double get(); void set(double value); };
-		property double UpdateMinimum { double get(); void set(double value); };
-		property double UpdateMaximum { double get(); void set(double value); };
+		virtual property MatrixType UpdateIncrement { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateDecrement { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateMinimum { MatrixType get(); void set(MatrixType value); };
+		virtual property MatrixType UpdateMaximum { MatrixType get(); void set(MatrixType value); };
 		uint GetHardwareThreadCount();
 		virtual NeuralNetwork^ GetNeuralNetwork();
 	private:

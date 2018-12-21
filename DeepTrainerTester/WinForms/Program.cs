@@ -21,7 +21,7 @@ namespace DeepTrainerGui
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            Application.Run(new NNTrainerGuiMainForm());
+            Application.Run(new DeepTrainerGuiMainForm());
         }
     }
 }

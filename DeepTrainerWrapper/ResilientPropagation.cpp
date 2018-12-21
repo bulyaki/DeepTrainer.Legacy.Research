@@ -31,44 +31,44 @@ namespace DeepTrainer
 		return NativeResilientPropagation->Connections;
 	}
 
-	double ResilientPropagation::UpdateDecrement::get()
+	MatrixType ResilientPropagation::UpdateDecrement::get()
 	{
-		return NativeResilientPropagation->UpdateDecrement;
+		return NativeResilientPropagation->GetUpdateDecrement();
 	};
 
-	void ResilientPropagation::UpdateDecrement::set(double value)
+	void ResilientPropagation::UpdateDecrement::set(MatrixType value)
 	{
-		NativeResilientPropagation->UpdateDecrement = value;
+		NativeResilientPropagation->SetUpdateDecrement(value);
 	};
 
-	double ResilientPropagation::UpdateIncrement::get()
+	MatrixType ResilientPropagation::UpdateIncrement::get()
 	{
-		return NativeResilientPropagation->UpdateIncrement;
+		return NativeResilientPropagation->GetUpdateIncrement();
 	};
 
-	void ResilientPropagation::UpdateIncrement::set(double value)
+	void ResilientPropagation::UpdateIncrement::set(MatrixType value)
 	{
-		NativeResilientPropagation->UpdateIncrement = value;
+		NativeResilientPropagation->SetUpdateIncrement(value);
 	};
 
-	double ResilientPropagation::UpdateMaximum::get()
+	MatrixType ResilientPropagation::UpdateMaximum::get()
 	{
-		return NativeResilientPropagation->UpdateMaximum;
+		return NativeResilientPropagation->GetUpdateMaximum();
 	};
 
-	void ResilientPropagation::UpdateMaximum::set(double value)
+	void ResilientPropagation::UpdateMaximum::set(MatrixType value)
 	{
-		NativeResilientPropagation->UpdateMaximum = value;
+		NativeResilientPropagation->SetUpdateMaximum(value);
 	};
 
-	double ResilientPropagation::UpdateMinimum::get()
+	MatrixType ResilientPropagation::UpdateMinimum::get()
 	{
-		return NativeResilientPropagation->UpdateMinimum;
+		return NativeResilientPropagation->GetUpdateMinimum();
 	};
 
-	void ResilientPropagation::UpdateMinimum::set(double value)
+	void ResilientPropagation::UpdateMinimum::set(MatrixType value)
 	{
-		NativeResilientPropagation->UpdateMinimum = value;
+		NativeResilientPropagation->SetUpdateMinimum(value);
 	};
 
 	NeuralNetwork^ ResilientPropagation::GetNeuralNetwork()

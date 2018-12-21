@@ -233,4 +233,14 @@ namespace DeepTrainer
 			exit(-1);
 		}
 	}
+
+	void CResilientPropagation::SetUpdateIncrement(MatrixType value) { this-> UpdateIncrement = value; }
+	void CResilientPropagation::SetUpdateDecrement(MatrixType value) { this-> UpdateDecrement = value; }
+	void CResilientPropagation::SetUpdateMinimum(MatrixType value)   { this-> UpdateMinimum   = value; }
+	void CResilientPropagation::SetUpdateMaximum(MatrixType value)   { this-> UpdateMaximum   = value; }
+	MatrixType CResilientPropagation::GetUpdateIncrement() { return UpdateIncrement; }
+	MatrixType CResilientPropagation::GetUpdateDecrement() { return UpdateDecrement; }
+	MatrixType CResilientPropagation::GetUpdateMinimum() { return UpdateMinimum; }
+	MatrixType CResilientPropagation::GetUpdateMaximum() { return UpdateMaximum; }
+
 }

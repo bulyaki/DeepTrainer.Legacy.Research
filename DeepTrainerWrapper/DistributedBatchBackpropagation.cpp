@@ -33,32 +33,32 @@ namespace DeepTrainer
 
 	MatrixType DistributedBatchBackpropagation::Momentum::get()
 	{
-		return NativeBackpropagation->Momentum;
+		return NativeBackpropagation->GetMomentum();
 	};
 
 	void DistributedBatchBackpropagation::Momentum::set(MatrixType value)
 	{
-		NativeBackpropagation->Momentum = value;
+		NativeBackpropagation->SetMomentum(value);
 	};
 
 	MatrixType DistributedBatchBackpropagation::LearnRate::get()
 	{
-		return NativeBackpropagation->LearnRate;
+		return NativeBackpropagation->GetLearnRate();
 	};
 
 	void DistributedBatchBackpropagation::LearnRate::set(MatrixType value)
 	{
-		NativeBackpropagation->LearnRate = value;
+		NativeBackpropagation->SetLearnRate(value);
 	};
 
 	MatrixType DistributedBatchBackpropagation::L2Lambda::get()
 	{
-		return NativeBackpropagation->L2Lambda;
+		return NativeBackpropagation->GetL2Lambda();
 	};
 
 	void DistributedBatchBackpropagation::L2Lambda::set(MatrixType value)
 	{
-		NativeBackpropagation->L2Lambda = value;
+		NativeBackpropagation->SetL2Lambda(value);
 	};
 
 	uint DistributedBatchBackpropagation::GetHardwareThreadCount()

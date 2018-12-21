@@ -18,6 +18,7 @@ using DeepTrainer;
 using OxyPlot.Series;
 using OxyPlot;
 using OxyPlot.Axes;
+using DeepTrainerGui;
 
 namespace DeepTrainerTesterWinForms
 {
@@ -58,6 +59,7 @@ namespace DeepTrainerTesterWinForms
         public ComparisonForm(IDataProvider dataProvider, NeuralNetworkParameters parameters)
         {
             InitializeComponent();
+            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
             Initialize();
             this.DataProvider = dataProvider;
             this.parameters = parameters;
