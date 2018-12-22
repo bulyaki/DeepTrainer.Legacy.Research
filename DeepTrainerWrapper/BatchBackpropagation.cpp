@@ -14,36 +14,26 @@ namespace DeepTrainer
 
 	double BatchBackpropagation::Learn(void)
 	{
-		return (double)NativeBatchBackpropagation->Learn();
-	}
-
-	BatchBackpropagation::!BatchBackpropagation()
-	{
-		delete NativeBatchBackpropagation;
-	}
-
-	BatchBackpropagation::~BatchBackpropagation()
-	{
-		this->!BatchBackpropagation();
+		return (double)NativeBatchBackpropagation.GetInstance()->Learn();
 	}
 
 	unsigned long long BatchBackpropagation::GetConnections()
 	{
-		return NativeBatchBackpropagation->Connections;
+		return NativeBatchBackpropagation.GetInstance()->GetConnections();
 	}
 
 	unsigned int BatchBackpropagation::BatchSize::get()
 	{
-		return NativeBatchBackpropagation->BatchSize;
+		return NativeBatchBackpropagation.GetInstance()->BatchSize;
 	};
 
 	void BatchBackpropagation::BatchSize::set(unsigned int value)
 	{
-		NativeBatchBackpropagation->BatchSize = value;
+		NativeBatchBackpropagation.GetInstance()->BatchSize = value;
 	};
 
 	NeuralNetwork^ BatchBackpropagation::GetNeuralNetwork()
 	{
-		return gcnew NeuralNetwork(NativeBatchBackpropagation->GetNeuralNetwork());
+		return gcnew NeuralNetwork(NativeBatchBackpropagation.GetInstance()->GetNeuralNetwork());
 	}
 }

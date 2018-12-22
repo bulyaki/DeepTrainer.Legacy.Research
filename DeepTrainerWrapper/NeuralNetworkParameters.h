@@ -9,6 +9,7 @@
 #include "../DeepTrainerLib/NeuralNetworkParameters.h"
 #include "../DeepTrainerLib/ActivationFactory.h"
 #include "Matrix.h"
+#include "ManagedWrapper.h"
 
 using namespace System;
 using namespace System::Runtime::InteropServices;
@@ -29,17 +30,13 @@ namespace DeepTrainer
 		SoftPlus = 6
 	};
 
-	public ref class NeuralNetworkParameters
+	public ref class NeuralNetworkParameters : ManagedWrapper<CNeuralNetworkParameters>
 	{
-	private:
-		CNeuralNetworkParameters *NativeNeuralNetworkParameters;
 	public:
 
 		NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
 		NeuralNetworkParameters(Matrix ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
 		NeuralNetworkParameters(System::Data::DataTable ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions);
-		!NeuralNetworkParameters();
-		~NeuralNetworkParameters();
 		void SetInputCount(const unsigned int inputs);
 		void SetOutputCount(const unsigned int outputs);
 		unsigned int GetLayerCount();

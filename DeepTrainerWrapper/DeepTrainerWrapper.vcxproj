@@ -155,6 +155,7 @@
     <ClInclude Include="BatchBackpropagation.h" />
     <ClInclude Include="DistributedResilientPropagation.h" />
     <ClInclude Include="IAlgorithm.h" />
+    <ClInclude Include="ManagedWrapper.h" />
     <ClInclude Include="Matrix.h" />
     <ClInclude Include="NeuralNetworkParameters.h" />
     <ClInclude Include="NeuralNetwork.h" />

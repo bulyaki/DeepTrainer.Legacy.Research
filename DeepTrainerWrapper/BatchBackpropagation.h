@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "ManagedWrapper.h"
 #include "../DeepTrainerLib/BatchBackpropagation.h"
 #include "Backpropagation.h"
 #include "NeuralNetwork.h"
@@ -14,13 +15,11 @@ namespace DeepTrainer
 	{
 	public:
 		BatchBackpropagation(NeuralNetwork ^neuralNetwork);
-		~BatchBackpropagation();
-		!BatchBackpropagation();
 		virtual double Learn() override;
 		virtual unsigned long long GetConnections() override;
 		property unsigned int BatchSize { unsigned int get(); void set(unsigned int value); };
 		virtual NeuralNetwork^ GetNeuralNetwork() override;
 	private:
-		CBatchBackpropagation* NativeBatchBackpropagation;
+		ManagedWrapper<CBatchBackpropagation> NativeBatchBackpropagation;
 	};
 }

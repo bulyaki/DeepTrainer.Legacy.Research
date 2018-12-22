@@ -18,6 +18,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);
 		NNTRAINERLIB_API CBackpropagation& operator=(CBackpropagation&& other);
 		NNTRAINERLIB_API virtual double Learn();
+
 	protected:
 		void CalculateGradients(unsigned int vectorIndex);
 	};

@@ -4,18 +4,14 @@
 
 #pragma once
 
-#include "IAlgorithm.h"
-#include "Activation.h"
-#include "Matrix.h"
-#include "LayerParameterCollection.h"
-#include "NeuralNetwork.h"
-#include "Regularization.h"
+#include "DeepTrainerAlgorithmBase.h"
+#include "IBackpropagation.h"
 
 namespace DeepTrainer
 {
 	using namespace std;
 
-	class CBackpropagationBase : public IAlgorithm
+	class CBackpropagationBase : public CDeepTrainerAlgorithmBase, public IBackpropagation
 	{
 	public:
 		NNTRAINERLIB_API explicit CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
@@ -24,10 +20,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
-		NNTRAINERLIB_API void Test();
-		NNTRAINERLIB_API void PropagateForward();
-		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
-		NNTRAINERLIB_API CNeuralNetwork& GetNeuralNetwork();
+
 		NNTRAINERLIB_API virtual void SetLearnRate(MatrixType);
 		NNTRAINERLIB_API virtual void SetMomentum(MatrixType);
 		NNTRAINERLIB_API virtual void SetL2Lambda(MatrixType);
@@ -35,20 +28,10 @@ namespace DeepTrainer
 		NNTRAINERLIB_API virtual MatrixType GetMomentum();
 		NNTRAINERLIB_API virtual MatrixType GetL2Lambda();
 
-		virtual double Learn() = 0;
-
-		unsigned long long Connections;
-		long double TempMeanSquareError;
+		NNTRAINERLIB_API virtual double Learn() = 0;
 
 	protected:
-		CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);
-		void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &);
-		void PropagateBack();
-		void PropagateBack(CNeuralNetwork &nn);
 		void UpdateWeights();
-		unique_ptr<Threading::Locker> locker;
-		shared_ptr<CNeuralNetwork> NeuralNetwork;
-		CNeuralNetwork &NN;
 
 		MatrixType LearnRate;
 		MatrixType Momentum;

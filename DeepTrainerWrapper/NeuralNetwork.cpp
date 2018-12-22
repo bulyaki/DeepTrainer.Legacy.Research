@@ -9,144 +9,134 @@
 namespace DeepTrainer
 {
 	NeuralNetwork::NeuralNetwork(NeuralNetworkParameters ^parameters)
+		: ManagedWrapper<CNeuralNetwork>(new CNeuralNetwork(*parameters->GetNative()))
 	{
-		NativeNeuralNetwork = new CNeuralNetwork(*parameters->GetNative());
 	}
 
 	NeuralNetwork::NeuralNetwork(const CNeuralNetwork& other)
+		: ManagedWrapper<CNeuralNetwork>(new CNeuralNetwork(other))
 	{
-		NativeNeuralNetwork = new CNeuralNetwork(other);
-	}
-
-	NeuralNetwork::!NeuralNetwork()
-	{ 
-		delete NativeNeuralNetwork; 
-	}
-
-	NeuralNetwork::~NeuralNetwork() 
-	{ 
-		this->!NeuralNetwork(); 
 	}
 
 	shared_ptr<CNeuralNetwork> NeuralNetwork::GetNative()
 	{
-		return make_shared<CNeuralNetwork> (*NativeNeuralNetwork);
+		return make_shared<CNeuralNetwork> (*GetInstance());
 	}
 
 	void NeuralNetwork::Save(String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		NativeNeuralNetwork->Load(context.marshal_as<std::string>(filename));
+		GetInstance()->Load(context.marshal_as<std::string>(filename));
 	}
 
 	void NeuralNetwork::Load(String ^filename)
 	{
 		msclr::interop::marshal_context context;
-		NativeNeuralNetwork->Load(context.marshal_as<std::string>(filename));
+		GetInstance()->Load(context.marshal_as<std::string>(filename));
 	}
 
 	void NeuralNetwork::Initialize()
 	{
-		NativeNeuralNetwork->Initialize();
+		GetInstance()->Initialize();
 	}
 
 	double NeuralNetwork::GetError()
 	{
-		return (double)NativeNeuralNetwork->MeanSquareError;
+		return (double)GetInstance()->MeanSquareError;
 	}
 
 	Matrix^ NeuralNetwork::GetWeight(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->Weight[index]);
+		return gcnew Matrix(GetInstance()->Weight[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetWeightGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->WeightGradient[index]);
+		return gcnew Matrix(GetInstance()->WeightGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetWeightUpdate(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->WeightUpdate[index]);
+		return gcnew Matrix(GetInstance()->WeightUpdate[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetBias(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->Bias[index]);
+		return gcnew Matrix(GetInstance()->Bias[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetBiasGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->BiasGradient[index]);
+		return gcnew Matrix(GetInstance()->BiasGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetBiasUpdate(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->BiasUpdate[index]);
+		return gcnew Matrix(GetInstance()->BiasUpdate[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetPreviousWeightGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->PreviousWeightGradient[index]);
+		return gcnew Matrix(GetInstance()->PreviousWeightGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetPreviousWeightUpdate(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->PreviousWeightUpdate[index]);
+		return gcnew Matrix(GetInstance()->PreviousWeightUpdate[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetMetaWeightGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->MetaWeightGradient[index]);
+		return gcnew Matrix(GetInstance()->MetaWeightGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetPreviousBiasGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->PreviousBiasGradient[index]);
+		return gcnew Matrix(GetInstance()->PreviousBiasGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetPreviousBiasUpdate(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->PreviousBiasUpdate[index]);
+		return gcnew Matrix(GetInstance()->PreviousBiasUpdate[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetMetaBiasGradient(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->MetaBiasGradient[index]);
+		return gcnew Matrix(GetInstance()->MetaBiasGradient[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetNeuronInputs(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->NeuronInputs[index]);
+		return gcnew Matrix(GetInstance()->NeuronInputs[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetNeuronOutputs(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->NeuronOutputs[index]);
+		return gcnew Matrix(GetInstance()->NeuronOutputs[index]);
 	}
 
 	Matrix^ NeuralNetwork::GetError(unsigned int index)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->Error[index]);
+		return gcnew Matrix(GetInstance()->Error[index]);
 	}
 
 	Matrix ^NeuralNetwork::GetTargets(unsigned int output)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->TargetData->GetRow(output));
+		return gcnew Matrix(GetInstance()->TargetData->GetRow(output));
 	}
 
 	Matrix ^NeuralNetwork::GetOutputs(unsigned int output)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->OutputData->GetRow(output));
+		return gcnew Matrix(GetInstance()->OutputData->GetRow(output));
 	}
 
 	Matrix ^NeuralNetwork::GetInputs(unsigned int input)
 	{
-		return gcnew Matrix(NativeNeuralNetwork->InputData->GetRow(input));
+		return gcnew Matrix(GetInstance()->InputData->GetRow(input));
 	}
 	
 	uint NeuralNetwork::Layers::get()
 	{
-		return NativeNeuralNetwork->LayerCount;
+		return GetInstance()->LayerCount;
 	}
 }

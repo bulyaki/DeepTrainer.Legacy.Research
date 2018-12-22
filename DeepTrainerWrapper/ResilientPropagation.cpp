@@ -7,73 +7,63 @@
 namespace DeepTrainer
 {
 	ResilientPropagation::ResilientPropagation(NeuralNetwork ^neuralNetwork) :
-		NativeResilientPropagation(new CResilientPropagation(*neuralNetwork->GetNative()))
+		ManagedWrapper<CResilientPropagation>(new CResilientPropagation(*neuralNetwork->GetNative()))
 	{
 	}
 
 	double ResilientPropagation::Learn(void)
 	{
-		return (double)NativeResilientPropagation->Learn();
-	}
-
-	ResilientPropagation::!ResilientPropagation()
-	{
-		delete NativeResilientPropagation;
-	}
-
-	ResilientPropagation::~ResilientPropagation()
-	{
-		this->!ResilientPropagation();
+		return (double)GetInstance()->Learn();
 	}
 
 	unsigned long long ResilientPropagation::GetConnections()
 	{
-		return NativeResilientPropagation->Connections;
+		return GetInstance()->GetConnections();
 	}
 
 	MatrixType ResilientPropagation::UpdateDecrement::get()
 	{
-		return NativeResilientPropagation->GetUpdateDecrement();
+		return GetInstance()->GetUpdateDecrement();
 	};
 
 	void ResilientPropagation::UpdateDecrement::set(MatrixType value)
 	{
-		NativeResilientPropagation->SetUpdateDecrement(value);
+		GetInstance()->SetUpdateDecrement(value);
 	};
 
 	MatrixType ResilientPropagation::UpdateIncrement::get()
 	{
-		return NativeResilientPropagation->GetUpdateIncrement();
+		return GetInstance()->GetUpdateIncrement();
 	};
 
 	void ResilientPropagation::UpdateIncrement::set(MatrixType value)
 	{
-		NativeResilientPropagation->SetUpdateIncrement(value);
+		GetInstance()->SetUpdateIncrement(value);
 	};
 
 	MatrixType ResilientPropagation::UpdateMaximum::get()
 	{
-		return NativeResilientPropagation->GetUpdateMaximum();
+		return GetInstance()->GetUpdateMaximum();
 	};
 
 	void ResilientPropagation::UpdateMaximum::set(MatrixType value)
 	{
-		NativeResilientPropagation->SetUpdateMaximum(value);
+		GetInstance()->SetUpdateMaximum(value);
 	};
 
 	MatrixType ResilientPropagation::UpdateMinimum::get()
 	{
-		return NativeResilientPropagation->GetUpdateMinimum();
+		return GetInstance()->GetUpdateMinimum();
 	};
 
 	void ResilientPropagation::UpdateMinimum::set(MatrixType value)
 	{
-		NativeResilientPropagation->SetUpdateMinimum(value);
+		GetInstance()->SetUpdateMinimum(value);
 	};
 
 	NeuralNetwork^ ResilientPropagation::GetNeuralNetwork()
 	{
-		return gcnew NeuralNetwork(NativeResilientPropagation->GetNeuralNetwork());
+		return gcnew NeuralNetwork(GetInstance()->GetNeuralNetwork());
 	}
 
 }

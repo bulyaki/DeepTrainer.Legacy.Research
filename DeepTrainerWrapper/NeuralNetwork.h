@@ -9,6 +9,7 @@
 #include "Matrix.h"
 #include "NeuralNetworkParameters.h"
 #include "../DeepTrainerLib/NeuralNetwork.h"
+#include "ManagedWrapper.h"
 
 using namespace System;
 using namespace System::Runtime::InteropServices;
@@ -16,16 +17,11 @@ using namespace System::Collections::Generic;
 
 namespace DeepTrainer
 {
-	public ref class NeuralNetwork
+	public ref class NeuralNetwork : ManagedWrapper<CNeuralNetwork>
 	{
-	private:
-		CNeuralNetwork *NativeNeuralNetwork;
-
 	public:
 		NeuralNetwork(NeuralNetworkParameters ^parameters);
 		NeuralNetwork(const CNeuralNetwork& other);
-		!NeuralNetwork();
-		~NeuralNetwork();
 		void Initialize();
 		void Save(String ^filename);
 		void Load(String ^filename);

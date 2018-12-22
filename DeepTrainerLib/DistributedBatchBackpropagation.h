@@ -5,12 +5,13 @@
 #pragma once
 
 #include "BackpropagationBase.h"
+#include "DistributedBase.h"
 
 namespace Threading { class Locker; }
 
 namespace DeepTrainer
 {
-	class CDistributedBatchBackpropagation : public CBackpropagationBase
+	class CDistributedBatchBackpropagation : public CBackpropagationBase, public CDistributedBase
 	{
 	public:
 		NNTRAINERLIB_API explicit CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
@@ -19,11 +20,15 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other);
 		NNTRAINERLIB_API CDistributedBatchBackpropagation& operator=(const CDistributedBatchBackpropagation& other);
 		NNTRAINERLIB_API CDistributedBatchBackpropagation& operator=(CDistributedBatchBackpropagation&& other);
-		NNTRAINERLIB_API virtual double Learn();
-		NNTRAINERLIB_API uint GetHardwareThreadCount();
-	protected:
-		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
-		unique_ptr<Threading::Locker> locker;
-		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
+
+		NNTRAINERLIB_API virtual void SetLearnRate(MatrixType value) { CBackpropagationBase::SetLearnRate(value); }
+		NNTRAINERLIB_API virtual void SetMomentum(MatrixType value) { CBackpropagationBase::SetMomentum(value); }
+		NNTRAINERLIB_API virtual void SetL2Lambda(MatrixType value) { CBackpropagationBase::SetL2Lambda(value); }
+		NNTRAINERLIB_API virtual MatrixType GetLearnRate() { return CBackpropagationBase::GetLearnRate(); }
+		NNTRAINERLIB_API virtual MatrixType GetMomentum() { return CBackpropagationBase::GetMomentum(); }
+		NNTRAINERLIB_API virtual MatrixType GetL2Lambda() { return CBackpropagationBase::GetL2Lambda(); }
+		virtual void UpdateWeights() { CBackpropagationBase::UpdateWeights(); }
+
+		NNTRAINERLIB_API virtual double Learn() { return CDistributedBase::Learn(); }
 	};
 }

@@ -160,7 +160,12 @@
     <ClInclude Include="Activation.h" />
     <ClInclude Include="ActivationFactory.h" />
     <ClInclude Include="Backpropagation.h" />
+    <ClInclude Include="DeepTrainerAlgorithmBase.h" />
+    <ClInclude Include="IBackpropagation.h" />
+    <ClInclude Include="IResilientPropagation.h" />
+    <ClInclude Include="ResilientPropagationBase.h" />
     <ClInclude Include="DeviceSharedPtr.h" />
+    <ClInclude Include="DistributedBase.h" />
     <ClInclude Include="DistributedBatchBackpropagation.h" />
     <ClInclude Include="BackpropagationBase.h" />
     <ClInclude Include="BatchBackpropagation.h" />
@@ -186,6 +191,9 @@
     <ClCompile Include="Backpropagation.cpp" />
     <ClInclude Include="BlockMatrix.h" />
     <ClCompile Include="BlockMatrix.cpp" />
+    <ClCompile Include="DeepTrainerAlgorithmBase.cpp" />
+    <ClCompile Include="ResilientPropagationBase.cpp" />
+    <ClCompile Include="DistributedBase.cpp" />
     <ClCompile Include="DistributedBatchBackpropagation.cpp" />
     <ClCompile Include="BackpropagationBase.cpp" />
     <ClCompile Include="BatchBackpropagation.cpp" />

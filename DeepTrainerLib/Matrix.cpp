@@ -51,6 +51,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 	}
 
@@ -67,6 +68,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 	}
 
@@ -83,6 +85,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 		if (Rows == other.GetRows() && Columns == other.GetColumns())
 		{
@@ -103,6 +106,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 		if (Rows == other.GetRows() && Columns == other.GetColumns())
 		{
@@ -123,6 +127,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 		matrix = move(other.matrix);
 		other.Destroy();
@@ -141,6 +146,7 @@ namespace DeepTrainer
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
+		Lock lock(*locker);
 		matrix->resize(Rows*Columns);
 		CMatrix &&tempRvalue = (CMatrix &&)other;
 		matrix = move(tempRvalue.matrix);

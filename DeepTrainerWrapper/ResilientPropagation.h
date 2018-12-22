@@ -10,12 +10,10 @@
 
 namespace DeepTrainer
 {
-	public ref class ResilientPropagation : IResilientPropagationAlgorithm
+	public ref class ResilientPropagation : ManagedWrapper<CResilientPropagation>, IResilientPropagationAlgorithm
 	{
 	public:
 		ResilientPropagation(NeuralNetwork ^neuralNetwork);
-		~ResilientPropagation();
-		!ResilientPropagation();
 		virtual double Learn();
 		virtual unsigned long long GetConnections();
 		virtual property MatrixType UpdateIncrement { MatrixType get(); void set(MatrixType value); };
@@ -23,7 +21,5 @@ namespace DeepTrainer
 		virtual property MatrixType UpdateMinimum   { MatrixType get(); void set(MatrixType value); };
 		virtual property MatrixType UpdateMaximum   { MatrixType get(); void set(MatrixType value); };
 		virtual NeuralNetwork^ GetNeuralNetwork();
-	private:
-		CResilientPropagation* NativeResilientPropagation;
 	};
 }

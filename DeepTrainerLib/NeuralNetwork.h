@@ -12,6 +12,8 @@ namespace DeepTrainer
 {
 	using namespace std;
 
+	namespace Threading { class Locker; }
+
 	class CNeuralNetwork
 	{
 	public:
@@ -96,7 +98,7 @@ namespace DeepTrainer
 	protected:
 		void Initialize(const IMatrix& loadedData);
 		void GetSummedGradient();
-		void Backpropagation(void);
 		void InitializeLayers(uint inputCount, uint outputCount);
+		unique_ptr<Threading::Locker> locker;
 	};
 }

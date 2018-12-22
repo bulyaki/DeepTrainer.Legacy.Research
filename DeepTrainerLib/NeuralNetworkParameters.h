@@ -38,7 +38,6 @@ namespace DeepTrainer
 		NNTRAINERLIB_API bool StoreDatafile(const string &filename);
 		NNTRAINERLIB_API shared_ptr<CMatrix> GetInputData();
 		NNTRAINERLIB_API void SetInputData(const CMatrix& data);
-		NNTRAINERLIB_API void InitNetwork();
 		NNTRAINERLIB_API void SetLayers(const vector<uint> &hiddenLayers);
 		NNTRAINERLIB_API void SetActivation(const vector<EActivation>&);
 		NNTRAINERLIB_API void SetInputCount(const uint);

@@ -7,67 +7,57 @@
 namespace DeepTrainer
 {
 	DistributedBatchBackpropagation::DistributedBatchBackpropagation(NeuralNetwork ^neuralNetwork) :
-		NativeBackpropagation(new CDistributedBatchBackpropagation(*neuralNetwork->GetNative()))
+		ManagedWrapper(new CDistributedBatchBackpropagation(*neuralNetwork->GetNative()))
 	{
 	}
 
 	double DistributedBatchBackpropagation::Learn(void)
 	{
-		return (double)NativeBackpropagation->Learn();
-	}
-
-	DistributedBatchBackpropagation::!DistributedBatchBackpropagation()
-	{
-		delete NativeBackpropagation;
-	}
-
-	DistributedBatchBackpropagation::~DistributedBatchBackpropagation()
-	{
-		this->!DistributedBatchBackpropagation();
+		return (double)GetInstance()->Learn();
 	}
 
 	unsigned long long DistributedBatchBackpropagation::GetConnections()
 	{
-		return NativeBackpropagation->Connections;
+		return GetInstance()->GetConnections();
 	}
 
 	MatrixType DistributedBatchBackpropagation::Momentum::get()
 	{
-		return NativeBackpropagation->GetMomentum();
+		return GetInstance()->GetMomentum();
 	};
 
 	void DistributedBatchBackpropagation::Momentum::set(MatrixType value)
 	{
-		NativeBackpropagation->SetMomentum(value);
+		GetInstance()->SetMomentum(value);
 	};
 
 	MatrixType DistributedBatchBackpropagation::LearnRate::get()
 	{
-		return NativeBackpropagation->GetLearnRate();
+		return GetInstance()->GetLearnRate();
 	};
 
 	void DistributedBatchBackpropagation::LearnRate::set(MatrixType value)
 	{
-		NativeBackpropagation->SetLearnRate(value);
+		GetInstance()->SetLearnRate(value);
 	};
 
 	MatrixType DistributedBatchBackpropagation::L2Lambda::get()
 	{
-		return NativeBackpropagation->GetL2Lambda();
+		return GetInstance()->GetL2Lambda();
 	};
 
 	void DistributedBatchBackpropagation::L2Lambda::set(MatrixType value)
 	{
-		NativeBackpropagation->SetL2Lambda(value);
+		GetInstance()->SetL2Lambda(value);
 	};
 
 	uint DistributedBatchBackpropagation::GetHardwareThreadCount()
 	{
-		return NativeBackpropagation->GetHardwareThreadCount();
+		return GetInstance()->GetHardwareThreadCount();
 	}
 
 	NeuralNetwork^ DistributedBatchBackpropagation::GetNeuralNetwork()
 	{
-		return gcnew NeuralNetwork(NativeBackpropagation->GetNeuralNetwork());
+		return gcnew NeuralNetwork(GetInstance()->GetNeuralNetwork());
 	}
 }

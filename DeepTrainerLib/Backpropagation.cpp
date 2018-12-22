@@ -31,7 +31,7 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			NeuralNetwork = other.NeuralNetwork;
+			CBackpropagation::operator=(other);
 		}
 		return *this;
 	}
@@ -40,7 +40,7 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			NeuralNetwork = move(other.NeuralNetwork);
+			CBackpropagation::operator=(other);
 		}
 		return *this;
 	}
@@ -59,6 +59,7 @@ namespace DeepTrainer
 			NN.OutputData->SetColumn(*NN.Output, vectorIndex);
 
 			PropagateBack();
+
 			for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 			{
 				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();

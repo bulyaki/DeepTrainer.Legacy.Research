@@ -10,19 +10,15 @@
 
 namespace DeepTrainer
 {
-	public ref class Backpropagation : IBackpropagationAlgorithm
+	public ref class Backpropagation : ManagedWrapper<CBackpropagation>, IBackpropagationAlgorithm
 	{
 	public:
 		Backpropagation(NeuralNetwork ^neuralNetwork);
-		~Backpropagation();
-		!Backpropagation();
 		virtual double Learn();
 		virtual unsigned long long GetConnections();
 		virtual property MatrixType Momentum { MatrixType get(); void set(MatrixType value); };
 		virtual property MatrixType LearnRate{ MatrixType get(); void set(MatrixType value); };
 		virtual property MatrixType L2Lambda { MatrixType get(); void set(MatrixType value); };
 		virtual NeuralNetwork^ GetNeuralNetwork();
-	private:
-		CBackpropagation* NativeBackpropagation;
 	};
 }

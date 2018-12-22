@@ -5,12 +5,13 @@
 #pragma once
 
 #include "ResilientPropagation.h"
+#include "DistributedBase.h"
 
 namespace Threading { class Locker; }
 
 namespace DeepTrainer
 {
-	class CDistributedResilientPropagation : public CResilientPropagation
+	class CDistributedResilientPropagation : public CResilientPropagationBase, CDistributedBase
 	{
 	public:
 		double UpdateIncrement;
@@ -24,11 +25,17 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CDistributedResilientPropagation(CDistributedResilientPropagation&& other);
 		NNTRAINERLIB_API CDistributedResilientPropagation& operator=(const CDistributedResilientPropagation& other);
 		NNTRAINERLIB_API CDistributedResilientPropagation& operator=(CDistributedResilientPropagation&& other);
-		NNTRAINERLIB_API virtual double Learn() override;
-		NNTRAINERLIB_API uint GetHardwareThreadCount();
-	private:
-		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
-		unique_ptr<Threading::Locker> locker;
-		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
+
+		NNTRAINERLIB_API virtual void SetUpdateIncrement(MatrixType value) { CResilientPropagationBase::SetUpdateIncrement(value); }
+		NNTRAINERLIB_API virtual void SetUpdateDecrement(MatrixType value) { CResilientPropagationBase::SetUpdateDecrement(value); }
+		NNTRAINERLIB_API virtual void SetUpdateMinimum(MatrixType value) { CResilientPropagationBase::SetUpdateMinimum(value); }
+		NNTRAINERLIB_API virtual void SetUpdateMaximum(MatrixType value) { CResilientPropagationBase::SetUpdateMaximum(value); }
+		NNTRAINERLIB_API virtual MatrixType GetUpdateIncrement() { return CResilientPropagationBase::GetUpdateIncrement(); }
+		NNTRAINERLIB_API virtual MatrixType GetUpdateDecrement() { return CResilientPropagationBase::GetUpdateDecrement(); }
+		NNTRAINERLIB_API virtual MatrixType GetUpdateMinimum() { return CResilientPropagationBase::GetUpdateMinimum(); }
+		NNTRAINERLIB_API virtual MatrixType GetUpdateMaximum() { return CResilientPropagationBase::GetUpdateMaximum(); }
+		virtual void UpdateWeights() { CResilientPropagationBase::UpdateWeights(); }
+
+		NNTRAINERLIB_API virtual double Learn() { return CDistributedBase::Learn(); }
 	};
 }

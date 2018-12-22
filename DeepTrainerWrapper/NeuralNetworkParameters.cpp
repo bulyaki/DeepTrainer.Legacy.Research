@@ -11,6 +11,7 @@ namespace DeepTrainer
 {
 
 	NeuralNetworkParameters::NeuralNetworkParameters(System::String ^filename, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions)
+		: ManagedWrapper<CNeuralNetworkParameters>(nullptr)
 	{
 		std::vector<unsigned int> vecLayers;
 		vecLayers.resize(layerCounts->Count);
@@ -29,14 +30,11 @@ namespace DeepTrainer
 		}
 
 		msclr::interop::marshal_context context;
-
-		NativeNeuralNetworkParameters = new CNeuralNetworkParameters(
-			context.marshal_as<std::string>(filename), 
-			vecLayers, 
-			vecActivation);
+		m_Instance = new CNeuralNetworkParameters(context.marshal_as<std::string>(filename), vecLayers, vecActivation);
 	}
 
 	NeuralNetworkParameters::NeuralNetworkParameters(Matrix ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions)
+		: ManagedWrapper<CNeuralNetworkParameters>(nullptr)
 	{
 		std::vector<unsigned int> vecLayers;
 		vecLayers.resize(layerCounts->Count);
@@ -54,7 +52,7 @@ namespace DeepTrainer
 			vecActivation[index++] = ConvertActivation(v);
 		}
 
-		NativeNeuralNetworkParameters = new CNeuralNetworkParameters(
+		m_Instance = new CNeuralNetworkParameters(
 			(CMatrix)*inputData->GetNative(),
 			vecLayers,
 			vecActivation);
@@ -87,6 +85,7 @@ namespace DeepTrainer
 	}
 
 	NeuralNetworkParameters::NeuralNetworkParameters(System::Data::DataTable ^inputData, List<unsigned int> ^layerCounts, List<ActivationType>^ activationFunctions)
+		: ManagedWrapper<CNeuralNetworkParameters>(nullptr)
 	{
 		std::vector<unsigned int> vecLayers;
 		vecLayers.resize(layerCounts->Count);
@@ -148,25 +147,15 @@ namespace DeepTrainer
 			}
 		}
 
-		NativeNeuralNetworkParameters = new CNeuralNetworkParameters(
+		m_Instance = new CNeuralNetworkParameters(
 			inputMatrix,
 			vecLayers,
 			vecActivation);
 	}
 
-	NeuralNetworkParameters::!NeuralNetworkParameters()
-	{
-		delete NativeNeuralNetworkParameters;
-	}
-
-	NeuralNetworkParameters::~NeuralNetworkParameters()
-	{
-		this->!NeuralNetworkParameters();
-	}
-
 	shared_ptr<CNeuralNetworkParameters> NeuralNetworkParameters::GetNative()
 	{ 
-		return make_shared<CNeuralNetworkParameters>(*NativeNeuralNetworkParameters);
+		return make_shared<CNeuralNetworkParameters>(*GetInstance());
 	}
 
 	unsigned int NeuralNetworkParameters::GetDataDimensionCount(System::String ^filename)
@@ -209,51 +198,51 @@ namespace DeepTrainer
 			vecActivation[index++] = ConvertActivation(v);
 		}
 
-		NativeNeuralNetworkParameters->SetActivation(vecActivation);
+		GetInstance()->SetActivation(vecActivation);
 	}
 
 	void NeuralNetworkParameters::SetInputCount(const unsigned int inputs)
 	{
-		NativeNeuralNetworkParameters->SetInputCount(inputs);
+		GetInstance()->SetInputCount(inputs);
 	}
 
 	void NeuralNetworkParameters::SetOutputCount(const unsigned int outputs)
 	{
-		NativeNeuralNetworkParameters->SetOutputCount(outputs);
+		GetInstance()->SetOutputCount(outputs);
 	}
 
 	unsigned int NeuralNetworkParameters::GetInputCount()
 	{
-		return NativeNeuralNetworkParameters->GetInputCount();
+		return GetInstance()->GetInputCount();
 	}
 
 	unsigned int NeuralNetworkParameters::GetOutputCount()
 	{
-		return NativeNeuralNetworkParameters->GetOutputCount();
+		return GetInstance()->GetOutputCount();
 	}
 
 	MatrixType NeuralNetworkParameters::NormalizationLowerBound::get()
 	{
-		return NativeNeuralNetworkParameters->GetNormalizationLowerBound();
+		return GetInstance()->GetNormalizationLowerBound();
 	}
 
 	void NeuralNetworkParameters::NormalizationLowerBound::set(MatrixType value)
 	{
-		NativeNeuralNetworkParameters->SetNormalizationLowerBound(value);
+		GetInstance()->SetNormalizationLowerBound(value);
 	}
 
 	MatrixType NeuralNetworkParameters::NormalizationUpperBound::get()
 	{
-		return NativeNeuralNetworkParameters->GetNormalizationUpperBound();
+		return GetInstance()->GetNormalizationUpperBound();
 	}
 
 	void NeuralNetworkParameters::NormalizationUpperBound::set(MatrixType value)
 	{
-		NativeNeuralNetworkParameters->SetNormalizationUpperBound(value);
+		GetInstance()->SetNormalizationUpperBound(value);
 	}
 
 	unsigned int NeuralNetworkParameters::GetLayerCount()
 	{
-		return NativeNeuralNetworkParameters->NeuronCountCollection.size();
+		return GetInstance()->NeuronCountCollection.size();
 	}
 }

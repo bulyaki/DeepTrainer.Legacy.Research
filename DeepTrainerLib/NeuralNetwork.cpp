@@ -2,9 +2,6 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-#include "NeuralNetwork.h"
-#include "IActivation.h"
-#include "ActivationFactory.h"
 #include <time.h>
 #include <exception>
 #include <stdexcept>
@@ -13,14 +10,23 @@
 #include <stdlib.h>
 #include <math.h>
 #include <memory>
+#include "NeuralNetwork.h"
+#include "IActivation.h"
+#include "ActivationFactory.h"
+#include "Locker.h"
 
 namespace DeepTrainer
 {
+	using namespace Threading;
+
 	CNeuralNetwork::CNeuralNetwork(const CNeuralNetworkParameters &parameters)
 		: Parameters(make_shared<CNeuralNetworkParameters>(parameters))
+		, locker(make_unique<Threading::Locker>())
 	{
 		try
 		{
+			Lock(*locker);
+
 			auto layers = Parameters->NeuronCountCollection;
 			LayerCount = layers.size();
 			if (LayerCount < 3)
@@ -162,7 +168,10 @@ namespace DeepTrainer
 
 	CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other)
 		: Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
+		, locker(make_unique<Threading::Locker>())
 	{
+		Lock(*locker);
+
 		auto layers = Parameters->NeuronCountCollection;
 		LayerCount = other.LayerCount;
 
@@ -279,6 +288,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
+			Lock(*locker);
+
 			LayerCount = other.LayerCount;
 			Parameters = other.Parameters;
 
@@ -352,6 +363,8 @@ namespace DeepTrainer
 	{
 		try
 		{
+			Lock(*locker);
+
 			ofstream outputStream(filename, ofstream::out);
 			if (outputStream)
 			{
@@ -402,6 +415,8 @@ namespace DeepTrainer
 	{
 		try
 		{
+			Lock(*locker);
+
 			uint layers;
 			ifstream inputStream(filename);
 			inputStream.open(filename);
@@ -468,6 +483,8 @@ namespace DeepTrainer
 	{
 		try
 		{
+			Lock(*locker);
+
 			TrainingDataRowCount = loadedData.GetRows();
 			TrainingDataColumnCount = loadedData.GetColumns();
 			TestIndex.clear();

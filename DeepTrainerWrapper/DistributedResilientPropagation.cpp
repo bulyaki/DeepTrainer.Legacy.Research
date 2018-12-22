@@ -7,77 +7,67 @@
 namespace DeepTrainer
 {
 	DistributedResilientPropagation::DistributedResilientPropagation(NeuralNetwork ^neuralNetwork) :
-		NativeBackpropagation(new CDistributedResilientPropagation(*neuralNetwork->GetNative()))
+		ManagedWrapper(new CDistributedResilientPropagation(*neuralNetwork->GetNative()))
 	{
 	}
 
 	double DistributedResilientPropagation::Learn(void)
 	{
-		return (double)NativeBackpropagation->Learn();
-	}
-
-	DistributedResilientPropagation::!DistributedResilientPropagation()
-	{
-		delete NativeBackpropagation;
-	}
-
-	DistributedResilientPropagation::~DistributedResilientPropagation()
-	{
-		this->!DistributedResilientPropagation();
+		return (double)GetInstance()->Learn();
 	}
 
 	unsigned long long DistributedResilientPropagation::GetConnections()
 	{
-		return NativeBackpropagation->Connections;
+		return GetInstance()->GetConnections();
 	}
 
 	MatrixType DistributedResilientPropagation::UpdateDecrement::get()
 	{
-		return NativeBackpropagation->GetUpdateDecrement();
+		return GetInstance()->GetUpdateDecrement();
 	};
 
 	void DistributedResilientPropagation::UpdateDecrement::set(MatrixType value)
 	{
-		NativeBackpropagation->SetUpdateDecrement(value);
+		GetInstance()->SetUpdateDecrement(value);
 	};
 
 	MatrixType DistributedResilientPropagation::UpdateIncrement::get()
 	{
-		return NativeBackpropagation->GetUpdateIncrement();
+		return GetInstance()->GetUpdateIncrement();
 	};
 
 	void DistributedResilientPropagation::UpdateIncrement::set(MatrixType value)
 	{
-		NativeBackpropagation->SetUpdateIncrement(value);
+		GetInstance()->SetUpdateIncrement(value);
 	};
 
 	MatrixType DistributedResilientPropagation::UpdateMaximum::get()
 	{
-		return NativeBackpropagation->GetUpdateMaximum();
+		return GetInstance()->GetUpdateMaximum();
 	};
 
 	void DistributedResilientPropagation::UpdateMaximum::set(MatrixType value)
 	{
-		NativeBackpropagation->SetUpdateMaximum(value);
+		GetInstance()->SetUpdateMaximum(value);
 	};
 
 	MatrixType DistributedResilientPropagation::UpdateMinimum::get()
 	{
-		return NativeBackpropagation->GetUpdateMinimum();
+		return GetInstance()->GetUpdateMinimum();
 	};
 
 	void DistributedResilientPropagation::UpdateMinimum::set(MatrixType value)
 	{
-		NativeBackpropagation->SetUpdateMinimum(value);
+		GetInstance()->SetUpdateMinimum(value);
 	};
 
 	uint DistributedResilientPropagation::GetHardwareThreadCount()
 	{
-		return NativeBackpropagation->GetHardwareThreadCount();
+		return GetInstance()->GetHardwareThreadCount();
 	}
 
 	NeuralNetwork^ DistributedResilientPropagation::GetNeuralNetwork()
 	{
-		return gcnew NeuralNetwork(NativeBackpropagation->GetNeuralNetwork());
+		return gcnew NeuralNetwork(GetInstance()->GetNeuralNetwork());
 	}
 }
