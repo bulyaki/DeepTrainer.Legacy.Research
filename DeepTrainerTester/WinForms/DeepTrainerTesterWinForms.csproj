@@ -90,6 +90,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AlgorithmInitializationEventArgs.cs" />
     <Compile Include="DataType.cs" />
     <Compile Include="DataVisualizationBase.cs">
       <SubType>Form</SubType>

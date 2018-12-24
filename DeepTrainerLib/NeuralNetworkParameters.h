@@ -34,7 +34,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CNeuralNetworkParameters(CNeuralNetworkParameters&& other);
 		NNTRAINERLIB_API CNeuralNetworkParameters& operator=(const CNeuralNetworkParameters& other);
 		NNTRAINERLIB_API CNeuralNetworkParameters& operator=(CNeuralNetworkParameters&& other);
-		NNTRAINERLIB_API ~CNeuralNetworkParameters();
+		NNTRAINERLIB_API virtual ~CNeuralNetworkParameters();
 		NNTRAINERLIB_API bool StoreDatafile(const string &filename);
 		NNTRAINERLIB_API shared_ptr<CMatrix> GetInputData();
 		NNTRAINERLIB_API void SetInputData(const CMatrix& data);

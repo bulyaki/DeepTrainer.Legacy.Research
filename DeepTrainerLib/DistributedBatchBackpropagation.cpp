@@ -15,19 +15,22 @@ namespace DeepTrainer
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork)
 		: CBackpropagationBase(neuralNetwork)
-		, CDistributedBase(*this, neuralNetwork)
+		, CDistributedBase(neuralNetwork)
+		, CDeepTrainerAlgorithmBase(neuralNetwork)
 	{
 	}
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other)
-		: CBackpropagationBase(other)
-		, CDistributedBase(other)
+		: CBackpropagationBase(move(other))
+		, CDistributedBase(move(other))
+		, CDeepTrainerAlgorithmBase(move(other))
 	{
 	}
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(const CDistributedBatchBackpropagation& other)
 		: CBackpropagationBase(other)
 		, CDistributedBase(other)
+		, CDeepTrainerAlgorithmBase(other)
 	{
 	}
 
@@ -39,7 +42,9 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
+			CBackpropagationBase::operator=(other);
 			CDistributedBase::operator=(other);
+			CDeepTrainerAlgorithmBase::operator=(other);
 		}
 		return *this;
 	}
@@ -48,7 +53,9 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			CDistributedBase::operator=(other);
+			CBackpropagationBase::operator=(move(other));
+			CDistributedBase::operator=(move(other));
+			CDeepTrainerAlgorithmBase::operator=(move(other));
 		}
 		return *this;
 	}

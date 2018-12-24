@@ -11,7 +11,7 @@ namespace DeepTrainer
 	{
 	public:
 		NNTRAINERLIB_API explicit CBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
-		NNTRAINERLIB_API ~CBatchBackpropagation();
+		NNTRAINERLIB_API virtual ~CBatchBackpropagation();
 		NNTRAINERLIB_API CBatchBackpropagation(const CBatchBackpropagation& other);
 		NNTRAINERLIB_API CBatchBackpropagation(CBatchBackpropagation&& other);
 		NNTRAINERLIB_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);

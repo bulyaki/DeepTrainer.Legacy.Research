@@ -7,15 +7,13 @@
 #include "BackpropagationBase.h"
 #include "DistributedBase.h"
 
-namespace Threading { class Locker; }
-
 namespace DeepTrainer
 {
 	class CDistributedBatchBackpropagation : public CBackpropagationBase, public CDistributedBase
 	{
 	public:
 		NNTRAINERLIB_API explicit CDistributedBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
-		NNTRAINERLIB_API ~CDistributedBatchBackpropagation();
+		NNTRAINERLIB_API virtual ~CDistributedBatchBackpropagation();
 		NNTRAINERLIB_API CDistributedBatchBackpropagation(const CDistributedBatchBackpropagation& other);
 		NNTRAINERLIB_API CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other);
 		NNTRAINERLIB_API CDistributedBatchBackpropagation& operator=(const CDistributedBatchBackpropagation& other);

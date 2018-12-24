@@ -1,4 +1,4 @@
-﻿using DeepTrainer;
+﻿using DeepTrainer.Disposable;
 using DeepTrainerGui;
 using DeepTrainerTesterWinForms.Interfaces;
 using SharpGL;

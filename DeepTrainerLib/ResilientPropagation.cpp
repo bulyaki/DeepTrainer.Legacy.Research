@@ -11,16 +11,19 @@ namespace DeepTrainer
 {
 	CResilientPropagation::CResilientPropagation(const CNeuralNetwork &neuralNetwork)
 		: CResilientPropagationBase(neuralNetwork)
+		, CDeepTrainerAlgorithmBase(neuralNetwork)
 	{
 	}
 
 	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other)
-		: CResilientPropagationBase(other)
+		: CResilientPropagationBase(move(other))
+		, CDeepTrainerAlgorithmBase(move(other))
 	{
 	}
 
 	CResilientPropagation::CResilientPropagation(const CResilientPropagation& other)
 		: CResilientPropagationBase(other)
+		, CDeepTrainerAlgorithmBase(other)
 	{
 	}
 
@@ -33,6 +36,7 @@ namespace DeepTrainer
 		if (this != &other)
 		{
 			CResilientPropagationBase::operator=(other);
+			CDeepTrainerAlgorithmBase::operator=(other);
 		}
 		return *this;
 	}
@@ -41,7 +45,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			CResilientPropagationBase::operator=(other);
+			CResilientPropagationBase::operator=(move(other));
+			CDeepTrainerAlgorithmBase::operator=(move(other));
 		}
 		return *this;
 	}

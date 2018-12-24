@@ -3,14 +3,7 @@
 //***************************************************************************
 
 using DeepTrainerTesterWinForms.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DeepTrainer;
-using WeifenLuo.WinFormsUI.Docking;
-using System.Drawing;
+using DeepTrainer.Disposable;
 
 namespace DeepTrainerTesterWinForms
 {

@@ -13,18 +13,21 @@ namespace DeepTrainer
 
 	CBatchBackpropagation::CBatchBackpropagation(const CNeuralNetwork& neuralNetwork)
 		: CBackpropagation(neuralNetwork)
+		, CDeepTrainerAlgorithmBase(neuralNetwork)
 		, BatchSize(1)
 	{
 	}
 
 	CBatchBackpropagation::CBatchBackpropagation(CBatchBackpropagation&& other)
-		: CBackpropagation(other)
+		: CBackpropagation(move(other))
+		, CDeepTrainerAlgorithmBase(move(other))
 		, BatchSize(move(other.BatchSize))
 	{
 	}
 
 	CBatchBackpropagation::CBatchBackpropagation(const CBatchBackpropagation& other)
 		: CBackpropagation(other)
+		, CDeepTrainerAlgorithmBase(other)
 		, BatchSize(other.BatchSize)
 	{
 	}
@@ -37,6 +40,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
+			CBackpropagation::operator=(other);
+			CDeepTrainerAlgorithmBase::operator=(other);
 			NeuralNetwork = other.NeuralNetwork;
 			BatchSize = other.BatchSize;
 		}
@@ -47,6 +52,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
+			CBackpropagation::operator=(move(other));
+			CDeepTrainerAlgorithmBase::operator=(move(other));
 			NeuralNetwork = move(other.NeuralNetwork);
 			BatchSize = move(other.BatchSize);
 		}

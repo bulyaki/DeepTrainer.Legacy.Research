@@ -2,6 +2,7 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
+using DeepTrainer.Disposable;
 using System;
 using System.Collections.Generic;
 using System.Linq;

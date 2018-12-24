@@ -14,7 +14,7 @@ using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTesterWinForms.Interfaces;
-using DeepTrainer;
+using DeepTrainer.Disposable;
 using OxyPlot.Series;
 using OxyPlot;
 using OxyPlot.Axes;
@@ -112,11 +112,7 @@ namespace DeepTrainerTesterWinForms
                 RenderInLegend = false,
             };
             this.comparisonModel = new PlotModel();
-            //this.comparisonModel.Axes.Add(xAxis);
-            //this.comparisonModel.Axes.Add(yAxis);
             this.comparisonModel.Series.Add(scatterSeriesTarget);
-//            this.comparisonModel.Axes.Add(xAxis2);
-//            this.comparisonModel.Axes.Add(yAxis2);
             this.comparisonModel.Series.Add(scatterSeriesOutput);
             this.plotView.Model = comparisonModel;
 
@@ -165,10 +161,6 @@ namespace DeepTrainerTesterWinForms
                     {
                         scatterSeriesOutput.Points.AddRange(comparisonPoints[(int)CurrentInput][(int)CurrentOutput].Skip(count));
                     }
-                    //this.comparisonModel.Series.Clear();
-                    //this.comparisonModel.Series.Add(scatterSeriesTarget);
-                    //this.comparisonModel.Series.Add(scatterSeriesOutput);
-                    //plotView.Model = this.comparisonModel;
                     comparisonModel.InvalidatePlot(true);
                 }
             }

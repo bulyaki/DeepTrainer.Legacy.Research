@@ -55,7 +55,7 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			CDeepTrainerAlgorithmBase::operator=(other);
+			CDeepTrainerAlgorithmBase::operator=(move(other));
 			LearnRate = move(other.LearnRate);
 			Momentum = move(other.Momentum);
 			L2Lambda = move(other.L2Lambda);

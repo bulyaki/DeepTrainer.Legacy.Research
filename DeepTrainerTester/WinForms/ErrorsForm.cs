@@ -14,7 +14,7 @@ using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTesterWinForms.Interfaces;
-using DeepTrainer;
+using DeepTrainer.Disposable;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
 using OxyPlot.Series;

@@ -150,29 +150,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Backpropagation.h" />
-    <ClInclude Include="DistributedBatchBackpropagation.h" />
-    <ClInclude Include="BatchBackpropagation.h" />
-    <ClInclude Include="DistributedResilientPropagation.h" />
-    <ClInclude Include="IAlgorithm.h" />
-    <ClInclude Include="ManagedWrapper.h" />
-    <ClInclude Include="Matrix.h" />
-    <ClInclude Include="NeuralNetworkParameters.h" />
-    <ClInclude Include="NeuralNetwork.h" />
-    <ClInclude Include="ResilientPropagation.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="AssemblyInfo.cpp" />
-    <ClCompile Include="Backpropagation.cpp" />
-    <ClCompile Include="DistributedBatchBackpropagation.cpp" />
-    <ClCompile Include="BatchBackpropagation.cpp" />
-    <ClCompile Include="DistributedResilientPropagation.cpp" />
-    <ClCompile Include="Matrix.cpp" />
-    <ClCompile Include="NeuralNetwork.cpp" />
-    <ClCompile Include="NeuralNetworkParameters.cpp" />
-    <ClCompile Include="ResilientPropagation.cpp" />
-  </ItemGroup>
-  <ItemGroup>
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
@@ -182,6 +159,47 @@
     <ProjectReference Include="..\DeepTrainerLib\DeepTrainerLib.vcxproj" Condition="'$(Platform)'=='Win32'">
       <Project>{8771643f-d568-4997-abbf-f0687d980b05}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Disposable\Backpropagation.h" />
+    <ClInclude Include="Disposable\BatchBackpropagation.h" />
+    <ClInclude Include="Disposable\DistributedBatchBackpropagation.h" />
+    <ClInclude Include="Disposable\DistributedResilientPropagation.h" />
+    <ClInclude Include="Disposable\IAlgorithm.h" />
+    <ClInclude Include="Disposable\ManagedWrapper.h" />
+    <ClInclude Include="Disposable\Matrix.h" />
+    <ClInclude Include="Disposable\NeuralNetwork.h" />
+    <ClInclude Include="Disposable\NeuralNetworkParameters.h" />
+    <ClInclude Include="Disposable\ResilientPropagation.h" />
+    <ClInclude Include="Managed\Backpropagation.h" />
+    <ClInclude Include="Managed\BatchBackpropagation.h" />
+    <ClInclude Include="Managed\DistributedBatchBackpropagation.h" />
+    <ClInclude Include="Managed\DistributedResilientPropagation.h" />
+    <ClInclude Include="Managed\IAlgorithm.h" />
+    <ClInclude Include="Managed\ManagedWrapper.h" />
+    <ClInclude Include="Managed\Matrix.h" />
+    <ClInclude Include="Managed\NeuralNetwork.h" />
+    <ClInclude Include="Managed\NeuralNetworkParameters.h" />
+    <ClInclude Include="Managed\ResilientPropagation.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Disposable\AssemblyInfo.cpp" />
+    <ClCompile Include="Disposable\Backpropagation.cpp" />
+    <ClCompile Include="Disposable\BatchBackpropagation.cpp" />
+    <ClCompile Include="Disposable\DistributedBatchBackpropagation.cpp" />
+    <ClCompile Include="Disposable\DistributedResilientPropagation.cpp" />
+    <ClCompile Include="Disposable\Matrix.cpp" />
+    <ClCompile Include="Disposable\NeuralNetwork.cpp" />
+    <ClCompile Include="Disposable\NeuralNetworkParameters.cpp" />
+    <ClCompile Include="Disposable\ResilientPropagation.cpp" />
+    <ClCompile Include="Managed\Backpropagation.cpp" />
+    <ClCompile Include="Managed\BatchBackpropagation.cpp" />
+    <ClCompile Include="Managed\DistributedBatchBackpropagation.cpp" />
+    <ClCompile Include="Managed\DistributedResilientPropagation.cpp" />
+    <ClCompile Include="Managed\Matrix.cpp" />
+    <ClCompile Include="Managed\NeuralNetwork.cpp" />
+    <ClCompile Include="Managed\NeuralNetworkParameters.cpp" />
+    <ClCompile Include="Managed\ResilientPropagation.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

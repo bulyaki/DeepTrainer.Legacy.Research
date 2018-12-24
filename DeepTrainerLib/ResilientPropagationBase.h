@@ -9,7 +9,7 @@
 
 namespace DeepTrainer
 {
-	class CResilientPropagationBase : public CDeepTrainerAlgorithmBase, public IResilientPropagation
+	class CResilientPropagationBase : virtual public CDeepTrainerAlgorithmBase, public IResilientPropagation
 	{
 		friend class CDistributedBase;
 	public:

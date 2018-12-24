@@ -4,27 +4,31 @@
 
 #pragma once
 
-#include "BackpropagationBase.h"
+#include "DeepTrainerAlgorithmBase.h"
 
-namespace Threading { class Locker; }
+namespace std { template<class T> class future; }
 
 namespace DeepTrainer
 {
-	class CDistributedBase
+	namespace Threading { class Locker; }
+
+	class CDistributedBase : virtual public CDeepTrainerAlgorithmBase
 	{
 	public:
-		NNTRAINERLIB_API explicit CDistributedBase(CDeepTrainerAlgorithmBase& algorithmBase, const CNeuralNetwork& neuralNetwork);
-		NNTRAINERLIB_API ~CDistributedBase();
+		NNTRAINERLIB_API explicit CDistributedBase(const CNeuralNetwork& neuralNetwork);
+		NNTRAINERLIB_API virtual ~CDistributedBase();
 		NNTRAINERLIB_API CDistributedBase(const CDistributedBase& other);
 		NNTRAINERLIB_API CDistributedBase(CDistributedBase&& other);
 		NNTRAINERLIB_API CDistributedBase& operator=(const CDistributedBase& other);
 		NNTRAINERLIB_API CDistributedBase& operator=(CDistributedBase&& other);
 		NNTRAINERLIB_API virtual double Learn();
 		NNTRAINERLIB_API virtual void UpdateWeights() = 0;
+		NNTRAINERLIB_API virtual void Stop();
 	protected:
 		uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 		unique_ptr<Threading::Locker> locker;
 		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
-		CDeepTrainerAlgorithmBase& AlgorithmBase;
+		unique_ptr<vector<future<uint>>> concurrentTasks;
+		static bool isCancelling;
 	};
 }

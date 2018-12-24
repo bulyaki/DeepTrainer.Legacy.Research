@@ -41,7 +41,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API CMatrix(const CMatrix & other);
 		NNTRAINERLIB_API CMatrix(CMatrix && other);
 		NNTRAINERLIB_API CMatrix(IMatrix && other);
-		NNTRAINERLIB_API ~CMatrix();
+		NNTRAINERLIB_API virtual ~CMatrix();
 
 		virtual NNTRAINERLIB_API IMatrix& operator=(const IMatrix &);
 		virtual NNTRAINERLIB_API IMatrix& operator=(const CMatrix &);

@@ -12,7 +12,7 @@ namespace DeepTrainer
 	{
 	public:
 		NNTRAINERLIB_API explicit CBackpropagation(const CNeuralNetwork& neuralNetwork);
-		NNTRAINERLIB_API ~CBackpropagation();
+		NNTRAINERLIB_API virtual ~CBackpropagation();
 		NNTRAINERLIB_API CBackpropagation(const CBackpropagation& other);
 		NNTRAINERLIB_API CBackpropagation(CBackpropagation&& other);
 		NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);

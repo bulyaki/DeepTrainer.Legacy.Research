@@ -14,7 +14,6 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(0.0)
 		, Connections(0)
-		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -27,7 +26,6 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(move(other.TempMeanSquareError))
 		, Connections(move(other.Connections))
-		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -36,7 +34,6 @@ namespace DeepTrainer
 		, NN(*NeuralNetwork)
 		, TempMeanSquareError(other.TempMeanSquareError)
 		, Connections(other.Connections)
-		, locker(make_unique<Threading::Locker>())
 	{
 	}
 
@@ -109,9 +106,7 @@ namespace DeepTrainer
 
 	const CNeuralNetwork& CDeepTrainerAlgorithmBase::GetNeuralNetwork()
 	{
-		Lock lock(*locker);
-		static const CNeuralNetwork tempNetwork(*NeuralNetwork);
-		return tempNetwork;
+		return *NeuralNetwork;
 	}
 
 	///////////////////////////////////////////////////////////////////////////////

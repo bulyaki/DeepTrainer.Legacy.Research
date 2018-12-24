@@ -11,11 +11,11 @@ namespace DeepTrainer
 {
 	using namespace std;
 
-	class CBackpropagationBase : public CDeepTrainerAlgorithmBase, public IBackpropagation
+	class CBackpropagationBase : virtual public CDeepTrainerAlgorithmBase, public IBackpropagation
 	{
 	public:
 		NNTRAINERLIB_API explicit CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
-		NNTRAINERLIB_API ~CBackpropagationBase();
+		NNTRAINERLIB_API virtual ~CBackpropagationBase();
 		NNTRAINERLIB_API CBackpropagationBase(CBackpropagationBase&& other);
 		NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
 		NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);

@@ -11,7 +11,7 @@ namespace Threading { class Locker; }
 
 namespace DeepTrainer
 {
-	class CDistributedResilientPropagation : public CResilientPropagationBase, CDistributedBase
+	class CDistributedResilientPropagation : public CResilientPropagationBase, public CDistributedBase
 	{
 	public:
 		double UpdateIncrement;
@@ -20,7 +20,7 @@ namespace DeepTrainer
 		double UpdateMaximum;
 	public:
 		NNTRAINERLIB_API explicit CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
-		NNTRAINERLIB_API ~CDistributedResilientPropagation();
+		NNTRAINERLIB_API virtual ~CDistributedResilientPropagation();
 		NNTRAINERLIB_API CDistributedResilientPropagation(const CDistributedResilientPropagation& other);
 		NNTRAINERLIB_API CDistributedResilientPropagation(CDistributedResilientPropagation&& other);
 		NNTRAINERLIB_API CDistributedResilientPropagation& operator=(const CDistributedResilientPropagation& other);

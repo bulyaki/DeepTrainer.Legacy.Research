@@ -103,8 +103,7 @@ bool operator!= (const MatrixAllocator<T1>&,
 using namespace std;
 
 template <typename T>
-class MatrixAllocator : public std::allocator<T> {};
-/*
+class MatrixAllocator //: public std::allocator<T> {};
 {
 public:
 	typedef T*		 pointer;
@@ -170,5 +169,5 @@ bool operator!= (const MatrixAllocator<T1>&,
 	const MatrixAllocator<T2>&) throw() {
 	return false;
 }
-*/
+
 #endif // __DEEPTRAINERCUDA__

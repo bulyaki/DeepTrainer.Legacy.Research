@@ -10,6 +10,7 @@ namespace DeepTrainer
 {
 	CBackpropagation::CBackpropagation(const CNeuralNetwork& neuralNetwork) 
 		: CBackpropagationBase(neuralNetwork)
+		, CDeepTrainerAlgorithmBase(neuralNetwork)
 	{
 	}
 
@@ -18,12 +19,14 @@ namespace DeepTrainer
 	}
 
 	CBackpropagation::CBackpropagation(CBackpropagation&& other)
-		: CBackpropagationBase(other)
+		: CBackpropagationBase(move(other))
+		, CDeepTrainerAlgorithmBase(move(other))
 	{
 	}
 
 	CBackpropagation::CBackpropagation(const CBackpropagation& other)
 		: CBackpropagationBase(other)
+		, CDeepTrainerAlgorithmBase(other)
 	{
 	}
 
@@ -31,7 +34,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			CBackpropagation::operator=(other);
+			CBackpropagationBase::operator=(other);
+			CDeepTrainerAlgorithmBase::operator=(other);
 		}
 		return *this;
 	}
@@ -40,7 +44,8 @@ namespace DeepTrainer
 	{
 		if (this != &other)
 		{
-			CBackpropagation::operator=(other);
+			CBackpropagationBase::operator=(move(other));
+			CDeepTrainerAlgorithmBase::operator=(move(other));
 		}
 		return *this;
 	}

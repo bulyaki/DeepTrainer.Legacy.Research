@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <mutex>
 #include "Locker.h"
 
 namespace DeepTrainer

@@ -11,8 +11,6 @@ namespace DeepTrainer
 {
 	using namespace std;
 
-	namespace Threading { class Locker; }
-
 	class CDeepTrainerAlgorithmBase : public IAlgorithm
 	{
 		friend class CDistributedBase;
@@ -45,6 +43,5 @@ namespace DeepTrainer
 
 		shared_ptr<CNeuralNetwork> NeuralNetwork;
 		CNeuralNetwork &NN;
-		unique_ptr<Threading::Locker> locker;
 	};
 }
