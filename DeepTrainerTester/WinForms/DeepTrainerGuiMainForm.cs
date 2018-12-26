@@ -28,48 +28,60 @@ namespace DeepTrainerGui
 
     public partial class DeepTrainerGuiMainForm : Form, IDataProvider
     {
-        [DllImport("kernel32.dll")]
-        static extern uint GetCurrentThreadId();
-        CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+
+        #region public members
+        // fields
         internal static DeepTrainerTheme DockPanelSuiteTheme;
-        private readonly SynchronizationContext synchronizationContext;
-        private DateTime previousTime = DateTime.Now;
-        private DateTime kcpsPreviousTime = DateTime.Now;
-        private string fileName = "";
-        private string FileName { get { return fileName; } set { if (!string.IsNullOrEmpty(value) && File.Exists(value)) { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = true; fileName = value; } else { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false; }    } }
-        private uint currentOutput = 0;
-        private uint maxIterations = 100000;
-        object mutex2 = new object();
-        SettingsForm settingsForm;
         public List<uint> neuronCounts;
         public NeuralNetwork currentNetwork;
         public NeuralNetworkParameters currentParameters;
         public ITrainingAlgorithm currentAlgorithm;
-        private List<DataVisualizationBase> dockWindowCollection = new List<DataVisualizationBase>();
         public double MeanSquareError = 0;
         public uint iteration = 0;
-        List<double> errorList = new List<double>();
-        List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
-        private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
-        bool resetTargets = true;
-        List<Task> runningTasks = new List<Task>();
-        Matrix tempTargets;
-        Matrix tempOutputs;
-        Thread worker = null;
-        bool IsLearningPaused = false;
+        // properties
         public uint DataColumnCount { get; set; } = 2;
         public List<uint> NeuronCount { get; set; } = new List<uint>();
         public List<ActivationType> ActivationFunctions { get; set; } = new List<ActivationType>();
         public String SelectedFilename { get; set; } = "";
         public uint SelectedAlgorithm { get; set; }
         public uint NumberOfIterations { get; set; } = 10000;
-
+        // events
         public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
-        delegate void InitializationReadyEventHandler(AlgorithmInitializationEventArgs args);
-        event InitializationReadyEventHandler OnInitializationReady;
 
+        #endregion
+
+        #region private members
+        // fields
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+        private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+        private readonly SynchronizationContext synchronizationContext;
+        private DateTime previousTime = DateTime.Now;
+        private DateTime kcpsPreviousTime = DateTime.Now;
+        private string fileName = "";
+        private uint currentOutput = 0;
+        private List<DataVisualizationBase> dockWindowCollection = new List<DataVisualizationBase>();
+        private object mutex2 = new object();
+        private SettingsForm settingsForm;
+        private List<double> errorList = new List<double>();
+        private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
+        private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
+        private bool resetTargets = true;
+        private List<Task> runningTasks = new List<Task>();
+        private Matrix tempTargets;
+        private Matrix tempOutputs;
+        private Thread worker = null;
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
-        bool IsWorkerBusy = false;
+        private bool IsWorkerBusy = false;
+        private bool IsLearningPaused = false;
+        private delegate void InitializationReadyEventHandler(AlgorithmInitializationEventArgs args);
+        private event InitializationReadyEventHandler OnInitializationReady;
+        private NeuralNetworkSettings Settings { get; set; } = new NeuralNetworkSettings();
+
+        // properties
+        private string FileName { get { return fileName; } set { if (!string.IsNullOrEmpty(value) && File.Exists(value)) { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = true; fileName = value; } else { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false; } } }
+
+        #endregion
 
         #region IDataProvider implementation
 
@@ -115,6 +127,8 @@ namespace DeepTrainerGui
 
         #endregion //IDataProvider
 
+        #region Constructor
+
         public DeepTrainerGuiMainForm()
         {
             InitializeComponent();
@@ -124,6 +138,8 @@ namespace DeepTrainerGui
             DockPanelSuiteTheme.Apply(this.dockPanel);
             OnInitializationReady += AlgorithmInitializationReady;
         }
+
+        #endregion
 
         private void RepaintWidgets(bool suspendLayout = true)
         {
@@ -147,26 +163,12 @@ namespace DeepTrainerGui
             settingsForm = new SettingsForm((string filename) => {
                 FileName = filename;
                 EnableSettings(true);
-            });
+            }, Settings);
             
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
             settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 250);
             settingsForm.DockPanel.DockTopPortion = 250;
             settingsForm.AutoHidePortion = 250;
-
-            // Initialize the settings form
-            SelectedAlgorithm = 4;
-            settingsForm.comboAlgorithm.SelectedIndex = (int)SelectedAlgorithm;
-            settingsForm.SelectedAlgorithm = SelectedAlgorithm;
-            settingsForm.networkSetupControl1.DataInputs = 1;
-            settingsForm.networkSetupControl1.DataOutputs = 1;
-            settingsForm.networkSetupControl1.DataColumns = 2;
-            settingsForm.NeuronCount = NeuronCount = new List<uint> { 1, 32, 32, 32, 1 };
-            settingsForm.ActivationFunctions = ActivationFunctions = new List<ActivationType> { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent };
-            settingsForm.NumberOfIterations = NumberOfIterations = 10000;
-
-            settingsForm.NormalizationLowerBound = -0.9f;
-            settingsForm.NormalizationUpperBound = 0.9f;
 
             progressBar.Value = 0;
             InitializeWorker();
@@ -243,7 +245,7 @@ namespace DeepTrainerGui
                             {
                                 OnInitializationReady(new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
                             }
-                            for (iteration = 0; iteration < maxIterations; iteration++)
+                            for (iteration = 0; iteration < Settings.NumberOfIterations; iteration++)
                             {
                                 while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
                                 {
@@ -280,7 +282,7 @@ namespace DeepTrainerGui
                                     });
                                 }
 
-                                if (iteration % (maxIterations / 100) == 0)
+                                if (iteration % (Settings.NumberOfIterations / 100) == 0)
                                 {
                                     localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / 1000), null));
                                 }
@@ -310,7 +312,7 @@ namespace DeepTrainerGui
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
             DataTable data = Utility.LoadCSVFromString(inputData);
-            settingsForm.networkSetupControl1.DataColumns = DataColumnCount = (uint)(int)data.Columns.Count;
+            Settings.DataColumns = DataColumnCount = (uint)(int)data.Columns.Count;
             var parameters = new NeuralNetworkParameters(
                 data,
                 neurons,
@@ -348,16 +350,16 @@ namespace DeepTrainerGui
             else if (distributedResilientPropagation != null) { hardwareThreadCount = (algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
             else if (backpropAlgorithm != null)
             {
-                backpropAlgorithm.LearnRate = (float)settingsForm.counterLearnRate.Value;
-                backpropAlgorithm.Momentum = (float)settingsForm.counterMomentum.Value;
-                backpropAlgorithm.L2Lambda = (float)settingsForm.counterL2Lambda.Value;
+                backpropAlgorithm.LearnRate = (float)Settings.LearnRate;
+                backpropAlgorithm.Momentum = (float)Settings.Momentum;
+                backpropAlgorithm.L2Lambda = (float)Settings.L2Lambda;
             }
             else if (rpropAlgorithm != null)
             {
-                rpropAlgorithm.UpdateIncrement = (float)settingsForm.counterUpdateIncrement.Value;
-                rpropAlgorithm.UpdateDecrement = (float)settingsForm.counterUpdateDecrement.Value;
-                rpropAlgorithm.UpdateMinimum = (float)settingsForm.counterUpdateMin.Value;
-                rpropAlgorithm.UpdateMaximum = (float)settingsForm.counterUpdateMax.Value;
+                rpropAlgorithm.UpdateIncrement = (float)Settings.UpdateIncrement;
+                rpropAlgorithm.UpdateDecrement = (float)Settings.UpdateDecrement;
+                rpropAlgorithm.UpdateMinimum = (float)Settings.UpdateMinimum;
+                rpropAlgorithm.UpdateMaximum = (float)Settings.UpdateMaximum;
             }
 
             synchronizationContext.Post(new SendOrPostCallback((o) =>
@@ -480,10 +482,12 @@ namespace DeepTrainerGui
             {
                 startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
             }
+            var state = BeginChangeSettings();
             settingsForm.btnLoadCSV.Enabled = enable;
             loadCSVToolStripMenuItem.Enabled = enable;
             stopLearningToolStripButton.Enabled = stopLearningToolStripMenuItem.Enabled = !enable;
             pauseLearningToolStripButton.Enabled = pauseLearningToolStripMenuItem.Enabled = !enable;
+            EndChangeSettings(state);
         }
 
         public void AlgorithmInitializationReady(AlgorithmInitializationEventArgs args)
@@ -491,15 +495,14 @@ namespace DeepTrainerGui
             synchronizationContext.Post(new SendOrPostCallback((o) => {
                 var outputCount = args.OutputCount;
                 if (currentAlgorithm == null || currentNetwork == null || currentParameters == null) return;
-
-                if (settingsForm.chkAutoGenerateViews.Checked)
+                if (Settings.AutoGenerateViews)
                 {
                     uint maxPanes = outputCount <= 5 ? outputCount : 5;
                     var dockWindow = DockWindowFactory.Create(EDataType.ErrorHistory, this, currentParameters, currentNetwork);
                     dockWindowCollection.Add(dockWindow);
                     dockWindow.Show(this.dockPanel, DockState.Document);
 
-                    if (settingsForm.chkAutoGenerate3DParameterViews.Enabled && settingsForm.chkAutoGenerate3DParameterViews.Checked)
+                    if (Settings.AutoGenerate3DParameterViews && Settings.AutoGenerate3DParameterViews)
                     {
                         var topDockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, currentParameters, currentNetwork);
                         dockWindowCollection.Add(topDockWindow);
@@ -576,13 +579,12 @@ namespace DeepTrainerGui
             }), null);
         }
 
-        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
+        private DockState BeginChangeSettings()
         {
-            StopTraining();
-            DockState restoreSettingsFormState = DockState.Unknown;
+            var RestoreSettingsFormState = DockState.Unknown;
             if (settingsForm.DockState == DockState.DockBottomAutoHide || settingsForm.DockState == DockState.DockTopAutoHide)
             {
-                restoreSettingsFormState = settingsForm.DockState;
+                RestoreSettingsFormState = settingsForm.DockState;
                 if (settingsForm.DockState == DockState.DockBottomAutoHide)
                 {
                     settingsForm.DockState = DockState.DockBottom;
@@ -592,48 +594,51 @@ namespace DeepTrainerGui
                     settingsForm.DockState = DockState.DockTop;
                 }
             }
-            InitializeWorker();
+            return RestoreSettingsFormState;
+        }
 
+        private void EndChangeSettings(DockState state)
+        {
+            if (state != DockState.Unknown)
+            {
+                settingsForm.DockState = state;
+            }
+        }
+
+        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
+        {
+            StopTraining();
+            InitializeWorker();
             EnableSettings(false);
+
+            Settings = settingsForm.GetSettings();
+            if (inputCount != 0 && outputCount != 0)
+            {
+                Settings.DataInputs = inputCount;
+                Settings.DataOutputs = outputCount;
+                Settings.DataColumns = inputCount + outputCount;
+                Settings.NeuronCounts[0] = inputCount;
+                Settings.NeuronCounts[(int)Settings.NeuronCounts.Count - 1] = outputCount;
+            }
+            Settings.Data = inputData;
+            settingsForm.SetSettings(Settings);
 
             cancellationTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = cancellationTokenSource.Token;
 
-            uint selectedAlgorithm = (uint)settingsForm.comboAlgorithm.SelectedIndex;
             kcpsPreviousTime = DateTime.Now;
 
-            if (inputCount != 0 && outputCount != 0)
-            {
-                settingsForm.networkSetupControl1.DataColumns = inputCount + outputCount;
-            }
-
-            if (inputCount != 0)
-            {
-                settingsForm.networkSetupControl1.DataInputs = inputCount;
-            }
-
-            if (outputCount != 0)
-            {
-                settingsForm.networkSetupControl1.DataOutputs = outputCount;
-            }
-
-           
             worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
             {
-                selectedAlgorithm,
+                Settings.SelectedAlgorithm,
                 cancellationToken,
-                inputData,
-                FileName,
-                settingsForm.networkSetupControl1.GetNeurons(),
-                settingsForm.networkSetupControl1.GetActivationFunctions()
+                Settings.Data,
+                Settings.SelectedFilename,
+                Settings.NeuronCounts,
+                Settings.ActivationFunctions
             })));
 
             worker.Start();
-
-            if (restoreSettingsFormState != DockState.Unknown)
-            {
-                settingsForm.DockState = restoreSettingsFormState;
-            }
         }
 
         private void StopTraining()
@@ -754,9 +759,9 @@ namespace DeepTrainerGui
 
         private void controlToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(settingsForm.SelectedFilename) && File.Exists(settingsForm.SelectedFilename))
+            if (!string.IsNullOrEmpty(Settings.SelectedFilename) && File.Exists(Settings.SelectedFilename))
             {
-                FileName = settingsForm.SelectedFilename;
+                FileName = Settings.SelectedFilename;
             }
         }
 
@@ -772,7 +777,9 @@ namespace DeepTrainerGui
 
         private void loadCSVToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            var state = BeginChangeSettings();
             settingsForm?.btnLoadCSV_Click(sender, e);
+            EndChangeSettings(state);
         }
 
         private void toolStripButton1_Click(object sender, EventArgs e)

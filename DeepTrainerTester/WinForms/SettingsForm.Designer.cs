@@ -39,7 +39,6 @@
             this.numericUpDownNormalizationLowerBound = new System.Windows.Forms.NumericUpDown();
             this.label3 = new System.Windows.Forms.Label();
             this.chkAutoGenerateViews = new System.Windows.Forms.CheckBox();
-            this.networkSetupControl1 = new DeepTrainerTesterWinForms.NetworkSetupControl();
             this.chkAutoGenerate3DParameterViews = new System.Windows.Forms.CheckBox();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.counterL2Lambda = new System.Windows.Forms.NumericUpDown();
@@ -60,7 +59,10 @@
             this.label12 = new System.Windows.Forms.Label();
             this.counterUpdateDecrement = new System.Windows.Forms.NumericUpDown();
             this.counterUpdateIncrement = new System.Windows.Forms.NumericUpDown();
-            counterUpdateMax = new System.Windows.Forms.NumericUpDown();
+            this.networkSetupControl = new DeepTrainerTesterWinForms.NetworkSetupControl();
+            this.counterIterations = new System.Windows.Forms.NumericUpDown();
+            this.label16 = new System.Windows.Forms.Label();
+            this.counterUpdateMax = new System.Windows.Forms.NumericUpDown();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownNormalizationUpperBound)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownNormalizationLowerBound)).BeginInit();
@@ -70,9 +72,10 @@
             ((System.ComponentModel.ISupportInitialize)(this.counterLearnRate)).BeginInit();
             this.groupBoxRProp.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateMin)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(counterUpdateMax)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.counterUpdateMax)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateDecrement)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateIncrement)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.counterIterations)).BeginInit();
             this.SuspendLayout();
             // 
             // comboAlgorithm
@@ -206,7 +209,7 @@
             this.chkAutoGenerateViews.AutoSize = true;
             this.chkAutoGenerateViews.Checked = true;
             this.chkAutoGenerateViews.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkAutoGenerateViews.Location = new System.Drawing.Point(363, 145);
+            this.chkAutoGenerateViews.Location = new System.Drawing.Point(428, 167);
             this.chkAutoGenerateViews.Name = "chkAutoGenerateViews";
             this.chkAutoGenerateViews.Size = new System.Drawing.Size(123, 17);
             this.chkAutoGenerateViews.TabIndex = 53;
@@ -214,30 +217,16 @@
             this.chkAutoGenerateViews.UseVisualStyleBackColor = true;
             this.chkAutoGenerateViews.CheckedChanged += new System.EventHandler(this.chkAutoGenerateViews_CheckedChanged);
             // 
-            // networkSetupControl1
-            // 
-            this.networkSetupControl1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.networkSetupControl1.DataColumns = ((uint)(2u));
-            this.networkSetupControl1.DataInputs = ((uint)(1u));
-            this.networkSetupControl1.DataOutputs = ((uint)(1u));
-            this.networkSetupControl1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.networkSetupControl1.Location = new System.Drawing.Point(12, 12);
-            this.networkSetupControl1.MaximumSize = new System.Drawing.Size(622, 125);
-            this.networkSetupControl1.MinimumSize = new System.Drawing.Size(622, 125);
-            this.networkSetupControl1.Name = "networkSetupControl1";
-            this.networkSetupControl1.Size = new System.Drawing.Size(622, 125);
-            this.networkSetupControl1.TabIndex = 49;
-            // 
             // chkAutoGenerate3DParameterViews
             // 
             this.chkAutoGenerate3DParameterViews.AutoSize = true;
-            this.chkAutoGenerate3DParameterViews.Location = new System.Drawing.Point(363, 168);
+            this.chkAutoGenerate3DParameterViews.Location = new System.Drawing.Point(428, 190);
             this.chkAutoGenerate3DParameterViews.Name = "chkAutoGenerate3DParameterViews";
             this.chkAutoGenerate3DParameterViews.Size = new System.Drawing.Size(203, 17);
             this.chkAutoGenerate3DParameterViews.TabIndex = 54;
             this.chkAutoGenerate3DParameterViews.Text = "Auto-generate matrix parameter views";
             this.chkAutoGenerate3DParameterViews.UseVisualStyleBackColor = true;
+            this.chkAutoGenerate3DParameterViews.CheckedChanged += new System.EventHandler(this.chkAutoGenerate3DParameterViews_CheckedChanged);
             // 
             // groupBox2
             // 
@@ -273,11 +262,7 @@
             this.counterL2Lambda.Name = "counterL2Lambda";
             this.counterL2Lambda.Size = new System.Drawing.Size(47, 19);
             this.counterL2Lambda.TabIndex = 9;
-            this.counterL2Lambda.Value = new decimal(new int[] {
-            1,
-            0,
-            0,
-            131072});
+            this.counterL2Lambda.ValueChanged += new System.EventHandler(this.counterL2Lambda_ValueChanged);
             // 
             // label7
             // 
@@ -316,6 +301,7 @@
             0,
             0,
             65536});
+            this.counterMomentum.ValueChanged += new System.EventHandler(this.counterMomentum_ValueChanged);
             // 
             // label5
             // 
@@ -354,6 +340,7 @@
             0,
             0,
             196608});
+            this.counterLearnRate.ValueChanged += new System.EventHandler(this.counterLearnRate_ValueChanged);
             // 
             // label6
             // 
@@ -375,7 +362,7 @@
             this.groupBoxRProp.Controls.Add(this.label14);
             this.groupBoxRProp.Controls.Add(this.label13);
             this.groupBoxRProp.Controls.Add(this.label12);
-            this.groupBoxRProp.Controls.Add(counterUpdateMax);
+            this.groupBoxRProp.Controls.Add(this.counterUpdateMax);
             this.groupBoxRProp.Controls.Add(this.counterUpdateDecrement);
             this.groupBoxRProp.Controls.Add(this.counterUpdateIncrement);
             this.groupBoxRProp.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -462,6 +449,7 @@
             0,
             0,
             393216});
+            this.counterUpdateMin.ValueChanged += new System.EventHandler(this.counterUpdateMin_ValueChanged);
             // 
             // label14
             // 
@@ -495,10 +483,10 @@
             // 
             // counterUpdateMax
             // 
-            counterUpdateMax.DecimalPlaces = 5;
-            counterUpdateMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            counterUpdateMax.Location = new System.Drawing.Point(47, 63);
-            counterUpdateMax.Maximum = new decimal(new int[] {
+            this.counterUpdateMax.DecimalPlaces = 5;
+            this.counterUpdateMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.counterUpdateMax.Location = new System.Drawing.Point(47, 63);
+            this.counterUpdateMax.Maximum = new decimal(new int[] {
             200,
             0,
             0,
@@ -508,14 +496,15 @@
             0,
             0,
             0});
-            counterUpdateMax.Name = "counterUpdateMax";
-            counterUpdateMax.Size = new System.Drawing.Size(72, 19);
-            counterUpdateMax.TabIndex = 9;
-            counterUpdateMax.Value = new decimal(new int[] {
+            this.counterUpdateMax.Name = "counterUpdateMax";
+            this.counterUpdateMax.Size = new System.Drawing.Size(72, 19);
+            this.counterUpdateMax.TabIndex = 9;
+            this.counterUpdateMax.Value = new decimal(new int[] {
             50,
             0,
             0,
             0});
+            this.counterUpdateMax.ValueChanged += new System.EventHandler(this.counterUpdateMax_ValueChanged);
             // 
             // counterUpdateDecrement
             // 
@@ -545,6 +534,7 @@
             0,
             0,
             65536});
+            this.counterUpdateDecrement.ValueChanged += new System.EventHandler(this.counterUpdateDecrement_ValueChanged);
             // 
             // counterUpdateIncrement
             // 
@@ -574,12 +564,68 @@
             0,
             0,
             65536});
+            this.counterUpdateIncrement.ValueChanged += new System.EventHandler(this.counterUpdateIncrement_ValueChanged);
+            // 
+            // networkSetupControl
+            // 
+            this.networkSetupControl.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.networkSetupControl.DataColumns = ((uint)(2u));
+            this.networkSetupControl.DataInputs = ((uint)(1u));
+            this.networkSetupControl.DataOutputs = ((uint)(1u));
+            this.networkSetupControl.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.networkSetupControl.Location = new System.Drawing.Point(12, 12);
+            this.networkSetupControl.MaximumSize = new System.Drawing.Size(622, 125);
+            this.networkSetupControl.MinimumSize = new System.Drawing.Size(622, 125);
+            this.networkSetupControl.Name = "networkSetupControl";
+            this.networkSetupControl.Size = new System.Drawing.Size(622, 125);
+            this.networkSetupControl.TabIndex = 49;
+            // 
+            // counterIterations
+            // 
+            this.counterIterations.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.counterIterations.Increment = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
+            this.counterIterations.Location = new System.Drawing.Point(481, 144);
+            this.counterIterations.Maximum = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.counterIterations.Minimum = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
+            this.counterIterations.Name = "counterIterations";
+            this.counterIterations.Size = new System.Drawing.Size(94, 19);
+            this.counterIterations.TabIndex = 56;
+            this.counterIterations.Value = new decimal(new int[] {
+            10000,
+            0,
+            0,
+            0});
+            this.counterIterations.ValueChanged += new System.EventHandler(this.counterIterations_ValueChanged);
+            // 
+            // label16
+            // 
+            this.label16.AutoSize = true;
+            this.label16.Location = new System.Drawing.Point(426, 146);
+            this.label16.Name = "label16";
+            this.label16.Size = new System.Drawing.Size(50, 13);
+            this.label16.TabIndex = 55;
+            this.label16.Text = "Iterations";
             // 
             // SettingsForm
             // 
             this.ClientSize = new System.Drawing.Size(769, 217);
             this.CloseButton = false;
             this.CloseButtonVisible = false;
+            this.Controls.Add(this.counterIterations);
+            this.Controls.Add(this.label16);
             this.Controls.Add(this.groupBoxRProp);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.chkAutoGenerate3DParameterViews);
@@ -587,7 +633,7 @@
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.networkSetupControl1);
+            this.Controls.Add(this.networkSetupControl);
             this.Controls.Add(this.comboAlgorithm);
             this.Controls.Add(this.btnLoadCSV);
             this.DockAreas = ((WeifenLuo.WinFormsUI.Docking.DockAreas)(((WeifenLuo.WinFormsUI.Docking.DockAreas.Float | WeifenLuo.WinFormsUI.Docking.DockAreas.DockTop) 
@@ -614,9 +660,10 @@
             this.groupBoxRProp.ResumeLayout(false);
             this.groupBoxRProp.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateMin)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(counterUpdateMax)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.counterUpdateMax)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateDecrement)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.counterUpdateIncrement)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.counterIterations)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -624,7 +671,7 @@
 
         #endregion
 
-        public NetworkSetupControl networkSetupControl1;
+        public NetworkSetupControl networkSetupControl;
         public System.Windows.Forms.ComboBox comboAlgorithm;
         public System.Windows.Forms.Button btnLoadCSV;
         private System.Windows.Forms.Label label1;
@@ -643,6 +690,7 @@
         public System.Windows.Forms.NumericUpDown counterL2Lambda;
         public System.Windows.Forms.NumericUpDown counterMomentum;
         public System.Windows.Forms.NumericUpDown counterLearnRate;
+        public System.Windows.Forms.NumericUpDown counterUpdateMax;
         private System.Windows.Forms.GroupBox groupBoxRProp;
         private System.Windows.Forms.Label label8;
         public System.Windows.Forms.NumericUpDown counterUpdateDecrement;
@@ -650,11 +698,12 @@
         public System.Windows.Forms.NumericUpDown counterUpdateIncrement;
         private System.Windows.Forms.Label label10;
         public System.Windows.Forms.NumericUpDown counterUpdateMin;
-        public System.Windows.Forms.NumericUpDown counterUpdateMax;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.Label label15;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.NumericUpDown counterIterations;
+        private System.Windows.Forms.Label label16;
     }
 }

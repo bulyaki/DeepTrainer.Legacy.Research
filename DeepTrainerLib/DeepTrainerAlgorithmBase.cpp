@@ -104,9 +104,9 @@ namespace DeepTrainer
 		return thread::hardware_concurrency();
 	}
 
-	const CNeuralNetwork& CDeepTrainerAlgorithmBase::GetNeuralNetwork()
+	const weak_ptr<CNeuralNetwork> CDeepTrainerAlgorithmBase::GetNeuralNetwork()
 	{
-		return *NeuralNetwork;
+		return NeuralNetwork;
 	}
 
 	///////////////////////////////////////////////////////////////////////////////

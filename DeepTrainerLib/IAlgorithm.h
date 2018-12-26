@@ -21,6 +21,6 @@ namespace DeepTrainer
 		virtual void PropagateForward() = 0;
 		virtual void PropagateBack() = 0;
 		virtual void Test() = 0;
-		virtual const CNeuralNetwork& GetNeuralNetwork() = 0;
+		virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork() = 0;
 	};
 }

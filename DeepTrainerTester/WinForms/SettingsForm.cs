@@ -28,28 +28,23 @@ namespace DeepTrainerTesterWinForms
         private NeuralNetworkParameters parameters = null;
         #endregion //Data shared from learn thread
 
-        public uint DataColumnCount { get; set; } = 2;
-        public List<uint> NeuronCount { get; set; } = new List<uint>();
-        public List<ActivationType> ActivationFunctions { get; set; } = new List<ActivationType>();
-        public String SelectedFilename { get; set; } = "";
-        public uint SelectedAlgorithm { get; set; }
-        public uint NumberOfIterations { get; set; } = 10000;
-        private float normalizationLowerBound;
-        private float normalizationUpperBound;
-        public float NormalizationLowerBound { get { return normalizationLowerBound; } set { normalizationLowerBound = value; numericUpDownNormalizationLowerBound.Value = (decimal)normalizationLowerBound; } }
-        public float NormalizationUpperBound { get { return normalizationUpperBound; } set { normalizationUpperBound = value; numericUpDownNormalizationUpperBound.Value = (decimal)normalizationUpperBound; } }
+        public NeuralNetworkSettings Settings { get; set; } = new NeuralNetworkSettings();
+
+        public float NormalizationLowerBound { get { return Settings.NormalizationLowerBound; } set { Settings.NormalizationLowerBound = value; numericUpDownNormalizationLowerBound.Value = (decimal)Settings.NormalizationLowerBound; } }
+        public float NormalizationUpperBound { get { return Settings.NormalizationUpperBound; } set { Settings.NormalizationUpperBound = value; numericUpDownNormalizationUpperBound.Value = (decimal)Settings.NormalizationUpperBound; } }
         private Action<string> OnDataFileSelected;
+
         public void Initialize()
         {
             Text = "Setting up your neural network";
         }
 
-        public SettingsForm(Action<string> InOnDataFileSelected)
+        public SettingsForm(Action<string> InOnDataFileSelected, NeuralNetworkSettings settings)
         {
             InitializeComponent();
+            SetSettings(settings);
             Initialize();
             OnDataFileSelected = InOnDataFileSelected;
-            comboAlgorithm.SelectedIndex = 4;
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
             //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
@@ -73,12 +68,99 @@ namespace DeepTrainerTesterWinForms
 
         private void SettingsForm_Load(object sender, EventArgs e)
         {
+            networkSetupControl.OnSetupChanged += NetworkSetupControl1_OnSetupChanged;
+            comboAlgorithm.SelectedIndex = (int)Settings.SelectedAlgorithm;
+
+        }
+
+        private DockState BeginChangeSettings()
+        {
+            var RestoreSettingsFormState = DockState.Unknown;
+            if (this.DockState == DockState.DockBottomAutoHide || this.DockState == DockState.DockTopAutoHide)
+            {
+                RestoreSettingsFormState = this.DockState;
+                if (this.DockState == DockState.DockBottomAutoHide)
+                {
+                    this.DockState = DockState.DockBottom;
+                }
+                else if (this.DockState == DockState.DockTopAutoHide)
+                {
+                    this.DockState = DockState.DockTop;
+                }
+            }
+            return RestoreSettingsFormState;
+        }
+
+        private void EndChangeSettings(DockState state)
+        {
+            if (state != DockState.Unknown)
+            {
+                this.DockState = state;
+            }
+        }
+
+        public void SetSettings(NeuralNetworkSettings settings)
+        {
+            var state = BeginChangeSettings();
+            comboAlgorithm.SelectedIndex = (int)settings.SelectedAlgorithm;
+
+            networkSetupControl.DataColumns = settings.DataColumns;
+            networkSetupControl.DataInputs = settings.DataInputs;
+            networkSetupControl.DataOutputs = settings.DataOutputs;
+            counterIterations.Value = Settings.NumberOfIterations;
+            numericUpDownNormalizationLowerBound.Value = (decimal)settings.NormalizationLowerBound;
+            numericUpDownNormalizationUpperBound.Value = (decimal)settings.NormalizationUpperBound;
+            counterLearnRate.Value = (decimal)settings.LearnRate;
+            counterMomentum.Value = (decimal)settings.Momentum;
+            counterL2Lambda.Value = (decimal)settings.L2Lambda;
+            counterUpdateIncrement.Value = (decimal)settings.UpdateIncrement;
+            counterUpdateDecrement.Value = (decimal)settings.UpdateDecrement;
+            counterUpdateMin.Value = (decimal)settings.UpdateMinimum;
+            counterUpdateMax.Value = (decimal)settings.UpdateMaximum;
+            chkAutoGenerateViews.Checked = settings.AutoGenerateViews;
+            chkAutoGenerate3DParameterViews.Checked = settings.AutoGenerate3DParameterViews;
+            EndChangeSettings(state);
+        }
+
+        public NeuralNetworkSettings GetSettings()
+        {
+            var state = BeginChangeSettings();
+            var settings = new NeuralNetworkSettings();
+            settings.SelectedAlgorithm = (uint)comboAlgorithm.SelectedIndex;
+            settings.NeuronCounts = networkSetupControl.GetNeurons();
+            settings.DataInputs = Settings.NeuronCounts[0];
+            settings.DataOutputs = Settings.NeuronCounts[Settings.NeuronCounts.Count - 1];
+            settings.DataColumns = Settings.DataInputs + Settings.DataOutputs;
+            settings.ActivationFunctions = networkSetupControl.GetActivationFunctions();
+            settings.NumberOfIterations = (uint)counterIterations.Value;
+            settings.NormalizationLowerBound = (float)numericUpDownNormalizationLowerBound.Value;
+            settings.NormalizationUpperBound = (float)numericUpDownNormalizationUpperBound.Value;
+            settings.LearnRate = (float)counterLearnRate.Value;
+            settings.Momentum = (float)counterMomentum.Value;
+            settings.L2Lambda = (float)counterL2Lambda.Value;
+            settings.UpdateIncrement = (float)counterUpdateIncrement.Value;
+            settings.UpdateDecrement = (float)counterUpdateDecrement.Value;
+            settings.UpdateMinimum = (float)counterUpdateMin.Value;
+            settings.UpdateMaximum = (float)counterUpdateMax.Value;
+            settings.AutoGenerateViews = chkAutoGenerateViews.Checked;
+            settings.AutoGenerate3DParameterViews = chkAutoGenerate3DParameterViews.Checked;
+            EndChangeSettings(state);
+            return settings;
+        }
+
+        private void NetworkSetupControl1_OnSetupChanged(object sender, EventArgs args)
+        {
+            Settings.NeuronCounts = networkSetupControl.GetNeurons();
+            Settings.DataInputs = Settings.NeuronCounts[0];
+            Settings.DataOutputs = Settings.NeuronCounts[Settings.NeuronCounts.Count - 1];
+            Settings.DataColumns = Settings.DataInputs + Settings.DataOutputs;
+            Settings.ActivationFunctions = networkSetupControl.GetActivationFunctions();
         }
 
         private void btnAccept_Click(object sender, EventArgs e)
         {
-            NeuronCount = networkSetupControl1.GetNeurons();
-            ActivationFunctions = networkSetupControl1.GetActivationFunctions();
+            Settings.NeuronCounts = networkSetupControl.GetNeurons();
+            Settings.ActivationFunctions = networkSetupControl.GetActivationFunctions();
             Close();
         }
 
@@ -104,23 +186,23 @@ namespace DeepTrainerTesterWinForms
             if (dlg.ShowDialog() == DialogResult.OK)
             {
                 this.label2.Text = "Selected file: ";
-                SelectedFilename = string.Empty;
+                Settings.SelectedFilename = string.Empty;
                 if (File.Exists(dlg.FileName))
                 {
                     uint selection = (uint)comboAlgorithm.SelectedIndex;
                     uint dataColumns = 2;
                     if (Utility.IsCSV(dlg.FileName))
                     {
-                        SelectedFilename = dlg.FileName;
-                        this.label2.Text = "Selected file: " + SelectedFilename;
-                        string inputString = Utility.LoadCsvFileToString(SelectedFilename, out dataColumns);
+                        Settings.SelectedFilename = dlg.FileName;
+                        this.label2.Text = "Selected file: " + Settings.SelectedFilename;
+                        string inputString = Utility.LoadCsvFileToString(Settings.SelectedFilename, out dataColumns);
                         if (dataColumns > 1)
                         {
-                            networkSetupControl1.DataColumns = dataColumns;
-                            networkSetupControl1.DataInputs = 1;
+                            networkSetupControl.DataColumns = dataColumns;
+                            networkSetupControl.DataInputs = 1;
                             if (OnDataFileSelected != null)
                             {
-                                OnDataFileSelected(SelectedFilename);
+                                OnDataFileSelected(Settings.SelectedFilename);
                             }
                         }
                     }
@@ -136,23 +218,23 @@ namespace DeepTrainerTesterWinForms
 
         private void numericUpDownNormalizationLowerBound_ValueChanged(object sender, EventArgs e)
         {
-            normalizationLowerBound = (float)numericUpDownNormalizationLowerBound.Value;
+            Settings.NormalizationLowerBound = (float)numericUpDownNormalizationLowerBound.Value;
         }
 
         private void numericUpDownNormalizationUpperBound_ValueChanged(object sender, EventArgs e)
         {
-            normalizationUpperBound = (float)numericUpDownNormalizationUpperBound.Value;
+            Settings.NormalizationUpperBound = (float)numericUpDownNormalizationUpperBound.Value;
         }
 
         private void chkAutoGenerateViews_CheckedChanged(object sender, EventArgs e)
         {
-            chkAutoGenerate3DParameterViews.Enabled = chkAutoGenerateViews.Checked;
+            Settings.AutoGenerate3DParameterViews = chkAutoGenerate3DParameterViews.Enabled = chkAutoGenerateViews.Checked;
         }
 
         private void comboAlgorithm_SelectedIndexChanged(object sender, EventArgs e)
         {
-            SelectedAlgorithm = (uint)comboAlgorithm.SelectedIndex;
-            switch (SelectedAlgorithm)
+            Settings.SelectedAlgorithm = (uint)comboAlgorithm.SelectedIndex;
+            switch (Settings.SelectedAlgorithm)
             {
                 default:
                 case 0:
@@ -171,6 +253,51 @@ namespace DeepTrainerTesterWinForms
                     }
                     break;
             }
+        }
+
+        private void counterUpdateIncrement_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.UpdateIncrement = (float)counterUpdateIncrement.Value;
+        }
+
+        private void counterUpdateDecrement_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.UpdateDecrement = (float)counterUpdateDecrement.Value;
+        }
+
+        private void counterUpdateMax_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.UpdateMaximum = (float)counterUpdateMax.Value;
+        }
+
+        private void counterUpdateMin_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.UpdateMinimum = (float)counterUpdateMin.Value;
+        }
+
+        private void chkAutoGenerate3DParameterViews_CheckedChanged(object sender, EventArgs e)
+        {
+            Settings.AutoGenerate3DParameterViews = chkAutoGenerate3DParameterViews.Checked;
+        }
+
+        private void counterL2Lambda_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.L2Lambda = (float)counterL2Lambda.Value;
+        }
+
+        private void counterLearnRate_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.LearnRate = (float)counterLearnRate.Value;
+        }
+
+        private void counterMomentum_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.Momentum = (float)counterMomentum.Value;
+        }
+
+        private void counterIterations_ValueChanged(object sender, EventArgs e)
+        {
+            Settings.NumberOfIterations = (uint)counterIterations.Value;
         }
     }
 }

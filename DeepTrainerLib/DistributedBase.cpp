@@ -119,7 +119,7 @@ namespace DeepTrainer
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)
 				{
 					(*distributedNeuralNetworks).push_back(
-						make_unique<CNeuralNetwork>(GetNeuralNetwork()));
+						make_unique<CNeuralNetwork>(CNeuralNetwork(*GetNeuralNetwork().lock())));
 					//CNeuralNetwork(*NeuralNetwork->Parameters)));
 				}
 			}
@@ -167,7 +167,7 @@ namespace DeepTrainer
 					if (isCancelling) return 0.0;
 					NN.WeightGradient[layer] += (*(*distributedNeuralNetworks)[distIndex]).WeightGradient[layer];
 					NN.BiasGradient[layer] += (*(*distributedNeuralNetworks)[distIndex]).BiasGradient[layer];
-					NN.NeuronOutputs[layer] += (*(*distributedNeuralNetworks)[distIndex]).NeuronOutputs[layer];
+					//NN.NeuronOutputs[layer] += (*(*distributedNeuralNetworks)[distIndex]).NeuronOutputs[layer];
 				}
 			}
 
@@ -184,7 +184,7 @@ namespace DeepTrainer
 					d->Bias[layer] = NN.Bias[layer];
 					d->PreviousWeightGradient[layer] = d->WeightGradient[layer];
 					d->PreviousBiasGradient[layer] = d->BiasGradient[layer];
-					d->NeuronOutputs[layer] = NN.NeuronOutputs[layer];
+					//d->NeuronOutputs[layer] = NN.NeuronOutputs[layer];
 					d->WeightGradient[layer].Zero();
 					d->BiasGradient[layer].Zero();
 				}

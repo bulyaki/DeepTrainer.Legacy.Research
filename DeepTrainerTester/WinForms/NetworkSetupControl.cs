@@ -29,6 +29,8 @@ namespace DeepTrainerTesterWinForms
         private uint dataOutputs = 1;
         public uint DataOutputs { get { return dataOutputs; } set { dataOutputs = value; SetOutputs(); } }
 
+        public delegate void SetupChangedHandler(object sender, EventArgs args);
+        public event SetupChangedHandler OnSetupChanged;
 
         public NetworkSetupControl()
         {
@@ -72,6 +74,7 @@ namespace DeepTrainerTesterWinForms
                 numericUpDowns[i].Maximum = 256;
                 numericUpDowns[i].Value = 16;
                 numericUpDowns[i].TabIndex = tabIndex++;
+                numericUpDowns[i].ValueChanged += NetworkSetupControlAny_ValueChanged;
 
                 this.groupSetup.Controls.Add(comboBoxes[i]);
                 this.groupSetup.Controls.Add(numericUpDowns[i]);
@@ -110,13 +113,28 @@ namespace DeepTrainerTesterWinForms
                 {
                     LockActivationsTo(cb.SelectedIndex);
                 }
+                if (OnSetupChanged != null)
+                {
+                    OnSetupChanged(this, EventArgs.Empty);
+                }
             }
         }
 
+        private void NetworkSetupControlAny_ValueChanged(object sender, EventArgs e)
+        {
+            if (OnSetupChanged != null)
+            {
+                OnSetupChanged(this, EventArgs.Empty);
+            }
+        }
         private void NetworkSetupControl0_ValueChanged(object sender, EventArgs e)
         {
             numericUpDowns[0].Maximum = DataColumns - 1;
             numericUpDowns[9].Value = DataColumns - numericUpDowns[0].Value;
+            if (OnSetupChanged != null)
+            {
+                OnSetupChanged(this, EventArgs.Empty);
+            }
         }
 
         private void NetworkSetupControl9_ValueChanged(object sender, EventArgs e)
@@ -132,6 +150,10 @@ namespace DeepTrainerTesterWinForms
             {
                 comboBoxes[i].Visible = i <= visibleCount ? true : false;
                 numericUpDowns[i].Visible = i <= visibleCount ? true : false;
+            }
+            if (OnSetupChanged != null)
+            {
+                OnSetupChanged(this, EventArgs.Empty);
             }
         }
 

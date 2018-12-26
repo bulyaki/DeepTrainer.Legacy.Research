@@ -59,5 +59,4 @@ namespace DeepTrainer
 		}
 		return *this;
 	}
-
 }

@@ -25,7 +25,7 @@ namespace DeepTrainer
 		NNTRAINERLIB_API void Test();
 		NNTRAINERLIB_API void PropagateForward();
 		NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
-		NNTRAINERLIB_API virtual const CNeuralNetwork& GetNeuralNetwork();
+		NNTRAINERLIB_API virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork();
 		NNTRAINERLIB_API uint GetHardwareThreadCount();
 		NNTRAINERLIB_API virtual void SetConnections(unsigned long long);
 		NNTRAINERLIB_API virtual unsigned long long GetConnections();

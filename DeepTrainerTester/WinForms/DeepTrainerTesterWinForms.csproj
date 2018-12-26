@@ -128,6 +128,7 @@
     <Compile Include="DeepTrainerGuiMainForm.Designer.cs">
       <DependentUpon>DeepTrainerGuiMainForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="NeuralNetworkSettings.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ErrorsForm.cs">
@@ -206,12 +207,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\DeepTrainerWrapper\DeepTrainerWrapper.vcxproj">
-      <Project>{6d5cd833-c725-4204-a5be-12bcbb6f4077}</Project>
-      <Name>DeepTrainerWrapper</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DataFiles\" />
@@ -335,6 +330,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\MaskWindowTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Wrapper\Disposable\DisposableDeepTrainerWrapper.vcxproj">
+      <Project>{d0937565-6731-4a07-9857-65f212b1d2c9}</Project>
+      <Name>DisposableDeepTrainerWrapper</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

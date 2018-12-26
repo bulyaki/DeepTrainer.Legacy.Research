@@ -1,73 +1,93 @@
-﻿<Window x:Class="DeepTrainerTesterWPF.MainWindow"
+﻿<Window x:Class="DeepTrainerTester.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:v="clr-namespace:DeepTrainerTesterWPF.View"
-        xmlns:vm="clr-namespace:DeepTrainerTesterWPF.ViewModel"
-        xmlns:nvm="clr-namespace:DeepTrainerTesterWPF.ViewModel.Network"
-        xmlns:local="clr-namespace:DeepTrainerTesterWPF"
-        xmlns:dock="http://schemas.xceed.com/wpf/xaml/avalondock"
-        xmlns:dockctrl="clr-namespace:Xceed.Wpf.AvalonDock.Controls;assembly=Xceed.Wpf.AvalonDock"
-        Name="mainWindow"
+        xmlns:dz="http://schemas.devzest.com/presentation/docking"
+        xmlns:view="clr-namespace:DeepTrainerTester.View"
+        xmlns:local="clr-namespace:DeepTrainerTester"
         mc:Ignorable="d"
-        Title="DeepTrainer Library Test Harness" Height="305" Width="486">
+        Title="MainWindow" Width="1149" Height="606">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="76*" />
+            <RowDefinition Height="25"/>
         </Grid.RowDefinitions>
-
-        <Menu Grid.Row="0" DataContext="{Binding MenuViewModel}" ItemsSource="{Binding Items}">
-            <Menu.Resources>
-                <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
-                    <Setter Property="Command" Value="{Binding Command}" />
-                    <Setter Property="Header" Value="{Binding Header}" />
-                    <Setter Property="IsCheckable" Value="{Binding IsCheckable}" />
-                    <Setter Property="IsChecked" Value="{Binding IsChecked}" />
-                </Style>
-                <HierarchicalDataTemplate DataType="{x:Type vm:MenuItemViewModel}" ItemsSource="{Binding Items}" />
-            </Menu.Resources>
+        <Menu>
+            <MenuItem Header="_File">
+                <MenuItem Header="_New Document" Command="ApplicationCommands.New" />
+                <MenuItem Header="_Close Active Document" Command="ApplicationCommands.Close">
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Save Layout" Click="SaveLayout_Click" />
+                <MenuItem Header="_Load Layout " Click="LoadLayout_Click" IsEnabled="{Binding ElementName=mainPage, Path=IsLayoutSaved}" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Undo" Command="dz:DockCommands.Undo" CommandTarget="{Binding ElementName=dockControl}" />
+                <MenuItem Header="Redo" Command="dz:DockCommands.Redo" CommandTarget="{Binding ElementName=dockControl}" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem
+                    Header="{Binding ElementName=welcome, Path=TabText}"
+                    Command="dz:DockCommands.Show"
+                    CommandTarget="{Binding ElementName=welcome}"
+                    CommandParameter="{Binding ElementName=dockControl}" />
+                <MenuItem
+                    Header="{Binding ElementName=savedLayout, Path=TabText}"
+                    Command="dz:DockCommands.Show"
+                    CommandTarget="{Binding ElementName=savedLayout}"
+                    CommandParameter="{Binding ElementName=dockControl}" />
+                <MenuItem
+                    Header="{Binding ElementName=output, Path=TabText}"
+                    Command="dz:DockCommands.Show"
+                    CommandTarget="{Binding ElementName=output}"
+                    CommandParameter="{Binding ElementName=dockControl}" />
+                <MenuItem
+                    Header="{Binding ElementName=solutionExplorer, Path=TabText}"
+                    Command="dz:DockCommands.Show"
+                    CommandTarget="{Binding ElementName=solutionExplorer}"
+                    CommandParameter="{Binding ElementName=dockControl}" />
+                <MenuItem
+                    Header="{Binding ElementName=propertiesWindow, Path=TabText}"
+                    Command="dz:DockCommands.Show"
+                    CommandTarget="{Binding ElementName=propertiesWindow}"
+                    CommandParameter="{Binding ElementName=dockControl}" />
+            </MenuItem>
+            <MenuItem Header="_Themes">
+                <MenuItem Header="_Default (VS2008)" IsChecked="True" x:Name="_defaultTheme" Click="Theme_Click" />
+                <MenuItem Header="VS20_10" x:Name="_vs2010" CommandParameter="VS2010" Click="Theme_Click" />
+                <MenuItem Header="_ExpressionDark" x:Name="_expressionDark" CommandParameter="ExpressionDark" Click="Theme_Click" />
+            </MenuItem>
+            <MenuItem Header="_Window">
+                <MenuItem.Resources>
+                    <!-- <dz_common:ReverseCollectionViewSource x:Key="DocumentsView" Source="{Binding ElementName=dockControl, Path=Documents}" /> -->
+                </MenuItem.Resources>
+                <MenuItem.ItemContainerStyle>
+                    <Style TargetType="MenuItem">
+                        <!-- <Setter Property="dz_common:StyleManager.IsAutoMerge" Value="True" /> -->
+                        <Setter Property="Header" Value="{Binding TabText}" />
+                        <Setter Property="CommandTarget" Value="{Binding}" />
+                        <Setter Property="Command" Value="dz:DockCommands.Show" />
+                    </Style>
+                </MenuItem.ItemContainerStyle>
+            </MenuItem>
         </Menu>
-
-        <dock:DockingManager Grid.Row="1"
-                         DataContext="{Binding DockManagerViewModel}"
-                         DocumentsSource="{Binding Documents}"
-                         AnchorablesSource="{Binding Anchorables}" >
-            <dock:DockingManager.Theme>
-                <dock:GenericTheme/>
-            </dock:DockingManager.Theme>
-            <dock:DockingManager.Resources>
-
-                <!-- add views for specific ViewModels -->
-                <DataTemplate DataType="{x:Type vm:MainLearnProgressDockViewModel}">
-                    <v:LearnProgressDockView />
-                </DataTemplate>
-
-                <DataTemplate DataType="{x:Type vm:RegressionViewModel}">
-                    <v:RegressionDockView />
-                </DataTemplate>
-
-                <DataTemplate DataType="{x:Type vm:ErrorsViewModel}">
-                    <v:ErrorsDockView />
-                </DataTemplate>
-
-                <DataTemplate DataType="{x:Type nvm:NetworkDockViewModel}">
-                    <v:NetworkDockView />
-                </DataTemplate>
-
-            </dock:DockingManager.Resources>
-
-            <dock:DockingManager.LayoutItemContainerStyle>
-                <!-- you can add additional bindings from the layoutitem to the DockWindowViewModel -->
-                <Style TargetType="{x:Type dockctrl:LayoutItem}" >
-                    <Setter Property="Title" Value="{Binding Model.Title}" />
-                    <Setter Property="CloseCommand" Value="{Binding Model.CloseCommand}" />
-                    <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
-                </Style>
-            </dock:DockingManager.LayoutItemContainerStyle>
-
-        </dock:DockingManager>
+        <dz:DockControl
+            x:Name="dockControl"
+            Grid.Row="1"
+            dz:AutoHide.Animation="Slide"
+            FocusedItemChanged="OnFocusedItemChanged"
+            ActiveItemChanged="OnActiveItemChanged"
+            ActiveDocumentChanged="OnActiveDocumentChanged"
+            DockItemStateChanging="OnDockItemStateChanging"
+            DockItemStateChanged="OnDockItemStateChanged"
+            DockTreeZOrder="Right, Left, Top, Bottom" Grid.RowSpan="1">
+            <dz:DockControl.DockItems>
+                <view:ErrorsView x:Name="errors" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Left}" />
+                <view:SettingsView x:Name="settings" Background="Transparent" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Top}" Height="297" />
+            </dz:DockControl.DockItems>
+        </dz:DockControl>
+        <StatusBar HorizontalAlignment="Stretch" Grid.Row="2" VerticalAlignment="Stretch"/>
     </Grid>
-
 </Window>

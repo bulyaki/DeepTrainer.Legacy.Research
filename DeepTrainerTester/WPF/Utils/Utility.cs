@@ -1,0 +1,224 @@
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using DeepTrainer.Managed;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DeepTrainerTester.Utils
+{
+    public class Utility
+    {
+        public static DataTable MatrixToDataTable(Matrix matrix)
+        {
+            DataTable ret = new DataTable();
+            for (uint i = 0; i < matrix.Columns; ++i)
+            {
+                DataColumn column = ret.Columns.Add();
+
+                for (uint j = 0; j < matrix.Rows; ++j)
+                {
+                    DataRow row = ret.Rows.Add();
+                    ret.Rows[(int)j][(int)i] = matrix[j, i];
+                }
+            }
+            return ret;
+        }
+
+        public static ActivationType ToActivationType(String value)
+        {
+            switch (value)
+            {
+                default:
+                case "Linear": return ActivationType.Linear;
+                case "Sigmoid": return ActivationType.Sigmoid;
+                case "TanH": return ActivationType.HyperbolicTangent;
+                case "ArcTan": return ActivationType.ArcusTangent;
+                case "ReLU": return ActivationType.ReLU;
+                case "PReLU": return ActivationType.PReLU;
+                case "ELU": return ActivationType.ELU;
+                case "SoftPlus": return ActivationType.SoftPlus;
+            }
+        }
+
+        public static Stream StreamFromString(string s)
+        {
+            var stream = new MemoryStream();
+            var writer = new StreamWriter(stream);
+            writer.Write(s);
+            writer.Flush();
+            stream.Position = 0;
+            return stream;
+        }
+
+        public static DataTable LoadCSVFromString(String input)
+        {
+            DataTable dataTable = new DataTable();
+            char separator = ';';
+            using (Stream stream = StreamFromString(input))
+            {
+                using (StreamReader sr = new StreamReader(stream))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
+            }
+
+            string[] rows = input.Split('\n');
+            for (int i = 0; i < rows.Count() - 1; i++)
+            {
+                string[] rowValues = rows[i].Split(separator);
+                {
+                    if (i == 0)
+                    {
+                        for (int j = 0; j < rowValues.Count(); j++)
+                        {
+                            if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
+                            dataTable.Columns.Add(j.ToString());
+                        }
+                    }
+                    DataRow dr = dataTable.NewRow();
+                    for (int k = 0; k < rowValues.Count(); k++)
+                    {
+                        string tempStr = rowValues[k].ToString();
+                        if (string.IsNullOrEmpty(tempStr)) break;
+                        dr[k] = tempStr.Replace(',', '.');
+                    }
+                    dataTable.Rows.Add(dr);
+                }
+            }
+            return dataTable;
+        }
+
+        public static string LoadCsvFileToString(String fileName, out uint dataColumns)
+        {
+            string fulltext = "";
+            char separator = ';';
+            dataColumns = 2;
+            if (File.Exists(fileName))
+            {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    string[] columns = firstLine.Split(separator);
+                    dataColumns = (uint)(int)columns.Count();
+                }
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    fulltext = sr.ReadToEnd().ToString();
+                }
+            }
+            return fulltext;
+        }
+
+        public static bool IsCSV(string filename)
+        {
+            bool ret = true;
+            try
+            {
+                var table = LoadCsvFile(filename);
+                if (table.Columns.Count < 2 || table.Rows.Count < 1)
+                {
+                    ret = false;
+                }
+            }
+            catch(Exception)
+            {
+                ret = false;
+            }
+            return ret;
+        }
+
+        public static DataTable LoadCsvFile(String fileName)
+        {
+            DataTable dataTable = new DataTable();
+            string Fulltext;
+            char separator = ';';
+            if (File.Exists(fileName))
+            {
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    string firstLine = sr.ReadLine();
+                    int semiColonPos = firstLine.IndexOf(';');
+                    if (semiColonPos < 0)
+                    {
+                        separator = ',';
+                    }
+                }
+                using (StreamReader sr = new StreamReader(fileName))
+                {
+                    while (!sr.EndOfStream)
+                    {
+                        Fulltext = sr.ReadToEnd().ToString();
+                        string[] rows = Fulltext.Split('\n');
+                        for (int i = 0; i < rows.Count() - 1; i++)
+                        {
+                            string[] rowValues = rows[i].Split(separator);
+                            {
+                                if (i == 0)
+                                {
+                                    for (int j = 0; j < rowValues.Count(); j++)
+                                    {
+                                        if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
+                                        dataTable.Columns.Add(j.ToString());
+                                    }
+                                }
+                                DataRow dr = dataTable.NewRow();
+                                for (int k = 0; k < rowValues.Count(); k++)
+                                {
+                                    string tempStr = rowValues[k].ToString();
+                                    if (string.IsNullOrEmpty(tempStr)) break;
+                                    dr[k] = tempStr.Replace(',', '.');
+                                }
+                                dataTable.Rows.Add(dr);
+                            }
+                        }
+                    }
+                }
+            }
+            return dataTable;
+        }
+
+        public static byte[] Decompress(byte[] fileToDecompress)
+        {
+            using (MemoryStream originalFileStream = new MemoryStream(fileToDecompress))
+            {
+                using (MemoryStream decompressedFileStream = new MemoryStream())
+                {
+                    using (GZipStream decompressionStream = new GZipStream(originalFileStream, CompressionMode.Decompress))
+                    {
+                        //Copy the decompression stream into the output file.
+                        byte[] buffer = new byte[4096];
+                        int numRead;
+                        while ((numRead = decompressionStream.Read(buffer, 0, buffer.Length)) != 0)
+                        {
+                            decompressedFileStream.Write(buffer, 0, numRead);
+                        }
+
+                        return decompressedFileStream.ToArray();
+                    }
+                }
+            }
+        }
+    }
+}

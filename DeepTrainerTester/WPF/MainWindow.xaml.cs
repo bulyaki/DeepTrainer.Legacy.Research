@@ -1,16 +1,10 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.DataVisualization.Charting;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -18,11 +12,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Microsoft.Win32;
-using DeepTrainer;
-using OxyPlot.Series;
 
-namespace DeepTrainerTesterWPF
+namespace DeepTrainerTester
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
@@ -32,6 +23,51 @@ namespace DeepTrainerTesterWPF
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        private void SaveLayout_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void LoadLayout_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void Theme_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void OnActiveItemChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void OnDockItemStateChanged(object sender, DevZest.Windows.Docking.DockItemStateEventArgs e)
+        {
+
+        }
+
+        private void OnDockItemStateChanging(object sender, DevZest.Windows.Docking.DockItemStateEventArgs e)
+        {
+
+        }
+
+        private void OnFocusedItemChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void OnActiveDocumentChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -86,8 +86,8 @@ namespace DeepTrainer
 			NeuronCountCollection = move(other.NeuronCountCollection);
 			ActivationFunctions = move(other.ActivationFunctions);
 			InputData = move(other.InputData);
-			NormalizationUpperBound = other.NormalizationUpperBound;
-			NormalizationLowerBound = other.NormalizationLowerBound;
+			NormalizationUpperBound = move(other.NormalizationUpperBound);
+			NormalizationLowerBound = move(other.NormalizationLowerBound);
 		}
 		return *this;
 	}
