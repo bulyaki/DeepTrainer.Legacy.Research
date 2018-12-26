@@ -31,3 +31,17 @@ https://bulyaki.com/2013/04/14/the-matrix-form-of-the-backpropagation-algorithm/
 Build notes:
 For CPU-only build select the "Intel x86" configuration.
 For Nvidia CUDA acceleration select the CUDA x64 configuration.
+
+
+License information for third-party packages used in this solution:
+-------------------------------------------------------------------
+
+Id                   LicenseUrl                                                        
+--                   ----------                                                        
+DevZest.WpfDocking   https://opensource.org/licenses/mit-license.php                   
+Extended.Wpf.Toolkit https://github.com/xceedsoftware/wpftoolkit/blob/master/license.md
+OxyPlot.Core         https://raw.githubusercontent.com/oxyplot/oxyplot/master/LICENSE  
+OxyPlot.Wpf          https://raw.githubusercontent.com/oxyplot/oxyplot/master/LICENSE  
+DockPanelSuite       http://www.opensource.org/licenses/mit-license.php                
+OxyPlot.Core         https://raw.githubusercontent.com/oxyplot/oxyplot/master/LICENSE  
+OxyPlot.WindowsForms https://raw.githubusercontent.com/oxyplot/oxyplot/master/LICENSE  
