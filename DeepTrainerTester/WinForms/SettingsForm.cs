@@ -169,7 +169,7 @@ namespace DeepTrainerTesterWinForms
             Close();
         }
 
-        public void btnLoadCSV_Click(object sender, EventArgs e)
+        public async void btnLoadCSV_Click(object sender, EventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog();
             dlg.InitialDirectory = @"C:\";
@@ -195,7 +195,9 @@ namespace DeepTrainerTesterWinForms
                     {
                         Settings.SelectedFilename = dlg.FileName;
                         this.label2.Text = "Selected file: " + Settings.SelectedFilename;
-                        string inputString = Utility.LoadCsvFileToString(Settings.SelectedFilename, out dataColumns);
+                        var tuple = await Utility.LoadCsvFileToString(Settings.SelectedFilename);
+                        string inputString = tuple.Item1;
+                        dataColumns = tuple.Item2;
                         if (dataColumns > 1)
                         {
                             networkSetupControl.DataColumns = dataColumns;

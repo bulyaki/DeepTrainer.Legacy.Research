@@ -134,8 +134,10 @@ namespace DeepTrainerGui
             InitializeComponent();
             synchronizationContext = SynchronizationContext.Current;
             startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false;
-            DockPanelSuiteTheme = new DeepTrainerTheme(Utility.Decompress(Resources.vs2015light_vstheme));
+
+            DockPanelSuiteTheme = new DeepTrainerTheme(Utility.Decompress(Resources.vs2015light_vstheme).Result);
             DockPanelSuiteTheme.Apply(this.dockPanel);
+
             OnInitializationReady += AlgorithmInitializationReady;
         }
 
@@ -158,7 +160,7 @@ namespace DeepTrainerGui
             if (suspendLayout) dockPanel.ResumeLayout();
         }
 
-        private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
+        private async void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
         {
             settingsForm = new SettingsForm((string filename) => {
                 FileName = filename;
@@ -202,7 +204,12 @@ namespace DeepTrainerGui
             progressBar.Value = e.ProgressPercentage;
         }
 
-        private void Worker_DoWork(object sender, DoWorkEventArgs e)
+        private async Task<double?> Learn()
+        {
+            return await Task.Run(() => { return currentAlgorithm?.Learn(); });
+        }
+
+        private async void Worker_DoWork(object sender, DoWorkEventArgs e)
         {
             var localProgressEvent = GetProgressEvent();
             while (localProgressEvent == null)
@@ -227,7 +234,9 @@ namespace DeepTrainerGui
 
                 if (string.IsNullOrEmpty(input))
                 {
-                    input = Utility.LoadCsvFileToString(fileName, out dataColumns);
+                    var tuple = await Utility.LoadCsvFileToString(fileName);
+                    input = tuple.Item1;
+                    dataColumns = tuple.Item2;
                     outputCount = neurons[neurons.Count - 1] = dataColumns - inputCount;
                 }
 
@@ -254,7 +263,7 @@ namespace DeepTrainerGui
                                 if (ct.IsCancellationRequested || e.Cancel) return;
                                 var timeNow = DateTime.Now;
 
-                                MeanSquareError = algorithm.Learn();
+                                MeanSquareError = (await Learn()).Value;
 
                                 if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
                                 {
@@ -276,15 +285,12 @@ namespace DeepTrainerGui
                                 if (iteration % 5 == 0)
 #endif
                                 {
-                                    Task.Run(() =>
-                                    {
-                                        UpdateVisualizationData(ct);
-                                    });
+                                    await Task.Run(() => { UpdateVisualizationData(ct); });
                                 }
 
                                 if (iteration % (Settings.NumberOfIterations / 100) == 0)
                                 {
-                                    localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / 1000), null));
+                                    localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / (Settings.NumberOfIterations / 100)), null));
                                 }
                             }
                             currentAlgorithm = null;
@@ -311,7 +317,7 @@ namespace DeepTrainerGui
 
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
-            DataTable data = Utility.LoadCSVFromString(inputData);
+            DataTable data = Utility.LoadCSVFromString(inputData).Result;
             Settings.DataColumns = DataColumnCount = (uint)(int)data.Columns.Count;
             var parameters = new NeuralNetworkParameters(
                 data,
@@ -369,7 +375,7 @@ namespace DeepTrainerGui
             return algorithm;
         }
 
-        private void UpdateVisualizationData(CancellationToken ct)
+        private async void UpdateVisualizationData(CancellationToken ct)
         {
             if (Monitor.TryEnter(SharedProviderMutex))
             {
@@ -702,12 +708,16 @@ namespace DeepTrainerGui
             dockWindowCollection.Add(dockWindow);
         }
 
-        private void startLearningToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void startLearningToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (!string.IsNullOrEmpty(FileName) && File.Exists(FileName))
             {
                 uint dataColumns = 2;
-                string inputString = Utility.LoadCsvFileToString(FileName, out dataColumns);
+
+                var tuple = await Utility.LoadCsvFileToString(FileName);
+                string inputString = tuple.Item1;
+                dataColumns = tuple.Item2;
+
                 StartSample(inputString, 1, dataColumns - 1);
             }
         }
