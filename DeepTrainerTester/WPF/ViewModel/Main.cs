@@ -1,0 +1,564 @@
+﻿using DeepTrainerTester.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media;
+using DeepTrainer.Managed;
+using System.ComponentModel;
+using OxyPlot.Series;
+using Matrix = DeepTrainer.Managed.Matrix;
+using DeepTrainerTester.View;
+using DeepTrainerTester.Common;
+using System.IO;
+using DevZest.Windows.Docking;
+using System.Data;
+using DeepTrainerTester.Utils;
+using System.Windows.Input;
+using DeepTrainerTester.Commands;
+using DeepTrainerTester.Interfaces;
+
+namespace DeepTrainerTester.ViewModel
+{
+    public class Main : NotifyPropertyChangedBase, IDataProvider
+    {
+        #region public members
+        // fields
+        public double MeanSquareError = 0;
+        public uint iteration = 0;
+        public DockControl mainDockControl { get; set; }
+        // events
+        public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
+
+        #endregion
+
+        #region private members
+        // fields
+        private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+        private readonly SynchronizationContext synchronizationContext;
+        private DateTime previousTime = DateTime.Now;
+        private DateTime kcpsPreviousTime = DateTime.Now;
+        private uint currentOutput = 0;
+        private List<DockItem> dockWindowCollection = new List<DockItem>();
+        private object mutex2 = new object();
+        private SettingsView settingsView;
+        private List<double> errorList = new List<double>();
+        private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
+        private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
+        private bool resetTargets = true;
+        private List<Task> runningTasks = new List<Task>();
+        private Matrix tempTargets;
+        private Matrix tempOutputs;
+        private Thread worker = null;
+        private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
+        private bool IsWorkerBusy = false;
+        private bool IsLearningPaused = false;
+        private delegate void InitializationReadyEventHandler(AlgorithmInitializationEventArgs args);
+        private event InitializationReadyEventHandler OnInitializationReady;
+        private NeuralNetworkModel neuralNetworkModel { get; set; } = new NeuralNetworkModel();
+
+        private string startLearningToolStripButtonText;
+        public string StartLearningToolStripButtonText { get { return startLearningToolStripButtonText; } set { startLearningToolStripButtonText = value; OnPropertyChanged(); } }
+
+        private string statusThreadCountText;
+        public string StatusThreadCountText { get { return statusThreadCountText; } set { statusThreadCountText = value; OnPropertyChanged(); } }
+
+        private string statusIterationText;
+        public string StatusIterationText { get { return statusIterationText; } set { statusIterationText = value; OnPropertyChanged(); } }
+
+        private string statusSpeedText;
+        public string StatusSpeedText { get { return statusSpeedText; } set { statusSpeedText = value; OnPropertyChanged(); } }
+
+        private string statusErrorText;
+        public string StatusErrorText { get { return statusErrorText; } set { statusErrorText = value; OnPropertyChanged(); } }
+
+        private uint progressBarValue;
+        public uint ProgressBarValue { get { return progressBarValue; } set { progressBarValue = value; OnPropertyChanged(); } }
+
+        private DelegateCommand<ButtonCommand> _clickCommand { get; set; }
+        #endregion
+
+        #region Constructor
+        public Main()
+        {
+            synchronizationContext = SynchronizationContext.Current;
+            ProgressEvent = null;
+            ProgressEvent += (s, a) => { synchronizationContext.Post(new SendOrPostCallback((o) => { ProgressBarValue = (uint)a.ProgressPercentage; }), null); };
+            InitCommands();
+        }
+        #endregion // Constructor
+
+        #region Commands
+
+        public void InitCommands()
+        {
+            _clickCommand = new DelegateCommand<ButtonCommand>(
+                   (s) => {
+                       switch (s)
+                       {
+                           case ButtonCommand.LoadCSV: break;
+                           case ButtonCommand.LoadNNS: break;
+                           case ButtonCommand.SaveNNS: break;
+                           case ButtonCommand.StartLearning:            StartTraining(); break;
+                           case ButtonCommand.PauseLearning:            IsLearningPaused = !IsLearningPaused; break;
+                           case ButtonCommand.StopLearning:             StopTraining(); break;
+                           case ButtonCommand.ShowRegression:           ShowRegression(); break;
+                           case ButtonCommand.ShowErrors:               ShowErrors();  break;
+                           case ButtonCommand.ShowComparison:           ShowComparison(); break;
+                           case ButtonCommand.ShowParameterMatrix:      ShowParameterMatrix(); break;
+                           case ButtonCommand.StartPoly1500:            StartSample(Properties.Resources.sqr_sqrt_1500_rows, 1, 5); break;
+                           case ButtonCommand.StartPoly15000:           StartSample(Properties.Resources.sqr_sqrt_15000_rows, 1, 5); break;
+                           case ButtonCommand.StartSin3600:             StartSample(Properties.Resources.sin, 1, 1); break;
+                           case ButtonCommand.StartSinx_per_x3600:      StartSample(Properties.Resources.SINX_per_X, 1, 1); break;
+                           case ButtonCommand.StartSpiral2200:          StartSample(Properties.Resources.Spiral, 1, 1); break;
+                           case ButtonCommand.StartHotRolling7:         StartSample(Properties.Resources.I5, 4, 3); break;
+                           case ButtonCommand.StartHotRolling21:        StartSample(Properties.Resources.F5, 7, 14); break;
+                       }
+                   },
+                   (s) => {
+                       switch (s)
+                       {
+                           default:
+                           case ButtonCommand.LoadCSV:                  return !_isLearning;
+                           case ButtonCommand.LoadNNS:                  return !_isLearning;
+                           case ButtonCommand.SaveNNS:                  return !_isLearning;
+                           case ButtonCommand.StartLearning:            return !_isLearning;
+                           case ButtonCommand.PauseLearning:            return _isLearning;
+                           case ButtonCommand.StopLearning:             return _isLearning;
+                           case ButtonCommand.ShowRegression:           return _isLearning;
+                           case ButtonCommand.ShowErrors:               return _isLearning;
+                           case ButtonCommand.ShowComparison:           return _isLearning;
+                           case ButtonCommand.ShowParameterMatrix:      return _isLearning;
+                           case ButtonCommand.StartPoly1500:            return true;
+                           case ButtonCommand.StartPoly15000:           return true;
+                           case ButtonCommand.StartSin3600:             return true;
+                           case ButtonCommand.StartSinx_per_x3600:      return true;
+                           case ButtonCommand.StartSpiral2200:          return true;
+                           case ButtonCommand.StartHotRolling7:         return true;
+                           case ButtonCommand.StartHotRolling21:        return true;
+                       }
+                   }
+                   );
+        }
+
+        public DelegateCommand<ButtonCommand> ButtonClickCommand
+        {
+            get { return _clickCommand; }
+        }
+
+        private bool _isLearning = false;
+        public bool IsLearning
+        {
+            get { return _isLearning; }
+            set
+            {
+                _isLearning = value;
+                _clickCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        #endregion // Commands
+
+        #region IDataProvider implementation
+
+        public object SharedProviderMutex { get; set; } = new object();
+
+        public object GetData(EDataType dataType)
+        {
+            if (Monitor.TryEnter(SharedProviderMutex, 100))
+            {
+                try
+                {
+                    if (neuralNetworkModel.Algorithm == null || neuralNetworkModel.NeuralNetworkParameters == null) return null;
+                    switch (dataType)
+                    {
+                        case EDataType.TargetOutputRegression:
+                            return Tuple.Create<List<List<ScatterPoint>>, NeuralNetworkParameters>(regressionPoints, neuralNetworkModel.NeuralNetworkParameters);
+                        case EDataType.ErrorHistory:
+                            return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
+                        case EDataType.LayerParameterMatrix:
+                            return neuralNetworkModel.Algorithm.GetNeuralNetwork();
+                        case EDataType.InputOutputGraph:
+                            return Tuple.Create<List<List<List<ScatterPoint>>>, NeuralNetworkParameters>(comparisonPoints, neuralNetworkModel.NeuralNetworkParameters);
+                        default:
+                            return null;
+                    }
+                }
+                finally
+                {
+                    Monitor.Exit(SharedProviderMutex);
+                }
+            }
+            return null;
+        }
+
+        public void ResetData()
+        {
+            if (Monitor.TryEnter(SharedProviderMutex))
+            {
+                resetTargets = true;
+                Monitor.Exit(SharedProviderMutex);
+            }
+        }
+
+        #endregion //IDataProvider
+
+        static EventHandler<ProgressChangedEventArgs> GetProgressEvent()
+        {
+            Thread.MemoryBarrier();
+            var local = ProgressEvent;
+            return local;
+        }
+
+        private void OnProgress(ProgressChangedEventArgs e)
+        {
+            //progressBar.Value = e.ProgressPercentage;
+        }
+
+        private async Task<double?> Learn()
+        {
+            return await Task.Run(() => { return neuralNetworkModel.Algorithm?.Learn(); });
+        }
+
+        private async void Worker_DoWork(object sender, DoWorkEventArgs e)
+        {
+            var localProgressEvent = GetProgressEvent();
+            while (localProgressEvent == null)
+            {
+                localProgressEvent = GetProgressEvent();
+            }
+
+            try
+            {
+                IsWorkerBusy = true;
+                _isLearning = true;
+                List<object> args = e.Argument as List<object>;
+                if (args.Count != 6) return;
+                uint selectedAlgorithm = (uint)args[0];
+                CancellationToken ct = (CancellationToken)args[1];
+                string input = (string)args[2];
+                string fileName = (string)args[3];
+                List<uint> neurons = (List<uint>)args[4];
+                List<ActivationType> activations = (List<ActivationType>)args[5];
+                uint dataColumns = 2;
+                uint inputCount = neurons[0];
+                uint outputCount = neurons[neurons.Count - 1];
+
+                if (string.IsNullOrEmpty(input))
+                {
+                    var tuple = await Utility.LoadCsvFileToString(fileName);
+                    input = tuple.Item1;
+                    dataColumns = tuple.Item2;
+                    outputCount = neurons[neurons.Count - 1] = dataColumns - inputCount;
+                }
+
+                var trainStartTime = DateTime.Now;
+
+                neuralNetworkModel.Initialize(input, selectedAlgorithm, neurons, activations);
+
+                StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
+
+                if (OnInitializationReady != null)
+                {
+                    OnInitializationReady(new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
+                }
+
+                for (iteration = 0; iteration < neuralNetworkModel.NumberOfIterations; iteration++)
+                {
+                    while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    if (ct.IsCancellationRequested || e.Cancel) return;
+                    var timeNow = DateTime.Now;
+
+                    MeanSquareError = (await Learn()).Value;
+
+                    if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
+                    {
+                        ulong connections = neuralNetworkModel.Algorithm.GetConnections();
+                        ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
+
+                        synchronizationContext.Post(new SendOrPostCallback((o) =>
+                        {
+                            StatusIterationText = "Iteration = " + iteration.ToString();
+                            StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
+                            StatusErrorText = "Error = " + MeanSquareError.ToString("R");
+                        }), null);
+                        kcpsPreviousTime = DateTime.Now;
+                    }
+
+#if DEBUG
+                    if (iteration % 2 == 0)
+#else
+                    if (iteration % 5 == 0)
+#endif
+                    {
+                        await Task.Run(() => { UpdateVisualizationData(ct); });
+                    }
+
+                    if (iteration % (neuralNetworkModel.NumberOfIterations / 100) == 0)
+                    {
+                        localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / (neuralNetworkModel.NumberOfIterations / 100)), null));
+                    }
+                }
+            }
+            catch (ThreadAbortException tax)
+            {
+                //
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                workerResetEvent.Set();
+                IsWorkerBusy = false;
+                _isLearning = false;
+            }
+        }
+
+        private async void UpdateVisualizationData(CancellationToken ct)
+        {
+            if (Monitor.TryEnter(SharedProviderMutex))
+            {
+                try
+                {
+                    if (neuralNetworkModel.Algorithm == null || neuralNetworkModel.NeuralNetwork == null || neuralNetworkModel.NeuralNetworkParameters == null) return;
+
+                    var isInputOutputGraphNeeded = false;
+                    var isTargetOutputRegressionNeeded = false;
+                    //bool isInputOutputGraphNeeded = dockWindowCollection.Find(v => (v as ComparisonForm) != null) != null;
+                    //bool isTargetOutputRegressionNeeded = dockWindowCollection.Find(v => (v as RegressionForm) != null) != null;
+                    var inputCount = neuralNetworkModel.NeuralNetworkParameters.GetInputCount();
+                    errorList.Add(MeanSquareError);
+                    var outputCount = neuralNetworkModel.NeuralNetworkParameters.GetOutputCount();
+                    if (resetTargets)
+                    {
+                        if (isInputOutputGraphNeeded)
+                        {
+                            comparisonPoints = new List<List<List<ScatterPoint>>>();
+                            for (uint i = 0; i < inputCount; ++i)
+                            {
+                                comparisonPoints.Add(new List<List<ScatterPoint>>());
+                                var tempInputs = neuralNetworkModel.NeuralNetwork.GetInputs(i);
+                                for (uint j = 0; j < outputCount; ++j)
+                                {
+                                    var tempTargets = neuralNetworkModel.NeuralNetwork.GetTargets(j);
+                                    comparisonPoints[(int)i].Add(new List<ScatterPoint>());
+                                    for (uint k = 0; k < tempTargets.Columns; k++)
+                                    {
+                                        if (ct.IsCancellationRequested) return;
+                                        comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempTargets[0, k]));
+                                    }
+                                }
+                            }
+                        }
+
+                        if (isTargetOutputRegressionNeeded)
+                        {
+                            regressionPoints = new List<List<ScatterPoint>>();
+                            for (uint j = 0; j < outputCount; ++j)
+                            {
+                                tempTargets = neuralNetworkModel.NeuralNetwork.GetTargets(j);
+                                regressionPoints.Add(new List<ScatterPoint>());
+                                for (uint i = 0; i < tempTargets.Columns; i++)
+                                {
+                                    if (ct.IsCancellationRequested) return;
+                                    regressionPoints[(int)j].Add(new ScatterPoint(tempTargets[0, i], 0.0));
+                                }
+                            }
+                        }
+                        resetTargets = false;
+                    }
+
+                    if (isInputOutputGraphNeeded)
+                    {
+                        for (uint i = 0; i < inputCount; ++i)
+                        {
+                            var tempInputs = neuralNetworkModel.NeuralNetwork.GetInputs(i);
+                            for (uint j = 0; j < outputCount; ++j)
+                            {
+                                var tempOutputs = neuralNetworkModel.NeuralNetwork.GetOutputs(j);
+                                if (comparisonPoints[(int)i][(int)j].Count > tempOutputs.Columns)
+                                {
+                                    comparisonPoints[(int)i][(int)j].RemoveRange((int)tempOutputs.Columns, (int)tempOutputs.Columns);
+                                }
+                                for (uint k = 0; k < tempOutputs.Columns; k++)
+                                {
+                                    if (ct.IsCancellationRequested) return;
+                                    comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempOutputs[0, k]));
+                                }
+                            }
+                        }
+                    }
+
+                    if (isTargetOutputRegressionNeeded)
+                    {
+                        for (uint j = 0; j < outputCount; ++j)
+                        {
+                            tempOutputs = neuralNetworkModel.NeuralNetwork.GetOutputs(j);
+                            for (uint i = 0; i < tempOutputs.Columns; i++)
+                            {
+                                if (ct.IsCancellationRequested) return;
+                                double x = regressionPoints[(int)j][(int)i].X;
+                                double y = tempOutputs[0, i];
+                                regressionPoints[(int)j][(int)i] = new ScatterPoint(x, y);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                finally
+                {
+                    Monitor.Exit(SharedProviderMutex);
+                }
+            }
+        }
+
+        void ShowRegression()
+        {
+            RegressionView view = new RegressionView(neuralNetworkModel);
+            view.Show(mainDockControl);
+        }
+
+        void ShowErrors()
+        {
+            ErrorsView view = new ErrorsView(neuralNetworkModel);
+            view.Show(mainDockControl);
+        }
+
+        void ShowComparison()
+        {
+        }
+
+        void ShowParameterMatrix()
+        {
+        }
+
+        async void StartTraining()
+        {
+            if (!string.IsNullOrEmpty(neuralNetworkModel.SelectedFilename))
+            {
+                var tuple = await Utility.LoadCsvFileToString(neuralNetworkModel.SelectedFilename);
+                StartSample(tuple.Item1, neuralNetworkModel.DataInputs, neuralNetworkModel.DataOutputs);
+            }
+        }
+
+        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
+        {
+            StopTraining();
+            //InitializeWorker();
+            //EnableSettings(false);
+
+            //neuralNetworkModel = settingsView.GetSettings();
+            if (inputCount != 0 && outputCount != 0)
+            {
+                neuralNetworkModel.DataInputs = inputCount;
+                neuralNetworkModel.DataOutputs = outputCount;
+                neuralNetworkModel.DataColumns = inputCount + outputCount;
+                neuralNetworkModel.NeuronCounts[0] = inputCount;
+                neuralNetworkModel.NeuronCounts[(int)neuralNetworkModel.NeuronCounts.Count - 1] = outputCount;
+            }
+            neuralNetworkModel.Data = inputData;
+            //settingsView.SetSettings(neuralNetworkModel);
+
+            cancellationTokenSource = new CancellationTokenSource();
+            CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+            kcpsPreviousTime = DateTime.Now;
+
+            worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
+            {
+                neuralNetworkModel.SelectedAlgorithm,
+                cancellationToken,
+                neuralNetworkModel.Data,
+                neuralNetworkModel.SelectedFilename,
+                neuralNetworkModel.NeuronCounts,
+                neuralNetworkModel.ActivationFunctions
+            })));
+
+            worker.Start();
+        }
+
+        private void StopTraining()
+        {
+            Monitor.Enter(SharedProviderMutex);
+            try
+            {
+                if (IsWorkerBusy)
+                {
+                    cancellationTokenSource.Cancel();
+                    workerResetEvent.WaitOne();
+                }
+
+                iteration = 0;
+                regressionPoints.Clear();
+                comparisonPoints.Clear();
+                errorList.Clear();
+                //statusIteration.Text = " ";
+                //statusThreadCount.Text = " ";
+                //statusSpeed.Text = " ";
+                //statusError.Text = " ";
+                //progressBar.Value = 0;
+                resetTargets = true;
+                //EnableSettings(true);
+                foreach (var dockWindow in dockWindowCollection)
+                {
+                    dockWindow.Close();
+                }
+            }
+            finally
+            {
+                //currentNetwork = null;
+                //currentParameters = null;
+                //currentAlgorithm = null;
+                Monitor.Exit(SharedProviderMutex);
+            }
+        }
+
+        NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
+        {
+            DataTable data = Utility.LoadCSVFromString(inputData).Result;
+            neuralNetworkModel.DataColumns = (uint)(int)data.Columns.Count;
+            var parameters = new NeuralNetworkParameters(
+                data,
+                neurons,
+                activations);
+            parameters.NormalizationLowerBound = neuralNetworkModel.NormalizationLowerBound;
+            parameters.NormalizationUpperBound = neuralNetworkModel.NormalizationUpperBound;
+            return parameters;
+        }
+
+        NeuralNetwork InitializeNetwork(NeuralNetworkParameters parameters)
+        {
+            return new NeuralNetwork(parameters);
+        }
+
+        ITrainingAlgorithm InitializeAlgorithm(uint selectedAlgorithm, NeuralNetwork network)
+        {
+            uint hardwareThreadCount = 1;
+            ITrainingAlgorithm algorithm = null;
+            switch (selectedAlgorithm)
+            {
+                default:
+                case 0: algorithm = new Backpropagation(network); break;
+                case 1: algorithm = new BatchBackpropagation(network); break;
+                case 2: algorithm = new DistributedBatchBackpropagation(network); break;
+                case 3: algorithm = new ResilientPropagation(network); break;
+                case 4: algorithm = new DistributedResilientPropagation(network); break;
+            }
+
+            StatusThreadCountText = "Hardware thread count: " + hardwareThreadCount.ToString();
+
+            return algorithm;
+        }
+
+    }
+}

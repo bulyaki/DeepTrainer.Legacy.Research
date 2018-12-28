@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
+using DeepTrainerTester.Interfaces;
+using DeepTrainerTester.Model;
+using DeepTrainerTester.ViewModel;
 using DevZest.Windows.Docking;
 
 namespace DeepTrainerTester.View
@@ -10,9 +13,10 @@ namespace DeepTrainerTester.View
     /// </summary>
     partial class ErrorsView
     {
-        public ErrorsView()
+        public ErrorsView(NeuralNetworkModel model)
         {
             InitializeComponent();
+            DataContext = new Errors(App.Current.MainWindow.DataContext as IDataProvider, model);
         }
     }
 }

@@ -4,19 +4,17 @@
 
 using DeepTrainer.Managed;
 using System;
-using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace DeepTrainerTester.Utils
 {
     public class Utility
     {
-        public static DataTable MatrixToDataTable(Matrix matrix)
+        public static async Task<DataTable> MatrixToDataTable(Matrix matrix)
         {
             DataTable ret = new DataTable();
             for (uint i = 0; i < matrix.Columns; ++i)
@@ -58,7 +56,7 @@ namespace DeepTrainerTester.Utils
             return stream;
         }
 
-        public static DataTable LoadCSVFromString(String input)
+        public static async Task<DataTable> LoadCSVFromString(String input)
         {
             DataTable dataTable = new DataTable();
             char separator = ';';
@@ -101,11 +99,11 @@ namespace DeepTrainerTester.Utils
             return dataTable;
         }
 
-        public static string LoadCsvFileToString(String fileName, out uint dataColumns)
+        public static async Task<Tuple<string, uint>> LoadCsvFileToString(String fileName)
         {
+            uint dataColumns = 2;
             string fulltext = "";
             char separator = ';';
-            dataColumns = 2;
             if (File.Exists(fileName))
             {
                 using (StreamReader sr = new StreamReader(fileName))
@@ -128,7 +126,7 @@ namespace DeepTrainerTester.Utils
                     fulltext = sr.ReadToEnd().ToString();
                 }
             }
-            return fulltext;
+            return Tuple.Create<string, uint>(fulltext, dataColumns);
         }
 
         public static bool IsCSV(string filename)
@@ -136,7 +134,7 @@ namespace DeepTrainerTester.Utils
             bool ret = true;
             try
             {
-                var table = LoadCsvFile(filename);
+                var table = LoadCsvFile(filename).Result;
                 if (table.Columns.Count < 2 || table.Rows.Count < 1)
                 {
                     ret = false;
@@ -149,7 +147,7 @@ namespace DeepTrainerTester.Utils
             return ret;
         }
 
-        public static DataTable LoadCsvFile(String fileName)
+        public static async Task<DataTable> LoadCsvFile(String fileName)
         {
             DataTable dataTable = new DataTable();
             string Fulltext;
@@ -199,7 +197,7 @@ namespace DeepTrainerTester.Utils
             return dataTable;
         }
 
-        public static byte[] Decompress(byte[] fileToDecompress)
+        public static async Task<byte[]> Decompress(byte[] fileToDecompress)
         {
             using (MemoryStream originalFileStream = new MemoryStream(fileToDecompress))
             {

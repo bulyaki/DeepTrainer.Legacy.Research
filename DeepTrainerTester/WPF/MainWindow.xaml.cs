@@ -1,20 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using DevZest.Windows.Docking;
+using System;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace DeepTrainerTester
-{
+{           
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
@@ -22,7 +15,10 @@ namespace DeepTrainerTester
     {
         public MainWindow()
         {
+            var viewModel = new ViewModel.Main();
+            DataContext = viewModel;
             InitializeComponent();
+            viewModel.mainDockControl = dockControl;
         }
 
         private void SaveLayout_Click(object sender, RoutedEventArgs e)

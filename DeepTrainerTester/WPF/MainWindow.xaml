@@ -5,77 +5,93 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:dz="http://schemas.devzest.com/presentation/docking"
         xmlns:view="clr-namespace:DeepTrainerTester.View"
+        xmlns:properties="clr-namespace:DeepTrainerTester.Properties"
+        xmlns:converter="clr-namespace:DeepTrainerTester.Converter"
+        xmlns:commands="clr-namespace:DeepTrainerTester.Commands"
+        xmlns:common="clr-namespace:DeepTrainerTester.Common"
         xmlns:local="clr-namespace:DeepTrainerTester"
         mc:Ignorable="d"
         Title="MainWindow" Width="1149" Height="606">
-    <Grid>
+    <Window.Resources>
+        <ResourceDictionary>
+            <converter:BitmapToImageSourceConverter x:Key="ImageSourceConverter">
+            </converter:BitmapToImageSourceConverter>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="0,-1,0,1">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="76*" />
-            <RowDefinition Height="25"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="100*"/>
+            <RowDefinition Height="30"/>
         </Grid.RowDefinitions>
         <Menu>
             <MenuItem Header="_File">
-                <MenuItem Header="_New Document" Command="ApplicationCommands.New" />
-                <MenuItem Header="_Close Active Document" Command="ApplicationCommands.Close">
-                </MenuItem>
+                <MenuItem Header="Load CSV" Command="commands:DeepTrainerCommands.LoadCSV"/>
                 <Separator />
-                <MenuItem Header="_Save Layout" Click="SaveLayout_Click" />
-                <MenuItem Header="_Load Layout " Click="LoadLayout_Click" IsEnabled="{Binding ElementName=mainPage, Path=IsLayoutSaved}" />
+                <MenuItem Header="Load neural network state" IsEnabled="false"/>
+                <MenuItem Header="Save neural network state" IsEnabled="false"/>
+                <Separator />
             </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="Undo" Command="dz:DockCommands.Undo" CommandTarget="{Binding ElementName=dockControl}" />
-                <MenuItem Header="Redo" Command="dz:DockCommands.Redo" CommandTarget="{Binding ElementName=dockControl}" />
+            <MenuItem Header="_Control">
+                <MenuItem Header="Start learning" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartLearning}"/>
+                <MenuItem Header="Pause learning" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.PauseLearning}"/>
+                <MenuItem Header="Stop learning" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StopLearning}"/>
             </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem
-                    Header="{Binding ElementName=welcome, Path=TabText}"
-                    Command="dz:DockCommands.Show"
-                    CommandTarget="{Binding ElementName=welcome}"
-                    CommandParameter="{Binding ElementName=dockControl}" />
-                <MenuItem
-                    Header="{Binding ElementName=savedLayout, Path=TabText}"
-                    Command="dz:DockCommands.Show"
-                    CommandTarget="{Binding ElementName=savedLayout}"
-                    CommandParameter="{Binding ElementName=dockControl}" />
-                <MenuItem
-                    Header="{Binding ElementName=output, Path=TabText}"
-                    Command="dz:DockCommands.Show"
-                    CommandTarget="{Binding ElementName=output}"
-                    CommandParameter="{Binding ElementName=dockControl}" />
-                <MenuItem
-                    Header="{Binding ElementName=solutionExplorer, Path=TabText}"
-                    Command="dz:DockCommands.Show"
-                    CommandTarget="{Binding ElementName=solutionExplorer}"
-                    CommandParameter="{Binding ElementName=dockControl}" />
-                <MenuItem
-                    Header="{Binding ElementName=propertiesWindow, Path=TabText}"
-                    Command="dz:DockCommands.Show"
-                    CommandTarget="{Binding ElementName=propertiesWindow}"
-                    CommandParameter="{Binding ElementName=dockControl}" />
+            <MenuItem Header="_Visualization">
+                <MenuItem Header="Add target/output regression chart"   Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowRegression}"/>
+                <MenuItem Header="Add errors chart"                     Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowErrors}"/>
+                <MenuItem Header="Add output comparison chart"          Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowComparison}"/>
+                <MenuItem Header="Add parameter matrix visualization"   Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowParameterMatrix}"/>
             </MenuItem>
-            <MenuItem Header="_Themes">
-                <MenuItem Header="_Default (VS2008)" IsChecked="True" x:Name="_defaultTheme" Click="Theme_Click" />
-                <MenuItem Header="VS20_10" x:Name="_vs2010" CommandParameter="VS2010" Click="Theme_Click" />
-                <MenuItem Header="_ExpressionDark" x:Name="_expressionDark" CommandParameter="ExpressionDark" Click="Theme_Click" />
-            </MenuItem>
-            <MenuItem Header="_Window">
-                <MenuItem.Resources>
-                    <!-- <dz_common:ReverseCollectionViewSource x:Key="DocumentsView" Source="{Binding ElementName=dockControl, Path=Documents}" /> -->
-                </MenuItem.Resources>
-                <MenuItem.ItemContainerStyle>
-                    <Style TargetType="MenuItem">
-                        <!-- <Setter Property="dz_common:StyleManager.IsAutoMerge" Value="True" /> -->
-                        <Setter Property="Header" Value="{Binding TabText}" />
-                        <Setter Property="CommandTarget" Value="{Binding}" />
-                        <Setter Property="Command" Value="dz:DockCommands.Show" />
-                    </Style>
-                </MenuItem.ItemContainerStyle>
+            <MenuItem Header="_Sample data">
+                <MenuItem Header="Various degree polynomials 1500 samples"  Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartPoly1500}"/>
+                <MenuItem Header="Various degree polynomials 15000 samples" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartPoly15000}"/>
+                <MenuItem Header="Sine wave 3600 samples"                   Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSin3600}"/>
+                <MenuItem Header="Sin(x)/x 3600 samples"                    Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSinx_per_x3600}"/>
+                <MenuItem Header="Spiral 2200 samples"                      Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSpiral2200}"/>
+                <MenuItem Header="Hot Rolling project 30282x7 dataset"      Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartHotRolling7}"/>
+                <MenuItem Header="Hot Rolling project 30282x21 dataset"     Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartHotRolling21}"/>
             </MenuItem>
         </Menu>
+        <ToolBarTray Grid.Row="1">
+            <ToolBar Height="34">
+                <Button x:Name="startLearningToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartLearning}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.Play}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Button x:Name="pauseLearningToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.PauseLearning}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.Pause}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Button x:Name="stopLearningToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StopLearning}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.Stop}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Separator/>
+                <Button x:Name="showRegressionToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowRegression}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.Regression}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Button x:Name="showErrorsToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowErrors}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.error_chart}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Button x:Name="showComparisonToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowComparison}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources.Compare}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Button x:Name="showParameterViewToolStripButton" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.ShowParameterMatrix}">
+                    <Image Width="24" Height="24" Source="{Binding Source={x:Static properties:Resources._3dgraph}, Converter={StaticResource ImageSourceConverter}}" Stretch="Fill" />
+                </Button>
+                <Separator/>
+
+                <Button x:Name="btnSample1" Content="Polynomials 1500x5"   Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartPoly1500}"/>
+                <Button x:Name="btnSample2" Content="Polynomials 15000x5"  Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartPoly15000}"/>
+                <Button x:Name="btnSample3" Content="Sine 3600x2"          Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSin3600}"/>
+                <Button x:Name="btnSample4" Content="Sin(x)/x 3600x2"      Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSinx_per_x3600}"/>
+                <Button x:Name="btnSample5" Content="Spiral 2200x2"        Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartSpiral2200}"/>
+                <Button x:Name="btnSample6" Content="Hot rolling 30282x7"  Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartHotRolling7}"/>
+                <Button x:Name="btnSample7" Content="Hot rolling 30282x21" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.StartHotRolling21}"/>
+            </ToolBar>
+        </ToolBarTray>
         <dz:DockControl
             x:Name="dockControl"
-            Grid.Row="1"
+            Grid.Row="2"
             dz:AutoHide.Animation="Slide"
             FocusedItemChanged="OnFocusedItemChanged"
             ActiveItemChanged="OnActiveItemChanged"
@@ -84,10 +100,58 @@
             DockItemStateChanged="OnDockItemStateChanged"
             DockTreeZOrder="Right, Left, Top, Bottom" Grid.RowSpan="1">
             <dz:DockControl.DockItems>
-                <view:ErrorsView x:Name="errors" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Left}" />
-                <view:SettingsView x:Name="settings" Background="Transparent" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Top}" Height="297" />
+                <!-- <view:ErrorsView x:Name="errors" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Left}" /> -->
+                <view:SettingsView MinHeight="238" MinWidth="800" x:Name="settings" Background="Transparent" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Top}" Height="297" />
             </dz:DockControl.DockItems>
         </dz:DockControl>
-        <StatusBar HorizontalAlignment="Stretch" Grid.Row="2" VerticalAlignment="Stretch"/>
+        <StatusBar HorizontalAlignment="Stretch" Grid.Row="3" VerticalAlignment="Stretch">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid Name="statusBarGrid">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="30"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Name="column0" Width="Auto"/>
+                            <ColumnDefinition Name="column1" Width="Auto"/>
+                            <ColumnDefinition Name="column2" Width="Auto"/>
+                            <ColumnDefinition Name="column3" Width="Auto"/>
+                            <ColumnDefinition Name="column4" Width="Auto"/>
+                            <ColumnDefinition Name="column5" Width="Auto"/>
+                            <ColumnDefinition Name="column6" Width="Auto"/>
+                            <ColumnDefinition Name="column7" Width="Auto"/>
+                            <ColumnDefinition Name="column8" Width="100*"/>
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem Grid.Column="0" Width="Auto">
+                <Label x:Name="statusThreadCount" Content="{Binding Path=StatusThreadCountText}" Width="Auto" Height="25" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="1">
+                <Separator/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="2">
+                <Label x:Name="statusError" Content="{Binding Path=StatusErrorText}" Width="Auto" Height="25" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="3">
+                <Separator/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="4">
+                <Label x:Name="statusIteration" Content="{Binding Path=StatusIterationText}" Height="25" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="5">
+                <Separator/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="6">
+                <Label x:Name="statusSpeed" Content="{Binding Path=StatusSpeedText}" Height="25" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="7">
+                <Separator/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="8" HorizontalAlignment="Stretch" Width="{Binding Path=ActualWidth, ElementName=column8, Mode=TwoWay}" >
+                <ProgressBar Height="10" Value="{Binding Path=ProgressBarValue}" Width="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type StatusBarItem}}, Path=ActualWidth}" />
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>

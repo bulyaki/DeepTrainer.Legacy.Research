@@ -3,13 +3,13 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dz="http://schemas.devzest.com/presentation/docking"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
     xmlns:oxy="http://oxyplot.org/wpf"
     TabText="Errors" Title="Errors"
-    Height="450" Width="800"
-    AllowedDockTreePositions="ToolWindow"
+    AllowedDockTreePositions="All"
     DefaultDockPosition="Bottom"
     DataContext="DeepTrainerTester.ViewModel.Errors">
     <Grid>
-        <oxy:PlotView x:Name="dataFit" Width="auto" Height="auto" Model="{Binding NNModel.ErrorsModel.errorsModel, Mode=OneWay}"/>
+        <oxy:PlotView Grid.Row="0" Grid.Column="0" x:Name="errors" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding Path=ErrorsPlotModel.plotModel, Mode=OneWay}"/>
     </Grid>
 </dz:DockItem>

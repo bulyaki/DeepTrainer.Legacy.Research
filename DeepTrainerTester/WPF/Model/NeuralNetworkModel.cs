@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,6 +30,7 @@ namespace DeepTrainerTester.Model
         public uint DataInputs { get; set; }
         public uint DataOutputs { get; set; }
         public uint DataColumns { get; set; }
+        public uint HardwareThreadCount { get; set; }
         public List<uint> NeuronCounts { get; set; }
         public List<ActivationType> ActivationFunctions { get; set; }
         public uint NumberOfIterations { get; set; }
@@ -53,6 +55,7 @@ namespace DeepTrainerTester.Model
             DataInputs = 1;
             DataOutputs = 1;
             DataColumns = 2;
+            HardwareThreadCount = 1;
             NeuronCounts = new List<uint>() { 1, 16, 16, 16, 1 };
             ActivationFunctions = new List<ActivationType>() {
                 ActivationType.Linear,
@@ -82,6 +85,7 @@ namespace DeepTrainerTester.Model
             DataInputs = other.DataInputs;
             DataOutputs = other.DataOutputs;
             DataColumns = other.DataColumns;
+            HardwareThreadCount = other.HardwareThreadCount;
             NeuronCounts = new List<uint>();
             other.NeuronCounts.ForEach(s => NeuronCounts.Add(s));
             ActivationFunctions = new List<ActivationType>();
@@ -113,18 +117,59 @@ namespace DeepTrainerTester.Model
             }
         }
 
+        public void Initialize(string input, uint selectedAlgorithmType, List<uint> neurons, List<ActivationType> activationFunctions)
+        {
+            AlgorithmType algorithmType = AlgorithmType.Backpropagation;
+
+            switch (selectedAlgorithmType)
+            {
+                default:
+                case 0: algorithmType = AlgorithmType.Backpropagation; break;
+                case 1: algorithmType = AlgorithmType.BatchBackpropagation; break;
+                case 2: algorithmType = AlgorithmType.DistributedBatchBackpropagation; break;
+                case 3: algorithmType = AlgorithmType.ResilientPropagation; break;
+                case 4: algorithmType = AlgorithmType.DistributedResilientPropagation; break;
+            }
+
+            Initialize(input, algorithmType, neurons, activationFunctions);
+        }
+
         public void Initialize(string input, AlgorithmType algorithmType, List<uint> neurons, List<ActivationType> activationFunctions)
         {
             Data = input;
             AlgorithmType = algorithmType;
             NeuronCounts = neurons;
             ActivationFunctions = activationFunctions;
+            DataTable dataTable = Utils.Utility.LoadCSVFromString(input).Result;
+
             NeuralNetworkParameters = new NeuralNetworkParameters(
-                Data,
+                dataTable,
                 NeuronCounts,
                 ActivationFunctions);
             NeuralNetwork = new NeuralNetwork(NeuralNetworkParameters);
             Algorithm = CreateAlgorithm(NeuralNetwork, algorithmType);
+
+            var distributedBatchBackpropagation = Algorithm as DistributedBatchBackpropagation;
+            var distributedResilientPropagation = Algorithm as DistributedResilientPropagation;
+            var backpropAlgorithm = Algorithm as IBackpropagationAlgorithm;
+            var rpropAlgorithm = Algorithm as IResilientPropagationAlgorithm;
+
+            if (distributedBatchBackpropagation != null) { HardwareThreadCount = (Algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
+            else if (distributedResilientPropagation != null) { HardwareThreadCount = (Algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
+            else if (backpropAlgorithm != null)
+            {
+                backpropAlgorithm.LearnRate = (float)LearnRate;
+                backpropAlgorithm.Momentum = (float)Momentum;
+                backpropAlgorithm.L2Lambda = (float)L2Lambda;
+            }
+            else if (rpropAlgorithm != null)
+            {
+                rpropAlgorithm.UpdateIncrement = (float)UpdateIncrement;
+                rpropAlgorithm.UpdateDecrement = (float)UpdateDecrement;
+                rpropAlgorithm.UpdateMinimum = (float)UpdateMinimum;
+                rpropAlgorithm.UpdateMaximum = (float)UpdateMaximum;
+            }
+
         }
     }
 }

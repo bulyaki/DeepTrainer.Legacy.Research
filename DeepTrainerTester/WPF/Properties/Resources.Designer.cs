@@ -22,7 +22,7 @@ namespace DeepTrainerTester.Properties {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "15.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    internal class Resources {
+    public class Resources {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -36,7 +36,7 @@ namespace DeepTrainerTester.Properties {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Resources.ResourceManager ResourceManager {
+        public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("DeepTrainerTester.Properties.Resources", typeof(Resources).Assembly);
@@ -51,7 +51,7 @@ namespace DeepTrainerTester.Properties {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Globalization.CultureInfo Culture {
+        public static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -61,12 +61,52 @@ namespace DeepTrainerTester.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap _3dgraph {
+            get {
+                object obj = ResourceManager.GetObject("3dgraph", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap _lock {
+            get {
+                object obj = ResourceManager.GetObject("_lock", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Compare {
+            get {
+                object obj = ResourceManager.GetObject("Compare", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap error_chart {
+            get {
+                object obj = ResourceManager.GetObject("error_chart", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 0,103;0,016;1,01;0,019;0,013;0,038;0,07;0,043;0,031;0,002;0,002;0,004;0;5,610981554;0,20566833;3,519082555;66913,5;835;1045;1055;999
         ///0,138;0,01;1,02;0,014;0,02;0,034;0,07;0,038;0,03;0,002;0,002;0,004;0;5,35185988;0,16491442;3,942994983;66942,5;863;1260;1061;1270
         ///0,044;0,01;0,2;0,014;0,021;0,036;0,07;0,041;0,032;0,002;0,002;0,004;0,004;4,185595754;0,176141922;7,21482625;66913,5;833;1514;1041;953
         ///0,093;0,184;0,526;0,014;0,027;0,004;0,1;0,04;0,03;0,002;0,002;0,004;0;5,251715491;0,188654684;5,134318924;67888 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string F5 {
+        public static string F5 {
             get {
                 return ResourceManager.GetString("F5", resourceCulture);
             }
@@ -83,9 +123,39 @@ namespace DeepTrainerTester.Properties {
         ///3,824575454;0,160546412;7,426991577;67888;1016;706;1120;;;;;0
         ///3,9073 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string I5 {
+        public static string I5 {
             get {
                 return ResourceManager.GetString("I5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Pause {
+            get {
+                object obj = ResourceManager.GetObject("Pause", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Play {
+            get {
+                object obj = ResourceManager.GetObject("Play", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Regression {
+            get {
+                object obj = ResourceManager.GetObject("Regression", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
         
@@ -117,7 +187,7 @@ namespace DeepTrainerTester.Properties {
         ///-177,6;31522,02374
         ///-177,5;31539,59199        /// [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string sin {
+        public static string sin {
             get {
                 return ResourceManager.GetString("sin", resourceCulture);
             }
@@ -151,7 +221,7 @@ namespace DeepTrainerTester.Properties {
         ///-177.6,0.005602492
         ///-177.5,0.0 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string SINX_per_X {
+        public static string SINX_per_X {
             get {
                 return ResourceManager.GetString("SINX_per_X", resourceCulture);
             }
@@ -180,7 +250,7 @@ namespace DeepTrainerTester.Properties {
         ///0,001046622;0,000360381;
         ///0,0010457 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string Spiral {
+        public static string Spiral {
             get {
                 return ResourceManager.GetString("Spiral", resourceCulture);
             }
@@ -197,7 +267,7 @@ namespace DeepTrainerTester.Properties {
         ///-74.3,5520.49,-410172.407,30475809.84,-2264352671,8.619744776
         ///-74.2,5505.64,-408518. [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string sqr_sqrt_1500_rows {
+        public static string sqr_sqrt_1500_rows {
             get {
                 return ResourceManager.GetString("sqr_sqrt_1500_rows", resourceCulture);
             }
@@ -213,9 +283,29 @@ namespace DeepTrainerTester.Properties {
         ///-749.4,561600.36,-420863309.8,315394964352,-236356986285327,27.37517123
         ///-749.3,5614 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string sqr_sqrt_15000_rows {
+        public static string sqr_sqrt_15000_rows {
             get {
                 return ResourceManager.GetString("sqr_sqrt_15000_rows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap Stop {
+            get {
+                object obj = ResourceManager.GetObject("Stop", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap unlock {
+            get {
+                object obj = ResourceManager.GetObject("unlock", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
     }
