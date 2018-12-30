@@ -63,35 +63,6 @@ namespace DeepTrainerTesterWinForms
             Initialize();
             this.DataProvider = dataProvider;
             this.parameters = parameters;
-            var xAxis = new LinearAxis
-            {
-                Position = AxisPosition.Bottom,
-                IntervalLength = 75,
-                MajorGridlineStyle = LineStyle.Dot,
-                MinorGridlineStyle = LineStyle.None,
-            };
-
-            var xAxis2 = new LinearAxis
-            {
-                Position = AxisPosition.Bottom,
-                IntervalLength = 75,
-                MajorGridlineStyle = LineStyle.Dot,
-                MinorGridlineStyle = LineStyle.None,
-            };
-
-            var yAxis = new LinearAxis
-            {
-                Position = AxisPosition.Left,
-                MajorGridlineStyle = LineStyle.Dot,
-                MinorGridlineStyle = LineStyle.None
-            };
-
-            var yAxis2 = new LinearAxis
-            {
-                Position = AxisPosition.Left,
-                MajorGridlineStyle = LineStyle.Dot,
-                MinorGridlineStyle = LineStyle.None
-            };
 
             this.scatterSeriesTarget = new ScatterSeries()
             {

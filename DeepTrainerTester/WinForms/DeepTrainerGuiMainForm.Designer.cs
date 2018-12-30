@@ -49,6 +49,8 @@
             this.visualizationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addTargetOutputRegressionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addErrorsChartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem2 = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.menuToggleDockPanelCaptions = new System.Windows.Forms.ToolStripMenuItem();
             this.sampleDataToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -64,10 +66,10 @@
             this.pauseLearningToolStripButton = new System.Windows.Forms.ToolStripButton();
             this.stopLearningToolStripButton = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripButton3 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripButton4 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripButton2 = new System.Windows.Forms.ToolStripButton();
-            this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
+            this.showRegressionToolStripButton = new System.Windows.Forms.ToolStripButton();
+            this.showErrorsToolStripButton = new System.Windows.Forms.ToolStripButton();
+            this.showComparisonToolStripButton = new System.Windows.Forms.ToolStripButton();
+            this.showParameterMatrixToolStripButton = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripButton5 = new System.Windows.Forms.ToolStripButton();
             this.btnSample2 = new System.Windows.Forms.ToolStripButton();
@@ -88,7 +90,7 @@
             this.dockPanel.DocumentTabStripLocation = WeifenLuo.WinFormsUI.Docking.DocumentTabStripLocation.Bottom;
             this.dockPanel.Location = new System.Drawing.Point(0, 51);
             this.dockPanel.Name = "dockPanel";
-            this.dockPanel.Size = new System.Drawing.Size(925, 779);
+            this.dockPanel.Size = new System.Drawing.Size(925, 793);
             this.dockPanel.TabIndex = 46;
             // 
             // statusStrip
@@ -99,7 +101,7 @@
             this.statusIteration,
             this.statusSpeed,
             this.progressBar});
-            this.statusStrip.Location = new System.Drawing.Point(0, 830);
+            this.statusStrip.Location = new System.Drawing.Point(0, 844);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             this.statusStrip.Size = new System.Drawing.Size(925, 22);
@@ -232,6 +234,8 @@
             this.visualizationToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.addTargetOutputRegressionToolStripMenuItem,
             this.addErrorsChartToolStripMenuItem,
+            this.toolStripMenuItem2,
+            this.toolStripMenuItem3,
             this.toolStripSeparator4,
             this.menuToggleDockPanelCaptions});
             this.visualizationToolStripMenuItem.Name = "visualizationToolStripMenuItem";
@@ -251,6 +255,20 @@
             this.addErrorsChartToolStripMenuItem.Size = new System.Drawing.Size(267, 22);
             this.addErrorsChartToolStripMenuItem.Text = "Add Errors Chart";
             this.addErrorsChartToolStripMenuItem.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
+            // 
+            // toolStripMenuItem2
+            // 
+            this.toolStripMenuItem2.Name = "toolStripMenuItem2";
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(267, 22);
+            this.toolStripMenuItem2.Text = "Add Output Comparison Chart";
+            this.toolStripMenuItem2.Click += new System.EventHandler(this.showComparisonViewToolStripButton_Click);
+            // 
+            // toolStripMenuItem3
+            // 
+            this.toolStripMenuItem3.Name = "toolStripMenuItem3";
+            this.toolStripMenuItem3.Size = new System.Drawing.Size(267, 22);
+            this.toolStripMenuItem3.Text = "Add Parameter Matrix Visualization";
+            this.toolStripMenuItem3.Click += new System.EventHandler(this.showParameterMatrixToolStripButton_Click);
             // 
             // toolStripSeparator4
             // 
@@ -339,10 +357,10 @@
             this.pauseLearningToolStripButton,
             this.stopLearningToolStripButton,
             this.toolStripSeparator2,
-            this.toolStripButton3,
-            this.toolStripButton4,
-            this.toolStripButton2,
-            this.toolStripButton1,
+            this.showRegressionToolStripButton,
+            this.showErrorsToolStripButton,
+            this.showComparisonToolStripButton,
+            this.showParameterMatrixToolStripButton,
             this.toolStripSeparator3,
             this.toolStripButton5,
             this.btnSample2,
@@ -394,45 +412,45 @@
             this.toolStripSeparator2.Name = "toolStripSeparator2";
             this.toolStripSeparator2.Size = new System.Drawing.Size(6, 27);
             // 
-            // toolStripButton3
+            // showRegressionToolStripButton
             // 
-            this.toolStripButton3.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton3.Image = global::DeepTrainerTesterWinForms.Properties.Resources.regression2;
-            this.toolStripButton3.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton3.Name = "toolStripButton3";
-            this.toolStripButton3.Size = new System.Drawing.Size(24, 24);
-            this.toolStripButton3.Text = "Add regression graph window";
-            this.toolStripButton3.Click += new System.EventHandler(this.addTargetOutputRegressionToolStripMenuItem_Click);
+            this.showRegressionToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.showRegressionToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.regression2;
+            this.showRegressionToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.showRegressionToolStripButton.Name = "showRegressionToolStripButton";
+            this.showRegressionToolStripButton.Size = new System.Drawing.Size(24, 24);
+            this.showRegressionToolStripButton.Text = "Add regression graph window";
+            this.showRegressionToolStripButton.Click += new System.EventHandler(this.addTargetOutputRegressionToolStripMenuItem_Click);
             // 
-            // toolStripButton4
+            // showErrorsToolStripButton
             // 
-            this.toolStripButton4.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton4.Image = global::DeepTrainerTesterWinForms.Properties.Resources.error_chart;
-            this.toolStripButton4.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton4.Name = "toolStripButton4";
-            this.toolStripButton4.Size = new System.Drawing.Size(24, 24);
-            this.toolStripButton4.Text = "Add error graph window";
-            this.toolStripButton4.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
+            this.showErrorsToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.showErrorsToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.error_chart;
+            this.showErrorsToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.showErrorsToolStripButton.Name = "showErrorsToolStripButton";
+            this.showErrorsToolStripButton.Size = new System.Drawing.Size(24, 24);
+            this.showErrorsToolStripButton.Text = "Add error graph window";
+            this.showErrorsToolStripButton.Click += new System.EventHandler(this.addErrorsChartToolStripMenuItem_Click);
             // 
-            // toolStripButton2
+            // showComparisonToolStripButton
             // 
-            this.toolStripButton2.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton2.Image = global::DeepTrainerTesterWinForms.Properties.Resources.compare;
-            this.toolStripButton2.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton2.Name = "toolStripButton2";
-            this.toolStripButton2.Size = new System.Drawing.Size(24, 24);
-            this.toolStripButton2.Text = "toolStripButton2";
-            this.toolStripButton2.Click += new System.EventHandler(this.toolStripButton2_Click);
+            this.showComparisonToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.showComparisonToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.compare;
+            this.showComparisonToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.showComparisonToolStripButton.Name = "showComparisonToolStripButton";
+            this.showComparisonToolStripButton.Size = new System.Drawing.Size(24, 24);
+            this.showComparisonToolStripButton.Text = "Show Comparison";
+            this.showComparisonToolStripButton.Click += new System.EventHandler(this.showComparisonViewToolStripButton_Click);
             // 
-            // toolStripButton1
+            // showParameterMatrixToolStripButton
             // 
-            this.toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton1.Image = global::DeepTrainerTesterWinForms.Properties.Resources._3dgraph;
-            this.toolStripButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton1.Name = "toolStripButton1";
-            this.toolStripButton1.Size = new System.Drawing.Size(24, 24);
-            this.toolStripButton1.Text = "toolStripButton1";
-            this.toolStripButton1.Click += new System.EventHandler(this.toolStripButton1_Click);
+            this.showParameterMatrixToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.showParameterMatrixToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources._3dgraph;
+            this.showParameterMatrixToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.showParameterMatrixToolStripButton.Name = "showParameterMatrixToolStripButton";
+            this.showParameterMatrixToolStripButton.Size = new System.Drawing.Size(24, 24);
+            this.showParameterMatrixToolStripButton.Text = "Show Parameter Matrix";
+            this.showParameterMatrixToolStripButton.Click += new System.EventHandler(this.showParameterMatrixToolStripButton_Click);
             // 
             // toolStripSeparator3
             // 
@@ -520,7 +538,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(925, 852);
+            this.ClientSize = new System.Drawing.Size(925, 866);
             this.Controls.Add(this.dockPanel);
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.toolStrip);
@@ -572,8 +590,8 @@
         private System.Windows.Forms.ToolStripButton startLearningToolStripButton;
         private System.Windows.Forms.ToolStripButton stopLearningToolStripButton;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
-        private System.Windows.Forms.ToolStripButton toolStripButton3;
-        private System.Windows.Forms.ToolStripButton toolStripButton4;
+        private System.Windows.Forms.ToolStripButton showRegressionToolStripButton;
+        private System.Windows.Forms.ToolStripButton showErrorsToolStripButton;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem loadCSVToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem loadNeuralNetworkStateToolStripMenuItem;
@@ -585,14 +603,16 @@
         private System.Windows.Forms.ToolStripButton btnSample4;
         private System.Windows.Forms.ToolStripButton btnSample5;
         private System.Windows.Forms.ToolStripButton btnSample6;
-        private System.Windows.Forms.ToolStripButton toolStripButton1;
+        private System.Windows.Forms.ToolStripButton showParameterMatrixToolStripButton;
         private System.Windows.Forms.ToolStripMenuItem pauseLearningToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton pauseLearningToolStripButton;
-        private System.Windows.Forms.ToolStripButton toolStripButton2;
+        private System.Windows.Forms.ToolStripButton showComparisonToolStripButton;
         private System.Windows.Forms.ToolStripMenuItem spiralToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton toolStripButton5;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
         private System.Windows.Forms.ToolStripMenuItem menuToggleDockPanelCaptions;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem2;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem3;
     }
 }
 

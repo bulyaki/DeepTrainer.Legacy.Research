@@ -2,6 +2,8 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
+using DeepTrainerTester.Model;
+using DeepTrainerTester.ViewModel;
 using DevZest.Windows.Docking;
 using System;
 using System.Windows;
@@ -15,7 +17,8 @@ namespace DeepTrainerTester
     {
         public MainWindow()
         {
-            var viewModel = new ViewModel.Main();
+            var model = new NeuralNetworkModel();
+            var viewModel = new Main(model);
             DataContext = viewModel;
             InitializeComponent();
             viewModel.mainDockControl = dockControl;
@@ -64,6 +67,13 @@ namespace DeepTrainerTester
         private void OnActiveDocumentChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            var model = new NeuralNetworkModel();
+            (DataContext as ViewModel.Main).settingsView = new View.SettingsView((DataContext as ViewModel.Main).neuralNetworkModel);
+            (DataContext as ViewModel.Main).settingsView.Show((DataContext as ViewModel.Main).mainDockControl, DockPosition.Top);
         }
     }
 }

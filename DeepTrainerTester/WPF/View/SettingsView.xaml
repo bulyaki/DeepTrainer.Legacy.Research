@@ -7,12 +7,26 @@
     TabText="Neural Network Settings" Title="Neural Network Settings"
     Height="238" Width="800"
     MinHeight="238" MinWidth="800" MaxHeight="238" MaxWidth="800"
-    AllowedDockTreePositions="ToolWindow"
+    AllowedDockTreePositions="Bottom,Top,Floating"
+    AutoHideSize="238"
     DefaultDockPosition="Top"
     FontSize="10"
-    Background="AntiqueWhite"
+    Closing="DockItem_Closing"
+    Style="{DynamicResource {x:Type dz:DockItem}}"    
+    HideOnPerformClose="True"
+    Background="{Binding Path=Background, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Control}, AncestorLevel=1} }"
     DataContext="DeepTrainerTester.ViewModel.Settings">
     <dz:DockItem.Resources>
+        <ControlTemplate x:Key="DockItemBackgroundTemplate" TargetType="{x:Type dz:DockItem}">
+            <ControlTemplate.Triggers>
+                <Trigger Property="DockPosition"  Value="TopAutoHide">
+                    <Setter Property="Background" Value="White" />
+                </Trigger>
+                <Trigger Property="DockPosition" Value="BottomAutoHide">
+                    <Setter Property="Background" Value="White" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
         <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -130,8 +144,8 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="100*"/>
             <ColumnDefinition Width="200*"/>
-            <ColumnDefinition Width="257*"/>
-            <ColumnDefinition Width="236*"/>
+            <ColumnDefinition Width="269*"/>
+            <ColumnDefinition Width="224*"/>
             <ColumnDefinition Width="7*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -141,10 +155,9 @@
             <RowDefinition Height="28"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Grid.Column="0" MinHeight="120" MaxHeight="120" MinWidth="220" VerticalAlignment="Top" HorizontalAlignment="Center" Width="568" Grid.ColumnSpan="4" Grid.RowSpan="2" Height="120" Margin="-6,0,231,0" >
+        <StackPanel Grid.Row="0" Grid.Column="0" MinHeight="120" MaxHeight="120" MinWidth="220" VerticalAlignment="Top" HorizontalAlignment="Center" Width="568" Grid.ColumnSpan="3" Grid.RowSpan="2" Height="120" Margin="-4,0,5,0" >
             <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="120" Margin="5,0,0,0">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="0"/>
                     <RowDefinition Height="104"/>
                     <RowDefinition Height="8"/>
                     <RowDefinition Height="0"/>
@@ -162,8 +175,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <GroupBox Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="10" Header="Neural Network Topology" Margin="0,0,10,0" VerticalAlignment="Top">
-                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" Margin="0,3,-2,-3">
+                <GroupBox Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="10" Header="Neural Network Topology" VerticalAlignment="Top">
+                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Height="auto" >
                         <Grid.RowDefinitions>
                             <RowDefinition Height="37"/>
                             <RowDefinition Height="25"/>
@@ -187,16 +200,16 @@
                         <Label Grid.Row="0" Grid.Column="0" VerticalContentAlignment="Bottom" Content="Inputs:"/>
                         <Label Grid.Row="0" Grid.Column="8" VerticalContentAlignment="Bottom" Content="Outputs:" Margin="53,0,6,0" Grid.ColumnSpan="2"/>
 
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownLayerInput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerInputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerInputMaxValue}" Minimum="1" TextAlignment="Center"/>
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownLayer1" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer1Visible, Mode=TwoWay}" Value="{Binding UpDownLayer1Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="2" x:Name="UpDownLayer2" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer2Visible, Mode=TwoWay}" Value="{Binding UpDownLayer2Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="3" x:Name="UpDownLayer3" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer3Visible, Mode=TwoWay}" Value="{Binding UpDownLayer3Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="4" x:Name="UpDownLayer4" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer4Visible, Mode=TwoWay}" Value="{Binding UpDownLayer4Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="5" x:Name="UpDownLayer5" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer5Visible, Mode=TwoWay}" Value="{Binding UpDownLayer5Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="6" x:Name="UpDownLayer6" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer6Visible, Mode=TwoWay}" Value="{Binding UpDownLayer6Value}" Maximum="128" Minimum="1" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="7" x:Name="UpDownLayer7" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer7Visible, Mode=TwoWay}" Value="{Binding UpDownLayer7Value}" Maximum="128" Minimum="1" TextAlignment="Center"/>
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="8" x:Name="UpDownLayer8" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer8Visible, Mode=TwoWay}" Value="{Binding UpDownLayer8Value}" Maximum="128" Minimum="1" Text="10" TextAlignment="Center" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="9" x:Name="UpDownLayerOutput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center"/>
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownLayerInput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerInputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerInputMaxValue}" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownLayer1" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer1Visible, Mode=TwoWay}" Value="{Binding UpDownLayer1Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="2" x:Name="UpDownLayer2" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer2Visible, Mode=TwoWay}" Value="{Binding UpDownLayer2Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="3" x:Name="UpDownLayer3" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer3Visible, Mode=TwoWay}" Value="{Binding UpDownLayer3Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="4" x:Name="UpDownLayer4" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer4Visible, Mode=TwoWay}" Value="{Binding UpDownLayer4Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="5" x:Name="UpDownLayer5" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer5Visible, Mode=TwoWay}" Value="{Binding UpDownLayer5Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="6" x:Name="UpDownLayer6" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer6Visible, Mode=TwoWay}" Value="{Binding UpDownLayer6Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="7" x:Name="UpDownLayer7" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer7Visible, Mode=TwoWay}" Value="{Binding UpDownLayer7Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="8" x:Name="UpDownLayer8" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer8Visible, Mode=TwoWay}" Value="{Binding UpDownLayer8Value}" Maximum="128" Minimum="1" Text="10" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
+                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="9" x:Name="UpDownLayerOutput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
 
                         <ComboBox x:Name="ComboLayerInput" IsReadOnly="True" Grid.Row="3" Grid.Column="0" IsEnabled="False" Background="White" ItemsSource="{Binding ActivationEntries}" SelectedValue="{Binding SelectedActivationEntryLayerInput}" DisplayMemberPath="Name" SelectedValuePath="Name" />
                         <ComboBox x:Name="ComboLayer1" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer1Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer1}" DisplayMemberPath="Name" SelectedValuePath="Name" />
@@ -223,7 +236,8 @@
             ItemsSource="{Binding AlgorithmEntries}" 
             DisplayMemberPath="Name"
             SelectedValuePath="Name" 
-            SelectedValue="{Binding SelectedAlgorithmEntry}" Height="22" Margin="79,0,213,1" Grid.Row="1"/>
+            SelectedIndex="{Binding Path=Model.SelectedAlgorithm}"
+            Height="22" Margin="79,0,213,1" Grid.Row="1"/>
         <Label Grid.Column="2" Content="Block-size:" HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="26" Width="62" Margin="59,0,0,0" Grid.Row="1"/>
         <ComboBox Grid.Column="2" 
             x:Name="blockSizeSelectCombo" 
@@ -245,53 +259,59 @@
                     <ColumnDefinition Width="60*"/>
                 </Grid.ColumnDefinitions>
                 <Label Grid.Column="0" Grid.Row="0" Content="Learn rate" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="0" x:Name="UpDownLayerOutput_Copy" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="0" x:Name="UpDownLearnRate" HorizontalAlignment="Stretch" Value="{Binding Model.LearnRate, Mode=TwoWay}" Maximum="3" Minimum="0.001" Increment="0.01" TextAlignment="Center" VerticalAlignment="Bottom" Height="20" Margin="0,0,0,4"/>
                 <Label Grid.Column="0" Grid.Row="1" Content="Momentum" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26" />
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="1" x:Name="UpDownLayerOutput_Copy1" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="1" x:Name="UpDownMomentum" HorizontalAlignment="Stretch" Value="{Binding Model.Momentum, Mode=TwoWay}" Maximum="0.99" Minimum="0.51" Increment="0.01" TextAlignment="Center" VerticalAlignment="Bottom" Height="20" Margin="0,0,0,4" MaxLength="3"/>
                 <Label Grid.Column="0" Grid.Row="2" Content="L2 Lambda" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="2" x:Name="UpDownLayerOutput_Copy2" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="2" x:Name="UpDownL2Lambda" HorizontalAlignment="Stretch" Value="{Binding Model.L2Lambda, Mode=TwoWay}" Maximum="9.0" Minimum="0.0" Increment="0.01" TextAlignment="Center" VerticalAlignment="Bottom" Height="20" Margin="0,0,0,4"/>
             </Grid>
         </GroupBox>
-        <GroupBox Grid.Column="3" Header="Normalization range" HorizontalAlignment="Left" Height="85" VerticalAlignment="Top" Width="195" Margin="0,1,0,0">
+        <GroupBox Grid.Column="3" Header="Normalization range" HorizontalAlignment="Left" Height="70" VerticalAlignment="Top" Width="195" >
             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="32*"/>
-                    <RowDefinition Height="31*"/>
+                    <RowDefinition Height="5*"/>
+                    <RowDefinition Height="22*"/>
+                    <RowDefinition Height="22*"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="40*"/>
                     <ColumnDefinition Width="60*"/>
                 </Grid.ColumnDefinitions>
-                <wpfx:IntegerUpDown Grid.Row="0" Grid.Column="1" x:Name="UpDownLayerOutput_Copy3" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
-                <Label Grid.Row="0" Grid.Column="0" Content="Learn rate" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="73" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownLayerOutput_Copy4" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
-                <Label Grid.Row="1" Grid.Column="0" Content="Momentum" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="73" Height="26"/>
+                <wpfx:DecimalUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownNormalizationLowerBound" HorizontalAlignment="Stretch" Value="{Binding Model.NormalizationLowerBound, Mode=TwoWay}" Maximum="1.5" Minimum="-1.5" Increment="0.1" TextAlignment="Center" VerticalAlignment="Bottom" MaxLength="3"/>
+                <Label Grid.Row="1" Grid.Column="0" Content="Lower Bound" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="73" />
+                <wpfx:DecimalUpDown Grid.Row="2" Grid.Column="1" x:Name="UpDownNormalizationUpperBound" HorizontalAlignment="Stretch" Value="{Binding Model.NormalizationUpperBound, Mode=TwoWay}" Maximum="1.5" Minimum="-1.5" Increment="0.1" TextAlignment="Center" VerticalAlignment="Bottom" />
+                <Label Grid.Row="2" Grid.Column="0" Content="Upper Bound" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="73" />
             </Grid>
         </GroupBox>
-        <Label x:Name="labelSelectedFile" Content="Selected file:" Grid.Column="1" HorizontalAlignment="Left" Margin="52,2,0,0" Grid.Row="3" VerticalAlignment="Top" Width="87" Height="26"/>
-        <GroupBox Header="Resilient propagation" HorizontalAlignment="Left" Margin="1,85,0,225" Width="194" Grid.Column="3" Grid.RowSpan="5">
+        <Label x:Name="labelSelectedFile" Content="Selected file:" HorizontalAlignment="Left" Margin="15,4,0,0" Grid.Row="4" VerticalAlignment="Top" Width="69" Height="26"/>
+        <GroupBox Header="Resilient propagation" HorizontalAlignment="Left" Margin="1,70,0,9" Width="194" Grid.Column="3" Visibility="Visible" Grid.RowSpan="4" MaxHeight="115" MinHeight="115" Height="115">
             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="37*"/>
-                    <RowDefinition Height="31*"/>
-                    <RowDefinition Height="31*"/>
-                    <RowDefinition Height="31*"/>
+                    <RowDefinition Height="5*"/>
+                    <RowDefinition Height="22*"/>
+                    <RowDefinition Height="22*"/>
+                    <RowDefinition Height="22*"/>
+                    <RowDefinition Height="22*"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="40*"/>
                     <ColumnDefinition Width="60*"/>
                 </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Grid.Row="0" Content="Δ+" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="0" x:Name="UpDownLayerOutput_Copy5" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
-                <Label Grid.Column="0" Grid.Row="1" Content="Δ-" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26" />
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="1" x:Name="UpDownLayerOutput_Copy6" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
-                <Label Grid.Column="0" Grid.Row="2" Content="Δmax" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="2" x:Name="UpDownLayerOutput_Copy7" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
-                <Label Grid.Column="0" Grid.Row="3" Content="Δmin" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" Height="26"/>
-                <wpfx:IntegerUpDown Grid.Column="1" Grid.Row="3" x:Name="UpDownLayerOutput_Copy8" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" VerticalAlignment="Bottom" Height="26"/>
+                <Label Grid.Column="0" Grid.Row="1" Content="Δ+" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" />
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="1" x:Name="UpDownUpdateIncrement" HorizontalAlignment="Stretch" Value="{Binding Model.UpdateIncrement, Mode=TwoWay}" Minimum="1.01" Maximum="5.0" Increment="0.1" TextAlignment="Center" VerticalAlignment="Bottom" />
+                <Label Grid.Column="0" Grid.Row="2" Content="Δ-" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" />
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="2" x:Name="UpDownUpdateDecrement" HorizontalAlignment="Stretch" Value="{Binding Model.UpdateDecrement, Mode=TwoWay}" Minimum="0.01" Maximum="0.99" Increment="0.1" TextAlignment="Center" VerticalAlignment="Bottom"/>
+                <Label Grid.Column="0" Grid.Row="3" Content="Δmax" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" />
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="3" x:Name="UpDownUpdateMaximum" HorizontalAlignment="Stretch" Value="{Binding Model.UpdateMaximum, Mode=TwoWay}" Minimum="1" Maximum="200" Increment="1" TextAlignment="Center" VerticalAlignment="Bottom" />
+                <Label Grid.Column="0" Grid.Row="4" Content="Δmin" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Bottom" Width="65" />
+                <wpfx:DecimalUpDown Grid.Column="1" Grid.Row="4" x:Name="UpDownUpdateMinimum" HorizontalAlignment="Stretch" Value="{Binding Model.UpdateMinimum, Mode=TwoWay}" Minimum="0.0000001" Maximum="1" Increment="0.0000001" TextAlignment="Center" VerticalAlignment="Bottom"/>
             </Grid>
         </GroupBox>
-        <CheckBox x:Name="chkAutoGenerateViews" Content="Auto-generate views" HorizontalAlignment="Left" Margin="18,10,0,0" Grid.Row="4" VerticalAlignment="Top" Grid.ColumnSpan="2" Width="116" Height="15"/>
-        <CheckBox x:Name="chkAutoGenerate3DParameterViews" Content="Auto-generate matrix parameter views" HorizontalAlignment="Left" Margin="66,10,0,0" Grid.Row="4" VerticalAlignment="Top" Grid.Column="1" Grid.ColumnSpan="2" Width="219" Height="15"/>
+        <CheckBox x:Name="chkAutoGenerateViews" IsChecked="{Binding Path=Model.AutoGenerateViews}" Content="Auto-generate views" HorizontalAlignment="Left" Margin="75,15,0,0" Grid.Row="2" VerticalAlignment="Top" Width="116" Height="15" Grid.Column="2" Grid.RowSpan="2"/>
+        <CheckBox x:Name="chkAutoGenerate3DParameterViews" IsChecked="{Binding Path=Model.AutoGenerate3DParameterViews}" Content="Auto-generate matrix parameter views" HorizontalAlignment="Left" Margin="75,14,0,0" Grid.Row="3" VerticalAlignment="Top" Grid.Column="2" Width="194" Height="15" Grid.RowSpan="2"/>
+        <Label x:Name="labelSelectedFilename" Content="{Binding Path=Model.SelectedFilename}" HorizontalAlignment="Left" Margin="90,4,0,0" Grid.Row="4" VerticalAlignment="Top" Width="266" Height="26" Grid.ColumnSpan="3"/>
+        <CheckBox x:Name="chkSynchronizeViewsWithIteration" IsChecked="{Binding Path=Model.SynchronizeViewsWithIteration}" Content="Synchronize views with iteration" HorizontalAlignment="Left" Margin="75,5,0,0" Grid.Row="4" VerticalAlignment="Top" Grid.Column="2" Width="194" Height="15"/>
+        <Label Grid.Column="3" Content="Iterations" HorizontalAlignment="Left" Margin="14,0,0,20" VerticalAlignment="Bottom" Width="66" Grid.Row="4" />
+        <wpfx:IntegerUpDown x:Name="UpDownIterations" HorizontalAlignment="Stretch" Value="{Binding Model.NumberOfIterations, Mode=TwoWay}" Minimum="100" Maximum="10000000" Increment="100" TextAlignment="Center" VerticalAlignment="Bottom" Margin="80,0,35,20" Grid.Column="3" Grid.Row="4"/>
     </Grid>
 </dz:DockItem>

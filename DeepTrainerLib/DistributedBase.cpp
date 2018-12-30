@@ -12,8 +12,6 @@ namespace DeepTrainer
 {
 	using namespace Threading;
 
-	bool CDistributedBase::isCancelling = false;
-
 	CDistributedBase::CDistributedBase(const CNeuralNetwork& neuralNetwork)
 		: CDeepTrainerAlgorithmBase(neuralNetwork)
 		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))

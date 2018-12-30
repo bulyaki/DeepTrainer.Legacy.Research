@@ -4,26 +4,26 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Managed\Backpropagation.h" />
-    <ClInclude Include="Managed\BatchBackpropagation.h" />
-    <ClInclude Include="Managed\DistributedBatchBackpropagation.h" />
-    <ClInclude Include="Managed\DistributedResilientPropagation.h" />
-    <ClInclude Include="Managed\IAlgorithm.h" />
-    <ClInclude Include="Managed\ManagedWrapper.h" />
-    <ClInclude Include="Managed\Matrix.h" />
-    <ClInclude Include="Managed\NeuralNetwork.h" />
-    <ClInclude Include="Managed\NeuralNetworkParameters.h" />
-    <ClInclude Include="Managed\ResilientPropagation.h" />
+    <ClInclude Include="Backpropagation.h" />
+    <ClInclude Include="BatchBackpropagation.h" />
+    <ClInclude Include="DistributedBatchBackpropagation.h" />
+    <ClInclude Include="DistributedResilientPropagation.h" />
+    <ClInclude Include="IAlgorithm.h" />
+    <ClInclude Include="ManagedWrapper.h" />
+    <ClInclude Include="Matrix.h" />
+    <ClInclude Include="NeuralNetwork.h" />
+    <ClInclude Include="NeuralNetworkParameters.h" />
+    <ClInclude Include="ResilientPropagation.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
-    <ClCompile Include="Managed\Backpropagation.cpp" />
-    <ClCompile Include="Managed\BatchBackpropagation.cpp" />
-    <ClCompile Include="Managed\DistributedBatchBackpropagation.cpp" />
-    <ClCompile Include="Managed\DistributedResilientPropagation.cpp" />
-    <ClCompile Include="Managed\Matrix.cpp" />
-    <ClCompile Include="Managed\NeuralNetwork.cpp" />
-    <ClCompile Include="Managed\NeuralNetworkParameters.cpp" />
-    <ClCompile Include="Managed\ResilientPropagation.cpp" />
+    <ClCompile Include="Backpropagation.cpp" />
+    <ClCompile Include="BatchBackpropagation.cpp" />
+    <ClCompile Include="DistributedBatchBackpropagation.cpp" />
+    <ClCompile Include="DistributedResilientPropagation.cpp" />
+    <ClCompile Include="Matrix.cpp" />
+    <ClCompile Include="NeuralNetwork.cpp" />
+    <ClCompile Include="NeuralNetworkParameters.cpp" />
+    <ClCompile Include="ResilientPropagation.cpp" />
   </ItemGroup>
 </Project>

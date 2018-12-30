@@ -17,7 +17,7 @@ namespace DeepTrainerTester.ViewModel
             this.components = new System.ComponentModel.Container();
             updateTimer = new DispatcherTimer();
             this.updateTimer.Tick += new System.EventHandler(this.PeriodicUpdate);
-            updateTimer.Interval = TimeSpan.FromMilliseconds(100);
+            updateTimer.Interval = TimeSpan.FromMilliseconds(50);
             updateTimer.Start();
         }
 
@@ -31,11 +31,5 @@ namespace DeepTrainerTester.ViewModel
 
         public virtual void PeriodicUpdate(object sender, EventArgs e) { }
         public virtual void UpdateWindow() { }
-
-        // protected override void OnFormClosing(FormClosingEventArgs e)
-        // {
-        //     updateTimer.Stop();
-        //     base.OnFormClosing(e);
-        // }
     }
 }

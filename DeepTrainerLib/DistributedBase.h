@@ -29,6 +29,6 @@ namespace DeepTrainer
 		unique_ptr<Threading::Locker> locker;
 		unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
 		unique_ptr<vector<future<uint>>> concurrentTasks;
-		static bool isCancelling;
+		bool isCancelling;
 	};
 }

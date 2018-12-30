@@ -11,7 +11,7 @@ namespace DeepTrainerTester.View
     /// <summary>
     /// Interaction logic for ErrorsView.xaml
     /// </summary>
-    partial class ErrorsView
+    partial class ErrorsView : DockItem
     {
         public ErrorsView(NeuralNetworkModel model)
         {

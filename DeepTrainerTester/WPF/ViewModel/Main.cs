@@ -43,7 +43,7 @@ namespace DeepTrainerTester.ViewModel
         private uint currentOutput = 0;
         private List<DockItem> dockWindowCollection = new List<DockItem>();
         private object mutex2 = new object();
-        private SettingsView settingsView;
+        public SettingsView settingsView { get; set; }
         private List<double> errorList = new List<double>();
         private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
@@ -55,9 +55,7 @@ namespace DeepTrainerTester.ViewModel
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
         private bool IsWorkerBusy = false;
         private bool IsLearningPaused = false;
-        private delegate void InitializationReadyEventHandler(AlgorithmInitializationEventArgs args);
-        private event InitializationReadyEventHandler OnInitializationReady;
-        private NeuralNetworkModel neuralNetworkModel { get; set; } = new NeuralNetworkModel();
+        public NeuralNetworkModel neuralNetworkModel { get; set; } = new NeuralNetworkModel();
 
         private string startLearningToolStripButtonText;
         public string StartLearningToolStripButtonText { get { return startLearningToolStripButtonText; } set { startLearningToolStripButtonText = value; OnPropertyChanged(); } }
@@ -81,12 +79,13 @@ namespace DeepTrainerTester.ViewModel
         #endregion
 
         #region Constructor
-        public Main()
+        public Main(NeuralNetworkModel model)
         {
             synchronizationContext = SynchronizationContext.Current;
             ProgressEvent = null;
             ProgressEvent += (s, a) => { synchronizationContext.Post(new SendOrPostCallback((o) => { ProgressBarValue = (uint)a.ProgressPercentage; }), null); };
             InitCommands();
+            neuralNetworkModel = model;
         }
         #endregion // Constructor
 
@@ -260,10 +259,7 @@ namespace DeepTrainerTester.ViewModel
 
                 StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
 
-                if (OnInitializationReady != null)
-                {
-                    OnInitializationReady(new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
-                }
+                await CreateDockLayout(this, new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
 
                 for (iteration = 0; iteration < neuralNetworkModel.NumberOfIterations; iteration++)
                 {
@@ -293,10 +289,19 @@ namespace DeepTrainerTester.ViewModel
 #if DEBUG
                     if (iteration % 2 == 0)
 #else
-                    if (iteration % 5 == 0)
+                    //if (iteration % 2 == 0)
 #endif
                     {
-                        await Task.Run(() => { UpdateVisualizationData(ct); });
+                        if (neuralNetworkModel.SynchronizeViewsWithIteration)
+                        {
+                            // Update visualization data, do not continue thread until finished
+                            await Task.Run(() => { UpdateVisualizationData(ct); });
+                        }
+                        else
+                        {
+                            // Update visualization data, continue with thread in parallel
+                            Task.Run(() => { UpdateVisualizationData(ct); });
+                        }
                     }
 
                     if (iteration % (neuralNetworkModel.NumberOfIterations / 100) == 0)
@@ -329,10 +334,8 @@ namespace DeepTrainerTester.ViewModel
                 {
                     if (neuralNetworkModel.Algorithm == null || neuralNetworkModel.NeuralNetwork == null || neuralNetworkModel.NeuralNetworkParameters == null) return;
 
-                    var isInputOutputGraphNeeded = false;
-                    var isTargetOutputRegressionNeeded = false;
-                    //bool isInputOutputGraphNeeded = dockWindowCollection.Find(v => (v as ComparisonForm) != null) != null;
-                    //bool isTargetOutputRegressionNeeded = dockWindowCollection.Find(v => (v as RegressionForm) != null) != null;
+                    bool isInputOutputGraphNeeded = dockWindowCollection.Find(v => (v as ComparisonView) != null) != null;
+                    bool isTargetOutputRegressionNeeded = dockWindowCollection.Find(v => (v as RegressionView) != null) != null;
                     var inputCount = neuralNetworkModel.NeuralNetworkParameters.GetInputCount();
                     errorList.Add(MeanSquareError);
                     var outputCount = neuralNetworkModel.NeuralNetworkParameters.GetOutputCount();
@@ -426,20 +429,167 @@ namespace DeepTrainerTester.ViewModel
         {
             RegressionView view = new RegressionView(neuralNetworkModel);
             view.Show(mainDockControl);
+            dockWindowCollection.Add(view);
         }
 
         void ShowErrors()
         {
             ErrorsView view = new ErrorsView(neuralNetworkModel);
             view.Show(mainDockControl);
+            dockWindowCollection.Add(view);
         }
 
         void ShowComparison()
         {
+            ComparisonView view = new ComparisonView(neuralNetworkModel);
+            view.Show(mainDockControl);
+            dockWindowCollection.Add(view);
         }
 
         void ShowParameterMatrix()
         {
+            ParameterGLView view = new ParameterGLView(neuralNetworkModel);
+            view.Show(mainDockControl);
+            dockWindowCollection.Add(view);
+        }
+
+        public async Task CreateDockLayout(object sender, AlgorithmInitializationEventArgs args)
+        {
+            synchronizationContext.Send(new SendOrPostCallback((o) => {
+                var outputCount = args.OutputCount;
+                if (neuralNetworkModel.Algorithm == null || neuralNetworkModel.NeuralNetwork == null || neuralNetworkModel.NeuralNetworkParameters == null) return;
+                neuralNetworkModel.AutoGenerateViews = true;
+                if (neuralNetworkModel.AutoGenerateViews)
+                {
+                    uint maxPanes = outputCount <= 5 ? outputCount : 5;
+                    var dockWindow = new ErrorsView(neuralNetworkModel);
+                    dockWindowCollection.Add(dockWindow);
+                    dockWindow.Show(mainDockControl, DockPosition.Document);
+
+                    if (neuralNetworkModel.AutoGenerate3DParameterViews)
+                    {
+                        var topDockWindow = new ParameterGLView(neuralNetworkModel);
+                        dockWindowCollection.Add(topDockWindow);
+                        topDockWindow.Show(dockWindow.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Top,
+                            new DevZest.Windows.SplitterDistance(0.2, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+
+                        //(topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                        //(topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
+
+                        var topDockWindow2 = new ParameterGLView(neuralNetworkModel);
+                        dockWindowCollection.Add(topDockWindow2);
+                        topDockWindow.Show(topDockWindow.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Right,
+                            new DevZest.Windows.SplitterDistance(1.0 / 4.0, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
+
+                        topDockWindow2 = new ParameterGLView(neuralNetworkModel);
+                        dockWindowCollection.Add(topDockWindow2);
+                        topDockWindow.Show(topDockWindow.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Top,
+                            new DevZest.Windows.SplitterDistance(1.0 / 3.0, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
+
+                        topDockWindow2 = new ParameterGLView(neuralNetworkModel);
+                        dockWindowCollection.Add(topDockWindow2);
+                        topDockWindow.Show(topDockWindow.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Right,
+                            new DevZest.Windows.SplitterDistance(1.0 / 2.0, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
+                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
+
+                    }
+
+                    if (maxPanes == 1)
+                    {
+                        var dockWindow2 = new RegressionView(neuralNetworkModel);
+                        dockWindowCollection.Add(dockWindow2);
+                        dockWindow2.Show(dockWindow.FirstPane, 
+                            false, 
+                            System.Windows.Controls.Dock.Right,
+                            new DevZest.Windows.SplitterDistance(0.75, DevZest.Windows.SplitterUnitType.Star),
+                            false, 
+                            DockItemShowMethod.Activate);
+                        (dockWindow2 as RegressionView).UpDownOutput.Value = 0;
+
+                        var comparisonDockWindow = new ComparisonView(neuralNetworkModel);
+                        dockWindowCollection.Add(comparisonDockWindow);
+                        comparisonDockWindow.Show(dockWindow2.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Bottom,
+                            new DevZest.Windows.SplitterDistance(0.75, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+                        
+                        (comparisonDockWindow as ComparisonView).UpDownInput.Value = 0;
+                        (comparisonDockWindow as ComparisonView).UpDownOutput.Value = 0;
+                    }
+                    else
+                    {
+                        List<RegressionView> regressionViews = new List<RegressionView>();
+                        var dockWindow2 = new RegressionView(neuralNetworkModel);
+                        dockWindowCollection.Add(dockWindow2);
+                        dockWindow2.Show(dockWindow.FirstPane,
+                            false,
+                            System.Windows.Controls.Dock.Bottom,
+                            new DevZest.Windows.SplitterDistance(0.95, DevZest.Windows.SplitterUnitType.Star),
+                            false,
+                            DockItemShowMethod.Activate);
+
+                        regressionViews.Add(dockWindow2);
+                        (dockWindow2 as RegressionView).UpDownOutput.Value = 0;
+
+                        DockPane previousPane = dockWindow2.FirstPane;
+                        for (int i = 1; i < maxPanes; ++i)
+                        {
+                            dockWindow2 = new RegressionView(neuralNetworkModel);
+                            dockWindowCollection.Add(dockWindow2);
+                            dockWindow2.Show(previousPane,
+                                false,
+                                System.Windows.Controls.Dock.Right,
+                                new DevZest.Windows.SplitterDistance(1.0 / ((double)maxPanes - i), DevZest.Windows.SplitterUnitType.Star),
+                                false,
+                                DockItemShowMethod.Activate);
+
+                            regressionViews.Insert(1, dockWindow2 as RegressionView);
+                            (dockWindow2 as RegressionView).UpDownOutput.Value = (int)(maxPanes - (uint)i);
+                        }
+
+                        uint index = 0;
+                        foreach (var view in regressionViews)
+                        {
+                            var comparisonDockWindow = new ComparisonView(neuralNetworkModel);
+                            dockWindowCollection.Add(comparisonDockWindow);
+                            comparisonDockWindow.Show(view.FirstPane, 
+                                false,
+                                System.Windows.Controls.Dock.Bottom,
+                                new DevZest.Windows.SplitterDistance(0.75, DevZest.Windows.SplitterUnitType.Star),
+                                false,
+                                DockItemShowMethod.Activate);
+
+                            (comparisonDockWindow as ComparisonView).UpDownInput.Value = 0;
+                            (comparisonDockWindow as ComparisonView).UpDownOutput.Value = (int)index++;
+                        }
+
+                        regressionViews.Clear();
+                    }
+                }
+            }), null);
         }
 
         async void StartTraining()

@@ -119,6 +119,7 @@ namespace DeepTrainerTesterWinForms
             counterUpdateMax.Value = (decimal)settings.UpdateMaximum;
             chkAutoGenerateViews.Checked = settings.AutoGenerateViews;
             chkAutoGenerate3DParameterViews.Checked = settings.AutoGenerate3DParameterViews;
+            chkSynchronizeViews.Checked = settings.SynchronizeViewsWithIteration;
             EndChangeSettings(state);
         }
 
@@ -144,6 +145,7 @@ namespace DeepTrainerTesterWinForms
             settings.UpdateMaximum = (float)counterUpdateMax.Value;
             settings.AutoGenerateViews = chkAutoGenerateViews.Checked;
             settings.AutoGenerate3DParameterViews = chkAutoGenerate3DParameterViews.Checked;
+            settings.SynchronizeViewsWithIteration = chkSynchronizeViews.Checked;
             EndChangeSettings(state);
             return settings;
         }
@@ -300,6 +302,11 @@ namespace DeepTrainerTesterWinForms
         private void counterIterations_ValueChanged(object sender, EventArgs e)
         {
             Settings.NumberOfIterations = (uint)counterIterations.Value;
+        }
+
+        private void chkSynchronizeViews_CheckedChanged(object sender, EventArgs e)
+        {
+            Settings.SynchronizeViewsWithIteration = chkSynchronizeViews.Checked;
         }
     }
 }

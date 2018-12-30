@@ -32,19 +32,12 @@ namespace DeepTrainerGui
         #region public members
         // fields
         internal static DeepTrainerTheme DockPanelSuiteTheme;
-        public List<uint> neuronCounts;
         public NeuralNetwork currentNetwork;
         public NeuralNetworkParameters currentParameters;
         public ITrainingAlgorithm currentAlgorithm;
         public double MeanSquareError = 0;
         public uint iteration = 0;
-        // properties
-        public uint DataColumnCount { get; set; } = 2;
-        public List<uint> NeuronCount { get; set; } = new List<uint>();
-        public List<ActivationType> ActivationFunctions { get; set; } = new List<ActivationType>();
-        public String SelectedFilename { get; set; } = "";
-        public uint SelectedAlgorithm { get; set; }
-        public uint NumberOfIterations { get; set; } = 10000;
+
         // events
         public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
 
@@ -52,8 +45,6 @@ namespace DeepTrainerGui
 
         #region private members
         // fields
-        [DllImport("kernel32.dll")]
-        private static extern uint GetCurrentThreadId();
         private CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
         private readonly SynchronizationContext synchronizationContext;
         private DateTime previousTime = DateTime.Now;
@@ -74,8 +65,6 @@ namespace DeepTrainerGui
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
         private bool IsWorkerBusy = false;
         private bool IsLearningPaused = false;
-        private delegate void InitializationReadyEventHandler(AlgorithmInitializationEventArgs args);
-        private event InitializationReadyEventHandler OnInitializationReady;
         private NeuralNetworkSettings Settings { get; set; } = new NeuralNetworkSettings();
 
         // properties
@@ -137,8 +126,6 @@ namespace DeepTrainerGui
 
             DockPanelSuiteTheme = new DeepTrainerTheme(Utility.Decompress(Resources.vs2015light_vstheme).Result);
             DockPanelSuiteTheme.Apply(this.dockPanel);
-
-            OnInitializationReady += AlgorithmInitializationReady;
         }
 
         #endregion
@@ -168,9 +155,9 @@ namespace DeepTrainerGui
             }, Settings);
             
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
-            settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 250);
-            settingsForm.DockPanel.DockTopPortion = 250;
-            settingsForm.AutoHidePortion = 250;
+            settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 270);
+            settingsForm.DockPanel.DockTopPortion = 270;
+            settingsForm.AutoHidePortion = 270;
 
             progressBar.Value = 0;
             InitializeWorker();
@@ -250,10 +237,10 @@ namespace DeepTrainerGui
                         using (ITrainingAlgorithm algorithm = InitializeAlgorithm(selectedAlgorithm, network))
                         {
                             currentAlgorithm = algorithm;
-                            if (OnInitializationReady != null)
-                            {
-                                OnInitializationReady(new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
-                            }
+
+                            // Create all dock windows, do not continue with thread until finished
+                            await CreateDockLayout(this, new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
+
                             for (iteration = 0; iteration < Settings.NumberOfIterations; iteration++)
                             {
                                 while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
@@ -263,6 +250,7 @@ namespace DeepTrainerGui
                                 if (ct.IsCancellationRequested || e.Cancel) return;
                                 var timeNow = DateTime.Now;
 
+                                // Make one learn iteration, do not continue with thread until finished
                                 MeanSquareError = (await Learn()).Value;
 
                                 if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
@@ -285,7 +273,15 @@ namespace DeepTrainerGui
                                 if (iteration % 5 == 0)
 #endif
                                 {
-                                    await Task.Run(() => { UpdateVisualizationData(ct); });
+                                    if (Settings.SynchronizeViewsWithIteration)
+                                    {
+                                        // Update visualization data, do not continue thread until finished
+                                        await Task.Run(() => { UpdateVisualizationData(ct); });
+                                    } else
+                                    {
+                                        // Update visualization data, continue with thread in parallel
+                                        Task.Run(() => { UpdateVisualizationData(ct); });
+                                    }
                                 }
 
                                 if (iteration % (Settings.NumberOfIterations / 100) == 0)
@@ -318,7 +314,7 @@ namespace DeepTrainerGui
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
             DataTable data = Utility.LoadCSVFromString(inputData).Result;
-            Settings.DataColumns = DataColumnCount = (uint)(int)data.Columns.Count;
+            Settings.DataColumns = (uint)(int)data.Columns.Count;
             var parameters = new NeuralNetworkParameters(
                 data,
                 neurons,
@@ -496,9 +492,9 @@ namespace DeepTrainerGui
             EndChangeSettings(state);
         }
 
-        public void AlgorithmInitializationReady(AlgorithmInitializationEventArgs args)
+        public async Task CreateDockLayout(object sender, AlgorithmInitializationEventArgs args)
         {
-            synchronizationContext.Post(new SendOrPostCallback((o) => {
+            synchronizationContext.Send(new SendOrPostCallback((o) => {
                 var outputCount = args.OutputCount;
                 if (currentAlgorithm == null || currentNetwork == null || currentParameters == null) return;
                 if (Settings.AutoGenerateViews)
@@ -792,7 +788,7 @@ namespace DeepTrainerGui
             EndChangeSettings(state);
         }
 
-        private void toolStripButton1_Click(object sender, EventArgs e)
+        private void showParameterMatrixToolStripButton_Click(object sender, EventArgs e)
         {
             if (currentAlgorithm == null || currentNetwork == null || currentParameters == null) return;
             var dockWindow = DockWindowFactory.Create(EDataType.LayerParameterMatrix, this, currentParameters, currentNetwork);
@@ -800,7 +796,7 @@ namespace DeepTrainerGui
             dockWindowCollection.Add(dockWindow);
         }
 
-        private void toolStripButton2_Click(object sender, EventArgs e)
+        private void showComparisonViewToolStripButton_Click(object sender, EventArgs e)
         {
             if (currentAlgorithm == null || currentNetwork == null || currentParameters == null) return;
             var dockWindow = DockWindowFactory.Create(EDataType.InputOutputGraph, this, currentParameters, currentNetwork);

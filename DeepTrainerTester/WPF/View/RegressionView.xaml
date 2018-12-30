@@ -17,6 +17,6 @@
             <RowDefinition Height="19*"/>
         </Grid.RowDefinitions>
         <oxy:PlotView Grid.Row="0" Grid.Column="0" x:Name="dataFit" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding RegressionPlotModel.plotModel, Mode=OneWay}"/>
-        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Maximum="{Binding OutputCount, Mode=OneWay}" Minimum="1" Text="1" TextAlignment="Center"/>
+        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Maximum="{Binding OutputCount, Mode=OneWay}" Minimum="0" Text="1" TextAlignment="Center"/>
     </Grid>
 </dz:DockItem>

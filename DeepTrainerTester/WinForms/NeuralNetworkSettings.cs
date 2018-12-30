@@ -33,6 +33,7 @@ namespace DeepTrainerGui
             UpdateMaximum = 50.0f;
             AutoGenerateViews = true;
             AutoGenerate3DParameterViews = false;
+            SynchronizeViewsWithIteration = false;
         }
 
         public NeuralNetworkSettings(NeuralNetworkSettings other)
@@ -59,6 +60,7 @@ namespace DeepTrainerGui
             UpdateMaximum = other.UpdateMaximum;
             AutoGenerateViews = other.AutoGenerateViews;
             AutoGenerate3DParameterViews = other.AutoGenerate3DParameterViews;
+            SynchronizeViewsWithIteration = other.SynchronizeViewsWithIteration;
         }
 
         public string SelectedFilename { get; set; }
@@ -82,6 +84,7 @@ namespace DeepTrainerGui
 
         public bool AutoGenerateViews { get; set; }
         public bool AutoGenerate3DParameterViews { get; set; }
+        public bool SynchronizeViewsWithIteration { get; set; }
     }
 
 }

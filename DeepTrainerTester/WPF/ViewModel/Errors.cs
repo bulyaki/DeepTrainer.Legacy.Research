@@ -26,6 +26,9 @@ namespace DeepTrainerTester.ViewModel
         public object SharedConsumerMutex { get; set; } = new object();
         #endregion
 
+        private NeuralNetworkModel neuralNetworkModel;
+        public NeuralNetworkModel NeuralNetworkModel { get { return neuralNetworkModel; } set { neuralNetworkModel = value; OnPropertyChanged(); } }
+
         public Errors(IDataProvider dataProvider, NeuralNetworkModel model) : base()
         {
             this.DataProvider = dataProvider;
@@ -33,9 +36,6 @@ namespace DeepTrainerTester.ViewModel
             ErrorsPlotModel = new ErrorsPlotModel();
             DataProvider.ResetData();
         }
-
-        private NeuralNetworkModel neuralNetworkModel;
-        public NeuralNetworkModel NeuralNetworkModel { get { return neuralNetworkModel; } set { neuralNetworkModel = value; OnPropertyChanged(); } }
 
         public override void PeriodicUpdate(object sender, EventArgs e)
         {

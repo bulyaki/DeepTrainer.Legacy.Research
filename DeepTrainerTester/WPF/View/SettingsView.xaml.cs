@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
+using DeepTrainerTester.Model;
 using DevZest.Windows.Docking;
 using Microsoft.Win32;
 
@@ -11,10 +12,15 @@ namespace DeepTrainerTester.View
     /// </summary>
     partial class SettingsView
     {
-        public SettingsView()
+        public SettingsView(NeuralNetworkModel model)
         {
             InitializeComponent();
-            DataContext = new ViewModel.Settings(new Model.NeuralNetworkModel());
+            DataContext = new ViewModel.Settings(model);
+        }
+
+        private void DockItem_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            e.Cancel = true;
         }
     }
 }

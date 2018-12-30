@@ -43,6 +43,41 @@ namespace DeepTrainerTesterWinForms
         private Matrix currentMatrix = null;
         #endregion //Data shared from learn thread
 
+        #region IDataConsumer implementation
+
+        private EDataType dataType = EDataType.LayerParameterMatrix;
+
+        private void openGLControl_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                CameraRotationY += (float)(e.Location.X - MouseX) / 4.0f;
+                MouseX = e.Location.X;
+                CameraRotationX += (float)(e.Location.Y - MouseY) / 4.0f;
+                MouseY = e.Location.Y;
+            }
+        }
+
+        private void numericUpDown1_ValueChanged(object sender, EventArgs e)
+        {
+            var maxOutputs = neuralNetwork.Layers - 1;
+            if (layersUpDown.Value >= maxOutputs) layersUpDown.Value = maxOutputs - 1;
+            if (layersUpDown.Value < 0) layersUpDown.Value = 0;
+            DataProvider?.ResetData();
+        }
+
+        private void openGLControl_MouseDown(object sender, MouseEventArgs e)
+        {
+            MouseX = e.Location.X;
+            MouseY = e.Location.Y;
+        }
+
+        public EDataType DataType { get { return dataType; } }
+        public IDataProvider DataProvider { get; set; }
+        public object SharedConsumerMutex { get; set; } = new object();
+
+        #endregion
+
         public LayerParameterVisualizationForm(IDataProvider dataProvider, NeuralNetworkParameters parameters, NeuralNetwork network)
         {
             InitializeComponent();
@@ -62,7 +97,6 @@ namespace DeepTrainerTesterWinForms
             comboParameter.SelectedIndex = 0;
             layersUpDown.Maximum = parameters.GetLayerCount() - 1;
             Initialize();
-            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         private void InitializeGL()
@@ -111,41 +145,6 @@ namespace DeepTrainerTesterWinForms
             gl.ClearColor((float)SystemColors.Control.R / 255.0f, (float)SystemColors.Control.G / 255.0f, (float)SystemColors.Control.B / 255.0f, 1.0f);
             DrawObjects();
         }
-
-        #region IDataConsumer implementation
-
-        private EDataType dataType = EDataType.LayerParameterMatrix;
-
-        private void openGLControl_MouseMove(object sender, MouseEventArgs e)
-        {
-            if (e.Button == MouseButtons.Left)
-            {
-                CameraRotationY += (float)(e.Location.X - MouseX) / 4.0f;
-                MouseX = e.Location.X;
-                CameraRotationX += (float)(e.Location.Y - MouseY) / 4.0f;
-                MouseY = e.Location.Y;
-            }
-        }
-
-        private void numericUpDown1_ValueChanged(object sender, EventArgs e)
-        {
-            var maxOutputs = neuralNetwork.Layers - 1;
-            if (layersUpDown.Value >= maxOutputs) layersUpDown.Value = maxOutputs - 1;
-            if (layersUpDown.Value < 0) layersUpDown.Value = 0;
-            DataProvider?.ResetData();
-        }
-
-        private void openGLControl_MouseDown(object sender, MouseEventArgs e)
-        {
-            MouseX = e.Location.X;
-            MouseY = e.Location.Y;
-        }
-
-        public EDataType DataType { get { return dataType; } }
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
-
-        #endregion
 
         public override void PeriodicUpdate(object sender, EventArgs e)
         {

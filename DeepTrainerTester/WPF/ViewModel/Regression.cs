@@ -19,33 +19,43 @@ namespace DeepTrainerTester.ViewModel
 {
     public partial class Regression : DataVisualizationViewModelBase, IDataConsumer
     {
-        private uint currentOutput = 0;
-        public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; } }
-        public int HashCode { get { return (int)((object)this).GetHashCode(); } }
-        public RegressionPlotModel RegressionPlotModel { get; set; }
 
         #region Data shared from learn thread
+
         private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private NeuralNetworkParameters parameters = null;
+
         #endregion //Data shared from learn thread
 
         #region IDataConsumer implementation
+
         private EDataType dataType = EDataType.TargetOutputRegression;
         public EDataType DataType { get { return dataType; } }
         public IDataProvider DataProvider { get; set; }
         public object SharedConsumerMutex { get; set; } = new object();
+
         #endregion
+
+        private uint selectedOutput = 0;
+        public uint SelectedOutput { get { return selectedOutput; } set { selectedOutput = value; DataProvider?.ResetData(); OnPropertyChanged(); } }
+
+        private uint outputCount = 0;
+        public uint OutputCount { get { return outputCount; } set { outputCount = value; OnPropertyChanged(); } }
+
+        private NeuralNetworkModel neuralNetworkModel;
+        public NeuralNetworkModel NeuralNetworkModel { get { return neuralNetworkModel; } set { neuralNetworkModel = value; OnPropertyChanged(); } }
+
+        public int HashCode { get { return (int)((object)this).GetHashCode(); } }
+        public RegressionPlotModel RegressionPlotModel { get; set; }
 
         public Regression(IDataProvider dataProvider, NeuralNetworkModel model) : base()
         {
             this.DataProvider = dataProvider;
             neuralNetworkModel = model;
             RegressionPlotModel = new RegressionPlotModel();
-            DataProvider.ResetData();
+            DataProvider?.ResetData();
         }
 
-        private NeuralNetworkModel neuralNetworkModel;
-        public NeuralNetworkModel NeuralNetworkModel { get { return neuralNetworkModel; } set { neuralNetworkModel = value; OnPropertyChanged(); } }
 
         public override void PeriodicUpdate(object sender, EventArgs e)
         {
@@ -63,6 +73,7 @@ namespace DeepTrainerTester.ViewModel
                         {
                             regressionPoints = tuple.Item1;
                             parameters = tuple.Item2;
+                            OutputCount = parameters.GetOutputCount() - 1;
                             UpdateWindow();
                         }
                     }
@@ -77,10 +88,10 @@ namespace DeepTrainerTester.ViewModel
 
         public override void UpdateWindow()
         {
-            if (CurrentOutput < regressionPoints.Count)
+            if (SelectedOutput < regressionPoints.Count)
             {
                 RegressionPlotModel.scatterSeries.Points.Clear();
-                RegressionPlotModel.scatterSeries.Points.AddRange(regressionPoints[(int)CurrentOutput]);
+                RegressionPlotModel.scatterSeries.Points.AddRange(regressionPoints[(int)SelectedOutput]);
                 RegressionPlotModel.plotModel.InvalidatePlot(true);
             }
         }
@@ -100,6 +111,7 @@ namespace DeepTrainerTester.ViewModel
             this.plotModel = new PlotModel { Title = "Regression" };
             this.plotModel.Series.Add(scatterSeries);
         }
+
         public ScatterSeries scatterSeries { get; set; }
         public PlotModel plotModel { get; private set; }
     }

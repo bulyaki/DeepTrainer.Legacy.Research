@@ -11,7 +11,7 @@
         xmlns:common="clr-namespace:DeepTrainerTester.Common"
         xmlns:local="clr-namespace:DeepTrainerTester"
         mc:Ignorable="d"
-        Title="MainWindow" Width="1149" Height="606">
+        Title="MainWindow" Width="1149" Height="606" Loaded="Window_Loaded">
     <Window.Resources>
         <ResourceDictionary>
             <converter:BitmapToImageSourceConverter x:Key="ImageSourceConverter">
@@ -101,7 +101,7 @@
             DockTreeZOrder="Right, Left, Top, Bottom" Grid.RowSpan="1">
             <dz:DockControl.DockItems>
                 <!-- <view:ErrorsView x:Name="errors" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Left}" /> -->
-                <view:SettingsView MinHeight="238" MinWidth="800" x:Name="settings" Background="Transparent" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Top}" Height="297" />
+                <!-- <view:SettingsView MinHeight="238" MinWidth="800" x:Name="settings" Background="Transparent" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Top}" Height="297" /> -->
             </dz:DockControl.DockItems>
         </dz:DockControl>
         <StatusBar HorizontalAlignment="Stretch" Grid.Row="3" VerticalAlignment="Stretch">

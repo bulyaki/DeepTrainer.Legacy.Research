@@ -17,35 +17,86 @@ namespace DeepTrainerTester.Model
         DistributedResilientPropagation
     }
 
-    public class NeuralNetworkModel
+    public class NeuralNetworkModel : NotifyPropertyChangedBase
     {
-        public NeuralNetworkParameters NeuralNetworkParameters { get; set; }
-        public NeuralNetwork NeuralNetwork { get; set; }
-        public ITrainingAlgorithm Algorithm { get; set; }
 
+        private NeuralNetworkParameters neuralNetworkParameters;
+        public NeuralNetworkParameters NeuralNetworkParameters { get { return neuralNetworkParameters; } set { neuralNetworkParameters = value; OnPropertyChanged(); } }
+
+        private NeuralNetwork neuralNetwork;
+        public NeuralNetwork NeuralNetwork { get { return neuralNetwork; } set { neuralNetwork = value; OnPropertyChanged(); } }
+
+        private ITrainingAlgorithm algorithm;
+        public ITrainingAlgorithm Algorithm { get { return algorithm; } set { algorithm = value; OnPropertyChanged(); } }
+
+        private AlgorithmType algorithmType;
         public AlgorithmType AlgorithmType;
-        public string SelectedFilename { get; set; }
-        public string Data { get; set; }
-        public uint SelectedAlgorithm { get; set; }
-        public uint DataInputs { get; set; }
-        public uint DataOutputs { get; set; }
-        public uint DataColumns { get; set; }
-        public uint HardwareThreadCount { get; set; }
-        public List<uint> NeuronCounts { get; set; }
-        public List<ActivationType> ActivationFunctions { get; set; }
-        public uint NumberOfIterations { get; set; }
-        public float NormalizationLowerBound { get; set; }
-        public float NormalizationUpperBound { get; set; }
-        public float LearnRate { get; set; }
-        public float Momentum { get; set; }
-        public float L2Lambda { get; set; }
-        public float UpdateIncrement { get; set; }
-        public float UpdateDecrement { get; set; }
-        public float UpdateMinimum { get; set; }
-        public float UpdateMaximum { get; set; }
 
-        public bool AutoGenerateViews { get; set; }
-        public bool AutoGenerate3DParameterViews { get; set; }
+        private string selectedFilename;
+        public string SelectedFilename { get { return selectedFilename; } set { selectedFilename = value; OnPropertyChanged(); } }
+
+        private string data;
+        public string Data { get { return data; } set { data = value; OnPropertyChanged(); } }
+
+        private uint selectedAlgorithm;
+        public uint SelectedAlgorithm { get { return selectedAlgorithm; } set { selectedAlgorithm = value; OnPropertyChanged(); } }
+
+        private uint dataInputs;
+        public uint DataInputs { get { return dataInputs; } set { dataInputs = value; OnPropertyChanged(); } }
+
+        private uint dataOutputs;
+        public uint DataOutputs { get { return dataOutputs; } set { dataOutputs = value; OnPropertyChanged(); } }
+
+        private uint dataColumns;
+        public uint DataColumns { get { return dataColumns; } set { dataColumns = value; OnPropertyChanged(); } }
+
+        private uint hardwareThreadCount;
+        public uint HardwareThreadCount { get { return hardwareThreadCount; } set { hardwareThreadCount = value; OnPropertyChanged(); } }
+
+        private List<uint> neuronCounts;
+        public List<uint> NeuronCounts { get { return neuronCounts; } set { neuronCounts = value; OnPropertyChanged(); } }
+
+        private List<ActivationType> activationFunctions;
+        public List<ActivationType> ActivationFunctions { get { return activationFunctions; } set { activationFunctions = value; OnPropertyChanged(); } }
+
+        private uint numberOfIterations;
+        public uint NumberOfIterations { get { return numberOfIterations; } set { numberOfIterations = value; OnPropertyChanged(); } }
+
+        private float normalizationLowerBound;
+        public float NormalizationLowerBound { get { return normalizationLowerBound; } set { normalizationLowerBound = value; OnPropertyChanged(); } }
+
+        private float normalizationUpperBound;
+        public float NormalizationUpperBound { get { return normalizationUpperBound; } set { normalizationUpperBound = value; OnPropertyChanged(); } }
+
+        private float learnRate;
+        public float LearnRate { get { return learnRate; } set { learnRate = value; OnPropertyChanged(); } }
+
+        private float momentum;
+        public float Momentum { get { return momentum; } set { momentum = value; OnPropertyChanged(); } }
+
+        private float l2Lambda;
+        public float L2Lambda { get { return l2Lambda; } set { l2Lambda = value; OnPropertyChanged(); } }
+
+        private float updateIncrement;
+        public float UpdateIncrement { get { return updateIncrement; } set { updateIncrement = value; OnPropertyChanged(); } }
+
+        private float updateDecrement;
+        public float UpdateDecrement { get { return updateDecrement; } set { updateDecrement = value; OnPropertyChanged(); } }
+
+        private float updateMinimum;
+        public float UpdateMinimum { get { return updateMinimum; } set { updateMinimum = value; OnPropertyChanged(); } }
+
+        private float updateMaximum;
+        public float UpdateMaximum { get { return updateMaximum; } set { updateMaximum = value; OnPropertyChanged(); } }
+
+        private bool autoGenerateViews;
+        public bool AutoGenerateViews { get { return autoGenerateViews; } set { autoGenerateViews = value; OnPropertyChanged(); } }
+
+        private bool autoGenerate3DParameterViews;
+        public bool AutoGenerate3DParameterViews { get { return autoGenerate3DParameterViews; } set { autoGenerate3DParameterViews = value; OnPropertyChanged(); } }
+
+        private bool synchronizeViewsWithIteration;
+        public bool SynchronizeViewsWithIteration { get { return synchronizeViewsWithIteration; } set { synchronizeViewsWithIteration = value; OnPropertyChanged(); } }
 
         public NeuralNetworkModel()
         {
@@ -75,6 +126,7 @@ namespace DeepTrainerTester.Model
             UpdateMaximum = 50.0f;
             AutoGenerateViews = true;
             AutoGenerate3DParameterViews = false;
+            SynchronizeViewsWithIteration = false;
         }
 
         public NeuralNetworkModel(NeuralNetworkModel other)
@@ -102,6 +154,7 @@ namespace DeepTrainerTester.Model
             UpdateMaximum = other.UpdateMaximum;
             AutoGenerateViews = other.AutoGenerateViews;
             AutoGenerate3DParameterViews = other.AutoGenerate3DParameterViews;
+            SynchronizeViewsWithIteration = other.SynchronizeViewsWithIteration;
         }
 
         public ITrainingAlgorithm CreateAlgorithm(NeuralNetwork network, AlgorithmType algorithmType)
