@@ -11,13 +11,28 @@
     TabText="Parameters" Title="Parameters"
     AllowedDockTreePositions="All"
     DefaultDockPosition="Bottom"
+    FontSize="10"
     DataContext="DeepTrainerTester.ViewModel.ParameterGL" d:DesignWidth="594.5" d:DesignHeight="506">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="281*"/>
-            <RowDefinition Height="19*"/>
+            <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-        <sharpGL:OpenGLControl Grid.Row="0" Grid.Column="0" Name="openGLControl" MouseCommands:MouseCommand.MouseMoveCommand="{Binding MouseMoveCommand}"/>
-        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Maximum="{Binding OutputCount, Mode=OneWay}" Minimum="0" Text="1" TextAlignment="Center"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+        <sharpGL:OpenGLControl Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Resized="OpenGLControl_Resized"  OpenGLDraw="OpenGLControl_OpenGLDraw" OpenGLInitialized="OpenGLControl_OpenGLInitialized" Name="openGLControl" MouseCommands:MouseCommand.MouseMoveCommand="{Binding MouseMoveCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Parameter:  " TextAlignment="Right" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding ComboSelectedIndex}">
+            <TextBlock Text="Weight"/>
+            <TextBlock Text="Weight update"/>
+            <TextBlock Text="Weight gradient"/>
+            <TextBlock Text="Meta weight gradient"/>
+        </ComboBox>
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="Layer:  " TextAlignment="Right" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="3" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Minimum="1" Maximum="{Binding OutputCount, Mode=TwoWay}" Text="1" TextAlignment="Center" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
     </Grid>
 </dz:DockItem>

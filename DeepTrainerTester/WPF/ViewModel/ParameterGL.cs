@@ -107,9 +107,12 @@ namespace DeepTrainerTester.ViewModel
 
         #endregion
 
-        private uint selectedOutput = 0;
+        private uint selectedOutput = 1;
         public uint SelectedOutput { get { return selectedOutput; } set { selectedOutput = value; DataProvider?.ResetData(); OnPropertyChanged(); } }
 
+        private uint comboSelectedIndex = 0;
+        public uint ComboSelectedIndex { get { return comboSelectedIndex; } set { comboSelectedIndex = value; DataProvider?.ResetData(); OnPropertyChanged(); } }
+        
         private uint outputCount = 0;
         public uint OutputCount { get { return outputCount; } set { outputCount = value; OnPropertyChanged(); } }
 
@@ -140,7 +143,7 @@ namespace DeepTrainerTester.ViewModel
             InitializeGL();
         }
 
-        private void InitializeGL()
+        public void InitializeGL()
         {
             if (this.openGLControl != null)
             {
@@ -148,9 +151,9 @@ namespace DeepTrainerTester.ViewModel
 
                 gl.MatrixMode(OpenGL.GL_PROJECTION);
                 gl.LoadIdentity();
-                AspectRatio = (float)this.openGLControl.Width / (float)this.openGLControl.Height;
+                AspectRatio = (float)this.openGLControl.ActualWidth / (float)this.openGLControl.ActualHeight;
                 gl.Perspective(FoV, AspectRatio, Near, Far);
-                gl.Viewport(0, 0, (int)this.openGLControl.Width, (int)this.openGLControl.Height);
+                gl.Viewport(0, 0, (int)this.openGLControl.ActualWidth, (int)this.openGLControl.ActualHeight);
                 gl.MatrixMode(OpenGL.GL_MODELVIEW);
                 gl.LoadIdentity();
                 gl.BlendFunc(OpenGL.GL_SRC_ALPHA, OpenGL.GL_ONE_MINUS_SRC_ALPHA);
@@ -162,12 +165,7 @@ namespace DeepTrainerTester.ViewModel
             }
         }
 
-        private void openGLControl_OpenGLInitialized(object sender, EventArgs e)
-        {
-            InitializeGL();
-        }
-
-        private void openGLControl_Resized(object sender, EventArgs e)
+        public void ResizeGL()
         {
             DestroyScene();
 
@@ -192,19 +190,21 @@ namespace DeepTrainerTester.ViewModel
                         var neuralNetwork = data as NeuralNetwork;
                         if (neuralNetwork != null)
                         {
+                            OutputCount = neuralNetwork.Layers - 1;
                             //this.layersUpDown.Maximum = neuralNetwork.Layers - 1;
-                            /*
-                            switch (comboParameter.SelectedIndex)
+
+                            switch (comboSelectedIndex)
                             {
-                                case 0: this.matrix = neuralNetwork.GetWeight((uint)this.layersUpDown.Value); break;
-                                case 1: this.matrix = neuralNetwork.GetWeightUpdate((uint)this.layersUpDown.Value); break;
-                                case 2: this.matrix = neuralNetwork.GetWeightGradient((uint)this.layersUpDown.Value); break;
-                                case 3: this.matrix = neuralNetwork.GetMetaWeightGradient((uint)this.layersUpDown.Value); break;
+                                case 0: this.matrix = neuralNetwork.GetWeight((uint)SelectedOutput); break;
+                                case 1: this.matrix = neuralNetwork.GetWeightUpdate((uint)SelectedOutput); break;
+                                case 2: this.matrix = neuralNetwork.GetWeightGradient((uint)SelectedOutput); break;
+                                case 3: this.matrix = neuralNetwork.GetMetaWeightGradient((uint)SelectedOutput); break;
                             }
-                            */
-                            this.matrix = neuralNetwork.GetMetaWeightGradient((uint)2);
+
+                            //this.matrix = neuralNetwork.GetMetaWeightGradient((uint)2);
                             DestroyScene();
                             CreateScene();
+                            //UpdateWindow();
                         }
                     }
                 }
@@ -218,6 +218,20 @@ namespace DeepTrainerTester.ViewModel
 
         public override void UpdateWindow()
         {
+            if (Monitor.TryEnter(DataProvider.SharedProviderMutex, 100))
+            {
+                try
+                {
+                    gl.PushMatrix();
+                    gl.Clear(OpenGL.GL_COLOR_BUFFER_BIT | OpenGL.GL_DEPTH_BUFFER_BIT);
+                    RenderGL();
+                    gl.PopMatrix();
+                }
+                finally
+                {
+                    Monitor.Exit(DataProvider.SharedProviderMutex);
+                }
+            }
         }
 
         /*
@@ -265,10 +279,10 @@ namespace DeepTrainerTester.ViewModel
                 gl.LineWidth(0.5f);
                 gl.MatrixMode(OpenGL.GL_PROJECTION);
                 gl.LoadIdentity();
-                AspectRatio = (float)this.openGLControl.Width / (float)this.openGLControl.Height;
+                AspectRatio = (float)this.openGLControl.ActualWidth / (float)this.openGLControl.ActualHeight;
 
                 gl.Perspective(FoV, AspectRatio, Near, Far);
-                gl.Viewport(0, 0, (int)this.openGLControl.Width, (int)this.openGLControl.Height);
+                gl.Viewport(0, 0, (int)this.openGLControl.ActualWidth, (int)this.openGLControl.ActualHeight);
                 gl.Translate(0.0f, 0.0f, Trans);
 
                 gl.Rotate(CameraRotationX, 1.0, 0.0, 0.0);

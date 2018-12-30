@@ -18,5 +18,20 @@ namespace DeepTrainerTester.View
             InitializeComponent();
             DataContext = new ParameterGL(App.Current.MainWindow.DataContext as IDataProvider, this.openGLControl, model);
         }
+
+        private void OpenGLControl_OpenGLDraw(object sender, SharpGL.SceneGraph.OpenGLEventArgs args)
+        {
+            (DataContext as ParameterGL).UpdateWindow();
+        }
+
+        private void OpenGLControl_OpenGLInitialized(object sender, SharpGL.SceneGraph.OpenGLEventArgs args)
+        {
+            (DataContext as ParameterGL).InitializeGL();
+        }
+
+        private void OpenGLControl_Resized(object sender, SharpGL.SceneGraph.OpenGLEventArgs args)
+        {
+            (DataContext as ParameterGL).ResizeGL();
+        }
     }
 }

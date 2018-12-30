@@ -9,14 +9,20 @@
     x:Class="DeepTrainerTester.View.RegressionView"
     TabText="Regression" Title="Regression"
     AllowedDockTreePositions="All"
+    FontSize="10"
     DefaultDockPosition="Bottom"
     DataContext="DeepTrainerTester.ViewModel.Regression" d:DesignWidth="594.5" d:DesignHeight="506">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="281*"/>
-            <RowDefinition Height="19*"/>
+            <RowDefinition Height="20"/>
         </Grid.RowDefinitions>
-        <oxy:PlotView Grid.Row="0" Grid.Column="0" x:Name="dataFit" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding RegressionPlotModel.plotModel, Mode=OneWay}"/>
-        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Maximum="{Binding OutputCount, Mode=OneWay}" Minimum="0" Text="1" TextAlignment="Center"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+        <oxy:PlotView Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" x:Name="dataFit" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding RegressionPlotModel.plotModel, Mode=OneWay}"/>
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Output:  " TextAlignment="Right" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownOutput" Value="{Binding SelectedOutput, Mode=TwoWay}" Maximum="{Binding OutputCount, Mode=OneWay}" Minimum="0" Text="1" TextAlignment="Center"/>
     </Grid>
 </dz:DockItem>

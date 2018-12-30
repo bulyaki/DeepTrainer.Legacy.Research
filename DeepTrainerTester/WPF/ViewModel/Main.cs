@@ -473,46 +473,44 @@ namespace DeepTrainerTester.ViewModel
                         topDockWindow.Show(dockWindow.FirstPane,
                             false,
                             System.Windows.Controls.Dock.Top,
-                            new DevZest.Windows.SplitterDistance(0.2, DevZest.Windows.SplitterUnitType.Star),
+                            new DevZest.Windows.SplitterDistance(0.4, DevZest.Windows.SplitterUnitType.Star),
                             false,
                             DockItemShowMethod.Activate);
-
-                        //(topDockWindow as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                        //(topDockWindow as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 0;
+                        (topDockWindow.DataContext as ParameterGL).SelectedOutput = 2;
+                        (topDockWindow.DataContext as ParameterGL).ComboSelectedIndex = 0;
 
                         var topDockWindow2 = new ParameterGLView(neuralNetworkModel);
                         dockWindowCollection.Add(topDockWindow2);
-                        topDockWindow.Show(topDockWindow.FirstPane,
+                        topDockWindow2.Show(topDockWindow.FirstPane,
                             false,
                             System.Windows.Controls.Dock.Right,
                             new DevZest.Windows.SplitterDistance(1.0 / 4.0, DevZest.Windows.SplitterUnitType.Star),
                             false,
                             DockItemShowMethod.Activate);
-                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 1;
+                        (topDockWindow2.DataContext as ParameterGL).SelectedOutput = 2;
+                        (topDockWindow2.DataContext as ParameterGL).ComboSelectedIndex = 1;
 
                         topDockWindow2 = new ParameterGLView(neuralNetworkModel);
                         dockWindowCollection.Add(topDockWindow2);
-                        topDockWindow.Show(topDockWindow.FirstPane,
+                        topDockWindow2.Show(topDockWindow.FirstPane,
                             false,
-                            System.Windows.Controls.Dock.Top,
+                            System.Windows.Controls.Dock.Right,
                             new DevZest.Windows.SplitterDistance(1.0 / 3.0, DevZest.Windows.SplitterUnitType.Star),
                             false,
                             DockItemShowMethod.Activate);
-                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 2;
+                        (topDockWindow2.DataContext as ParameterGL).SelectedOutput = 2;
+                        (topDockWindow2.DataContext as ParameterGL).ComboSelectedIndex = 2;
 
                         topDockWindow2 = new ParameterGLView(neuralNetworkModel);
                         dockWindowCollection.Add(topDockWindow2);
-                        topDockWindow.Show(topDockWindow.FirstPane,
+                        topDockWindow2.Show(topDockWindow.FirstPane,
                             false,
                             System.Windows.Controls.Dock.Right,
                             new DevZest.Windows.SplitterDistance(1.0 / 2.0, DevZest.Windows.SplitterUnitType.Star),
                             false,
                             DockItemShowMethod.Activate);
-                        //(topDockWindow2 as LayerParameterVisualizationForm).layersUpDown.Value = 2;
-                        //(topDockWindow2 as LayerParameterVisualizationForm).comboParameter.SelectedIndex = 3;
-
+                        (topDockWindow2.DataContext as ParameterGL).SelectedOutput = 2;
+                        (topDockWindow2.DataContext as ParameterGL).ComboSelectedIndex = 3;
                     }
 
                     if (maxPanes == 1)
