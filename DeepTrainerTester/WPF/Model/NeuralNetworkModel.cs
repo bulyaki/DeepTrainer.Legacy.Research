@@ -17,6 +17,12 @@ namespace DeepTrainerTester.Model
         DistributedResilientPropagation
     }
 
+    public enum BlockMatrixSize : byte
+    {
+        block4x4 = 4,
+        block8x8 = 8
+    }
+
     public class NeuralNetworkModel : NotifyPropertyChangedBase
     {
 
@@ -98,6 +104,9 @@ namespace DeepTrainerTester.Model
         private bool synchronizeViewsWithIteration;
         public bool SynchronizeViewsWithIteration { get { return synchronizeViewsWithIteration; } set { synchronizeViewsWithIteration = value; OnPropertyChanged(); } }
 
+        private BlockMatrixSize matrixPartitionBlockSize;
+        public BlockMatrixSize MatrixPartitionBlockSize { get { return matrixPartitionBlockSize; } set { matrixPartitionBlockSize = value; OnPropertyChanged(); } }
+
         public NeuralNetworkModel()
         {
             SelectedFilename = string.Empty;
@@ -127,6 +136,7 @@ namespace DeepTrainerTester.Model
             AutoGenerateViews = true;
             AutoGenerate3DParameterViews = false;
             SynchronizeViewsWithIteration = false;
+            MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
         }
 
         public NeuralNetworkModel(NeuralNetworkModel other)
@@ -155,6 +165,7 @@ namespace DeepTrainerTester.Model
             AutoGenerateViews = other.AutoGenerateViews;
             AutoGenerate3DParameterViews = other.AutoGenerate3DParameterViews;
             SynchronizeViewsWithIteration = other.SynchronizeViewsWithIteration;
+            MatrixPartitionBlockSize = other.MatrixPartitionBlockSize;
         }
 
         public ITrainingAlgorithm CreateAlgorithm(NeuralNetwork network, AlgorithmType algorithmType)
@@ -189,6 +200,7 @@ namespace DeepTrainerTester.Model
 
         public void Initialize(string input, AlgorithmType algorithmType, List<uint> neurons, List<ActivationType> activationFunctions)
         {
+            DeepTrainer.Managed.Globals.SetMatrixPartitionSize((int)this.MatrixPartitionBlockSize);
             Data = input;
             AlgorithmType = algorithmType;
             NeuronCounts = neurons;

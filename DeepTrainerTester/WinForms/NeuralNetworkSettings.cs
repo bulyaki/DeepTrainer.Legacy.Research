@@ -9,6 +9,12 @@ using System.Linq;
 
 namespace DeepTrainerGui
 {
+    public enum BlockMatrixSize : byte
+    {
+        block4x4 = 4,
+        block8x8 = 8
+    }
+
     public class NeuralNetworkSettings
     {
         public NeuralNetworkSettings()
@@ -34,9 +40,10 @@ namespace DeepTrainerGui
             AutoGenerateViews = true;
             AutoGenerate3DParameterViews = false;
             SynchronizeViewsWithIteration = false;
-        }
+            MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
+    }
 
-        public NeuralNetworkSettings(NeuralNetworkSettings other)
+    public NeuralNetworkSettings(NeuralNetworkSettings other)
         {
             SelectedFilename = other.SelectedFilename;
             Data = other.Data;
@@ -61,6 +68,7 @@ namespace DeepTrainerGui
             AutoGenerateViews = other.AutoGenerateViews;
             AutoGenerate3DParameterViews = other.AutoGenerate3DParameterViews;
             SynchronizeViewsWithIteration = other.SynchronizeViewsWithIteration;
+            MatrixPartitionBlockSize = other.MatrixPartitionBlockSize;
         }
 
         public string SelectedFilename { get; set; }
@@ -85,6 +93,7 @@ namespace DeepTrainerGui
         public bool AutoGenerateViews { get; set; }
         public bool AutoGenerate3DParameterViews { get; set; }
         public bool SynchronizeViewsWithIteration { get; set; }
+        public BlockMatrixSize MatrixPartitionBlockSize { get; set; }
     }
 
 }

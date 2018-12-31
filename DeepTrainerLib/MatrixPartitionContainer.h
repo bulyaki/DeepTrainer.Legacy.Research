@@ -40,7 +40,7 @@ namespace DeepTrainer
 		vector<vector<BlockMatrix>> Partitions;
 		uint PartitionedRows = 0;
 		uint PartitionedColumns = 0;
-		const int PartitionBlockSize = MatrixPartitionSize;
+		const int PartitionBlockSize = Globals::MatrixPartitionSize;
 		void Invalidate() { doPartitionsExist = false; }
 		void MultiplyAndAdd(CMatrix&, IMatrix&);
 #ifdef __DEEPTRAINERCUDA__

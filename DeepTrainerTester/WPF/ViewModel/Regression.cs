@@ -56,7 +56,6 @@ namespace DeepTrainerTester.ViewModel
             DataProvider?.ResetData();
         }
 
-
         public override void PeriodicUpdate(object sender, EventArgs e)
         {
             if (Monitor.TryEnter(DataProvider.SharedProviderMutex, 100))
@@ -102,18 +101,16 @@ namespace DeepTrainerTester.ViewModel
         public RegressionPlotModel()
         {
             scatterSeries = new ScatterSeries() {
-                Title = "Regression",
                 MarkerType = MarkerType.Circle,
                 MarkerSize = 0.5,
                 MarkerStrokeThickness = 0,
                 RenderInLegend = false,
             };
-            this.plotModel = new PlotModel { Title = "Regression" };
+            this.plotModel = new PlotModel();
             this.plotModel.Series.Add(scatterSeries);
         }
 
         public ScatterSeries scatterSeries { get; set; }
         public PlotModel plotModel { get; private set; }
     }
-
 }

@@ -63,7 +63,9 @@
             this.counterIterations = new System.Windows.Forms.NumericUpDown();
             this.label16 = new System.Windows.Forms.Label();
             this.chkSynchronizeViews = new System.Windows.Forms.CheckBox();
+            this.comboMatrixBlockSize = new System.Windows.Forms.ComboBox();
             this.networkSetupControl = new DeepTrainerTesterWinForms.NetworkSetupControl();
+            this.label17 = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownNormalizationUpperBound)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownNormalizationLowerBound)).BeginInit();
@@ -89,16 +91,16 @@
             "Distributed Batch Backpropagation",
             "Resilient Propagation",
             "Distributed Resilient Propagation"});
-            this.comboAlgorithm.Location = new System.Drawing.Point(82, 143);
+            this.comboAlgorithm.Location = new System.Drawing.Point(74, 143);
             this.comboAlgorithm.Name = "comboAlgorithm";
-            this.comboAlgorithm.Size = new System.Drawing.Size(258, 21);
+            this.comboAlgorithm.Size = new System.Drawing.Size(186, 21);
             this.comboAlgorithm.TabIndex = 40;
             this.comboAlgorithm.SelectedIndexChanged += new System.EventHandler(this.comboAlgorithm_SelectedIndexChanged);
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(23, 146);
+            this.label1.Location = new System.Drawing.Point(18, 146);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(53, 13);
             this.label1.TabIndex = 50;
@@ -616,6 +618,19 @@
             this.chkSynchronizeViews.UseVisualStyleBackColor = true;
             this.chkSynchronizeViews.CheckedChanged += new System.EventHandler(this.chkSynchronizeViews_CheckedChanged);
             // 
+            // comboMatrixBlockSize
+            // 
+            this.comboMatrixBlockSize.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboMatrixBlockSize.FormattingEnabled = true;
+            this.comboMatrixBlockSize.Items.AddRange(new object[] {
+            "Float 8x8",
+            "Float 4x4"});
+            this.comboMatrixBlockSize.Location = new System.Drawing.Point(333, 143);
+            this.comboMatrixBlockSize.Name = "comboMatrixBlockSize";
+            this.comboMatrixBlockSize.Size = new System.Drawing.Size(79, 21);
+            this.comboMatrixBlockSize.TabIndex = 58;
+            this.comboMatrixBlockSize.SelectedIndexChanged += new System.EventHandler(this.comboMatrixBlockSize_SelectedIndexChanged);
+            // 
             // networkSetupControl
             // 
             this.networkSetupControl.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
@@ -631,11 +646,22 @@
             this.networkSetupControl.Size = new System.Drawing.Size(622, 125);
             this.networkSetupControl.TabIndex = 49;
             // 
+            // label17
+            // 
+            this.label17.AutoSize = true;
+            this.label17.Location = new System.Drawing.Point(274, 146);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(58, 13);
+            this.label17.TabIndex = 59;
+            this.label17.Text = "Block size:";
+            // 
             // SettingsForm
             // 
             this.ClientSize = new System.Drawing.Size(769, 231);
             this.CloseButton = false;
             this.CloseButtonVisible = false;
+            this.Controls.Add(this.label17);
+            this.Controls.Add(this.comboMatrixBlockSize);
             this.Controls.Add(this.chkSynchronizeViews);
             this.Controls.Add(this.counterIterations);
             this.Controls.Add(this.label16);
@@ -718,5 +744,7 @@
         private System.Windows.Forms.Label label16;
         public System.Windows.Forms.CheckBox chkSynchronizeViews;
         public System.Windows.Forms.NumericUpDown counterUpdateMax;
+        private System.Windows.Forms.ComboBox comboMatrixBlockSize;
+        private System.Windows.Forms.Label label17;
     }
 }

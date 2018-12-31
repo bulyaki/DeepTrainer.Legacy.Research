@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace DeepTrainerTester.Common
 {
@@ -34,12 +35,18 @@ namespace DeepTrainerTester.Common
         {
             _execute((T)parameter);
         }
+        private EventHandler _canExecuteChanged;
+        public event EventHandler CanExecuteChanged
+        {
+            add { _canExecuteChanged += value; CommandManager.RequerySuggested += value; }
+            remove { _canExecuteChanged -= value; CommandManager.RequerySuggested -= value; }
+        }
 
-        public event EventHandler CanExecuteChanged;
         public void RaiseCanExecuteChanged()
         {
-                if (CanExecuteChanged != null)
-                CanExecuteChanged(this, EventArgs.Empty);
+            var handler = _canExecuteChanged;
+            if (handler != null)
+                handler(this, EventArgs.Empty);
         }
     }
 }

@@ -75,13 +75,12 @@ namespace DeepTrainerTester.ViewModel
         public ErrorsPlotModel()
         {
             lineSeries = new LineSeries() {
-                Title = "Mean Squared Error",
                 MarkerType = MarkerType.Diamond,
                 MarkerSize = 0.5,
                 MarkerStrokeThickness = 0,
                 RenderInLegend = false,
             };
-            this.plotModel = new PlotModel { Title = "Mean Squared Error" };
+            this.plotModel = new PlotModel();
             this.plotModel.Series.Add(lineSeries);
         }
         public LineSeries lineSeries { get; set; }

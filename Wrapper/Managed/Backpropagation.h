@@ -7,11 +7,6 @@
 #include "../../DeepTrainerLib/Backpropagation.h"
 #include "NeuralNetwork.h"
 #include "IAlgorithm.h"
-//#include "../Disposable/DisposableBackpropagation.h"
-
-//namespace DeepTrainer { namespace Disposable { public ref class Placeholder {}; } }
-
-//using namespace DeepTrainer::Disposable;
 
 namespace DeepTrainer
 {

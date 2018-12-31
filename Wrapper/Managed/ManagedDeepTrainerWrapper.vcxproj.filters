@@ -14,6 +14,7 @@
     <ClInclude Include="NeuralNetwork.h" />
     <ClInclude Include="NeuralNetworkParameters.h" />
     <ClInclude Include="ResilientPropagation.h" />
+    <ClInclude Include="Globals.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
@@ -25,5 +26,6 @@
     <ClCompile Include="NeuralNetwork.cpp" />
     <ClCompile Include="NeuralNetworkParameters.cpp" />
     <ClCompile Include="ResilientPropagation.cpp" />
+    <ClCompile Include="Globals.cpp" />
   </ItemGroup>
 </Project>

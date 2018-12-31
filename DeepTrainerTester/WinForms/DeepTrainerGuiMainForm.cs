@@ -227,7 +227,10 @@ namespace DeepTrainerGui
                     outputCount = neurons[neurons.Count - 1] = dataColumns - inputCount;
                 }
 
+                DeepTrainer.Disposable.Globals.SetMatrixPartitionSize((int)Settings.MatrixPartitionBlockSize);
+
                 var trainStartTime = DateTime.Now;
+
                 using (var parameters = InitializeParameters(input, neurons, activations))
                 {
                     currentParameters = parameters;

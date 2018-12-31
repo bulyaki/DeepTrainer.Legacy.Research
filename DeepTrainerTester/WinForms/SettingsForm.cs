@@ -46,6 +46,7 @@ namespace DeepTrainerTesterWinForms
             Initialize();
             OnDataFileSelected = InOnDataFileSelected;
             FormBorderStyle = FormBorderStyle.FixedToolWindow;
+            comboMatrixBlockSize.SelectedIndex = 0;
             //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
@@ -307,6 +308,14 @@ namespace DeepTrainerTesterWinForms
         private void chkSynchronizeViews_CheckedChanged(object sender, EventArgs e)
         {
             Settings.SynchronizeViewsWithIteration = chkSynchronizeViews.Checked;
+        }
+
+        private void comboMatrixBlockSize_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (comboMatrixBlockSize.SelectedIndex == 0)
+                Settings.MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
+            else
+                Settings.MatrixPartitionBlockSize = BlockMatrixSize.block4x4;
         }
     }
 }

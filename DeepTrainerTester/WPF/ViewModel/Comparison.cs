@@ -140,7 +140,7 @@ namespace DeepTrainerTester.ViewModel
                 RenderInLegend = false,
             };
 
-            this.comparisonModel = new PlotModel { Title = "Comparison" };
+            this.comparisonModel = new PlotModel();
             this.comparisonModel.Series.Add(scatterSeriesTarget);
             this.comparisonModel.Series.Add(scatterSeriesOutput);
         }

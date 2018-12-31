@@ -161,6 +161,7 @@
     <ClInclude Include="ActivationFactory.h" />
     <ClInclude Include="Backpropagation.h" />
     <ClInclude Include="DeepTrainerAlgorithmBase.h" />
+    <ClInclude Include="Globals.h" />
     <ClInclude Include="IBackpropagation.h" />
     <ClInclude Include="IResilientPropagation.h" />
     <ClInclude Include="ResilientPropagationBase.h" />
@@ -192,6 +193,7 @@
     <ClInclude Include="BlockMatrix.h" />
     <ClCompile Include="BlockMatrix.cpp" />
     <ClCompile Include="DeepTrainerAlgorithmBase.cpp" />
+    <ClCompile Include="Globals.cpp" />
     <ClCompile Include="ResilientPropagationBase.cpp" />
     <ClCompile Include="DistributedBase.cpp" />
     <ClCompile Include="DistributedBatchBackpropagation.cpp" />

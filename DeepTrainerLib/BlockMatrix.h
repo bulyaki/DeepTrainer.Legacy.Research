@@ -4,6 +4,12 @@
 
 #pragma once
 
+#ifdef NNTRAINERLIB_EXPORTS
+#define NNTRAINERLIB_API __declspec(dllexport)
+#else
+#define NNTRAINERLIB_API __declspec(dllimport)
+#endif
+
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
@@ -16,51 +22,46 @@
 #include "mtype.h"
 #include "IMatrix.h"
 #include "BlockMatrix.h"
+#include "Globals.h"
 
 namespace DeepTrainer
 {
 	using namespace std;
 
-	struct CudaBlockMatrix
-	{
-		union
-		{
-			MatrixType value[MatrixPartitionSize][MatrixPartitionSize];
-			MatrixType all[MatrixPartitionSize*MatrixPartitionSize];
-		};
-	};
-
-	struct BlockMatrix
+	class BlockMatrix
 	{
 	private:
-		union
-		{
-			MatrixType* valuePtr[MatrixPartitionSize][MatrixPartitionSize];
-			MatrixType* allPtr[MatrixPartitionSize*MatrixPartitionSize];
-		};
-		const uint vectorSize = MatrixPartitionSize * MatrixPartitionSize;
+		const uint matrixPartitionSize;
+		const uint vectorSize;
 	public:
-		BlockMatrix(
-			function<bool()> inIsTransposedProvider
-		)
+		BlockMatrix( function<bool()> inIsTransposedProvider, uint partitionSize = Globals::MatrixPartitionSize)
 			: IsTransposed(inIsTransposedProvider)
+			, matrixPartitionSize(partitionSize)
+			, vectorSize(partitionSize*partitionSize)
 		{
 			fill_n(all, vectorSize, 0.0);
-			//for (int i = 0; i < vectorSize; i++) allPtr[i] = &all[i];
-			//transform(cbegin(all), cend(all), begin(allPtr), [&](MatrixType value) { return &value; });
 		}
 
+		MatrixType &At(int row, int col)
+		{
+			if (vectorSize == 4)
+				return value4[row][col];
+			else
+				return value8[row][col];
+		};
+	public:
 		union
 		{
-			MatrixType value[MatrixPartitionSize][MatrixPartitionSize];
-			MatrixType all[MatrixPartitionSize*MatrixPartitionSize];
+			MatrixType value4[4][4];
+			MatrixType value8[8][8];
+			MatrixType all[8*8];
 		};
 
 		typedef void(BlockMatrix::*BlockMultiplyAndAddFunction)(BlockMatrix &, const BlockMatrix &, const BlockMatrix &);
 
 		static BlockMultiplyAndAddFunction GetBlockMultiplyAndAddFunction()
 		{
-			if (MatrixPartitionSize == 4)
+			if (Globals::MatrixPartitionSize == 4)
 			{
 				if (typeid(MatrixType) == typeid(float))
 				{
@@ -71,7 +72,7 @@ namespace DeepTrainer
 					return &BlockMatrix::MultiplyAndAddMM4x4D;
 				}
 			}
-			else if (MatrixPartitionSize == 8)
+			else if (Globals::MatrixPartitionSize == 8)
 			{
 				if (typeid(MatrixType) == typeid(float))
 				{
@@ -86,10 +87,10 @@ namespace DeepTrainer
 
 		function<bool()> IsTransposed;
 
-		void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-		void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-		void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-		void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+		NNTRAINERLIB_API void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+		NNTRAINERLIB_API void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+		NNTRAINERLIB_API void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+		NNTRAINERLIB_API void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
 
 		__m512d _mm512_gatheru_pd(void const * column, size_t offset);
 		__m256 _mm256_gatheru_ps(void const * column, size_t offset);

@@ -234,6 +234,10 @@ namespace DeepTrainerTester.ViewModel
                 if (_selectedBlockSizeEntry == value) return;
                 _selectedBlockSizeEntry = value;
                 OnPropertyChanged();
+                if (_selectedBlockSizeEntry.Equals("8x8 float"))
+                    Model.MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
+                else
+                    Model.MatrixPartitionBlockSize = BlockMatrixSize.block4x4;
             }
         }
 

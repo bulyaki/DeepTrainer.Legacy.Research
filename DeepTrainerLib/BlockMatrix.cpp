@@ -101,146 +101,81 @@ namespace DeepTrainer
 		}
 	}
 
-	void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
-		__m512d rightRow[MatrixPartitionSize];
-		__m512d resultRow[MatrixPartitionSize];
+		__m512d rightRow[8];
+		__m512d resultRow[8];
 
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		for (int i = 0; i < 8; ++i)
 		{
-			rightRow[i] = _mm512_loadu_pd((const float *)MatrixB.value[i]);
-			resultRow[i] = _mm512_loadu_pd((const float *)result.value[i]);
+			rightRow[i] = _mm512_loadu_pd((const float *)MatrixB.value8[i]);
+			resultRow[i] = _mm512_loadu_pd((const float *)result.value8[i]);
 		}
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		for (int i = 0; i < 8; ++i)
 		{
-			for (int j = 0; j < MatrixPartitionSize; ++j)
+			for (int j = 0; j < 8; ++j)
 			{
-				resultRow[i] = _mm512_add_pd(resultRow[i], _mm512_mul_pd(rightRow[j], _mm512_set1_pd(MatrixA.value[i][j])));
+				resultRow[i] = _mm512_add_pd(resultRow[i], _mm512_mul_pd(rightRow[j], _mm512_set1_pd(MatrixA.value8[i][j])));
 			}
-			_mm512_storeu_pd((double *)result.value[i], resultRow[i]);
+			_mm512_storeu_pd((double *)result.value8[i], resultRow[i]);
 		}
 	}
 
-	/*
-	void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
-		union _m256floats
+		__m256 rightRow[8];
+		__m256 resultRow[8];
+		for (int i = 0; i < 8; ++i)
 		{
-			__m256 all;
-			__m128 split[2];
-		};
-		_m256floats rightRow[MatrixPartitionSize];
-		_m256floats resultRow[MatrixPartitionSize];
-		static const __m256i gather_offsets = _mm256_setr_epi32(0, 7, 15, 23, 31, 39, 47, 55);
-		static const __m128i scatter_offsets = _mm_setr_epi32(0, 7, 15, 23);
-		if (MatrixB.IsTransposed() && false)
-		{
-			for (int i = 0; i < MatrixPartitionSize; ++i)
-			{
-				rightRow[i].all = _mm256_i32gather_ps((const float *)&(MatrixB.value[0][i]), gather_offsets, sizeof(float));
-				resultRow[i].all = _mm256_loadu_ps((const float *)result.value[i]);
-				//resultRow[i].all = _mm256_i32gather_ps((const float *)&(result.value[0][i]), gather_offsets, sizeof(float));
-			}
-			for (int i = 0; i < MatrixPartitionSize; ++i)
-			{
-				for (int j = 0; j < MatrixPartitionSize; ++j)
-				{
-					resultRow[i].all = _mm256_add_ps(resultRow[i].all, _mm256_mul_ps(rightRow[j].all, _mm256_set1_ps(MatrixA.value[i][j])));
-				}
-				_mm256_storeu_ps((float *)result.value[i], resultRow[i].all);
-
-	#if defined(__AVX512VL__)
-				_mm_i32scatter_ps((float *)&(result.value[0][i]), scatter_offsets, resultRow[i].split[0], sizeof(float));
-				_mm_i32scatter_ps((float *)&(result.value[4][i]), scatter_offsets, resultRow[i].split[1], sizeof(float));
-	#else
-				*(float*)(((char*)&(result.value[0][i])) + sizeof(float) * scatter_offsets.m128i_i32[0]) = resultRow[i].split[0].m128_i32[0];
-				*(float*)(((char*)&(result.value[0][i])) + sizeof(float) * scatter_offsets.m128i_i32[1]) = resultRow[i].split[0].m128_i32[1];
-				*(float*)(((char*)&(result.value[0][i])) + sizeof(float) * scatter_offsets.m128i_i32[2]) = resultRow[i].split[0].m128_i32[2];
-				*(float*)(((char*)&(result.value[0][i])) + sizeof(float) * scatter_offsets.m128i_i32[3]) = resultRow[i].split[0].m128_i32[3];
-
-				*(float*)(((char*)&(result.value[4][i])) + sizeof(float) * scatter_offsets.m128i_i32[0]) = resultRow[i].split[1].m128_i32[0];
-				*(float*)(((char*)&(result.value[4][i])) + sizeof(float) * scatter_offsets.m128i_i32[1]) = resultRow[i].split[1].m128_i32[1];
-				*(float*)(((char*)&(result.value[4][i])) + sizeof(float) * scatter_offsets.m128i_i32[2]) = resultRow[i].split[1].m128_i32[2];
-				*(float*)(((char*)&(result.value[4][i])) + sizeof(float) * scatter_offsets.m128i_i32[3]) = resultRow[i].split[1].m128_i32[3];
-	#endif
-
-			}
+			rightRow[i] = _mm256_loadu_ps((const float *)MatrixB.value8[i]);
+			resultRow[i] = _mm256_loadu_ps((const float *)result.value8[i]);
 		}
-		else
+		for (int i = 0; i < 8; ++i)
 		{
-			for (int i = 0; i < MatrixPartitionSize; ++i)
+			for (int j = 0; j < 8; ++j)
 			{
-				rightRow[i].all = _mm256_loadu_ps((const float *)MatrixB.value[i]);
-				resultRow[i].all = _mm256_loadu_ps((const float *)result.value[i]);
+				resultRow[i] = _mm256_add_ps(resultRow[i], _mm256_mul_ps(rightRow[j], _mm256_set1_ps(MatrixA.value8[i][j])));
 			}
-			for (int i = 0; i < MatrixPartitionSize; ++i)
-			{
-				for (int j = 0; j < MatrixPartitionSize; ++j)
-				{
-					resultRow[i].all = _mm256_add_ps(resultRow[i].all, _mm256_mul_ps(rightRow[j].all, _mm256_set1_ps(MatrixA.value[i][j])));
-				}
-				_mm256_storeu_ps((float *)result.value[i], resultRow[i].all);
-			}
-		}
-	}
-	*/
-
-	void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
-	{
-		__m256 rightRow[MatrixPartitionSize];
-		__m256 resultRow[MatrixPartitionSize];
-		for (int i = 0; i < MatrixPartitionSize; ++i)
-		{
-			rightRow[i] = _mm256_loadu_ps((const float *)MatrixB.value[i]);
-			resultRow[i] = _mm256_loadu_ps((const float *)result.value[i]);
-		}
-		for (int i = 0; i < MatrixPartitionSize; ++i)
-		{
-			for (int j = 0; j < MatrixPartitionSize; ++j)
-			{
-				resultRow[i] = _mm256_add_ps(resultRow[i], _mm256_mul_ps(rightRow[j], _mm256_set1_ps(MatrixA.value[i][j])));
-				//resultRow[i] = _mm256_mul_ps(rightRow[j], _mm256_set1_ps(MatrixA.value[i][j]));
-			}
-			_mm256_storeu_ps((float *)result.value[i], resultRow[i]);
+			_mm256_storeu_ps((float *)result.value8[i], resultRow[i]);
 		}
 	}
 
-	void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
-		__m256d rightRow[MatrixPartitionSize];
-		__m256d resultRow[MatrixPartitionSize];
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		__m256d rightRow[4];
+		__m256d resultRow[4];
+		for (int i = 0; i < 4; ++i)
 		{
-			rightRow[i] = _mm256_loadu_pd((const double *)MatrixB.value[i]);
-			resultRow[i] = _mm256_loadu_pd((const double *)result.value[i]);
+			rightRow[i] = _mm256_loadu_pd((const double *)MatrixB.value4[i]);
+			resultRow[i] = _mm256_loadu_pd((const double *)result.value4[i]);
 		}
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		for (int i = 0; i < 4; ++i)
 		{
-			for (int j = 0; j < MatrixPartitionSize; ++j)
+			for (int j = 0; j < 4; ++j)
 			{
-				resultRow[i] = _mm256_add_pd(resultRow[i], _mm256_mul_pd(rightRow[j], _mm256_set1_pd(MatrixA.value[i][j])));
+				resultRow[i] = _mm256_add_pd(resultRow[i], _mm256_mul_pd(rightRow[j], _mm256_set1_pd(MatrixA.value4[i][j])));
 			}
-			_mm256_storeu_pd((double *)result.value[i], resultRow[i]);
+			_mm256_storeu_pd((double *)result.value4[i], resultRow[i]);
 		}
 	}
 
 
-	void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
-		__m128 rightRow[MatrixPartitionSize];
-		__m128 resultRow[MatrixPartitionSize];
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		__m128 rightRow[4];
+		__m128 resultRow[4];
+		for (int i = 0; i < 4; ++i)
 		{
-			rightRow[i] = _mm_loadu_ps((const float *)MatrixB.value[i]);
-			resultRow[i] = _mm_loadu_ps((const float *)result.value[i]);
+			rightRow[i] = _mm_loadu_ps((const float *)MatrixB.value4[i]);
+			resultRow[i] = _mm_loadu_ps((const float *)result.value4[i]);
 		}
-		for (int i = 0; i < MatrixPartitionSize; ++i)
+		for (int i = 0; i < 4; ++i)
 		{
-			for (int j = 0; j < MatrixPartitionSize; ++j)
+			for (int j = 0; j < 4; ++j)
 			{
-				resultRow[i] = _mm_add_ps(resultRow[i], _mm_mul_ps(rightRow[j], _mm_set1_ps(MatrixA.value[i][j])));
+				resultRow[i] = _mm_add_ps(resultRow[i], _mm_mul_ps(rightRow[j], _mm_set1_ps(MatrixA.value4[i][j])));
 			}
-			_mm_storeu_ps((float *)result.value[i], resultRow[i]);
+			_mm_storeu_ps((float *)result.value4[i], resultRow[i]);
 		}
 	}
 }

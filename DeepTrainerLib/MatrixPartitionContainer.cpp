@@ -95,7 +95,7 @@ namespace DeepTrainer
 						column_product = ii * originalColumnCount;
 						for (jj = colFrom; jj < colTo; ++jj)
 						{
-							ptrTempMat->value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+							(*ptrTempMat).At(rowIndex, colIndex) = (*matrix)[column_product + jj];
 							colIndex++;
 						}
 						rowIndex++;
@@ -143,7 +143,7 @@ namespace DeepTrainer
 						column_product = ii * originalColumnCount;
 						for (jj = colFrom; jj < colTo; ++jj)
 						{
-							Partitions[i][j].value[rowIndex][colIndex] = (*matrix)[column_product + jj];
+							Partitions[i][j].At(rowIndex, colIndex) = (*matrix)[column_product + jj];
 							colIndex++;
 						}
 						rowIndex++;
@@ -215,7 +215,7 @@ namespace DeepTrainer
 								column_product = r * rcolumns;
 								for (jj = 0, c = j * PartitionBlockSize; jj < PartitionBlockSize && c < rcolumns; ++jj, c = j * PartitionBlockSize + jj)
 								{
-									(*resultMatrix)[column_product + c] = sum.value[ii][jj];
+									(*resultMatrix)[column_product + c] = sum.At(ii, jj);
 								}
 							}
 						}

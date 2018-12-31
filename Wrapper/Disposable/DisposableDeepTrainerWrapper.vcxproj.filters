@@ -13,6 +13,7 @@
     <ClCompile Include="NeuralNetwork.cpp" />
     <ClCompile Include="NeuralNetworkParameters.cpp" />
     <ClCompile Include="ResilientPropagation.cpp" />
+    <ClCompile Include="Globals.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Backpropagation.h" />
@@ -25,5 +26,6 @@
     <ClInclude Include="NeuralNetwork.h" />
     <ClInclude Include="NeuralNetworkParameters.h" />
     <ClInclude Include="ResilientPropagation.h" />
+    <ClInclude Include="Globals.h" />
   </ItemGroup>
 </Project>

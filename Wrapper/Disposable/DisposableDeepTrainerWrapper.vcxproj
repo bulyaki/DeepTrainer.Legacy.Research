@@ -172,6 +172,7 @@
     <ClCompile Include="BatchBackpropagation.cpp" />
     <ClCompile Include="DistributedBatchBackpropagation.cpp" />
     <ClCompile Include="DistributedResilientPropagation.cpp" />
+    <ClCompile Include="Globals.cpp" />
     <ClCompile Include="Matrix.cpp" />
     <ClCompile Include="NeuralNetwork.cpp" />
     <ClCompile Include="NeuralNetworkParameters.cpp" />
@@ -183,6 +184,7 @@
     <ClInclude Include="DisposableWrapper.h" />
     <ClInclude Include="DistributedBatchBackpropagation.h" />
     <ClInclude Include="DistributedResilientPropagation.h" />
+    <ClInclude Include="Globals.h" />
     <ClInclude Include="IAlgorithm.h" />
     <ClInclude Include="Matrix.h" />
     <ClInclude Include="NeuralNetwork.h" />

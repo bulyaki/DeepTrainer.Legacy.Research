@@ -11,7 +11,7 @@
         xmlns:common="clr-namespace:DeepTrainerTester.Common"
         xmlns:local="clr-namespace:DeepTrainerTester"
         mc:Ignorable="d"
-        Title="MainWindow" Width="1149" Height="606" Loaded="Window_Loaded">
+        Title="DeepTrainer Test Harness" Width="1149" Height="606" Loaded="Window_Loaded">
     <Window.Resources>
         <ResourceDictionary>
             <converter:BitmapToImageSourceConverter x:Key="ImageSourceConverter">

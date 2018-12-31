@@ -458,7 +458,6 @@ namespace DeepTrainerTester.ViewModel
             synchronizationContext.Send(new SendOrPostCallback((o) => {
                 var outputCount = args.OutputCount;
                 if (neuralNetworkModel.Algorithm == null || neuralNetworkModel.NeuralNetwork == null || neuralNetworkModel.NeuralNetworkParameters == null) return;
-                neuralNetworkModel.AutoGenerateViews = true;
                 if (neuralNetworkModel.AutoGenerateViews)
                 {
                     uint maxPanes = outputCount <= 5 ? outputCount : 5;
