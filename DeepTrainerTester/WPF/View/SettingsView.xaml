@@ -315,4 +315,3 @@
         <wpfx:IntegerUpDown x:Name="UpDownIterations" HorizontalAlignment="Stretch" Value="{Binding Model.NumberOfIterations, Mode=TwoWay}" Minimum="100" Maximum="10000000" Increment="100" TextAlignment="Center" VerticalAlignment="Bottom" Margin="80,0,35,20" Grid.Column="3" Grid.Row="4"/>
     </Grid>
 </dz:DockItem>
-  

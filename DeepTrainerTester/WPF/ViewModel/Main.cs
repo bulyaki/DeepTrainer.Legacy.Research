@@ -618,6 +618,10 @@ namespace DeepTrainerTester.ViewModel
         void StartSample(string inputData, bool isContinued = false, uint inputCount = 0, uint outputCount = 0)
         {
             StopTraining();
+            if (!isContinued)
+            {
+                neuralNetworkModel.CurrentIteration = 0;
+            }
 
             if (inputCount != 0 && outputCount != 0)
             {
@@ -661,7 +665,6 @@ namespace DeepTrainerTester.ViewModel
                     workerResetEvent.WaitOne();
                 }
 
-                neuralNetworkModel.CurrentIteration = 0;
                 regressionPoints.Clear();
                 comparisonPoints.Clear();
                 errorList.Clear();

@@ -136,6 +136,7 @@ namespace DeepTrainerTester.Model
                 ActivationType.PReLU,
                 ActivationType.HyperbolicTangent };
             NumberOfIterations = 100000;
+            CurrentIteration = 0;
             NormalizationLowerBound = -0.9f;
             NormalizationUpperBound = 0.9f;
             LearnRate = 0.003f;
@@ -165,6 +166,7 @@ namespace DeepTrainerTester.Model
             ActivationFunctions = new List<ActivationType>();
             other.ActivationFunctions.ForEach(s => ActivationFunctions.Add(s));
             NumberOfIterations = other.NumberOfIterations;
+            CurrentIteration = other.CurrentIteration;
             NormalizationLowerBound = other.NormalizationLowerBound;
             NormalizationUpperBound = other.NormalizationUpperBound;
             LearnRate = other.LearnRate;
@@ -319,6 +321,13 @@ namespace DeepTrainerTester.Model
             {
                 MessageBox.Show("Could not locate data file (" + SelectedFilename + ") associated with XNNS - please locate it.", "Could not find data file", MessageBoxButton.OK);
                 await LoadCSV(SelectedFilename);
+            } else
+            {
+                var tuple = await Utility.LoadCsvFileToString(SelectedFilename);
+                Data = tuple.Item1;
+                DataColumns = tuple.Item2;
+                DataInputs = 1;
+                DataOutputs = DataColumns - DataInputs;
             }
 
             if (DataColumns != DataInputs + DataOutputs)
@@ -352,12 +361,12 @@ namespace DeepTrainerTester.Model
                 NeuralNetwork.SetWeight((uint)i + 1, matrix);
 
                 size = (uint)serializableModel.Layers[i].BiasVector.Count;
-                matrix = new Matrix(NeuronCounts[i + 1]);
+                var vector = new Matrix(NeuronCounts[i + 1], 1);
                 for (int j = 0; j < size; j++)
                 {
-                    matrix[(uint)j] = serializableModel.Layers[i].BiasVector[j];
+                    vector[(uint)j] = serializableModel.Layers[i].BiasVector[j];
                 }
-                NeuralNetwork.SetBias((uint)i + 1, matrix);
+                NeuralNetwork.SetBias((uint)i + 1, vector);
             }
         }
 
@@ -396,11 +405,11 @@ namespace DeepTrainerTester.Model
                 }
 
                 serializableLayer.BiasVector = new List<float>();
-                matrix = NeuralNetwork.GetBias((uint)i);
+                var vector = NeuralNetwork.GetBias((uint)i);
 
-                for (uint j = 0; j < matrix.Columns * matrix.Rows; j++)
+                for (uint j = 0; j < vector.Columns * vector.Rows; j++)
                 {
-                    serializableLayer.BiasVector.Add((float)matrix[j]);
+                    serializableLayer.BiasVector.Add((float)vector[j]);
                 }
 
                 serializableModel.Layers.Add(serializableLayer);
