@@ -16,6 +16,7 @@ namespace DeepTrainerTester.Model
         public ActivationType ActivationFunction { get; set; }
         public uint NumberOfNeurons { get; set; }
         public List<float> WeightMatrix { get; set; }
+        public List<float> BiasVector { get; set; }
     }
 
     public class SerializableModel

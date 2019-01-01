@@ -56,6 +56,15 @@ namespace DeepTrainer
 			}
 		}
 
+		void NeuralNetwork::SetBias(unsigned int index, Matrix^ matrix)
+		{
+			uint size = matrix->Columns * matrix->Rows;
+			for (int i = 0; i < size; i++)
+			{
+				GetInstance()->Bias[index][i] = matrix[i];
+			}
+		}
+
 		Matrix^ NeuralNetwork::GetWeight(unsigned int index)
 		{
 			return gcnew Matrix(GetInstance()->Weight[index]);

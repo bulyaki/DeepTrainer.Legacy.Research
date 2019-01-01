@@ -250,28 +250,29 @@ namespace DeepTrainerTester.Model
 
         async public Task LoadCSV(string fileName = "")
         {
-            if (!File.Exists(fileName) || string.IsNullOrEmpty(fileName))
+            OpenFileDialog dlg = new OpenFileDialog();
+            dlg.InitialDirectory = @"C:\";
+            dlg.Title = "Load CSV file";
+            dlg.FileName = fileName;
+            dlg.CheckFileExists = true;
+            dlg.CheckPathExists = true;
+            dlg.DefaultExt = "csv";
+            dlg.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*";
+            dlg.FilterIndex = 1;
+            dlg.RestoreDirectory = true;
+            if (dlg.ShowDialog().Value == true)
             {
-                OpenFileDialog dlg = new OpenFileDialog();
-                dlg.InitialDirectory = @"C:\";
-                dlg.Title = "Could not locate data file associated with XNNS (" + SelectedFilename + ") - please locate it.";
-                dlg.FileName = SelectedFilename;
-                dlg.CheckFileExists = true;
-                dlg.CheckPathExists = true;
-                dlg.DefaultExt = "csv";
-                dlg.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*";
-                dlg.FilterIndex = 1;
-                dlg.RestoreDirectory = true;
-                if (dlg.ShowDialog().Value == true)
-                {
-                    SelectedFilename = dlg.FileName;
-                    if (!File.Exists(SelectedFilename)) return;
-                }
+                SelectedFilename = dlg.FileName;
+                if (!File.Exists(SelectedFilename)) return;
             }
 
             var tuple = await Utility.LoadCsvFileToString(SelectedFilename);
             Data = tuple.Item1;
             DataColumns = tuple.Item2;
+            DataInputs = 1;
+            DataOutputs = DataColumns - DataInputs;
+            NeuronCounts[0] = 1;
+            NeuronCounts[NeuronCounts.Count - 1] = DataColumns - DataInputs;
         }
 
         async public Task ImportXNNS(string fileName = "")
@@ -314,8 +315,11 @@ namespace DeepTrainerTester.Model
             UpdateMaximum = serializableModel.UpdateMaximum;
 
             SelectedFilename = serializableModel.DataFilePath;
-
-            await LoadCSV(SelectedFilename);
+            if (!File.Exists(SelectedFilename) || string.IsNullOrEmpty(SelectedFilename))
+            {
+                MessageBox.Show("Could not locate data file (" + SelectedFilename + ") associated with XNNS - please locate it.", "Could not find data file", MessageBoxButton.OK);
+                await LoadCSV(SelectedFilename);
+            }
 
             if (DataColumns != DataInputs + DataOutputs)
             {
@@ -336,17 +340,24 @@ namespace DeepTrainerTester.Model
             }
 
             Initialize(Data, AlgorithmType, NeuronCounts, ActivationFunctions);
+
             for (int i = 0; i < serializableModel.Layers.Count; i++)
             {
                 uint size = (uint)serializableModel.Layers[i].WeightMatrix.Count;
                 Matrix matrix = new Matrix(NeuronCounts[i], NeuronCounts[i + 1]);
-
                 for (int j = 0; j < size; j++)
                 {
                     matrix[(uint)j] = serializableModel.Layers[i].WeightMatrix[j];
                 }
+                NeuralNetwork.SetWeight((uint)i + 1, matrix);
 
-                NeuralNetwork.SetWeight((uint)i+1, matrix);
+                size = (uint)serializableModel.Layers[i].BiasVector.Count;
+                matrix = new Matrix(NeuronCounts[i + 1]);
+                for (int j = 0; j < size; j++)
+                {
+                    matrix[(uint)j] = serializableModel.Layers[i].BiasVector[j];
+                }
+                NeuralNetwork.SetBias((uint)i + 1, matrix);
             }
         }
 
@@ -375,6 +386,7 @@ namespace DeepTrainerTester.Model
                 var serializableLayer = new SerializableLayer();
                 serializableLayer.ActivationFunction = ActivationFunctions[i];
                 serializableLayer.NumberOfNeurons = NeuronCounts[i];
+
                 serializableLayer.WeightMatrix = new List<float>();
                 var matrix = NeuralNetwork.GetWeight((uint)i);
 
@@ -382,6 +394,15 @@ namespace DeepTrainerTester.Model
                 {
                     serializableLayer.WeightMatrix.Add((float)matrix[j]);
                 }
+
+                serializableLayer.BiasVector = new List<float>();
+                matrix = NeuralNetwork.GetBias((uint)i);
+
+                for (uint j = 0; j < matrix.Columns * matrix.Rows; j++)
+                {
+                    serializableLayer.BiasVector.Add((float)matrix[j]);
+                }
+
                 serializableModel.Layers.Add(serializableLayer);
             }
 

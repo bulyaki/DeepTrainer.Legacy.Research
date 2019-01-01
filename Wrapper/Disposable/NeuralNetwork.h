@@ -27,6 +27,7 @@ namespace DeepTrainer
 			shared_ptr<CNeuralNetwork> GetNative();
 			property uint Layers { uint get(); };
 			void SetWeight(unsigned int index, Matrix^ matrix);
+			void SetBias(unsigned int index, Matrix^ matrix);
 			Matrix^ GetWeight(unsigned int index);
 			Matrix^ GetWeightGradient(unsigned int index);
 			Matrix^ GetWeightUpdate(unsigned int index);

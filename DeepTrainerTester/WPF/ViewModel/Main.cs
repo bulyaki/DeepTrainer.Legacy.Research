@@ -717,6 +717,7 @@ namespace DeepTrainerTester.ViewModel
         async private Task LoadCSV()
         {
             await neuralNetworkModel.LoadCSV();
+            (settingsView.DataContext as Settings).UpdateUI();
         }
 
         async private Task SaveNNS()
