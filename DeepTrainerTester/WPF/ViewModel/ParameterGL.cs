@@ -122,7 +122,6 @@ namespace DeepTrainerTester.ViewModel
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
         private OpenGLControl openGLControl;
 
-
         public ParameterGL(IDataProvider dataProvider, OpenGLControl glControl, NeuralNetworkModel model) : base()
         {
             openGLControl = glControl;
@@ -137,9 +136,6 @@ namespace DeepTrainerTester.ViewModel
             HQBlending = true;
             this.DataProvider = dataProvider;
             DataProvider?.ResetData();
-
-            //layersUpDown.Maximum = Model.NeuralNetworkParameters.GetLayerCount() - 1;
-            //Title = "Layer Parameter Matrix Visualization";
             InitializeGL();
         }
 

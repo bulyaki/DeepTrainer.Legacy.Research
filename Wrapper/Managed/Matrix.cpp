@@ -35,6 +35,16 @@ namespace DeepTrainer
 		{
 		}
 
+		void Matrix::default::set(System::UInt64 index, double value)
+		{
+			(*GetInstance())[index] = value;
+		}
+
+		double Matrix::default::get(System::UInt64 index)
+		{
+			return (*GetInstance())[index];
+		}
+
 		void Matrix::default::set(System::UInt64 row, System::UInt64 column, double value)
 		{
 			GetInstance()->Set(row, column, value);

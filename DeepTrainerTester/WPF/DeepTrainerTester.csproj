@@ -107,6 +107,7 @@
     <Compile Include="Interfaces\IDataProvider.cs" />
     <Compile Include="Model\MainModel.cs" />
     <Compile Include="Model\NeuralNetworkModel.cs" />
+    <Compile Include="Model\SerializableModel.cs" />
     <Compile Include="NotifyPropertyChangedBase.cs" />
     <Compile Include="Utils\Utility.cs" />
     <Compile Include="ViewModel\DataVisualizationViewModelBase.cs" />

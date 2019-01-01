@@ -1,10 +1,20 @@
-﻿using System;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Xml;
+using System.Xml.Serialization;
 using DeepTrainer.Managed;
+using DeepTrainerTester.Utils;
+using Microsoft.Win32;
 
 namespace DeepTrainerTester.Model
 {
@@ -35,7 +45,6 @@ namespace DeepTrainerTester.Model
         private ITrainingAlgorithm algorithm;
         public ITrainingAlgorithm Algorithm { get { return algorithm; } set { algorithm = value; OnPropertyChanged(); } }
 
-        private AlgorithmType algorithmType;
         public AlgorithmType AlgorithmType;
 
         private string selectedFilename;
@@ -67,6 +76,9 @@ namespace DeepTrainerTester.Model
 
         private uint numberOfIterations;
         public uint NumberOfIterations { get { return numberOfIterations; } set { numberOfIterations = value; OnPropertyChanged(); } }
+
+        private uint currentIteration;
+        public uint CurrentIteration { get { return currentIteration; } set { currentIteration = value; OnPropertyChanged(); } }
 
         private float normalizationLowerBound;
         public float NormalizationLowerBound { get { return normalizationLowerBound; } set { normalizationLowerBound = value; OnPropertyChanged(); } }
@@ -234,7 +246,172 @@ namespace DeepTrainerTester.Model
                 rpropAlgorithm.UpdateMinimum = (float)UpdateMinimum;
                 rpropAlgorithm.UpdateMaximum = (float)UpdateMaximum;
             }
+        }
 
+        async public Task LoadCSV(string fileName = "")
+        {
+            if (!File.Exists(fileName) || string.IsNullOrEmpty(fileName))
+            {
+                OpenFileDialog dlg = new OpenFileDialog();
+                dlg.InitialDirectory = @"C:\";
+                dlg.Title = "Could not locate data file associated with XNNS (" + SelectedFilename + ") - please locate it.";
+                dlg.FileName = SelectedFilename;
+                dlg.CheckFileExists = true;
+                dlg.CheckPathExists = true;
+                dlg.DefaultExt = "csv";
+                dlg.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*";
+                dlg.FilterIndex = 1;
+                dlg.RestoreDirectory = true;
+                if (dlg.ShowDialog().Value == true)
+                {
+                    SelectedFilename = dlg.FileName;
+                    if (!File.Exists(SelectedFilename)) return;
+                }
+            }
+
+            var tuple = await Utility.LoadCsvFileToString(SelectedFilename);
+            Data = tuple.Item1;
+            DataColumns = tuple.Item2;
+        }
+
+        async public Task ImportXNNS(string fileName = "")
+        {
+            if (string.IsNullOrEmpty(fileName))
+            {
+                OpenFileDialog dlg = new OpenFileDialog();
+                dlg.InitialDirectory = @"C:\";
+                dlg.Title = "Load Neural Network State XML file";
+                dlg.CheckFileExists = true;
+                dlg.CheckPathExists = true;
+                dlg.DefaultExt = "xnns";
+                dlg.Filter = "XNNS files (*.xnns)|*.xnns|All files (*.*)|*.*";
+                dlg.FilterIndex = 1;
+                dlg.RestoreDirectory = true;
+                if (dlg.ShowDialog().Value == true)
+                {
+                    fileName = dlg.FileName;
+                }
+            }
+            var serializableModel = new SerializableModel();
+            XmlSerializer serializer = new XmlSerializer(typeof(SerializableModel));
+            using (var sr = new StreamReader(fileName))
+            {
+                serializableModel = (SerializableModel)serializer.Deserialize(sr);
+            }
+
+            DataInputs = serializableModel.InputCount;
+            DataOutputs = serializableModel.OutputCount;
+            CurrentIteration = serializableModel.CurrentIteration;
+            AlgorithmType = serializableModel.AlgorithmType;
+            NormalizationLowerBound = serializableModel.NormalizationLowerBound;
+            NormalizationUpperBound = serializableModel.NormalizationUpperBound;
+            LearnRate = serializableModel.LearnRate;
+            Momentum = serializableModel.Momentum;
+            L2Lambda = serializableModel.L2Lambda;
+            UpdateIncrement = serializableModel.UpdateIncrement;
+            UpdateDecrement = serializableModel.UpdateDecrement;
+            UpdateMinimum = serializableModel.UpdateMinimum;
+            UpdateMaximum = serializableModel.UpdateMaximum;
+
+            SelectedFilename = serializableModel.DataFilePath;
+
+            await LoadCSV(SelectedFilename);
+
+            if (DataColumns != DataInputs + DataOutputs)
+            {
+                MessageBox.Show("Data file does not match XNNS parameters!");
+                return;
+            }
+
+            NeuronCounts = new List<uint>();
+            NeuronCounts.Add(DataInputs);
+
+            ActivationFunctions = new List<ActivationType>();
+            ActivationFunctions.Add(ActivationType.Linear);
+
+            foreach(var layer in serializableModel.Layers)
+            {
+                NeuronCounts.Add(layer.NumberOfNeurons);
+                ActivationFunctions.Add(layer.ActivationFunction);
+            }
+
+            Initialize(Data, AlgorithmType, NeuronCounts, ActivationFunctions);
+            for (int i = 0; i < serializableModel.Layers.Count; i++)
+            {
+                uint size = (uint)serializableModel.Layers[i].WeightMatrix.Count;
+                Matrix matrix = new Matrix(NeuronCounts[i], NeuronCounts[i + 1]);
+
+                for (int j = 0; j < size; j++)
+                {
+                    matrix[(uint)j] = serializableModel.Layers[i].WeightMatrix[j];
+                }
+
+                NeuralNetwork.SetWeight((uint)i+1, matrix);
+            }
+        }
+
+        async public Task ExportXNNS(string fileName = "")
+        {
+            var serializableModel = new SerializableModel();
+            int layerCount = NeuronCounts.Count;
+            serializableModel.InputCount = NeuronCounts[0];
+            serializableModel.OutputCount = NeuronCounts[NeuronCounts.Count - 1];
+            serializableModel.CurrentIteration = CurrentIteration;
+            serializableModel.AlgorithmType = AlgorithmType;
+            serializableModel.NormalizationLowerBound = NormalizationLowerBound;
+            serializableModel.NormalizationUpperBound = NormalizationUpperBound;
+            serializableModel.LearnRate = LearnRate;
+            serializableModel.Momentum = Momentum;
+            serializableModel.L2Lambda = L2Lambda;
+            serializableModel.UpdateIncrement = UpdateIncrement;
+            serializableModel.UpdateDecrement = UpdateDecrement;
+            serializableModel.UpdateMinimum = UpdateMinimum;
+            serializableModel.UpdateMaximum = UpdateMaximum;
+            serializableModel.Layers = new List<SerializableLayer>();
+            serializableModel.DataFilePath = SelectedFilename;
+
+            for (int i = 1; i < layerCount; i++)
+            {
+                var serializableLayer = new SerializableLayer();
+                serializableLayer.ActivationFunction = ActivationFunctions[i];
+                serializableLayer.NumberOfNeurons = NeuronCounts[i];
+                serializableLayer.WeightMatrix = new List<float>();
+                var matrix = NeuralNetwork.GetWeight((uint)i);
+
+                for (uint j = 0; j < matrix.Columns * matrix.Rows; j++)
+                {
+                    serializableLayer.WeightMatrix.Add((float)matrix[j]);
+                }
+                serializableModel.Layers.Add(serializableLayer);
+            }
+
+            if (string.IsNullOrEmpty(fileName))
+            {
+                SaveFileDialog dlg = new SaveFileDialog();
+                dlg.InitialDirectory = @"C:\";
+                dlg.Title = "Save Neural Network State XML file";
+                dlg.CheckFileExists = false;
+                dlg.CheckPathExists = true;
+                dlg.DefaultExt = "xnns";
+                dlg.Filter = "XNNS files (*.xnns)|*.xnns|All files (*.*)|*.*";
+                dlg.FilterIndex = 1;
+                dlg.RestoreDirectory = true;
+
+                if (dlg.ShowDialog().Value == true)
+                {
+                    fileName = dlg.FileName;
+                }
+            }
+
+            XmlSerializer serializer = new XmlSerializer(typeof(SerializableModel));
+            using (var sw = new StringWriter())
+            {
+                using (XmlWriter writer = XmlWriter.Create(fileName))
+                {
+                    serializer.Serialize(writer, serializableModel);
+                }
+            }
         }
     }
 }
+

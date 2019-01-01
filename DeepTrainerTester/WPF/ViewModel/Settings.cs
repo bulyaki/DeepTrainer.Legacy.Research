@@ -33,37 +33,47 @@ namespace DeepTrainerTester.ViewModel
             _blockSizeEntries.Add(new BlockSizeEntry(_selectedBlockSizeEntry));
 
             _activationEntries = new List<ActivationEntry>();
-            _activationEntries.Add(new ActivationEntry("Linear"));
-            _activationEntries.Add(new ActivationEntry("Sigmoid"));
-            _activationEntries.Add(new ActivationEntry("TanH"));
-            _activationEntries.Add(new ActivationEntry("ArcTan"));
-            _activationEntries.Add(new ActivationEntry("ReLU"));
-            _activationEntries.Add(new ActivationEntry("PReLU"));
-            _activationEntries.Add(new ActivationEntry("ELU"));
-            _activationEntries.Add(new ActivationEntry("SoftPlus"));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.Linear)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.Sigmoid)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.HyperbolicTangent)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.ArcusTangent)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.ReLU)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.PReLU)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.ELU)));
+            _activationEntries.Add(new ActivationEntry(ActivationTypeToString(ActivationType.SoftPlus)));
 
-            _selectedActivationEntryLayerInput = "Linear";
-            _selectedActivationEntryLayer1 = "PReLU";
-            _selectedActivationEntryLayer2 = "PReLU";
-            _selectedActivationEntryLayer3 = "PReLU";
-            _selectedActivationEntryLayer4 = "PReLU";
-            _selectedActivationEntryLayer5 = "PReLU";
-            _selectedActivationEntryLayer6 = "PReLU";
-            _selectedActivationEntryLayer7 = "PReLU";
-            _selectedActivationEntryLayer8 = "PReLU";
-            _selectedActivationEntryLayerOutput = "TanH";
+            _selectedActivationEntryLayerInput = ActivationTypeToString(ActivationType.Linear);
+            _selectedActivationEntryLayer1 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer2 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer3 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer4 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer5 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer6 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer7 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayer8 = ActivationTypeToString(ActivationType.PReLU);
+            _selectedActivationEntryLayerOutput = ActivationTypeToString(ActivationType.HyperbolicTangent);
 
-            SliderValue = (uint)Model.ActivationFunctions.Count - 1;
 
-            if (Model.ActivationFunctions.Count - 2 >= 1) _selectedActivationEntryLayer1 = ActivationTypeToString(Model.ActivationFunctions[1]);
-            if (Model.ActivationFunctions.Count - 2 >= 2) _selectedActivationEntryLayer2 = ActivationTypeToString(Model.ActivationFunctions[2]);
-            if (Model.ActivationFunctions.Count - 2 >= 3) _selectedActivationEntryLayer3 = ActivationTypeToString(Model.ActivationFunctions[3]);
-            if (Model.ActivationFunctions.Count - 2 >= 4) _selectedActivationEntryLayer4 = ActivationTypeToString(Model.ActivationFunctions[4]);
-            if (Model.ActivationFunctions.Count - 2 >= 5) _selectedActivationEntryLayer5 = ActivationTypeToString(Model.ActivationFunctions[5]);
-            if (Model.ActivationFunctions.Count - 2 >= 6) _selectedActivationEntryLayer6 = ActivationTypeToString(Model.ActivationFunctions[6]);
-            if (Model.ActivationFunctions.Count - 2 >= 7) _selectedActivationEntryLayer7 = ActivationTypeToString(Model.ActivationFunctions[7]);
-            if (Model.ActivationFunctions.Count - 2 >= 8) _selectedActivationEntryLayer8 = ActivationTypeToString(Model.ActivationFunctions[8]);
+            _inputOutputSum = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
+            TriggerUpDownMaxValuePropertyChanged();
+            UpDownLayerInputValue = Model.NeuronCounts[0];
+
+            _sliderValue = (uint)Model.ActivationFunctions.Count - 2;
+
+            _selectedActivationEntryLayerInput = ActivationTypeToString(Model.ActivationFunctions[0]);
+            if (Model.ActivationFunctions.Count - 2 >= 1) { _selectedActivationEntryLayer1 = ActivationTypeToString(Model.ActivationFunctions[1]); _upDownLayer1Value = Model.NeuronCounts[1]; }
+            if (Model.ActivationFunctions.Count - 2 >= 2) { _selectedActivationEntryLayer2 = ActivationTypeToString(Model.ActivationFunctions[2]); _upDownLayer2Value = Model.NeuronCounts[2]; }
+            if (Model.ActivationFunctions.Count - 2 >= 3) { _selectedActivationEntryLayer3 = ActivationTypeToString(Model.ActivationFunctions[3]); _upDownLayer3Value = Model.NeuronCounts[3]; }
+            if (Model.ActivationFunctions.Count - 2 >= 4) { _selectedActivationEntryLayer4 = ActivationTypeToString(Model.ActivationFunctions[4]); _upDownLayer4Value = Model.NeuronCounts[4]; }
+            if (Model.ActivationFunctions.Count - 2 >= 5) { _selectedActivationEntryLayer5 = ActivationTypeToString(Model.ActivationFunctions[5]); _upDownLayer5Value = Model.NeuronCounts[5]; }
+            if (Model.ActivationFunctions.Count - 2 >= 6) { _selectedActivationEntryLayer6 = ActivationTypeToString(Model.ActivationFunctions[6]); _upDownLayer6Value = Model.NeuronCounts[6]; }
+            if (Model.ActivationFunctions.Count - 2 >= 7) { _selectedActivationEntryLayer7 = ActivationTypeToString(Model.ActivationFunctions[7]); _upDownLayer7Value = Model.NeuronCounts[7]; }
+            if (Model.ActivationFunctions.Count - 2 >= 8) { _selectedActivationEntryLayer8 = ActivationTypeToString(Model.ActivationFunctions[8]); _upDownLayer8Value = Model.NeuronCounts[8]; }
             _selectedActivationEntryLayerOutput = ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
+            TriggerUpDownVisiblePropertyChanged();
+            TriggerUpDownValueChanged();
+            TriggerActivationChanged();
+            OnPropertyChanged("UpDownLayerInputValue");
         }
 
         public bool IsFileLoaded
@@ -119,6 +129,36 @@ namespace DeepTrainerTester.ViewModel
             }
         }
 
+        public uint SelectedAlgorithm { get { return Model.SelectedAlgorithm; } set { Model.SelectedAlgorithm = value; CheckSelectedAlgorithm(); OnPropertyChanged(); } }
+
+        private Visibility backpropGroupVisible = Visibility.Hidden;
+        public Visibility BackpropGroupVisible { get { return backpropGroupVisible; } set { backpropGroupVisible = value; if (value == Visibility.Visible) rpropGroupVisible = Visibility.Hidden; else rpropGroupVisible = Visibility.Visible; OnPropertyChanged(); } }
+
+        private Visibility rpropGroupVisible = Visibility.Visible;
+        public Visibility RpropGroupVisible { get { return rpropGroupVisible; } set { rpropGroupVisible = value; if (value == Visibility.Visible) backpropGroupVisible = Visibility.Hidden; else backpropGroupVisible = Visibility.Visible; OnPropertyChanged(); } }
+
+        private void CheckSelectedAlgorithm()
+        {
+            switch (Model.SelectedAlgorithm)
+            {
+                default:
+                case 0:
+                case 1:
+                case 2:
+                    {
+                        BackpropGroupVisible = Visibility.Visible;
+                        RpropGroupVisible = Visibility.Hidden;
+                    }
+                    break;
+                case 3:
+                case 4:
+                    {
+                        RpropGroupVisible = Visibility.Visible;
+                        BackpropGroupVisible = Visibility.Hidden;
+                    }
+                    break;
+            }
+        }
         public IList<AlgorithmEntry> AlgorithmEntries
         {
             get { return _algorithmEntries; }
@@ -148,11 +188,11 @@ namespace DeepTrainerTester.ViewModel
         private uint _upDownLayerInputValue = 5;
         private uint _upDownLayerOutputValue = 1;
 
-        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { Model.DataInputs = _upDownLayerInputValue = value; _upDownLayerOutputValue = _inputOutputSum - _upDownLayerInputValue; OnPropertyChanged(); UpdateModel(); OnPropertyChanged("UpDownLayerOutputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
-        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { Model.DataOutputs = _upDownLayerOutputValue = value; _upDownLayerInputValue = _inputOutputSum - _upDownLayerOutputValue; OnPropertyChanged(); UpdateModel(); OnPropertyChanged("UpDownLayerInputValue"); TriggerUpDownMaxValuePropertyChanged(); } }
+        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { Model.DataInputs = _upDownLayerInputValue = value; _upDownLayerOutputValue = _inputOutputSum - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); } }
+        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { Model.DataOutputs = _upDownLayerOutputValue = value; _upDownLayerInputValue = _inputOutputSum - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); } }
 
-        public uint UpDownLayerOutputMaxValue { get { return _inputOutputSum - _upDownLayerInputValue; } }
-        public uint UpDownLayerInputMaxValue { get { return _inputOutputSum - _upDownLayerOutputValue; } }
+        public uint UpDownLayerOutputMaxValue { get { return _inputOutputSum; } }
+        public uint UpDownLayerInputMaxValue { get { return _inputOutputSum; } }
 
         public Visibility UpDownLayer1Visible { get { if (_sliderValue >= 1) _upDownLayer1Visible = Visibility.Visible; else _upDownLayer1Visible = Visibility.Hidden; return _upDownLayer1Visible; } set { _upDownLayer1Visible = value; OnPropertyChanged(); } }
         public Visibility UpDownLayer2Visible { get { if (_sliderValue >= 2) _upDownLayer2Visible = Visibility.Visible; else _upDownLayer2Visible = Visibility.Hidden; return _upDownLayer2Visible; } set { _upDownLayer2Visible = value; OnPropertyChanged(); } }
@@ -241,6 +281,31 @@ namespace DeepTrainerTester.ViewModel
             }
         }
 
+        private void TriggerActivationChanged()
+        {
+            OnPropertyChanged("SelectedActivationEntryLayer1");
+            OnPropertyChanged("SelectedActivationEntryLayer2");
+            OnPropertyChanged("SelectedActivationEntryLayer3");
+            OnPropertyChanged("SelectedActivationEntryLayer4");
+            OnPropertyChanged("SelectedActivationEntryLayer5");
+            OnPropertyChanged("SelectedActivationEntryLayer6");
+            OnPropertyChanged("SelectedActivationEntryLayer7");
+            OnPropertyChanged("SelectedActivationEntryLayer8");
+            OnPropertyChanged("SelectedActivationEntryLayerOutput");
+        }
+
+        private void TriggerUpDownValueChanged()
+        {
+            OnPropertyChanged("UpDownLayer1Value");
+            OnPropertyChanged("UpDownLayer2Value");
+            OnPropertyChanged("UpDownLayer3Value");
+            OnPropertyChanged("UpDownLayer4Value");
+            OnPropertyChanged("UpDownLayer5Value");
+            OnPropertyChanged("UpDownLayer6Value");
+            OnPropertyChanged("UpDownLayer7Value");
+            OnPropertyChanged("UpDownLayer8Value");
+        }
+
         private void TriggerUpDownVisiblePropertyChanged()
         {
             OnPropertyChanged("UpDownLayer1Visible");
@@ -251,7 +316,7 @@ namespace DeepTrainerTester.ViewModel
             OnPropertyChanged("UpDownLayer6Visible");
             OnPropertyChanged("UpDownLayer7Visible");
             OnPropertyChanged("UpDownLayer8Visible");
-            UpdateModel();
+            OnPropertyChanged("SliderValue");
         }
 
         private void TriggerUpDownMaxValuePropertyChanged()
@@ -269,11 +334,35 @@ namespace DeepTrainerTester.ViewModel
                 _sliderValue = value;
                 OnPropertyChanged();
                 TriggerUpDownVisiblePropertyChanged();
+                UpdateModel();
             }
         }
 
-        public void PopulateWithNetworkData(List<uint> neuronCounts)
+        public void UpdateUI()
         {
+            Application.Current.Dispatcher.Invoke(new Action(() =>
+            {
+                _selectedAlgorithmEntry = _algorithmEntries[(int)Model.SelectedAlgorithm].Name;
+
+                _inputOutputSum = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
+                TriggerUpDownMaxValuePropertyChanged();
+                UpDownLayerInputValue = Model.NeuronCounts[0];
+
+                _sliderValue = (uint)Model.ActivationFunctions.Count - 2;
+
+                if (Model.ActivationFunctions.Count - 2 >= 1) { _selectedActivationEntryLayer1 = ActivationTypeToString(Model.ActivationFunctions[1]); _upDownLayer1Value = Model.NeuronCounts[1]; }
+                if (Model.ActivationFunctions.Count - 2 >= 2) { _selectedActivationEntryLayer2 = ActivationTypeToString(Model.ActivationFunctions[2]); _upDownLayer2Value = Model.NeuronCounts[2]; }
+                if (Model.ActivationFunctions.Count - 2 >= 3) { _selectedActivationEntryLayer3 = ActivationTypeToString(Model.ActivationFunctions[3]); _upDownLayer3Value = Model.NeuronCounts[3]; }
+                if (Model.ActivationFunctions.Count - 2 >= 4) { _selectedActivationEntryLayer4 = ActivationTypeToString(Model.ActivationFunctions[4]); _upDownLayer4Value = Model.NeuronCounts[4]; }
+                if (Model.ActivationFunctions.Count - 2 >= 5) { _selectedActivationEntryLayer5 = ActivationTypeToString(Model.ActivationFunctions[5]); _upDownLayer5Value = Model.NeuronCounts[5]; }
+                if (Model.ActivationFunctions.Count - 2 >= 6) { _selectedActivationEntryLayer6 = ActivationTypeToString(Model.ActivationFunctions[6]); _upDownLayer6Value = Model.NeuronCounts[6]; }
+                if (Model.ActivationFunctions.Count - 2 >= 7) { _selectedActivationEntryLayer7 = ActivationTypeToString(Model.ActivationFunctions[7]); _upDownLayer7Value = Model.NeuronCounts[7]; }
+                if (Model.ActivationFunctions.Count - 2 >= 8) { _selectedActivationEntryLayer8 = ActivationTypeToString(Model.ActivationFunctions[8]); _upDownLayer8Value = Model.NeuronCounts[8]; }
+                _selectedActivationEntryLayerOutput = ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
+                TriggerUpDownVisiblePropertyChanged();
+                TriggerActivationChanged();
+                TriggerUpDownValueChanged();
+            }));
         }
 
         public void UpdateModel()
@@ -301,3 +390,4 @@ namespace DeepTrainerTester.ViewModel
 
     }
 }
+

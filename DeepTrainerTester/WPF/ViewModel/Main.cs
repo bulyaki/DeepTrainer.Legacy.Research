@@ -27,7 +27,6 @@ namespace DeepTrainerTester.ViewModel
         #region public members
         // fields
         public double MeanSquareError = 0;
-        public uint iteration = 0;
         public DockControl mainDockControl { get; set; }
         // events
         public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
@@ -94,12 +93,12 @@ namespace DeepTrainerTester.ViewModel
         public void InitCommands()
         {
             _clickCommand = new DelegateCommand<ButtonCommand>(
-                   (s) => {
+                   async (s) => {
                        switch (s)
                        {
-                           case ButtonCommand.LoadCSV: break;
-                           case ButtonCommand.LoadNNS: break;
-                           case ButtonCommand.SaveNNS: break;
+                           case ButtonCommand.LoadCSV:                  await LoadCSV(); break;
+                           case ButtonCommand.LoadNNS:                  await LoadNNS(); break;
+                           case ButtonCommand.SaveNNS:                  await SaveNNS(); break;
                            case ButtonCommand.StartLearning:            StartTraining(); break;
                            case ButtonCommand.PauseLearning:            IsLearningPaused = !IsLearningPaused; break;
                            case ButtonCommand.StopLearning:             StopTraining(); break;
@@ -107,22 +106,22 @@ namespace DeepTrainerTester.ViewModel
                            case ButtonCommand.ShowErrors:               ShowErrors();  break;
                            case ButtonCommand.ShowComparison:           ShowComparison(); break;
                            case ButtonCommand.ShowParameterMatrix:      ShowParameterMatrix(); break;
-                           case ButtonCommand.StartPoly1500:            StartSample(Properties.Resources.sqr_sqrt_1500_rows, 1, 5); break;
-                           case ButtonCommand.StartPoly15000:           StartSample(Properties.Resources.sqr_sqrt_15000_rows, 1, 5); break;
-                           case ButtonCommand.StartSin3600:             StartSample(Properties.Resources.sin, 1, 1); break;
-                           case ButtonCommand.StartSinx_per_x3600:      StartSample(Properties.Resources.SINX_per_X, 1, 1); break;
-                           case ButtonCommand.StartSpiral2200:          StartSample(Properties.Resources.Spiral, 1, 1); break;
-                           case ButtonCommand.StartHotRolling7:         StartSample(Properties.Resources.I5, 4, 3); break;
-                           case ButtonCommand.StartHotRolling21:        StartSample(Properties.Resources.F5, 7, 14); break;
+                           case ButtonCommand.StartPoly1500:            StartSample(Properties.Resources.sqr_sqrt_1500_rows, false, 1, 5); break;
+                           case ButtonCommand.StartPoly15000:           StartSample(Properties.Resources.sqr_sqrt_15000_rows, false, 1, 5); break;
+                           case ButtonCommand.StartSin3600:             StartSample(Properties.Resources.sin, false, 1, 1); break;
+                           case ButtonCommand.StartSinx_per_x3600:      StartSample(Properties.Resources.SINX_per_X, false, 1, 1); break;
+                           case ButtonCommand.StartSpiral2200:          StartSample(Properties.Resources.Spiral, false, 1, 1); break;
+                           case ButtonCommand.StartHotRolling7:         StartSample(Properties.Resources.I5, false, 4, 3); break;
+                           case ButtonCommand.StartHotRolling21:        StartSample(Properties.Resources.F5, false, 7, 14); break;
                        }
                    },
                    (s) => {
                        switch (s)
                        {
                            default:
-                           case ButtonCommand.LoadCSV:                  return !_isLearning;
-                           case ButtonCommand.LoadNNS:                  return !_isLearning;
-                           case ButtonCommand.SaveNNS:                  return !_isLearning;
+                           case ButtonCommand.LoadCSV:                  return true;
+                           case ButtonCommand.LoadNNS:                  return true;
+                           case ButtonCommand.SaveNNS:                  return true;
                            case ButtonCommand.StartLearning:            return !_isLearning;
                            case ButtonCommand.PauseLearning:            return _isLearning;
                            case ButtonCommand.StopLearning:             return _isLearning;
@@ -176,7 +175,7 @@ namespace DeepTrainerTester.ViewModel
                         case EDataType.TargetOutputRegression:
                             return Tuple.Create<List<List<ScatterPoint>>, NeuralNetworkParameters>(regressionPoints, neuralNetworkModel.NeuralNetworkParameters);
                         case EDataType.ErrorHistory:
-                            return Tuple.Create<uint, double>(iteration, errorList.LastOrDefault());
+                            return Tuple.Create<uint, double>(neuralNetworkModel.CurrentIteration, errorList.LastOrDefault());
                         case EDataType.LayerParameterMatrix:
                             return neuralNetworkModel.Algorithm.GetNeuralNetwork();
                         case EDataType.InputOutputGraph:
@@ -234,13 +233,14 @@ namespace DeepTrainerTester.ViewModel
                 IsWorkerBusy = true;
                 _isLearning = true;
                 List<object> args = e.Argument as List<object>;
-                if (args.Count != 6) return;
+                if (args.Count != 7) return;
                 uint selectedAlgorithm = (uint)args[0];
                 CancellationToken ct = (CancellationToken)args[1];
                 string input = (string)args[2];
                 string fileName = (string)args[3];
                 List<uint> neurons = (List<uint>)args[4];
                 List<ActivationType> activations = (List<ActivationType>)args[5];
+                bool isContinued = (bool)args[6];
                 uint dataColumns = 2;
                 uint inputCount = neurons[0];
                 uint outputCount = neurons[neurons.Count - 1];
@@ -254,14 +254,21 @@ namespace DeepTrainerTester.ViewModel
                 }
 
                 var trainStartTime = DateTime.Now;
-
-                neuralNetworkModel.Initialize(input, selectedAlgorithm, neurons, activations);
+                uint startIteration = 0;
+                if (isContinued)
+                {
+                    startIteration = neuralNetworkModel.CurrentIteration;
+                }
+                else
+                {
+                    neuralNetworkModel.Initialize(input, selectedAlgorithm, neurons, activations);
+                }
 
                 StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
 
                 await CreateDockLayout(this, new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
 
-                for (iteration = 0; iteration < neuralNetworkModel.NumberOfIterations; iteration++)
+                for (neuralNetworkModel.CurrentIteration = startIteration; neuralNetworkModel.CurrentIteration < neuralNetworkModel.NumberOfIterations; neuralNetworkModel.CurrentIteration++)
                 {
                     while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
                     {
@@ -279,7 +286,7 @@ namespace DeepTrainerTester.ViewModel
 
                         synchronizationContext.Post(new SendOrPostCallback((o) =>
                         {
-                            StatusIterationText = "Iteration = " + iteration.ToString();
+                            StatusIterationText = "Iteration = " + neuralNetworkModel.CurrentIteration.ToString();
                             StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
                             StatusErrorText = "Error = " + MeanSquareError.ToString("R");
                         }), null);
@@ -287,7 +294,7 @@ namespace DeepTrainerTester.ViewModel
                     }
 
 #if DEBUG
-                    if (iteration % 2 == 0)
+                    if (neuralNetworkModel.CurrentIteration % 2 == 0)
 #else
                     //if (iteration % 2 == 0)
 #endif
@@ -304,9 +311,9 @@ namespace DeepTrainerTester.ViewModel
                         }
                     }
 
-                    if (iteration % (neuralNetworkModel.NumberOfIterations / 100) == 0)
+                    if (neuralNetworkModel.CurrentIteration % (neuralNetworkModel.NumberOfIterations / 100) == 0)
                     {
-                        localProgressEvent(this, new ProgressChangedEventArgs((int)(iteration / (neuralNetworkModel.NumberOfIterations / 100)), null));
+                        localProgressEvent(this, new ProgressChangedEventArgs((int)(neuralNetworkModel.CurrentIteration / (neuralNetworkModel.NumberOfIterations / 100)), null));
                     }
                 }
             }
@@ -594,17 +601,24 @@ namespace DeepTrainerTester.ViewModel
             if (!string.IsNullOrEmpty(neuralNetworkModel.SelectedFilename))
             {
                 var tuple = await Utility.LoadCsvFileToString(neuralNetworkModel.SelectedFilename);
-                StartSample(tuple.Item1, neuralNetworkModel.DataInputs, neuralNetworkModel.DataOutputs);
+                StartSample(tuple.Item1, false, neuralNetworkModel.DataInputs, neuralNetworkModel.DataOutputs);
             }
         }
 
-        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
+        async void ContinueTraining()
+        {
+            IsLearningPaused = true;
+            if (!string.IsNullOrEmpty(neuralNetworkModel.SelectedFilename))
+            {
+                var tuple = await Utility.LoadCsvFileToString(neuralNetworkModel.SelectedFilename);
+                StartSample(tuple.Item1, true, 0, 0);
+            }
+        }
+
+        void StartSample(string inputData, bool isContinued = false, uint inputCount = 0, uint outputCount = 0)
         {
             StopTraining();
-            //InitializeWorker();
-            //EnableSettings(false);
 
-            //neuralNetworkModel = settingsView.GetSettings();
             if (inputCount != 0 && outputCount != 0)
             {
                 neuralNetworkModel.DataInputs = inputCount;
@@ -612,9 +626,10 @@ namespace DeepTrainerTester.ViewModel
                 neuralNetworkModel.DataColumns = inputCount + outputCount;
                 neuralNetworkModel.NeuronCounts[0] = inputCount;
                 neuralNetworkModel.NeuronCounts[(int)neuralNetworkModel.NeuronCounts.Count - 1] = outputCount;
+                (settingsView.DataContext as Settings).UpDownLayerInputValue = inputCount;
+                (settingsView.DataContext as Settings).UpDownLayerOutputValue = outputCount;
             }
             neuralNetworkModel.Data = inputData;
-            //settingsView.SetSettings(neuralNetworkModel);
 
             cancellationTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = cancellationTokenSource.Token;
@@ -628,7 +643,8 @@ namespace DeepTrainerTester.ViewModel
                 neuralNetworkModel.Data,
                 neuralNetworkModel.SelectedFilename,
                 neuralNetworkModel.NeuronCounts,
-                neuralNetworkModel.ActivationFunctions
+                neuralNetworkModel.ActivationFunctions,
+                isContinued
             })));
 
             worker.Start();
@@ -645,17 +661,11 @@ namespace DeepTrainerTester.ViewModel
                     workerResetEvent.WaitOne();
                 }
 
-                iteration = 0;
+                neuralNetworkModel.CurrentIteration = 0;
                 regressionPoints.Clear();
                 comparisonPoints.Clear();
                 errorList.Clear();
-                //statusIteration.Text = " ";
-                //statusThreadCount.Text = " ";
-                //statusSpeed.Text = " ";
-                //statusError.Text = " ";
-                //progressBar.Value = 0;
                 resetTargets = true;
-                //EnableSettings(true);
                 foreach (var dockWindow in dockWindowCollection)
                 {
                     dockWindow.Close();
@@ -663,9 +673,6 @@ namespace DeepTrainerTester.ViewModel
             }
             finally
             {
-                //currentNetwork = null;
-                //currentParameters = null;
-                //currentAlgorithm = null;
                 Monitor.Exit(SharedProviderMutex);
             }
         }
@@ -707,5 +714,35 @@ namespace DeepTrainerTester.ViewModel
             return algorithm;
         }
 
+        async private Task LoadCSV()
+        {
+            await neuralNetworkModel.LoadCSV();
+        }
+
+        async private Task SaveNNS()
+        {
+            IsLearningPaused = true;
+            await neuralNetworkModel.ExportXNNS();
+            var result = MessageBox.Show("Neural network is saved, learning will be paused. Press OK to continue training, or Cancel to keep paused.", "File saved successfully.", MessageBoxButton.OKCancel);
+            if (result == MessageBoxResult.OK)
+            {
+                IsLearningPaused = false;
+            }
+        }
+
+        async private Task LoadNNS()
+        {
+            IsLearningPaused = true;
+            await neuralNetworkModel.ImportXNNS();
+            (settingsView.DataContext as Settings).UpdateUI();
+            var result = MessageBox.Show("Neural network is initialized, learning will be paused. Press OK to continue training.", "File loaded successfully.", MessageBoxButton.OKCancel);
+            if (result == MessageBoxResult.OK)
+            {
+                ContinueTraining();
+            } else
+            {
+                StopTraining();
+            }
+        }
     }
 }

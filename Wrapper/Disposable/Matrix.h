@@ -22,6 +22,7 @@ namespace DeepTrainer
 			Matrix(const CMatrix &other);
 			Matrix(Matrix^ other);
 			property double default[System::UInt64, System::UInt64]{ double get(System::UInt64 row, System::UInt64 column); void set(System::UInt64 row, System::UInt64 column, double value); };
+			property double default[System::UInt64]{ double get(System::UInt64  index); void set(System::UInt64 index, double value); };
 			property double Columns { double get(); };
 			property double Rows { double get(); };
 			property Matrix ^Row[unsigned int]{ Matrix ^get(unsigned int row); void set(unsigned int row, Matrix ^value); };

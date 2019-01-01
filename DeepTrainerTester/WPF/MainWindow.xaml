@@ -11,7 +11,7 @@
         xmlns:common="clr-namespace:DeepTrainerTester.Common"
         xmlns:local="clr-namespace:DeepTrainerTester"
         mc:Ignorable="d"
-        Title="DeepTrainer Test Harness" Width="1149" Height="606" Loaded="Window_Loaded">
+        Title="DeepTrainer Test Harness" Width="1149" Height="1154" Loaded="Window_Loaded">
     <Window.Resources>
         <ResourceDictionary>
             <converter:BitmapToImageSourceConverter x:Key="ImageSourceConverter">
@@ -27,10 +27,10 @@
         </Grid.RowDefinitions>
         <Menu>
             <MenuItem Header="_File">
-                <MenuItem Header="Load CSV" Command="commands:DeepTrainerCommands.LoadCSV"/>
+                <MenuItem Header="Load CSV" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.LoadCSV}"/>
                 <Separator />
-                <MenuItem Header="Load neural network state" IsEnabled="false"/>
-                <MenuItem Header="Save neural network state" IsEnabled="false"/>
+                <MenuItem Header="Load neural network state" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.LoadNNS}"/>
+                <MenuItem Header="Save neural network state" Command="{Binding ButtonClickCommand}" CommandParameter="{x:Static common:ButtonCommand.SaveNNS}"/>
                 <Separator />
             </MenuItem>
             <MenuItem Header="_Control">
@@ -93,6 +93,7 @@
             x:Name="dockControl"
             Grid.Row="2"
             dz:AutoHide.Animation="Slide"
+            Background="Transparent"
             FocusedItemChanged="OnFocusedItemChanged"
             ActiveItemChanged="OnActiveItemChanged"
             ActiveDocumentChanged="OnActiveDocumentChanged"

@@ -103,11 +103,11 @@ namespace DeepTrainerTester.ViewModel
                 if (CurrentOutput < comparisonPoints[(int)CurrentInput].Count)
                 {
                     ComparisonPlotModel.scatterSeriesTarget.Points.Clear();
-                    ComparisonPlotModel.scatterSeriesOutput.Points.Clear();
                     int count = comparisonPoints[(int)CurrentInput][(int)CurrentOutput].Count / 2;
                     ComparisonPlotModel.scatterSeriesTarget.Points.AddRange(comparisonPoints[(int)CurrentInput][(int)CurrentOutput].Take(count));
                     if (ResetOutputs)
                     {
+                        ComparisonPlotModel.scatterSeriesOutput.Points.Clear();
                         ComparisonPlotModel.scatterSeriesOutput.Points.AddRange(comparisonPoints[(int)CurrentInput][(int)CurrentOutput].Skip(count));
                         //ResetOutputs = false;
                     }

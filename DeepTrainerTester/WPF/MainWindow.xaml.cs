@@ -20,23 +20,8 @@ namespace DeepTrainerTester
             var model = new NeuralNetworkModel();
             var viewModel = new Main(model);
             DataContext = viewModel;
-            InitializeComponent();
+                InitializeComponent();
             viewModel.mainDockControl = dockControl;
-        }
-
-        private void SaveLayout_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void LoadLayout_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void Theme_Click(object sender, RoutedEventArgs e)
-        {
-
         }
 
         private void OnActiveItemChanged(object sender, EventArgs e)
@@ -55,11 +40,6 @@ namespace DeepTrainerTester
         }
 
         private void OnFocusedItemChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void MenuItem_Click(object sender, RoutedEventArgs e)
         {
 
         }
