@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using WeifenLuo.WinFormsUI.Docking;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     class DeepTrainerTheme : ThemeBase
     {

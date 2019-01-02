@@ -12,7 +12,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public class Utility
     {

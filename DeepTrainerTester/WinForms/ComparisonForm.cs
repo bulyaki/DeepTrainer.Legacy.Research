@@ -13,14 +13,14 @@ using System.Threading;
 using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
-using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainerTester.Interfaces;
 using DeepTrainer.Disposable;
 using OxyPlot.Series;
 using OxyPlot;
 using OxyPlot.Axes;
-using DeepTrainerGui;
+using DeepTrainerTester;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public partial class ComparisonForm : DataVisualizationBase
     {

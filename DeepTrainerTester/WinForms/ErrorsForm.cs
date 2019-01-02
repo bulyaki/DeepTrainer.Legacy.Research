@@ -13,15 +13,15 @@ using System.Threading;
 using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
-using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainerTester.Interfaces;
 using DeepTrainer.Disposable;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
 using OxyPlot.Series;
 using OxyPlot;
-using DeepTrainerGui;
+using DeepTrainerTester;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public partial class ErrorsForm : DataVisualizationBase, IDataConsumer
     {

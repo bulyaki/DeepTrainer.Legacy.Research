@@ -14,7 +14,7 @@ using DeepTrainer.Disposable;
 using System.Windows.Forms;
 using System.Threading;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public partial class NetworkSetupControl : UserControl
     {

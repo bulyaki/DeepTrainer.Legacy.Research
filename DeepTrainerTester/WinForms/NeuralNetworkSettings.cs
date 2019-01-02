@@ -3,11 +3,19 @@
 //***************************************************************************
 
 using DeepTrainer.Disposable;
+using DeepTrainerTester;
+using DeepTrainerTester.Model;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Xml;
+using System.Xml.Serialization;
 
-namespace DeepTrainerGui
+namespace DeepTrainerTester
 {
     public enum BlockMatrixSize : byte
     {
@@ -28,6 +36,9 @@ namespace DeepTrainerGui
             NeuronCounts = new List<uint>() { 1, 16, 16, 16, 1 };
             ActivationFunctions = new List<ActivationType>() { ActivationType.Linear, ActivationType.PReLU, ActivationType.PReLU, ActivationType.PReLU, ActivationType.HyperbolicTangent };
             NumberOfIterations = 100000;
+            CurrentIteration = 0;
+            AlgorithmType = AlgorithmType.DistributedResilientPropagation;
+            HardwareThreadCount = 1;
             NormalizationLowerBound = -0.9f;
             NormalizationUpperBound = 0.9f;
             LearnRate = 0.003f;
@@ -41,9 +52,9 @@ namespace DeepTrainerGui
             AutoGenerate3DParameterViews = false;
             SynchronizeViewsWithIteration = false;
             MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
-    }
+        }
 
-    public NeuralNetworkSettings(NeuralNetworkSettings other)
+        public NeuralNetworkSettings(NeuralNetworkSettings other)
         {
             SelectedFilename = other.SelectedFilename;
             Data = other.Data;
@@ -56,6 +67,9 @@ namespace DeepTrainerGui
             ActivationFunctions = new List<ActivationType>();
             other.ActivationFunctions.ForEach(s => ActivationFunctions.Add(s));
             NumberOfIterations = other.NumberOfIterations;
+            CurrentIteration = other.CurrentIteration;
+            AlgorithmType = other.AlgorithmType;
+            HardwareThreadCount = other.HardwareThreadCount;
             NormalizationLowerBound = other.NormalizationLowerBound;
             NormalizationUpperBound = other.NormalizationUpperBound;
             LearnRate = other.LearnRate;
@@ -80,6 +94,9 @@ namespace DeepTrainerGui
         public List<uint> NeuronCounts { get; set; }
         public List<ActivationType> ActivationFunctions { get; set; }
         public uint NumberOfIterations { get; set; }
+        public uint CurrentIteration { get; set; }
+        public AlgorithmType AlgorithmType { get; set; }
+        public uint HardwareThreadCount { get; set; }
         public float NormalizationLowerBound { get; set; }
         public float NormalizationUpperBound { get; set; }
         public float LearnRate { get; set; }
@@ -95,5 +112,4 @@ namespace DeepTrainerGui
         public bool SynchronizeViewsWithIteration { get; set; }
         public BlockMatrixSize MatrixPartitionBlockSize { get; set; }
     }
-
 }

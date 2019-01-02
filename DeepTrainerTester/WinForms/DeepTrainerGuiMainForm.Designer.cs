@@ -1,4 +1,4 @@
-﻿namespace DeepTrainerGui
+﻿namespace DeepTrainerTester
 {
     partial class DeepTrainerGuiMainForm
     {
@@ -178,17 +178,17 @@
             // 
             // loadNeuralNetworkStateToolStripMenuItem
             // 
-            this.loadNeuralNetworkStateToolStripMenuItem.Enabled = false;
             this.loadNeuralNetworkStateToolStripMenuItem.Name = "loadNeuralNetworkStateToolStripMenuItem";
             this.loadNeuralNetworkStateToolStripMenuItem.Size = new System.Drawing.Size(215, 22);
             this.loadNeuralNetworkStateToolStripMenuItem.Text = "Load Neural Network State";
+            this.loadNeuralNetworkStateToolStripMenuItem.Click += new System.EventHandler(this.loadNeuralNetworkStateToolStripMenuItem_Click);
             // 
             // saveNeuralNetworkStateToolStripMenuItem
             // 
-            this.saveNeuralNetworkStateToolStripMenuItem.Enabled = false;
             this.saveNeuralNetworkStateToolStripMenuItem.Name = "saveNeuralNetworkStateToolStripMenuItem";
             this.saveNeuralNetworkStateToolStripMenuItem.Size = new System.Drawing.Size(215, 22);
             this.saveNeuralNetworkStateToolStripMenuItem.Text = "Save Neural Network State";
+            this.saveNeuralNetworkStateToolStripMenuItem.Click += new System.EventHandler(this.saveNeuralNetworkStateToolStripMenuItem_Click);
             // 
             // controlToolStripMenuItem
             // 
@@ -389,17 +389,18 @@
             // pauseLearningToolStripButton
             // 
             this.pauseLearningToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.pauseLearningToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.Pause;
+            this.pauseLearningToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("pauseLearningToolStripButton.Image")));
             this.pauseLearningToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.pauseLearningToolStripButton.Name = "pauseLearningToolStripButton";
             this.pauseLearningToolStripButton.Size = new System.Drawing.Size(24, 24);
             this.pauseLearningToolStripButton.Text = "toolStripButton2";
+            this.pauseLearningToolStripButton.ToolTipText = "Pause/Resume learning";
             this.pauseLearningToolStripButton.Click += new System.EventHandler(this.pauseLearningToolStripMenuItem_Click);
             // 
             // stopLearningToolStripButton
             // 
             this.stopLearningToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.stopLearningToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.Stop;
+            this.stopLearningToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("stopLearningToolStripButton.Image")));
             this.stopLearningToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.stopLearningToolStripButton.Name = "stopLearningToolStripButton";
             this.stopLearningToolStripButton.Size = new System.Drawing.Size(24, 24);
@@ -415,7 +416,7 @@
             // showRegressionToolStripButton
             // 
             this.showRegressionToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.showRegressionToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.regression2;
+            this.showRegressionToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("showRegressionToolStripButton.Image")));
             this.showRegressionToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.showRegressionToolStripButton.Name = "showRegressionToolStripButton";
             this.showRegressionToolStripButton.Size = new System.Drawing.Size(24, 24);
@@ -425,7 +426,7 @@
             // showErrorsToolStripButton
             // 
             this.showErrorsToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.showErrorsToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.error_chart;
+            this.showErrorsToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("showErrorsToolStripButton.Image")));
             this.showErrorsToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.showErrorsToolStripButton.Name = "showErrorsToolStripButton";
             this.showErrorsToolStripButton.Size = new System.Drawing.Size(24, 24);
@@ -435,7 +436,7 @@
             // showComparisonToolStripButton
             // 
             this.showComparisonToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.showComparisonToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources.compare;
+            this.showComparisonToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("showComparisonToolStripButton.Image")));
             this.showComparisonToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.showComparisonToolStripButton.Name = "showComparisonToolStripButton";
             this.showComparisonToolStripButton.Size = new System.Drawing.Size(24, 24);
@@ -445,7 +446,7 @@
             // showParameterMatrixToolStripButton
             // 
             this.showParameterMatrixToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.showParameterMatrixToolStripButton.Image = global::DeepTrainerTesterWinForms.Properties.Resources._3dgraph;
+            this.showParameterMatrixToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("showParameterMatrixToolStripButton.Image")));
             this.showParameterMatrixToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.showParameterMatrixToolStripButton.Name = "showParameterMatrixToolStripButton";
             this.showParameterMatrixToolStripButton.Size = new System.Drawing.Size(24, 24);

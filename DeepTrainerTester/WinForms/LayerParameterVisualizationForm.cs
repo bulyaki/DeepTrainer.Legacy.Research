@@ -1,6 +1,6 @@
 ﻿using DeepTrainer.Disposable;
-using DeepTrainerGui;
-using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainerTester;
+using DeepTrainerTester.Interfaces;
 using SharpGL;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public partial class LayerParameterVisualizationForm : DataVisualizationBase
     {

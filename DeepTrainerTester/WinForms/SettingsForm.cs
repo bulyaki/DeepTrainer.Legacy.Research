@@ -13,12 +13,12 @@ using System.Threading;
 using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
-using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainerTester.Interfaces;
 using DeepTrainer.Disposable;
 using System.IO;
-using DeepTrainerGui;
+using DeepTrainerTester;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public partial class SettingsForm : DockContent
     {
@@ -317,5 +317,5 @@ namespace DeepTrainerTesterWinForms
             else
                 Settings.MatrixPartitionBlockSize = BlockMatrixSize.block4x4;
         }
-    }
+	}
 }

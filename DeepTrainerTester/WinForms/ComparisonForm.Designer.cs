@@ -1,4 +1,4 @@
-﻿namespace DeepTrainerTesterWinForms
+﻿namespace DeepTrainerTester
 {
     partial class ComparisonForm
     {

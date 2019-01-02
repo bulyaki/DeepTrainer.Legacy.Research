@@ -2,10 +2,10 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-using DeepTrainerTesterWinForms.Interfaces;
+using DeepTrainerTester.Interfaces;
 using DeepTrainer.Disposable;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
     public class DockWindowFactory
     {

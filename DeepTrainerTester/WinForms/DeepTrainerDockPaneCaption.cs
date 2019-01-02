@@ -1,4 +1,4 @@
-﻿using DeepTrainerTesterWinForms.Properties;
+﻿using DeepTrainerTester.Properties;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using WeifenLuo.WinFormsUI.Docking;
 
-namespace DeepTrainerTesterWinForms
+namespace DeepTrainerTester
 {
 
     [ToolboxItem(false)]
@@ -193,7 +193,7 @@ namespace DeepTrainerTesterWinForms
             get
             {
                 if (_toolTipClose == null)
-                    _toolTipClose = DeepTrainerTesterWinForms.Properties.Resources.DockPaneCaption_ToolTipClose;
+                    _toolTipClose = DeepTrainerTester.Properties.Resources.DockPaneCaption_ToolTipClose;
                 return _toolTipClose;
             }
         }
@@ -204,7 +204,7 @@ namespace DeepTrainerTesterWinForms
             get
             {
                 if (_toolTipOptions == null)
-                    _toolTipOptions = DeepTrainerTesterWinForms.Properties.Resources.DockPaneCaption_ToolTipOptions;
+                    _toolTipOptions = DeepTrainerTester.Properties.Resources.DockPaneCaption_ToolTipOptions;
 
                 return _toolTipOptions;
             }
@@ -216,7 +216,7 @@ namespace DeepTrainerTesterWinForms
             get
             {
                 if (_toolTipAutoHide == null)
-                    _toolTipAutoHide = DeepTrainerTesterWinForms.Properties.Resources.DockPaneCaption_ToolTipAutoHide;
+                    _toolTipAutoHide = DeepTrainerTester.Properties.Resources.DockPaneCaption_ToolTipAutoHide;
                 return _toolTipAutoHide;
             }
         }
@@ -488,8 +488,8 @@ namespace DeepTrainerTesterWinForms
             public ImageService(ThemeBase theme)
             {
                 _palette = theme.ColorPalette;
-                Dockindicator_PaneDiamond_Hotspot = DeepTrainerTesterWinForms.Properties.Resources.Dockindicator_PaneDiamond_Hotspot;
-                DockIndicator_PaneDiamond_HotspotIndex = DeepTrainerTesterWinForms.Properties.Resources.DockIndicator_PaneDiamond_HotspotIndex;
+                Dockindicator_PaneDiamond_Hotspot = DeepTrainerTester.Properties.Resources.Dockindicator_PaneDiamond_Hotspot;
+                DockIndicator_PaneDiamond_HotspotIndex = DeepTrainerTester.Properties.Resources.DockIndicator_PaneDiamond_HotspotIndex;
 
                 var arrow = _palette.DockTarget.GlyphArrow;
                 var outerBorder = _palette.DockTarget.Border;
@@ -505,58 +505,58 @@ namespace DeepTrainerTesterWinForms
                 using (var layerCore = drawCore ? ImageServiceHelper.GetLayerImage(core, 32, theme.PaintingService) : null)
                 using (var layerBorder = ImageServiceHelper.GetBackground(innerBorder, outerBorder, 40, theme.PaintingService))
                 using (var bottom = ImageServiceHelper.GetDockIcon(
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskArrowBottom,
+                    DeepTrainerTester.Properties.Resources.MaskArrowBottom,
                     layerArrow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskWindowBottom,
+                    DeepTrainerTester.Properties.Resources.MaskWindowBottom,
                     layerWindow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskDock,
+                    DeepTrainerTester.Properties.Resources.MaskDock,
                     background,
                     theme.PaintingService,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskCoreBottom,
+                    DeepTrainerTester.Properties.Resources.MaskCoreBottom,
                     layerCore,
                     separator))
                 using (var center = ImageServiceHelper.GetDockIcon(
                     null,
                     null,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskWindowCenter,
+                    DeepTrainerTester.Properties.Resources.MaskWindowCenter,
                     layerWindow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskDock,
+                    DeepTrainerTester.Properties.Resources.MaskDock,
                     background,
                     theme.PaintingService,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskCoreCenter,
+                    DeepTrainerTester.Properties.Resources.MaskCoreCenter,
                     layerCore,
                     separator))
                 using (var left = ImageServiceHelper.GetDockIcon(
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskArrowLeft,
+                    DeepTrainerTester.Properties.Resources.MaskArrowLeft,
                     layerArrow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskWindowLeft,
+                    DeepTrainerTester.Properties.Resources.MaskWindowLeft,
                     layerWindow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskDock,
+                    DeepTrainerTester.Properties.Resources.MaskDock,
                     background,
                     theme.PaintingService,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskCoreLeft,
+                    DeepTrainerTester.Properties.Resources.MaskCoreLeft,
                     layerCore,
                     separator))
                 using (var right = ImageServiceHelper.GetDockIcon(
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskArrowRight,
+                    DeepTrainerTester.Properties.Resources.MaskArrowRight,
                     layerArrow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskWindowRight,
+                    DeepTrainerTester.Properties.Resources.MaskWindowRight,
                     layerWindow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskDock,
+                    DeepTrainerTester.Properties.Resources.MaskDock,
                     background,
                     theme.PaintingService,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskCoreRight,
+                    DeepTrainerTester.Properties.Resources.MaskCoreRight,
                     layerCore,
                     separator))
                 using (var top = ImageServiceHelper.GetDockIcon(
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskArrowTop,
+                    DeepTrainerTester.Properties.Resources.MaskArrowTop,
                     layerArrow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskWindowTop,
+                    DeepTrainerTester.Properties.Resources.MaskWindowTop,
                     layerWindow,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskDock,
+                    DeepTrainerTester.Properties.Resources.MaskDock,
                     background,
                     theme.PaintingService,
-                    DeepTrainerTesterWinForms.Properties.Resources.MaskCoreTop,
+                    DeepTrainerTester.Properties.Resources.MaskCoreTop,
                     layerCore,
                     separator))
                 {

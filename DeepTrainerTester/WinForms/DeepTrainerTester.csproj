@@ -1,0 +1,350 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{06B9E6DA-E4E9-476A-93BE-1B0006622585}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>DeepTrainerTester</RootNamespace>
+    <AssemblyName>DeepTrainerTester</AssemblyName>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <UseVSHostingProcess>true</UseVSHostingProcess>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="OxyPlot, Version=1.0.0.0, Culture=neutral, PublicKeyToken=638079a8f0bd61e9, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\OxyPlot.Core.1.0.0\lib\net45\OxyPlot.dll</HintPath>
+    </Reference>
+    <Reference Include="OxyPlot.WindowsForms, Version=1.0.0.0, Culture=neutral, PublicKeyToken=245eacd6b5d2d338, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\OxyPlot.WindowsForms.1.0.0\lib\net45\OxyPlot.WindowsForms.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGL, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.2.4.0.0\lib\net40\SharpGL.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGL.SceneGraph, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.2.4.0.0\lib\net40\SharpGL.SceneGraph.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGL.WinForms, Version=2.4.0.0, Culture=neutral, PublicKeyToken=27fc851303210b27, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpGL.WinForms.2.4.0.0\lib\net40\SharpGL.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WeifenLuo.WinFormsUI.Docking, Version=3.0.6.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\DockPanelSuite.3.0.6\lib\net40\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AlgorithmInitializationEventArgs.cs" />
+    <Compile Include="DataType.cs" />
+    <Compile Include="DataVisualizationBase.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DeepTrainerDockPaneCaption.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="DeepTrainerTheme.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="DockWindowFactory.cs" />
+    <Compile Include="Interfaces\IDataConsumer.cs" />
+    <Compile Include="Interfaces\IDataProvider.cs" />
+    <Compile Include="LayerParameterVisualizationForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LayerParameterVisualizationForm.Designer.cs">
+      <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MomentumControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="MomentumControl.Designer.cs">
+      <DependentUpon>MomentumControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NetworkSetupControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="NetworkSetupControl.Designer.cs">
+      <DependentUpon>NetworkSetupControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DeepTrainerGuiMainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DeepTrainerGuiMainForm.Designer.cs">
+      <DependentUpon>DeepTrainerGuiMainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NeuralNetworkModel.cs" />
+    <Compile Include="NeuralNetworkSettings.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ErrorsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ErrorsForm.Designer.cs">
+      <DependentUpon>ErrorsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ComparisonForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ComparisonForm.Designer.cs">
+      <DependentUpon>ComparisonForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SerializableModel.cs" />
+    <Compile Include="SettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SettingsForm.Designer.cs">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RegressionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RegressionForm.Designer.cs">
+      <DependentUpon>RegressionForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Utility.cs" />
+    <EmbeddedResource Include="LayerParameterVisualizationForm.resx">
+      <DependentUpon>LayerParameterVisualizationForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MomentumControl.resx">
+      <DependentUpon>MomentumControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="NetworkSetupControl.resx">
+      <DependentUpon>NetworkSetupControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DeepTrainerGuiMainForm.resx">
+      <DependentUpon>DeepTrainerGuiMainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Include="ErrorsForm.resx">
+      <DependentUpon>ErrorsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ComparisonForm.resx">
+      <DependentUpon>ComparisonForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SettingsForm.resx">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="RegressionForm.resx">
+      <DependentUpon>RegressionForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <None Include="Resources\vs2013dark.vstheme.gz" />
+    <None Include="Resources\vs2015blue.vstheme.gz" />
+    <None Include="Resources\vs2015dark.vstheme.gz" />
+    <None Include="Resources\vs2015light.vstheme.gz" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DataFiles\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\240px-Gtk-media-stop.svg.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Media-playback-start-green.svg.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\error_chart.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\regression2.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Play.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\unlock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\images_bar_graph.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_AutoHide.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Close.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Dock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_Option.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockPane_OptionOverflow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Pause.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\compare.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Dockindicator_PaneDiamond_Hotspot.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\DockIndicator_PaneDiamond_HotspotIndex.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskArrowTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreCenter.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskCoreTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskDock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskDockFive.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabClose.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabList.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskTabOverflow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowAutoHide.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowClose.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowDock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskToolWindowOption.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowBottom.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowCenter.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowLeft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowRight.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\MaskWindowTop.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Wrapper\Disposable\DisposableDeepTrainerWrapper.vcxproj">
+      <Project>{d0937565-6731-4a07-9857-65f212b1d2c9}</Project>
+      <Name>DisposableDeepTrainerWrapper</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

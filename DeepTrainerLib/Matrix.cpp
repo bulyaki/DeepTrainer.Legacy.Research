@@ -717,9 +717,14 @@ namespace DeepTrainer
 		for (uint index = 0; index < (Rows*Columns); index++)
 		{
 			Value = (*matrix)[index];
-			if (Value > 0.0) MPositive[index] = 1.0;
 			if (Value == 0.0) MZero[index] = 1.0;
-			if (Value < 0.0) MNegative[index] = 1.0;
+			else
+			{
+				if (signbit(Value))
+					MNegative[index] = 1.0;
+				else
+					MPositive[index] = 1.0;
+			}
 		}
 	}
 

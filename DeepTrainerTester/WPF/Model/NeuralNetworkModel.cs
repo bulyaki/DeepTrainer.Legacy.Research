@@ -35,7 +35,6 @@ namespace DeepTrainerTester.Model
 
     public class NeuralNetworkModel : NotifyPropertyChangedBase
     {
-
         private NeuralNetworkParameters neuralNetworkParameters;
         public NeuralNetworkParameters NeuralNetworkParameters { get { return neuralNetworkParameters; } set { neuralNetworkParameters = value; OnPropertyChanged(); } }
 

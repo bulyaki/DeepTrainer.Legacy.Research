@@ -1,4 +1,4 @@
-﻿namespace DeepTrainerTesterWinForms
+﻿namespace DeepTrainerTester
 {
     partial class SettingsForm
     {
@@ -64,7 +64,7 @@
             this.label16 = new System.Windows.Forms.Label();
             this.chkSynchronizeViews = new System.Windows.Forms.CheckBox();
             this.comboMatrixBlockSize = new System.Windows.Forms.ComboBox();
-            this.networkSetupControl = new DeepTrainerTesterWinForms.NetworkSetupControl();
+            this.networkSetupControl = new DeepTrainerTester.NetworkSetupControl();
             this.label17 = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownNormalizationUpperBound)).BeginInit();

@@ -105,7 +105,6 @@
     <Compile Include="DeepTrainerCommands.cs" />
     <Compile Include="Interfaces\IDataConsumer.cs" />
     <Compile Include="Interfaces\IDataProvider.cs" />
-    <Compile Include="Model\MainModel.cs" />
     <Compile Include="Model\NeuralNetworkModel.cs" />
     <Compile Include="Model\SerializableModel.cs" />
     <Compile Include="NotifyPropertyChangedBase.cs" />

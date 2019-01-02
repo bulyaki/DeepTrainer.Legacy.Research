@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DeepTrainerTesterWinForms.Interfaces
+namespace DeepTrainerTester.Interfaces
 {
     public interface IDataProvider
     {
