@@ -20,11 +20,11 @@ namespace DeepTrainerTester.Model
 {
     public enum AlgorithmType : byte
     {
-        Backpropagation,
-        BatchBackpropagation,
-        DistributedBatchBackpropagation,
-        ResilientPropagation,
-        DistributedResilientPropagation
+        Backpropagation = 0,
+        BatchBackpropagation = 1,
+        DistributedBatchBackpropagation = 2,
+        ResilientPropagation = 3,
+        DistributedResilientPropagation = 4
     }
 
     public enum BlockMatrixSize : byte

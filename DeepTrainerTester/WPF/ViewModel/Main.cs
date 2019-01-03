@@ -1,4 +1,8 @@
-﻿using DeepTrainerTester.Model;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using DeepTrainerTester.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,4 +1,8 @@
-﻿using System;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;

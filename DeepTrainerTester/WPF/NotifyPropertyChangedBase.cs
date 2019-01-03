@@ -1,4 +1,7 @@
-﻿
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;

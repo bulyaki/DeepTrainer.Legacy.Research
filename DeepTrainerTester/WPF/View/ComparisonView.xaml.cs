@@ -1,4 +1,8 @@
-﻿using System;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using DeepTrainerTester.Interfaces;

@@ -1,4 +1,8 @@
-﻿using DeepTrainer.Managed;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using DeepTrainer.Managed;
 using DeepTrainerTester.Common;
 using DeepTrainerTester.Model;
 using DeepTrainerTester.Utils;

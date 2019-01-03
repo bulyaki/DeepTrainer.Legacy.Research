@@ -1,4 +1,8 @@
-﻿using DeepTrainerTester.Common;
+﻿//***************************************************************************
+//	copyright            : (C) 2018 by Peter Bulyaki
+//***************************************************************************
+
+using DeepTrainerTester.Common;
 using DeepTrainerTester.Interfaces;
 using System;
 using System.Collections.Generic;
