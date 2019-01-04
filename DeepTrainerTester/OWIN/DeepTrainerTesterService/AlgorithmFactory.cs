@@ -1,14 +1,9 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using DeepTrainer.Managed;
 using DeepTrainerTesterService.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DeepTrainerTesterService
 {

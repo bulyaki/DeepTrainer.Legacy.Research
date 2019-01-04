@@ -1,4 +1,8 @@
-﻿using System.Reflection;
+﻿//***************************************************************************
+//	copyright            : (C) 2019 by Peter Bulyaki
+//***************************************************************************
+
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 

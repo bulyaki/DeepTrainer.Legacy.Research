@@ -1,24 +1,25 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-using System.Net;
-using System.Net.Http;
 using System.Web.Http;
 using DeepTrainerTesterService.Models;
 
 namespace DeepTrainerTesterService.Controllers
 {
+    [RoutePrefix("api/NeuralNetworkSetup")]
     public class NeuralNetworkSetupController : ApiController
     {
+        [Authorize]
+        [Route("Parameters")]
         [HttpPost]
-        public IHttpActionResult SetParameters([FromBody]NeuralNetworkSetupModel setupModel)
+        public IHttpActionResult Parameters([FromBody]NeuralNetworkSetupModel setupModel)
         {
             if (setupModel.NeuronCounts.Count < 3 
                 || setupModel.ActivationFunctions.Count < 3
                 || setupModel.ActivationFunctions.Count != setupModel.NeuronCounts.Count)
             {
-                return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest));
+                return BadRequest();
             }
 
             NeuralNetworkManager.Instance.Create(setupModel);
@@ -26,10 +27,16 @@ namespace DeepTrainerTesterService.Controllers
             return Ok();
         }
 
+        [Authorize]
+        [Route("Parameters")]
         [HttpGet]
-        public NeuralNetworkSetupModel GetParameters()
+        public IHttpActionResult Parameters()
         {
-            return NeuralNetworkManager.Instance.CurrentModel;
+            if (NeuralNetworkManager.Instance.CurrentModel == null)
+            {
+                return BadRequest();
+            }
+            return Ok(NeuralNetworkManager.Instance.CurrentModel);
         }
 
         protected override void Dispose(bool disposing)
@@ -37,5 +44,4 @@ namespace DeepTrainerTesterService.Controllers
             base.Dispose(disposing);
         }
     }
-
 }

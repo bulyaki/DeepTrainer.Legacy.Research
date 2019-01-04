@@ -1,13 +1,12 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using DeepTrainer.Managed;
+using DeepTrainerTesterService.Model;
 using DeepTrainerTesterService.Models;
 
 namespace DeepTrainerTesterService
@@ -45,6 +44,101 @@ namespace DeepTrainerTesterService
             return await Task.Run(() => { return Algorithm.Learn(); });
         }
 
+        public async Task<NeuralNetworkStateModel> ExportState()
+        {
+            var serializableModel = new NeuralNetworkStateModel();
+            int layerCount = CurrentModel.NeuronCounts.Count;
+            serializableModel.InputCount = CurrentModel.NeuronCounts[0];
+            serializableModel.OutputCount = CurrentModel.NeuronCounts[CurrentModel.NeuronCounts.Count - 1];
+            serializableModel.AlgorithmType = CurrentModel.AlgorithmType;
+            serializableModel.NormalizationLowerBound = Parameters.NormalizationLowerBound;
+            serializableModel.NormalizationUpperBound = Parameters.NormalizationUpperBound;
+            serializableModel.Layers = new List<LayerStateModel>();
+
+            //serializableModel.CurrentIteration = Network.CurrentIteration;
+            //serializableModel.LearnRate = Algorithm.LearnRate;
+            //serializableModel.Momentum = Momentum;
+            //serializableModel.L2Lambda = L2Lambda;
+            //serializableModel.UpdateIncrement = UpdateIncrement;
+            //serializableModel.UpdateDecrement = UpdateDecrement;
+            //serializableModel.UpdateMinimum = UpdateMinimum;
+            //serializableModel.UpdateMaximum = UpdateMaximum;
+            //serializableModel.DataFilePath = SelectedFilename;
+
+            for (int i = 1; i < layerCount; i++)
+            {
+                var serializableLayer = new LayerStateModel();
+                serializableLayer.ActivationFunction = CurrentModel.ActivationFunctions[i];
+                serializableLayer.NumberOfNeurons = CurrentModel.NeuronCounts[i];
+
+                serializableLayer.WeightMatrix = new List<float>();
+                var matrix = Network.GetWeight((uint)i);
+
+                for (uint j = 0; j < matrix.Columns * matrix.Rows; j++)
+                {
+                    serializableLayer.WeightMatrix.Add((float)matrix[j]);
+                }
+
+                serializableLayer.BiasVector = new List<float>();
+                var vector = Network.GetBias((uint)i);
+
+                for (uint j = 0; j < vector.Columns * vector.Rows; j++)
+                {
+                    serializableLayer.BiasVector.Add((float)vector[j]);
+                }
+
+                serializableModel.Layers.Add(serializableLayer);
+            }
+
+            return serializableModel;
+        }
+
+        public void ImportState(NeuralNetworkStateModel serializableModel)
+        {
+            CurrentModel.AlgorithmType = serializableModel.AlgorithmType;
+            Parameters.NormalizationLowerBound = serializableModel.NormalizationLowerBound;
+            Parameters.NormalizationUpperBound = serializableModel.NormalizationUpperBound;
+            //LearnRate = serializableModel.LearnRate;
+            //Momentum = serializableModel.Momentum;
+            //L2Lambda = serializableModel.L2Lambda;
+            //UpdateIncrement = serializableModel.UpdateIncrement;
+            //UpdateDecrement = serializableModel.UpdateDecrement;
+            //UpdateMinimum = serializableModel.UpdateMinimum;
+            //UpdateMaximum = serializableModel.UpdateMaximum;
+
+            CurrentModel.NeuronCounts = new List<uint>();
+            CurrentModel.NeuronCounts.Add(serializableModel.InputCount);
+            
+            CurrentModel.ActivationFunctions = new List<ActivationType>();
+            CurrentModel.ActivationFunctions.Add(ActivationType.Linear);
+
+            foreach(var layer in serializableModel.Layers)
+            {
+                CurrentModel.NeuronCounts.Add(layer.NumberOfNeurons);
+                CurrentModel.ActivationFunctions.Add(layer.ActivationFunction);
+            }
+
+            Create(CurrentModel);
+
+            for (int i = 0; i < serializableModel.Layers.Count; i++)
+            {
+                uint size = (uint)serializableModel.Layers[i].WeightMatrix.Count;
+                Matrix matrix = new Matrix(CurrentModel.NeuronCounts[i], CurrentModel.NeuronCounts[i + 1]);
+                for (int j = 0; j < size; j++)
+                {
+                    matrix[(uint)j] = serializableModel.Layers[i].WeightMatrix[j];
+                }
+                Network.SetWeight((uint)i + 1, matrix);
+
+                size = (uint)serializableModel.Layers[i].BiasVector.Count;
+                var vector = new Matrix(CurrentModel.NeuronCounts[i + 1], 1);
+                for (int j = 0; j < size; j++)
+                {
+                    vector[(uint)j] = serializableModel.Layers[i].BiasVector[j];
+                }
+                Network.SetBias((uint)i + 1, vector);
+            }
+        }
         #region Singleton implementation
         public static NeuralNetworkManager Instance { get { return lazy.Value; } }
         private static readonly Lazy<NeuralNetworkManager> lazy = new Lazy<NeuralNetworkManager>(() => new NeuralNetworkManager());
