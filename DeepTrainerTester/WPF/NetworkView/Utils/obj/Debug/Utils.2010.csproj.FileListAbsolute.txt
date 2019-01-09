@@ -1,0 +1,6 @@
+D:\Work\NetworkViewSampleCode\Utils\bin\Debug\Utils.dll
+D:\Work\NetworkViewSampleCode\Utils\bin\Debug\Utils.pdb
+D:\Work\NetworkViewSampleCode\Utils\obj\Debug\Utils.2010.csprojAssemblyReference.cache
+D:\Work\NetworkViewSampleCode\Utils\obj\Debug\Utils.2010.csproj.CoreCompileInputs.cache
+D:\Work\NetworkViewSampleCode\Utils\obj\Debug\Utils.dll
+D:\Work\NetworkViewSampleCode\Utils\obj\Debug\Utils.pdb

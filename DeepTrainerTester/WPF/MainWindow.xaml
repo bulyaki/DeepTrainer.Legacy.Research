@@ -116,7 +116,9 @@
                             <ColumnDefinition Name="column5" Width="Auto"/>
                             <ColumnDefinition Name="column6" Width="Auto"/>
                             <ColumnDefinition Name="column7" Width="Auto"/>
-                            <ColumnDefinition Name="column8" Width="100*"/>
+                            <ColumnDefinition Name="column8" Width="Auto"/>
+                            <ColumnDefinition Name="column9" Width="Auto"/>
+                            <ColumnDefinition Name="column10" Width="100*"/>
                         </Grid.ColumnDefinitions>
                     </Grid>
                 </ItemsPanelTemplate>
@@ -145,7 +147,13 @@
             <StatusBarItem Grid.Column="7">
                 <Separator/>
             </StatusBarItem>
-            <StatusBarItem Grid.Column="8" HorizontalAlignment="Stretch" Width="{Binding Path=ActualWidth, ElementName=column8, Mode=TwoWay}" >
+            <StatusBarItem Grid.Column="8">
+                <Label x:Name="statusPerformance" Content="{Binding Path=StatusEfficiencyText}" Height="25" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="9">
+                <Separator/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="10" HorizontalAlignment="Stretch" Width="{Binding Path=ActualWidth, ElementName=column8, Mode=TwoWay}" >
                 <ProgressBar Height="10" Value="{Binding Path=ProgressBarValue}" Width="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type StatusBarItem}}, Path=ActualWidth}" />
             </StatusBarItem>
         </StatusBar>

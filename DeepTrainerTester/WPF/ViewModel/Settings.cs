@@ -9,7 +9,9 @@ using DeepTrainerTester.Utils;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 
 namespace DeepTrainerTester.ViewModel
@@ -60,6 +62,12 @@ namespace DeepTrainerTester.ViewModel
             }
             _selectedActivationEntryLayerOutput = Utility.ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
             OnPropertyChanged("UpDownLayerInputValue");
+        }
+
+        public override void OnPropertyChanged([CallerMemberName] String propertyName = "")
+        {
+            base.OnPropertyChanged(propertyName);
+            UpdateModel();
         }
 
         public bool IsFileLoaded

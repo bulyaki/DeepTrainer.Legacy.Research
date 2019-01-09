@@ -38,6 +38,12 @@
     <Reference Include="DevZest.WpfDocking, Version=2.5.0.0, Culture=neutral, PublicKeyToken=861fc077c3dc39c3, processorArchitecture=MSIL">
       <HintPath>..\..\packages\DevZest.WpfDocking.3.0.0\lib\net35-Client\DevZest.WpfDocking.dll</HintPath>
     </Reference>
+    <Reference Include="NetworkModel, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NetworkView.1.0.0\lib\NetworkModel.dll</HintPath>
+    </Reference>
+    <Reference Include="NetworkUI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NetworkView.1.0.0\lib\NetworkUI.dll</HintPath>
+    </Reference>
     <Reference Include="OxyPlot, Version=1.0.0.0, Culture=neutral, PublicKeyToken=638079a8f0bd61e9, processorArchitecture=MSIL">
       <HintPath>..\..\packages\OxyPlot.Core.1.0.0\lib\net45\OxyPlot.dll</HintPath>
     </Reference>
@@ -56,6 +62,7 @@
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Core" />
@@ -64,6 +71,9 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="Utils, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NetworkView.1.0.0\lib\Utils.dll</HintPath>
     </Reference>
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
@@ -109,6 +119,7 @@
     <Compile Include="Model\NeuralNetworkModel.cs" />
     <Compile Include="Model\SerializableModel.cs" />
     <Compile Include="NotifyPropertyChangedBase.cs" />
+    <Compile Include="Utils\HardwareInfo.cs" />
     <Compile Include="Utils\Utility.cs" />
     <Compile Include="ViewModel\DataVisualizationViewModelBase.cs" />
     <Compile Include="ViewModel\Comparison.cs" />
@@ -123,6 +134,9 @@
     </Compile>
     <Compile Include="View\ComparisonView.xaml.cs">
       <DependentUpon>ComparisonView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\NetworkView.xaml.cs">
+      <DependentUpon>NetworkView.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\ParameterGLView.xaml.cs">
       <DependentUpon>ParameterGLView.xaml</DependentUpon>
@@ -153,6 +167,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\ComparisonView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\NetworkView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

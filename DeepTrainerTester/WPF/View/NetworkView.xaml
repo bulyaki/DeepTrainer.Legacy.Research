@@ -1,0 +1,16 @@
+﻿<dz:DockItem
+    x:Class="DeepTrainerTester.View.NetworkView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dz="http://schemas.devzest.com/presentation/docking"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+    xmlns:nw="clr-namespace:NetworkUI;assembly=NetworkUI"
+    xmlns:oxy="http://oxyplot.org/wpf"
+    TabText="Network View" Title="Network View"
+    AllowedDockTreePositions="All"
+    DefaultDockPosition="Bottom"
+    DataContext="DeepTrainerTester.ViewModel.Network">
+    <Grid>
+        <!-- <oxy:PlotView Grid.Row="0" Grid.Column="0" x:Name="errors" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding Path=ErrorsPlotModel.plotModel, Mode=OneWay}"/> -->
+    </Grid>
+</dz:DockItem>

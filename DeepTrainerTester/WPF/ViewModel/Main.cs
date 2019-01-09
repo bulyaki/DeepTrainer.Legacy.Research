@@ -72,6 +72,9 @@ namespace DeepTrainerTester.ViewModel
         private string statusSpeedText;
         public string StatusSpeedText { get { return statusSpeedText; } set { statusSpeedText = value; OnPropertyChanged(); } }
 
+        private string statusPerformanceText;
+        public string StatusEfficiencyText { get { return statusPerformanceText; } set { statusPerformanceText = value; OnPropertyChanged(); } }
+
         private string statusErrorText;
         public string StatusErrorText { get { return statusErrorText; } set { statusErrorText = value; OnPropertyChanged(); } }
 
@@ -292,6 +295,8 @@ namespace DeepTrainerTester.ViewModel
                         {
                             StatusIterationText = "Iteration = " + neuralNetworkModel.CurrentIteration.ToString();
                             StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
+                            float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)neuralNetworkModel.HardwareThreadCount;
+                            StatusEfficiencyText = "Efficiency = " + efficiency.ToString() + "kCpS/GHz/Cores";
                             StatusErrorText = "Error = " + MeanSquareError.ToString("R");
                         }), null);
                         kcpsPreviousTime = DateTime.Now;
