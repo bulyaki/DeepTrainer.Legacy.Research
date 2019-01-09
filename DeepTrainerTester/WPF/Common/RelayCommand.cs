@@ -18,8 +18,6 @@ namespace DeepTrainerTester.Common
 
         private readonly Action<object> _execute;
         private readonly Predicate<object> _canExecute;
-        private string _displayText;
-
         public static List<string> Log = new List<string>();
         private Action<object> action;
 
@@ -53,15 +51,11 @@ namespace DeepTrainerTester.Common
 
             _execute = execute;
             _canExecute = canExecute;
-            _displayText = displayText;
+            DisplayText = displayText;
         }
 
 
-        public string DisplayText
-        {
-            get { return _displayText; }
-            set { _displayText = value; }
-        }
+        public string DisplayText { get; set; }
 
         #endregion // Constructors
 

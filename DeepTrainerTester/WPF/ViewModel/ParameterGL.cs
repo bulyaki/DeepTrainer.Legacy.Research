@@ -46,11 +46,9 @@ namespace DeepTrainerTester.ViewModel
         #region Data shared from learn thread
         private NeuralNetworkModel Model = null;
         private Matrix currentMatrix = null;
+
         #endregion //Data shared from learn thread
-
         #region IDataConsumer implementation
-
-        private EDataType dataType = EDataType.LayerParameterMatrix;
 
 
         private RelayCommand _mouseMoveCommand;
@@ -101,7 +99,7 @@ namespace DeepTrainerTester.ViewModel
             MouseY = e.Location.Y;
         }
         */
-        public EDataType DataType { get { return dataType; } }
+        public EDataType DataType { get; } = EDataType.LayerParameterMatrix;
         public IDataProvider DataProvider { get; set; }
         public object SharedConsumerMutex { get; set; } = new object();
 
@@ -180,7 +178,7 @@ namespace DeepTrainerTester.ViewModel
                 {
                     updateTimer.IsEnabled = false;
 
-                    var data = DataProvider?.GetData(dataType);
+                    var data = DataProvider?.GetData(DataType);
                     if (data != null)
                     {
                         var neuralNetwork = data as NeuralNetwork;

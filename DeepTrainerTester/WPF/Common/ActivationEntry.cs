@@ -2,17 +2,22 @@
 //	copyright            : (C) 2018 by Peter Bulyaki
 //***************************************************************************
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using DeepTrainer.Managed;
+using DeepTrainerTester.Utils;
 
 namespace DeepTrainerTester.Common
 {
-    public class ActivationEntry
+    public class ActivationEntry : NotifyPropertyChangedBase
     {
-        public string Name { get; set; }
+        private string _name;
+        public string Name { get { return _name; } set { _name = value; _type = Utility.ToActivationType(_name); OnPropertyChanged(); } }
+        private ActivationType _type;
+        public ActivationType Type { get { return _type; } set { _type = value; _name = Utility.ActivationTypeToString(_type); OnPropertyChanged(); } }
+
+        public ActivationEntry(ActivationType type)
+        {
+            Type = type;
+        }
 
         public ActivationEntry(string name)
         {
@@ -21,7 +26,7 @@ namespace DeepTrainerTester.Common
 
         public override string ToString()
         {
-            return Name;
+            return _name;
         }
     }
 }

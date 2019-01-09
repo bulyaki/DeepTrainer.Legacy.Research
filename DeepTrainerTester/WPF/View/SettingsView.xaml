@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dz="http://schemas.devzest.com/presentation/docking"
     xmlns:wpfx="http://schemas.xceed.com/wpf/xaml/toolkit"
+    xmlns:converter="clr-namespace:DeepTrainerTester.Converter"
     xmlns:common="clr-namespace:DeepTrainerTester.Common"
     TabText="Neural Network Settings" Title="Neural Network Settings"
     Height="238" Width="800"
@@ -16,55 +17,37 @@
     Style="{DynamicResource {x:Type dz:DockItem}}"    
     HideOnPerformClose="True"
     Background="Transparent"
+    Name="mainDockItem"
     DataContext="DeepTrainerTester.ViewModel.Settings">
     <dz:DockItem.Resources>
-        <Style TargetType="{x:Type dz:DockItem}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding DockPosition, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type dz:DockItem}}}" Value="DockPosition.TopAutoHide">
-                    <Setter Property="Background" Value="White"/>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding DockPosition, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type dz:DockItem}}}" Value="DockPosition.BottomAutoHide">
-                    <Setter Property="Background" Value="White"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition Width="20" />
-                </Grid.ColumnDefinitions>
-                <Border
-          x:Name="Border" 
-          Grid.ColumnSpan="2"
-          CornerRadius="2"
-          Background="LightGray"
-          BorderBrush="DarkBlue"
-          BorderThickness="1" />
-            </Grid>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="Border" Property="BorderBrush" Value="Gray" />
-                    <Setter Property="Foreground" Value="DarkBlue"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-        <Style x:Key="{x:Type ComboBox}" TargetType="ComboBox">
-            <Setter Property="SnapsToDevicePixels" Value="true"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="Height" Value="25"/>
-            <Setter Property="FontSize" Value="10"/>
+        <ResourceDictionary>
+            <converter:ActivationToStringConverter x:Key="ActivationStringConverter"/>
+            <Style TargetType="{x:Type dz:DockItem}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding DockPosition, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type dz:DockItem}}}" Value="DockPosition.TopAutoHide">
+                        <Setter Property="Background" Value="White"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding DockPosition, Mode=TwoWay, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type dz:DockItem}}}" Value="DockPosition.BottomAutoHide">
+                        <Setter Property="Background" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+                <Setter Property="SnapsToDevicePixels" Value="true"/>
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+                <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="Height" Value="25"/>
+                <Setter Property="FontSize" Value="10"/>
 
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton Name="ToggleButton" Template="{DynamicResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
-                            <ContentPresenter
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid>
+                                <ToggleButton Name="ToggleButton" Template="{DynamicResource ComboBoxToggleButton}" Grid.Column="2" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
+                                <ContentPresenter
                                 Name="ContentSite"
                                 IsHitTestVisible="False" 
                                 Content="{TemplateBinding SelectionBoxItem}"
@@ -73,73 +56,94 @@
                                 Margin="3,3,23,3"
                                 VerticalAlignment="Center"
                                 HorizontalAlignment="Left" />
-                            <TextBox x:Name="PART_EditableTextBox"
-                        
-                        Template="{Binding Text}" 
-                        HorizontalAlignment="Left" 
-                        VerticalAlignment="Center"
-                        Margin="3,3,23,3"
-                        Focusable="True" 
-                        Visibility="Hidden"
-                        Foreground="DarkBlue"
-                        Background="LightGray"
-                        IsReadOnly="{TemplateBinding IsReadOnly}"/>
-                            <Popup 
-                        Name="Popup"
-                        Placement="Bottom"
-                        IsOpen="{TemplateBinding IsDropDownOpen}"
-                        AllowsTransparency="True" 
-                        Focusable="False"
-                        PopupAnimation="Slide">
-                                <Grid 
-                          Name="DropDown"
-                          SnapsToDevicePixels="True"                
-                          MinWidth="{TemplateBinding ActualWidth}"
-                          MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="6*"/>
-                                        <ColumnDefinition Width="5*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border 
-                                x:Name="DropDownBorder"
+                                <TextBox x:Name="PART_EditableTextBox"
+                                Template="{Binding Text}" 
+                                HorizontalAlignment="Left" 
+                                VerticalAlignment="Center"
+                                Margin="3,3,23,3"
+                                Focusable="True" 
+                                Visibility="Hidden"
+                                Foreground="DarkBlue"
                                 Background="LightGray"
-                                BorderThickness="1"
-                                BorderBrush="DarkBlue" Grid.ColumnSpan="2"/>
-                                    <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True" Grid.ColumnSpan="2">
-                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
-                                    </ScrollViewer>
-                                </Grid>
-                            </Popup>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="HasItems" Value="false">
-                                <Setter TargetName="DropDownBorder" Property="MinHeight" Value="95"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="false">
-                                <Setter Property="Foreground" Value="#373737"/>
-                            </Trigger>
-                            <Trigger Property="IsGrouping" Value="true">
-                                <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
-                            </Trigger>
-                            <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="false">
-                                <Setter TargetName="DropDownBorder" Property="CornerRadius" Value="0,0,2,2"/>
-                                <Setter TargetName="DropDownBorder" Property="Margin" Value="0"/>
-                            </Trigger>
-                            <Trigger SourceName="Popup" Property="Popup.IsOpen" Value="true">
-                                <Setter TargetName="DropDown" Property="Background" Value="LightGray"/>
-                            </Trigger>
-                            <Trigger Property="IsEditable" Value="true">
-                                <Setter Property="IsTabStop" Value="false"/>
-                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
-                                <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-            </Style.Triggers>
-        </Style>
+                                IsReadOnly="{TemplateBinding IsReadOnly}"/>
+                                <Popup 
+                                Name="Popup"
+                                Placement="Bottom"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                AllowsTransparency="True" 
+                                Focusable="False"
+                                PopupAnimation="Slide">
+                                    <Grid 
+                                      Name="DropDown"
+                                      SnapsToDevicePixels="True"                
+                                      MinWidth="{TemplateBinding ActualWidth}"
+                                      MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="6*"/>
+                                            <ColumnDefinition Width="5*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border 
+                                        x:Name="DropDownBorder"
+                                        Background="LightGray"
+                                        BorderThickness="1"
+                                        BorderBrush="DarkBlue" Grid.ColumnSpan="2"/>
+                                        <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True" Grid.ColumnSpan="2">
+                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Popup>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="HasItems" Value="false">
+                                    <Setter TargetName="DropDownBorder" Property="MinHeight" Value="95"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="false">
+                                    <Setter Property="Foreground" Value="#373737"/>
+                                </Trigger>
+                                <Trigger Property="IsGrouping" Value="true">
+                                    <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
+                                </Trigger>
+                                <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="false">
+                                    <Setter TargetName="DropDownBorder" Property="CornerRadius" Value="0,0,2,2"/>
+                                    <Setter TargetName="DropDownBorder" Property="Margin" Value="0"/>
+                                </Trigger>
+                                <Trigger SourceName="Popup" Property="Popup.IsOpen" Value="true">
+                                    <Setter TargetName="DropDown" Property="Background" Value="LightGray"/>
+                                </Trigger>
+                                <Trigger Property="IsEditable" Value="true">
+                                    <Setter Property="IsTabStop" Value="false"/>
+                                    <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                </Style.Triggers>
+            </Style>
+            <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="20" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                        x:Name="Border" 
+                        Grid.ColumnSpan="2"
+                        CornerRadius="2"
+                        Background="LightGray"
+                        BorderBrush="DarkBlue"
+                        BorderThickness="1" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Border" Property="BorderBrush" Value="Gray" />
+                        <Setter Property="Foreground" Value="DarkBlue"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </ResourceDictionary>
     </dz:DockItem.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -201,27 +205,37 @@
                         <Label Grid.Row="0" Grid.Column="0" VerticalContentAlignment="Bottom" Content="Inputs:"/>
                         <Label Grid.Row="0" Grid.Column="8" VerticalContentAlignment="Bottom" Content="Outputs:" Margin="53,0,6,0" Grid.ColumnSpan="2"/>
 
+                        <ListBox HorizontalAlignment="Stretch" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="8" Grid.RowSpan="2" HorizontalContentAlignment="Stretch" ItemsSource="{Binding LayerItems, Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" Background="{x:Null}" ScrollViewer.CanContentScroll="False" VerticalContentAlignment="Stretch" Padding="0" Margin="0" BorderThickness="0" >
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="8" IsItemsHost="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="22"/>
+                                            <RowDefinition Height="1"/>
+                                            <RowDefinition Height="26"/>
+                                        </Grid.RowDefinitions>
+                                        <wpfx:IntegerUpDown Grid.Row="0" Visibility="{Binding IsVisible}" Value="{Binding Value, Mode=TwoWay}" Width="auto" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Maximum="256" Minimum="1" TextAlignment="Center" Height="20" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="0,-2,0,0" />
+                                        <ComboBox Grid.Row="2" Height="25" ItemsSource="{Binding DataContext.ActivationEntries, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}}" Visibility="{Binding IsVisible, Mode=TwoWay}" SelectedValue="{Binding SelectedActivation, Mode=TwoWay, Converter={StaticResource ActivationStringConverter}}" DisplayMemberPath="Name" SelectedValuePath="Name" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="0,-1,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="0" x:Name="UpDownLayerInput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerInputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerInputMaxValue}" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="1" x:Name="UpDownLayer1" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer1Visible, Mode=TwoWay}" Value="{Binding UpDownLayer1Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="2" x:Name="UpDownLayer2" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer2Visible, Mode=TwoWay}" Value="{Binding UpDownLayer2Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="3" x:Name="UpDownLayer3" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer3Visible, Mode=TwoWay}" Value="{Binding UpDownLayer3Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="4" x:Name="UpDownLayer4" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer4Visible, Mode=TwoWay}" Value="{Binding UpDownLayer4Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="5" x:Name="UpDownLayer5" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer5Visible, Mode=TwoWay}" Value="{Binding UpDownLayer5Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="6" x:Name="UpDownLayer6" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer6Visible, Mode=TwoWay}" Value="{Binding UpDownLayer6Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="7" x:Name="UpDownLayer7" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer7Visible, Mode=TwoWay}" Value="{Binding UpDownLayer7Value}" Maximum="128" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
-                        <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="8" x:Name="UpDownLayer8" HorizontalAlignment="Stretch" Visibility="{Binding UpDownLayer8Visible, Mode=TwoWay}" Value="{Binding UpDownLayer8Value}" Maximum="128" Minimum="1" Text="10" TextAlignment="Center" Height="20" Margin="0,0,0,4" />
                         <wpfx:IntegerUpDown Grid.Row="1" Grid.Column="9" x:Name="UpDownLayerOutput" HorizontalAlignment="Stretch" Value="{Binding UpDownLayerOutputValue, Mode=TwoWay}" Maximum="{Binding UpDownLayerOutputMaxValue}" Minimum="1" TextAlignment="Center" Height="20" Margin="0,0,0,4"/>
-
-                        <ComboBox x:Name="ComboLayerInput" IsReadOnly="True" Grid.Row="3" Grid.Column="0" IsEnabled="False" Background="White" ItemsSource="{Binding ActivationEntries}" SelectedValue="{Binding SelectedActivationEntryLayerInput}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer1" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer1Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer1}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer2" Grid.Row="3" Grid.Column="2" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer2Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer2}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer3" Grid.Row="3" Grid.Column="3" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer3Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer3}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer4" Grid.Row="3" Grid.Column="4" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer4Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer4}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer5" Grid.Row="3" Grid.Column="5" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer5Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer5}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer6" Grid.Row="3" Grid.Column="6" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer6Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer6}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer7" Grid.Row="3" Grid.Column="7" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer7Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer7}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayer8" Grid.Row="3" Grid.Column="8" ItemsSource="{Binding ActivationEntries}" Visibility="{Binding UpDownLayer8Visible, Mode=OneWay}" SelectedValue="{Binding SelectedActivationEntryLayer8}" DisplayMemberPath="Name" SelectedValuePath="Name" />
-                        <ComboBox x:Name="ComboLayerOutput" Grid.Row="2" Grid.Column="9" ItemsSource="{Binding ActivationEntries}" SelectedValue="{Binding SelectedActivationEntryLayerOutput}" DisplayMemberPath="Name" SelectedValuePath="Name" />
+                        <ComboBox x:Name="ComboLayerInput" IsReadOnly="True" Grid.Row="2" Grid.Column="0" IsEnabled="False" Background="White" ItemsSource="{Binding ActivationEntries}" SelectedValue="{Binding SelectedActivationEntryLayerInput}" DisplayMemberPath="Name" SelectedValuePath="Name" Margin="0,-1,0,0" />
+                        <ComboBox x:Name="ComboLayerOutput" Grid.Row="2" Grid.Column="9" ItemsSource="{Binding ActivationEntries}" SelectedValue="{Binding SelectedActivationEntryLayerOutput}" DisplayMemberPath="Name" SelectedValuePath="Name" Margin="0,-1,0,0" />
                     </Grid>
                 </GroupBox>
             </Grid>

@@ -24,13 +24,7 @@ namespace DeepTrainerTester.ViewModel
 
         private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private NeuralNetworkParameters parameters = null;
-
-        #endregion //Data shared from learn thread
-
-        #region IDataConsumer implementation
-
-        private EDataType dataType = EDataType.TargetOutputRegression;
-        public EDataType DataType { get { return dataType; } }
+        public EDataType DataType { get; } = EDataType.TargetOutputRegression;
         public IDataProvider DataProvider { get; set; }
         public object SharedConsumerMutex { get; set; } = new object();
 
@@ -64,7 +58,7 @@ namespace DeepTrainerTester.ViewModel
                 {
                     updateTimer.IsEnabled = false;
 
-                    var data = DataProvider?.GetData(dataType);
+                    var data = DataProvider?.GetData(DataType);
                     if (data != null)
                     {
                         Tuple<List<List<ScatterPoint>>, NeuralNetworkParameters> tuple = data as Tuple<List<List<ScatterPoint>>, NeuralNetworkParameters>;

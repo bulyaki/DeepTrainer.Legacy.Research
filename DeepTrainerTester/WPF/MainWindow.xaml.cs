@@ -24,31 +24,6 @@ namespace DeepTrainerTester
             viewModel.mainDockControl = dockControl;
         }
 
-        private void OnActiveItemChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void OnDockItemStateChanged(object sender, DevZest.Windows.Docking.DockItemStateEventArgs e)
-        {
-
-        }
-
-        private void OnDockItemStateChanging(object sender, DevZest.Windows.Docking.DockItemStateEventArgs e)
-        {
-
-        }
-
-        private void OnFocusedItemChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void OnActiveDocumentChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             var model = new NeuralNetworkModel();

@@ -30,6 +30,22 @@ namespace DeepTrainerTester.Utils
             return ret;
         }
 
+        public static string ActivationTypeToString(ActivationType value)
+        {
+            switch (value)
+            {
+                default:
+                case ActivationType.Linear: return "Linear";
+                case ActivationType.Sigmoid: return "Sigmoid";
+                case ActivationType.HyperbolicTangent: return "TanH";
+                case ActivationType.ArcusTangent: return "ArcTan";
+                case ActivationType.ReLU: return "ReLU";
+                case ActivationType.PReLU: return "PReLU";
+                case ActivationType.ELU: return "ELU";
+                case ActivationType.SoftPlus: return "SoftPlus";
+            }
+        }
+
         public static ActivationType ToActivationType(String value)
         {
             switch (value)

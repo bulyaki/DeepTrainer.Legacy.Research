@@ -94,11 +94,6 @@
             Grid.Row="2"
             dz:AutoHide.Animation="Slide"
             Background="Transparent"
-            FocusedItemChanged="OnFocusedItemChanged"
-            ActiveItemChanged="OnActiveItemChanged"
-            ActiveDocumentChanged="OnActiveDocumentChanged"
-            DockItemStateChanging="OnDockItemStateChanging"
-            DockItemStateChanged="OnDockItemStateChanged"
             DockTreeZOrder="Right, Left, Top, Bottom" Grid.RowSpan="1">
             <dz:DockControl.DockItems>
                 <!-- <view:ErrorsView x:Name="errors" ShowAction="{dz:ShowAsDockPositionAction DockPosition=Left}" /> -->

@@ -96,6 +96,7 @@
     <Compile Include="Common\DelegateCommandcs.cs" />
     <Compile Include="Common\MouseCommands.cs" />
     <Compile Include="Common\RelayCommand.cs" />
+    <Compile Include="Converter\ActivationToStringConverter.cs" />
     <Compile Include="Converter\BitmapToImageSourceConverter.cs" />
     <Compile Include="Common\ActivationEntry.cs" />
     <Compile Include="Common\AlgorithmEntry.cs" />
@@ -111,6 +112,7 @@
     <Compile Include="Utils\Utility.cs" />
     <Compile Include="ViewModel\DataVisualizationViewModelBase.cs" />
     <Compile Include="ViewModel\Comparison.cs" />
+    <Compile Include="ViewModel\LayerItem.cs" />
     <Compile Include="ViewModel\ParameterGL.cs" />
     <Compile Include="ViewModel\Regression.cs" />
     <Compile Include="ViewModel\Errors.cs" />

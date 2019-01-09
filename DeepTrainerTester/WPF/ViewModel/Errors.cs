@@ -19,9 +19,9 @@ namespace DeepTrainerTester.ViewModel
     public partial class Errors : DataVisualizationViewModelBase, IDataConsumer
     {
         public ErrorsPlotModel ErrorsPlotModel { get; set; }
+
         #region IDataConsumer implementation
-        private EDataType dataType = EDataType.ErrorHistory;
-        public EDataType DataType { get { return dataType; } }
+        public EDataType DataType { get; } = EDataType.ErrorHistory;
         public IDataProvider DataProvider { get; set; }
         public object SharedConsumerMutex { get; set; } = new object();
         #endregion
@@ -45,7 +45,7 @@ namespace DeepTrainerTester.ViewModel
                 {
                     updateTimer.IsEnabled = false;
 
-                    var data = DataProvider?.GetData(dataType);
+                    var data = DataProvider?.GetData(DataType);
                     if (data != null)
                     {
                         var tuple = data as Tuple<uint, double>;
