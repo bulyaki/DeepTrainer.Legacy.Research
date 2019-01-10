@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Utils;
-using NetworkModel;
+using NetworkViewer.NetworkViewUtils;
+using NetworkViewer.NetworkModel;
 using System.Windows;
 using System.Diagnostics;
 
-namespace SampleCode
+namespace NetworkViewer
 {
     /// <summary>
     /// The view-model for the main window.

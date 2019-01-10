@@ -22,6 +22,7 @@ namespace DeepTrainerTester.Common
         ShowErrors,
         ShowComparison,
         ShowParameterMatrix,
+        ShowNetworkView,
         StartPoly1500,
         StartPoly15000,
         StartSin3600,

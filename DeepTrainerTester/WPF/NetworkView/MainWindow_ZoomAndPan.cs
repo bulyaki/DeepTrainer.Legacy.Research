@@ -5,11 +5,11 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
-using ZoomAndPan;
-using NetworkModel;
+using NetworkViewer.ZoomAndPan;
+using NetworkViewer.NetworkModel;
 using System.Collections;
 
-namespace SampleCode
+namespace NetworkViewer
 {
     /// <summary>
     /// This is a partial implementation of MainWindow that just contains most of the zooming and panning functionality.

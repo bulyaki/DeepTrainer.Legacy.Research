@@ -5,7 +5,7 @@ using System.Text;
 using System.Windows.Data;
 using System.Globalization;
 
-namespace SampleCode
+namespace NetworkViewer
 {
     /// <summary>
     /// Used in MainWindow.xaml to converts a scale value to a percentage.

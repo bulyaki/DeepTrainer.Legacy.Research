@@ -113,6 +113,7 @@ namespace DeepTrainerTester.ViewModel
                            case ButtonCommand.ShowErrors:               ShowErrors();  break;
                            case ButtonCommand.ShowComparison:           ShowComparison(); break;
                            case ButtonCommand.ShowParameterMatrix:      ShowParameterMatrix(); break;
+                           case ButtonCommand.ShowNetworkView:          ShowNetworkView(); break;
                            case ButtonCommand.StartPoly1500:            StartSample(Properties.Resources.sqr_sqrt_1500_rows, false, 1, 5); break;
                            case ButtonCommand.StartPoly15000:           StartSample(Properties.Resources.sqr_sqrt_15000_rows, false, 1, 5); break;
                            case ButtonCommand.StartSin3600:             StartSample(Properties.Resources.sin, false, 1, 1); break;
@@ -136,6 +137,7 @@ namespace DeepTrainerTester.ViewModel
                            case ButtonCommand.ShowErrors:               return _isLearning;
                            case ButtonCommand.ShowComparison:           return _isLearning;
                            case ButtonCommand.ShowParameterMatrix:      return _isLearning;
+                           case ButtonCommand.ShowNetworkView:          return _isLearning;
                            case ButtonCommand.StartPoly1500:            return true;
                            case ButtonCommand.StartPoly15000:           return true;
                            case ButtonCommand.StartSin3600:             return true;
@@ -469,6 +471,13 @@ namespace DeepTrainerTester.ViewModel
             dockWindowCollection.Add(view);
         }
 
+        void ShowNetworkView()
+        {
+            NetworkView view = new NetworkView(neuralNetworkModel);
+            view.Show(mainDockControl);
+            dockWindowCollection.Add(view);
+        }
+
         public async Task CreateDockLayout(object sender, AlgorithmInitializationEventArgs args)
         {
             synchronizationContext.Send(new SendOrPostCallback((o) => {
@@ -639,6 +648,7 @@ namespace DeepTrainerTester.ViewModel
                 neuralNetworkModel.DataColumns = inputCount + outputCount;
                 neuralNetworkModel.NeuronCounts[0] = inputCount;
                 neuralNetworkModel.NeuronCounts[(int)neuralNetworkModel.NeuronCounts.Count - 1] = outputCount;
+                (settingsView.DataContext as Settings).UpDownLayerInputOutputMaxValue = inputCount + outputCount;
                 (settingsView.DataContext as Settings).UpDownLayerInputValue = inputCount;
                 (settingsView.DataContext as Settings).UpDownLayerOutputValue = outputCount;
             }

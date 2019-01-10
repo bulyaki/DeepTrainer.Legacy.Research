@@ -4,76 +4,79 @@ using System.Linq;
 using System.Text;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using Utils;
+using NetworkViewer.NetworkViewUtils;
 
-namespace NetworkModel
+namespace NetworkViewer
 {
-    /// <summary>
-    /// Defines a network of nodes and connections between the nodes.
-    /// </summary>
-    public sealed class NetworkViewModel
+    namespace NetworkModel
     {
-        #region Internal Data Members
-
         /// <summary>
-        /// The collection of nodes in the network.
+        /// Defines a network of nodes and connections between the nodes.
         /// </summary>
-        private ImpObservableCollection<NodeViewModel> nodes = null;
-
-        /// <summary>
-        /// The collection of connections in the network.
-        /// </summary>
-        private ImpObservableCollection<ConnectionViewModel> connections = null;
-
-        #endregion Internal Data Members
-
-        /// <summary>
-        /// The collection of nodes in the network.
-        /// </summary>
-        public ImpObservableCollection<NodeViewModel> Nodes
+        public sealed class NetworkViewModel
         {
-            get
+            #region Internal Data Members
+
+            /// <summary>
+            /// The collection of nodes in the network.
+            /// </summary>
+            private ImpObservableCollection<NodeViewModel> nodes = null;
+
+            /// <summary>
+            /// The collection of connections in the network.
+            /// </summary>
+            private ImpObservableCollection<ConnectionViewModel> connections = null;
+
+            #endregion Internal Data Members
+
+            /// <summary>
+            /// The collection of nodes in the network.
+            /// </summary>
+            public ImpObservableCollection<NodeViewModel> Nodes
             {
-                if (nodes == null)
+                get
                 {
-                    nodes = new ImpObservableCollection<NodeViewModel>();
+                    if (nodes == null)
+                    {
+                        nodes = new ImpObservableCollection<NodeViewModel>();
+                    }
+
+                    return nodes;
                 }
-
-                return nodes;
             }
-        }
 
-        /// <summary>
-        /// The collection of connections in the network.
-        /// </summary>
-        public ImpObservableCollection<ConnectionViewModel> Connections
-        {
-            get
+            /// <summary>
+            /// The collection of connections in the network.
+            /// </summary>
+            public ImpObservableCollection<ConnectionViewModel> Connections
             {
-                if (connections == null)
+                get
                 {
-                    connections = new ImpObservableCollection<ConnectionViewModel>();
-                    connections.ItemsRemoved += new EventHandler<CollectionItemsChangedEventArgs>(connections_ItemsRemoved);
+                    if (connections == null)
+                    {
+                        connections = new ImpObservableCollection<ConnectionViewModel>();
+                        connections.ItemsRemoved += new EventHandler<CollectionItemsChangedEventArgs>(connections_ItemsRemoved);
+                    }
+
+                    return connections;
                 }
-
-                return connections;
             }
-        }
 
-        #region Private Methods
+            #region Private Methods
 
-        /// <summary>
-        /// Event raised then Connections have been removed.
-        /// </summary>
-        private void connections_ItemsRemoved(object sender, CollectionItemsChangedEventArgs e)
-        {
-            foreach (ConnectionViewModel connection in e.Items)
+            /// <summary>
+            /// Event raised then Connections have been removed.
+            /// </summary>
+            private void connections_ItemsRemoved(object sender, CollectionItemsChangedEventArgs e)
             {
-                connection.SourceConnector = null;
-                connection.DestConnector = null;
+                foreach (ConnectionViewModel connection in e.Items)
+                {
+                    connection.SourceConnector = null;
+                    connection.DestConnector = null;
+                }
             }
-        }
 
-        #endregion Private Methods
+            #endregion Private Methods
+        }
     }
 }

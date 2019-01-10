@@ -45,7 +45,7 @@ namespace DeepTrainerTester.ViewModel
                 _layerItems.Add(new LayerItem() { Value = 16, IsVisible = (i<3)?Visibility.Visible:Visibility.Hidden, SelectedActivation = new ActivationEntry(ActivationType.PReLU) });
             }
 
-            UpDownLayerInputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
+            UpDownLayerInputOutputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
             TriggerUpDownMaxValuePropertyChanged();
             UpDownLayerInputValue = Model.NeuronCounts[0];
 
@@ -107,9 +107,9 @@ namespace DeepTrainerTester.ViewModel
             set
             {
                 _fileName = value;
-                UpDownLayerInputMaxValue = NeuralNetworkParameters.GetDataDimensionCount(_fileName);
+                UpDownLayerInputOutputMaxValue = NeuralNetworkParameters.GetDataDimensionCount(_fileName);
                 UpDownLayerInputValue = 1;
-                UpDownLayerOutputValue = UpDownLayerInputMaxValue - 1;
+                UpDownLayerOutputValue = UpDownLayerInputOutputMaxValue - 1;
                 TriggerUpDownMaxValuePropertyChanged();
             }
         }
@@ -161,11 +161,10 @@ namespace DeepTrainerTester.ViewModel
         private uint _upDownLayerInputValue = 5;
         private uint _upDownLayerOutputValue = 1;
 
-        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { Model.DataInputs = _upDownLayerInputValue = value; _upDownLayerOutputValue = UpDownLayerInputMaxValue - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); } }
-        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { Model.DataOutputs = _upDownLayerOutputValue = value; _upDownLayerInputValue = UpDownLayerInputMaxValue - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); } }
+        public uint UpDownLayerInputValue { get { return _upDownLayerInputValue; } set { Model.DataInputs = _upDownLayerInputValue = value; _upDownLayerOutputValue = UpDownLayerInputOutputMaxValue - _upDownLayerInputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerOutputValue"); } }
+        public uint UpDownLayerOutputValue { get { return _upDownLayerOutputValue; } set { Model.DataOutputs = _upDownLayerOutputValue = value; _upDownLayerInputValue = UpDownLayerInputOutputMaxValue - _upDownLayerOutputValue; OnPropertyChanged(); OnPropertyChanged("UpDownLayerInputValue"); } }
 
-        public uint UpDownLayerOutputMaxValue { get { return UpDownLayerInputMaxValue; } }
-        public uint UpDownLayerInputMaxValue { get; private set; } = 6;
+        public uint UpDownLayerInputOutputMaxValue { get; set; } = 6;
 
         private void SetUpDownVisibility()
         {
@@ -216,8 +215,7 @@ namespace DeepTrainerTester.ViewModel
 
         private void TriggerUpDownMaxValuePropertyChanged()
         {
-            OnPropertyChanged("UpDownLayerInputMaxValue");
-            OnPropertyChanged("UpDownLayerOutputMaxValue");
+            OnPropertyChanged("UpDownLayerInputOutputMaxValue");
         }
 
         public void UpdateUI()
@@ -226,7 +224,7 @@ namespace DeepTrainerTester.ViewModel
             {
                 _selectedAlgorithmEntry = AlgorithmEntries[(int)Model.SelectedAlgorithm].Name;
 
-                UpDownLayerInputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
+                UpDownLayerInputOutputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
                 TriggerUpDownMaxValuePropertyChanged();
                 UpDownLayerInputValue = Model.NeuronCounts[0];
 

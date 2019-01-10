@@ -14,393 +14,397 @@ using System.Windows.Input;
 //
 //  http://www.codeproject.com/KB/WPF/WPFJoshSmith.aspx
 //
-namespace Utils
+
+namespace NetworkViewer
 {
-    //
-    // This class is an adorner that allows a FrameworkElement derived class to adorn another FrameworkElement.
-    //
-    public class FrameworkElementAdorner : Adorner
+    namespace NetworkViewUtils
     {
         //
-        // The framework element that is the adorner. 
+        // This class is an adorner that allows a FrameworkElement derived class to adorn another FrameworkElement.
         //
-        private FrameworkElement child = null;
-
-        //
-        // Placement of the child.
-        //
-        private AdornerPlacement horizontalAdornerPlacement = AdornerPlacement.Inside;
-        private AdornerPlacement verticalAdornerPlacement = AdornerPlacement.Inside;
-
-        //
-        // Offset of the child.
-        //
-        private double offsetX = 0.0;
-        private double offsetY = 0.0;
-
-        //
-        // Position of the child (when not set to NaN).
-        //
-        private double positionX = Double.NaN;
-        private double positionY = Double.NaN;
-
-        public FrameworkElementAdorner(FrameworkElement adornerChildElement, FrameworkElement adornedElement)
-            : base(adornedElement)
+        public class FrameworkElementAdorner : Adorner
         {
-            if (adornedElement == null)
+            //
+            // The framework element that is the adorner. 
+            //
+            private FrameworkElement child = null;
+
+            //
+            // Placement of the child.
+            //
+            private AdornerPlacement horizontalAdornerPlacement = AdornerPlacement.Inside;
+            private AdornerPlacement verticalAdornerPlacement = AdornerPlacement.Inside;
+
+            //
+            // Offset of the child.
+            //
+            private double offsetX = 0.0;
+            private double offsetY = 0.0;
+
+            //
+            // Position of the child (when not set to NaN).
+            //
+            private double positionX = Double.NaN;
+            private double positionY = Double.NaN;
+
+            public FrameworkElementAdorner(FrameworkElement adornerChildElement, FrameworkElement adornedElement)
+                : base(adornedElement)
             {
-                throw new ArgumentNullException("adornedElement");
-            }
-
-            if (adornerChildElement == null)
-            {
-                throw new ArgumentNullException("adornerChildElement");
-            }
-
-            this.child = adornerChildElement;
-
-            base.AddLogicalChild(adornerChildElement);
-            base.AddVisualChild(adornerChildElement);
-        }
-
-        public FrameworkElementAdorner(FrameworkElement adornerChildElement, FrameworkElement adornedElement,
-                                       AdornerPlacement horizontalAdornerPlacement, AdornerPlacement verticalAdornerPlacement,
-                                       double offsetX, double offsetY)
-            : base(adornedElement)
-        {
-            if (adornedElement == null)
-            {
-                throw new ArgumentNullException("adornedElement");
-            }
-
-            if (adornerChildElement == null)
-            {
-                throw new ArgumentNullException("adornerChildElement");
-            }
-
-            this.child = adornerChildElement;
-            this.horizontalAdornerPlacement = horizontalAdornerPlacement;
-            this.verticalAdornerPlacement = verticalAdornerPlacement;
-            this.offsetX = offsetX;
-            this.offsetY = offsetY;
-
-            adornedElement.SizeChanged += new SizeChangedEventHandler(adornedElement_SizeChanged);
-
-            base.AddLogicalChild(adornerChildElement);
-            base.AddVisualChild(adornerChildElement);
-        }
-
-        /// <summary>
-        /// Event raised when the adorned control's size has changed.
-        /// </summary>
-        private void adornedElement_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            InvalidateMeasure();
-        }
-
-        //
-        // The framework element that is the adorner. 
-        //
-        public FrameworkElement Child
-        {
-            get
-            {
-                return child;
-            }
-        }
-
-        //
-        // Position of the child (when not set to NaN).
-        //
-        public double PositionX
-        {
-            get
-            {
-                return positionX;
-            }
-            set
-            {
-                positionX = value;
-            }
-        }
-
-        public double PositionY
-        {
-            get
-            {
-                return positionY;
-            }
-            set
-            {
-                positionY = value;
-            }
-        }
-
-        protected override Size MeasureOverride(Size constraint)
-        {
-            this.child.Measure(constraint);
-            return this.child.DesiredSize;
-        }
-
-        /// <summary>
-        /// Determine the X coordinate of the child.
-        /// </summary>
-        private double DetermineX()
-        {
-            switch (child.HorizontalAlignment)
-            {
-                case HorizontalAlignment.Left:
+                if (adornedElement == null)
                 {
-                    if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        double adornerWidth = this.child.DesiredSize.Width;
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return (position.X - adornerWidth) + offsetX;
-                    }
-                    else if (horizontalAdornerPlacement == AdornerPlacement.Outside)
-                    {
-                        return -child.DesiredSize.Width + offsetX;
-                    }
-                    else
-                    {
-                        return offsetX;
-                    }
+                    throw new ArgumentNullException("adornedElement");
                 }
-                case HorizontalAlignment.Right:
-                {
-                    if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return position.X + offsetX;
-                    }
-                    else if (horizontalAdornerPlacement == AdornerPlacement.Outside)
-                    {
-                        double adornedWidth = AdornedElement.ActualWidth;
-                        return adornedWidth + offsetX;
-                    }
-                    else
-                    {
-                        double adornerWidth = this.child.DesiredSize.Width;
-                        double adornedWidth = AdornedElement.ActualWidth;
-                        double x = adornedWidth - adornerWidth;
-                        return x + offsetX;
-                    }
-                }
-                case HorizontalAlignment.Center:
-                {
-                    double adornerWidth = this.child.DesiredSize.Width;
 
-                    if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return (position.X - (adornerWidth / 2)) + offsetX;
-                    }
-                    else
-                    {
-                        double adornedWidth = AdornedElement.ActualWidth;
-                        double x = (adornedWidth / 2) - (adornerWidth / 2);
-                        return x + offsetX;
-                    }
-                }
-                case HorizontalAlignment.Stretch:
+                if (adornerChildElement == null)
                 {
-                    return 0.0;
+                    throw new ArgumentNullException("adornerChildElement");
+                }
+
+                this.child = adornerChildElement;
+
+                base.AddLogicalChild(adornerChildElement);
+                base.AddVisualChild(adornerChildElement);
+            }
+
+            public FrameworkElementAdorner(FrameworkElement adornerChildElement, FrameworkElement adornedElement,
+                                           AdornerPlacement horizontalAdornerPlacement, AdornerPlacement verticalAdornerPlacement,
+                                           double offsetX, double offsetY)
+                : base(adornedElement)
+            {
+                if (adornedElement == null)
+                {
+                    throw new ArgumentNullException("adornedElement");
+                }
+
+                if (adornerChildElement == null)
+                {
+                    throw new ArgumentNullException("adornerChildElement");
+                }
+
+                this.child = adornerChildElement;
+                this.horizontalAdornerPlacement = horizontalAdornerPlacement;
+                this.verticalAdornerPlacement = verticalAdornerPlacement;
+                this.offsetX = offsetX;
+                this.offsetY = offsetY;
+
+                adornedElement.SizeChanged += new SizeChangedEventHandler(adornedElement_SizeChanged);
+
+                base.AddLogicalChild(adornerChildElement);
+                base.AddVisualChild(adornerChildElement);
+            }
+
+            /// <summary>
+            /// Event raised when the adorned control's size has changed.
+            /// </summary>
+            private void adornedElement_SizeChanged(object sender, SizeChangedEventArgs e)
+            {
+                InvalidateMeasure();
+            }
+
+            //
+            // The framework element that is the adorner. 
+            //
+            public FrameworkElement Child
+            {
+                get
+                {
+                    return child;
                 }
             }
 
-            return 0.0;
-        }
-
-        /// <summary>
-        /// Determine the Y coordinate of the child.
-        /// </summary>
-        private double DetermineY()
-        {
-            switch (child.VerticalAlignment)
+            //
+            // Position of the child (when not set to NaN).
+            //
+            public double PositionX
             {
-                case VerticalAlignment.Top:
+                get
                 {
-                    if (verticalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        double adornerWidth = this.child.DesiredSize.Width;
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return (position.Y - adornerWidth) + offsetY;
-                    }
-                    else if (verticalAdornerPlacement == AdornerPlacement.Outside)
-                    {
-                        return -child.DesiredSize.Height + offsetY;
-                    }
-                    else
-                    {
-                        return offsetY;
-                    }
+                    return positionX;
                 }
-                case VerticalAlignment.Bottom:
+                set
                 {
-                    if (verticalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return position.Y + offsetY;
-                    }
-                    else if (verticalAdornerPlacement == AdornerPlacement.Outside)
-                    {
-                        double adornedHeight = AdornedElement.ActualHeight;
-                        return adornedHeight + offsetY;
-                    }
-                    else
-                    {
-                        double adornerHeight = this.child.DesiredSize.Height;
-                        double adornedHeight = AdornedElement.ActualHeight;
-                        double x = adornedHeight - adornerHeight;
-                        return x + offsetY;
-                    }
-                }
-                case VerticalAlignment.Center:
-                {
-                    double adornerHeight = this.child.DesiredSize.Height;
-
-                    if (verticalAdornerPlacement == AdornerPlacement.Mouse)
-                    {
-                        Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
-                        return (position.Y - (adornerHeight/2)) + offsetY;
-                    }
-                    else
-                    {
-                        double adornedHeight = AdornedElement.ActualHeight;
-                        double y = (adornedHeight / 2) - (adornerHeight / 2);
-                        return y + offsetY;
-                    }
-                }
-                case VerticalAlignment.Stretch:
-                {
-                    return 0.0;
+                    positionX = value;
                 }
             }
 
-            return 0.0;
-        }
-
-        /// <summary>
-        /// Determine the width of the child.
-        /// </summary>
-        private double DetermineWidth()
-        {
-            if (!Double.IsNaN(PositionX))
+            public double PositionY
             {
-                return this.child.DesiredSize.Width;
+                get
+                {
+                    return positionY;
+                }
+                set
+                {
+                    positionY = value;
+                }
             }
 
-            switch (child.HorizontalAlignment)
+            protected override Size MeasureOverride(Size constraint)
             {
-                case HorizontalAlignment.Left:
+                this.child.Measure(constraint);
+                return this.child.DesiredSize;
+            }
+
+            /// <summary>
+            /// Determine the X coordinate of the child.
+            /// </summary>
+            private double DetermineX()
+            {
+                switch (child.HorizontalAlignment)
+                {
+                    case HorizontalAlignment.Left:
+                        {
+                            if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                double adornerWidth = this.child.DesiredSize.Width;
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return (position.X - adornerWidth) + offsetX;
+                            }
+                            else if (horizontalAdornerPlacement == AdornerPlacement.Outside)
+                            {
+                                return -child.DesiredSize.Width + offsetX;
+                            }
+                            else
+                            {
+                                return offsetX;
+                            }
+                        }
+                    case HorizontalAlignment.Right:
+                        {
+                            if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return position.X + offsetX;
+                            }
+                            else if (horizontalAdornerPlacement == AdornerPlacement.Outside)
+                            {
+                                double adornedWidth = AdornedElement.ActualWidth;
+                                return adornedWidth + offsetX;
+                            }
+                            else
+                            {
+                                double adornerWidth = this.child.DesiredSize.Width;
+                                double adornedWidth = AdornedElement.ActualWidth;
+                                double x = adornedWidth - adornerWidth;
+                                return x + offsetX;
+                            }
+                        }
+                    case HorizontalAlignment.Center:
+                        {
+                            double adornerWidth = this.child.DesiredSize.Width;
+
+                            if (horizontalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return (position.X - (adornerWidth / 2)) + offsetX;
+                            }
+                            else
+                            {
+                                double adornedWidth = AdornedElement.ActualWidth;
+                                double x = (adornedWidth / 2) - (adornerWidth / 2);
+                                return x + offsetX;
+                            }
+                        }
+                    case HorizontalAlignment.Stretch:
+                        {
+                            return 0.0;
+                        }
+                }
+
+                return 0.0;
+            }
+
+            /// <summary>
+            /// Determine the Y coordinate of the child.
+            /// </summary>
+            private double DetermineY()
+            {
+                switch (child.VerticalAlignment)
+                {
+                    case VerticalAlignment.Top:
+                        {
+                            if (verticalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                double adornerWidth = this.child.DesiredSize.Width;
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return (position.Y - adornerWidth) + offsetY;
+                            }
+                            else if (verticalAdornerPlacement == AdornerPlacement.Outside)
+                            {
+                                return -child.DesiredSize.Height + offsetY;
+                            }
+                            else
+                            {
+                                return offsetY;
+                            }
+                        }
+                    case VerticalAlignment.Bottom:
+                        {
+                            if (verticalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return position.Y + offsetY;
+                            }
+                            else if (verticalAdornerPlacement == AdornerPlacement.Outside)
+                            {
+                                double adornedHeight = AdornedElement.ActualHeight;
+                                return adornedHeight + offsetY;
+                            }
+                            else
+                            {
+                                double adornerHeight = this.child.DesiredSize.Height;
+                                double adornedHeight = AdornedElement.ActualHeight;
+                                double x = adornedHeight - adornerHeight;
+                                return x + offsetY;
+                            }
+                        }
+                    case VerticalAlignment.Center:
+                        {
+                            double adornerHeight = this.child.DesiredSize.Height;
+
+                            if (verticalAdornerPlacement == AdornerPlacement.Mouse)
+                            {
+                                Point position = Mouse.GetPosition(AdornerLayer.GetAdornerLayer(AdornedElement));
+                                return (position.Y - (adornerHeight / 2)) + offsetY;
+                            }
+                            else
+                            {
+                                double adornedHeight = AdornedElement.ActualHeight;
+                                double y = (adornedHeight / 2) - (adornerHeight / 2);
+                                return y + offsetY;
+                            }
+                        }
+                    case VerticalAlignment.Stretch:
+                        {
+                            return 0.0;
+                        }
+                }
+
+                return 0.0;
+            }
+
+            /// <summary>
+            /// Determine the width of the child.
+            /// </summary>
+            private double DetermineWidth()
+            {
+                if (!Double.IsNaN(PositionX))
                 {
                     return this.child.DesiredSize.Width;
                 }
-                case HorizontalAlignment.Right:
+
+                switch (child.HorizontalAlignment)
                 {
-                    return this.child.DesiredSize.Width;
+                    case HorizontalAlignment.Left:
+                        {
+                            return this.child.DesiredSize.Width;
+                        }
+                    case HorizontalAlignment.Right:
+                        {
+                            return this.child.DesiredSize.Width;
+                        }
+                    case HorizontalAlignment.Center:
+                        {
+                            return this.child.DesiredSize.Width;
+                        }
+                    case HorizontalAlignment.Stretch:
+                        {
+                            return AdornedElement.ActualWidth;
+                        }
                 }
-                case HorizontalAlignment.Center:
-                {
-                    return this.child.DesiredSize.Width;
-                }
-                case HorizontalAlignment.Stretch:
-                {
-                    return AdornedElement.ActualWidth;
-                }
+
+                return 0.0;
             }
 
-            return 0.0;
-        }
-
-        /// <summary>
-        /// Determine the height of the child.
-        /// </summary>
-        private double DetermineHeight()
-        {
-            if (!Double.IsNaN(PositionY))
+            /// <summary>
+            /// Determine the height of the child.
+            /// </summary>
+            private double DetermineHeight()
             {
-                return this.child.DesiredSize.Height;
-            }
-
-            switch (child.VerticalAlignment)
-            {
-                case VerticalAlignment.Top:
+                if (!Double.IsNaN(PositionY))
                 {
                     return this.child.DesiredSize.Height;
                 }
-                case VerticalAlignment.Bottom:
+
+                switch (child.VerticalAlignment)
                 {
-                    return this.child.DesiredSize.Height;
+                    case VerticalAlignment.Top:
+                        {
+                            return this.child.DesiredSize.Height;
+                        }
+                    case VerticalAlignment.Bottom:
+                        {
+                            return this.child.DesiredSize.Height;
+                        }
+                    case VerticalAlignment.Center:
+                        {
+                            return this.child.DesiredSize.Height;
+                        }
+                    case VerticalAlignment.Stretch:
+                        {
+                            return AdornedElement.ActualHeight;
+                        }
                 }
-                case VerticalAlignment.Center:
+
+                return 0.0;
+            }
+
+            protected override Size ArrangeOverride(Size finalSize)
+            {
+                double x = PositionX;
+                if (Double.IsNaN(x))
                 {
-                    return this.child.DesiredSize.Height; 
+                    x = DetermineX();
                 }
-                case VerticalAlignment.Stretch:
+                double y = PositionY;
+                if (Double.IsNaN(y))
                 {
-                    return AdornedElement.ActualHeight;
+                    y = DetermineY();
+                }
+                double adornerWidth = DetermineWidth();
+                double adornerHeight = DetermineHeight();
+                this.child.Arrange(new Rect(x, y, adornerWidth, adornerHeight));
+                return finalSize;
+            }
+
+            protected override Int32 VisualChildrenCount
+            {
+                get { return 1; }
+            }
+
+            protected override Visual GetVisualChild(Int32 index)
+            {
+                return this.child;
+            }
+
+            protected override IEnumerator LogicalChildren
+            {
+                get
+                {
+                    ArrayList list = new ArrayList();
+                    list.Add(this.child);
+                    return (IEnumerator)list.GetEnumerator();
                 }
             }
 
-            return 0.0;
-        }
-
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            double x = PositionX;
-            if (Double.IsNaN(x))
+            /// <summary>
+            /// Disconnect the child element from the visual tree so that it may be reused later.
+            /// </summary>
+            public void DisconnectChild()
             {
-                x = DetermineX();
+                base.RemoveLogicalChild(child);
+                base.RemoveVisualChild(child);
             }
-            double y = PositionY;
-            if (Double.IsNaN(y))
+
+            /// <summary>
+            /// Override AdornedElement from base class for less type-checking.
+            /// </summary>
+            public new FrameworkElement AdornedElement
             {
-                y = DetermineY();
-            }
-            double adornerWidth = DetermineWidth();
-            double adornerHeight = DetermineHeight();
-            this.child.Arrange(new Rect(x, y, adornerWidth, adornerHeight));
-            return finalSize;
-        }
-
-        protected override Int32 VisualChildrenCount
-        {
-            get { return 1; }
-        }
-
-        protected override Visual GetVisualChild(Int32 index)
-        {
-            return this.child;
-        }
-
-        protected override IEnumerator LogicalChildren
-        {
-            get
-            {
-                ArrayList list = new ArrayList();
-                list.Add(this.child);
-                return (IEnumerator)list.GetEnumerator();
-            }
-        }
-
-        /// <summary>
-        /// Disconnect the child element from the visual tree so that it may be reused later.
-        /// </summary>
-        public void DisconnectChild()
-        {
-            base.RemoveLogicalChild(child);
-            base.RemoveVisualChild(child);
-        }
-
-        /// <summary>
-        /// Override AdornedElement from base class for less type-checking.
-        /// </summary>
-        public new FrameworkElement AdornedElement
-        {
-            get
-            {
-                return (FrameworkElement)base.AdornedElement;
+                get
+                {
+                    return (FrameworkElement)base.AdornedElement;
+                }
             }
         }
     }

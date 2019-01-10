@@ -4,13 +4,252 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dz="http://schemas.devzest.com/presentation/docking"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-    xmlns:nw="clr-namespace:NetworkUI;assembly=NetworkUI"
-    xmlns:oxy="http://oxyplot.org/wpf"
+    xmlns:local="clr-namespace:DeepTrainerTester.ViewModel"
+    xmlns:NetworkUI="clr-namespace:NetworkUI;assembly=NetworkUI"
+    xmlns:NetworkModel="clr-namespace:NetworkViewer.NetworkModel;assembly=AdvancedNetworkModel"
+    xmlns:ZoomAndPan="clr-namespace:NetworkViewer.ZoomAndPan;assembly=ZoomAndPan"
+    xmlns:ac="clr-namespace:NetworkViewer.AdornedControl;assembly=AdornedControl"
     TabText="Network View" Title="Network View"
     AllowedDockTreePositions="All"
     DefaultDockPosition="Bottom"
-    DataContext="DeepTrainerTester.ViewModel.Network">
-    <Grid>
-        <!-- <oxy:PlotView Grid.Row="0" Grid.Column="0" x:Name="errors" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Model="{Binding Path=ErrorsPlotModel.plotModel, Mode=OneWay}"/> -->
-    </Grid>
+    Height="433" Width="576.5">
+    <dz:DockItem.DataContext>
+        <local:NeuralNetworkGraph />
+    </dz:DockItem.DataContext>
+    <DockPanel>
+
+        <!-- Grid placed below the zoom and pan control that contains the zoom slider, zoom label and some buttons. -->
+
+        <Grid
+            Margin="5,5,5,5"
+            DockPanel.Dock="Bottom"
+            >
+            <Grid.ColumnDefinitions>
+
+                <!-- empty space -->
+                <ColumnDefinition Width="*" />
+
+                <!-- the fit content button -->
+                <ColumnDefinition Width="40" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the fill button -->
+                <ColumnDefinition Width="40" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the 100% button -->
+                <ColumnDefinition Width="40" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the zoom percentage label -->
+                <ColumnDefinition Width="25" />
+
+                <!-- the % symbol -->
+                <ColumnDefinition Width="15" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the zoom out button -->
+                <ColumnDefinition Width="20" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the zoom slider -->
+                <ColumnDefinition Width="120" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="5" />
+
+                <!-- the zoom in button -->
+                <ColumnDefinition Width="20" />
+
+                <!-- spacer -->
+                <ColumnDefinition Width="10" />
+
+                <!-- resize grip -->
+                <ColumnDefinition Width="Auto" />
+
+            </Grid.ColumnDefinitions>
+
+            <!-- 
+            The 'fit content' button.  Causes the content to be scaled so that all the graph nodes fit in the viewport.
+            -->
+            <Button
+                Grid.Column="1"
+                Command="{StaticResource Commands.FitContent}"
+                ToolTip="Fit all nodes to the viewport"
+                >
+                Fit
+            </Button>
+
+            <!-- 
+            The fill button.  Causes the content to be scaled so that it fits in the viewport.
+            -->
+            <Button
+                Grid.Column="3"
+                Command="{StaticResource Commands.Fill}"
+                ToolTip="Fit the entire content area to the viewport"
+                >
+                Fill
+            </Button>
+
+            <!-- 
+            The 100% button.  Causes the content to be scaled to 100 percent.
+            -->
+            <Button
+                Grid.Column="5"
+                Command="{StaticResource Commands.OneHundredPercent}"
+                ToolTip="Scale the content to 100%"
+                >
+                100%
+            </Button>
+
+            <!--
+            This is the label that shows what the current zoom level
+            is while zooming in and out.
+            -->
+            <TextBlock
+                Grid.Column="7"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Right"
+                Text="{Binding ElementName=zoomAndPanControl, Path=ContentScale, Converter={StaticResource scaleToPercentConverter}}"
+                />
+
+            <TextBlock
+                Grid.Column="8"
+                VerticalAlignment="Center"
+                Text="%"
+                />
+
+            <!-- Button to zoom out. -->
+            <Button
+                Grid.Column="10"
+                Command="{StaticResource Commands.ZoomOut}"
+                ToolTip="Zoom out from the content"
+                >
+                -
+            </Button>
+
+            <!-- Slider to change the current zoom level. -->
+            <Slider
+                Grid.Column="12"
+                Minimum="10" 
+                LargeChange="20" 
+                TickFrequency="10" 
+                Maximum="200" 
+                SmallChange="10" 
+                TickPlacement="TopLeft"
+                Value="{Binding ElementName=zoomAndPanControl, Path=ContentScale, Converter={StaticResource scaleToPercentConverter}}"
+                ToolTip="Change the zoom level of the content"
+                />
+
+            <!--
+            Button to zoom in.
+            -->
+            <Button
+                Grid.Column="14"
+                Command="{StaticResource Commands.ZoomIn}"
+                ToolTip="Zoom in on the content"
+                >
+                +
+            </Button>
+
+            <!-- Stick a resize grip in the bottom right corner of the window. -->
+            <ResizeGrip
+                Grid.Column="16"
+                />
+
+        </Grid>
+
+        <Grid>
+            <ScrollViewer
+            CanContentScroll="True"
+            VerticalScrollBarVisibility="Visible"
+            HorizontalScrollBarVisibility="Visible"
+            Focusable="False"
+            >
+
+                <!-- 
+            The ZoomAndPanControl displays the NetworkView as its content.
+            We can use the mouse to zoom and pan about the NetworkView.
+            -->
+                <ZoomAndPan:ZoomAndPanControl
+                x:Name="zoomAndPanControl"
+                ContentScale="{Binding ContentScale, Mode=TwoWay}"
+                ContentOffsetX="{Binding ContentOffsetX, Mode=TwoWay}"
+                ContentOffsetY="{Binding ContentOffsetY, Mode=TwoWay}"
+                ContentViewportWidth="{Binding ContentViewportWidth, Mode=OneWayToSource}"
+                ContentViewportHeight="{Binding ContentViewportHeight, Mode=OneWayToSource}"
+                Background="LightGray"
+                Focusable="False"
+                >
+                    <!--
+                We need to nest our NetworkView in an AdornerDecorator so that adorners work correct when
+                we zoom in and out using the ZoomAndPanControl
+                -->
+                    <AdornerDecorator>
+                        <!--
+                    This grid specifies the size of the ZoomAndPanControl's content.
+                    It wraps up both the NetworkView and drag-zooming Canvas.
+                    -->
+                        <Grid
+                        Width="{Binding ContentWidth}"
+                        Height="{Binding ContentHeight}"
+                        >
+
+                            <!-- In this sample the NetworkView is the content displayed by the ZoomAndPanControl. -->
+
+                            <NetworkUI:NetworkView
+                            x:Name="networkControl"
+                            
+                            NodesSource="{Binding Network.Nodes}"
+                            ConnectionsSource="{Binding Path=Network.Connections}"
+                            
+                            ConnectionDragStarted="networkControl_ConnectionDragStarted"
+                            QueryConnectionFeedback="networkControl_QueryConnectionFeedback"
+                            ConnectionDragging="networkControl_ConnectionDragging"                            
+                            ConnectionDragCompleted="networkControl_ConnectionDragCompleted"
+                            
+                            MouseDown="networkControl_MouseDown"
+                            MouseUp="networkControl_MouseUp"
+                            MouseMove="networkControl_MouseMove"
+                            MouseWheel="networkControl_MouseWheel"
+                            />
+
+                            <!--
+                        This Canvas and Border are used as a very simple way to render a drag rectangle that the user
+                        uses to specify an area to zoom in on.
+                        -->
+                            <Canvas
+                            x:Name="dragZoomCanvas"
+                            Visibility="Collapsed"
+                            >
+                                <Border 
+                                x:Name="dragZoomBorder"
+                                BorderBrush="Black"
+                                BorderThickness="1"
+                                Background="Silver"
+                                CornerRadius="1"
+                                Opacity="0"
+                                />
+                            </Canvas>
+
+
+
+                        </Grid>
+                    </AdornerDecorator>
+                </ZoomAndPan:ZoomAndPanControl>
+            </ScrollViewer>
+
+            <!-- <view:NetworkDockView x:Name="networkView" Grid.Row="1" DataContext="{Binding network:NetworkDockViewModel}" NeuralNetworkParameters="{Binding Path=Parameters}" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Width="*" Height="*" Grid.ColumnSpan="5" Grid.RowSpan="1" /> -->
+        </Grid>
+    </DockPanel>
 </dz:DockItem>

@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Diagnostics;
 
-namespace SampleCode
+namespace NetworkViewer
 {
     /// <summary>
     /// Defines an arrow that has multiple points.

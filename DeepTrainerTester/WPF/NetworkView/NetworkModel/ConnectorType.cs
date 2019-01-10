@@ -3,15 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace NetworkModel
+namespace NetworkViewer
 {
-    /// <summary>
-    /// Defines the type of a connector (aka connection point).
-    /// </summary>
-    public enum ConnectorType
+    namespace NetworkModel
     {
-        Undefined,
-        Input,
-        Output,
+        /// <summary>
+        /// Defines the type of a connector (aka connection point).
+        /// </summary>
+        public enum ConnectorType
+        {
+            Undefined,
+            Input,
+            Output,
+        }
     }
 }

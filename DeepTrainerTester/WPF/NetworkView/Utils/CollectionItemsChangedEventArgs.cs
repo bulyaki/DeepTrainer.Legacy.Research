@@ -4,31 +4,36 @@ using System.Linq;
 using System.Text;
 using System.Collections;
 
-namespace Utils
+namespace NetworkViewer
 {
-    /// <summary>
-    /// Arguments to the ItemsAdded and ItemsRemoved events.
-    /// </summary>
-    public class CollectionItemsChangedEventArgs : EventArgs
+
+
+    namespace NetworkViewUtils
     {
         /// <summary>
-        /// The collection of items that changed.
+        /// Arguments to the ItemsAdded and ItemsRemoved events.
         /// </summary>
-        private ICollection items = null;
-
-        public CollectionItemsChangedEventArgs(ICollection items)
+        public class CollectionItemsChangedEventArgs : EventArgs
         {
-            this.items = items;
-        }
+            /// <summary>
+            /// The collection of items that changed.
+            /// </summary>
+            private ICollection items = null;
 
-        /// <summary>
-        /// The collection of items that changed.
-        /// </summary>
-        public ICollection Items
-        {
-            get
+            public CollectionItemsChangedEventArgs(ICollection items)
             {
-                return items;
+                this.items = items;
+            }
+
+            /// <summary>
+            /// The collection of items that changed.
+            /// </summary>
+            public ICollection Items
+            {
+                get
+                {
+                    return items;
+                }
             }
         }
     }

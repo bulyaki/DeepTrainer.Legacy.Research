@@ -90,6 +90,17 @@ namespace DeepTrainerTester.Commands
             }
         }
 
+        private static RoutedCommand showNetworkView;
+        public static RoutedCommand ShowNetworkView
+        {
+            get
+            {
+                if (showNetworkView == null)
+                    showNetworkView = new RoutedCommand("ShowNetworkView", typeof(DeepTrainerCommands));
+                return showNetworkView;
+            }
+        }
+
         private static RoutedCommand showParameterMatrix;
         public static RoutedCommand ShowParameterMatrix
         {

@@ -1,26 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
+﻿using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using NetworkUI;
-using System.Diagnostics;
-using System.Windows.Controls.Primitives;
-using Utils;
-using NetworkModel;
-using System.Windows.Threading;
-using ZoomAndPan;
-using System.Collections;
+using NetworkViewer.NetworkModel;
 
-namespace SampleCode
+namespace NetworkViewer
 {
     /// <summary>
     /// This is a Window that uses NetworkView to display a flow-chart.
@@ -51,11 +34,6 @@ namespace SampleCode
             //
             // Display help text for the sample app.
             //
-            HelpTextWindow helpTextWindow = new HelpTextWindow();
-            helpTextWindow.Left = this.Left + this.Width + 5;
-            helpTextWindow.Top = this.Top;
-            helpTextWindow.Owner = this;
-            helpTextWindow.Show();
 
             OverviewWindow overviewWindow = new OverviewWindow();
             overviewWindow.Left = this.Left;
@@ -184,7 +162,7 @@ namespace SampleCode
             // has changed.  Push the size of the node through to the view-model.
             //
             var element = (FrameworkElement)sender;
-            var node = (NodeViewModel)element.DataContext;
+            NetworkModel.NodeViewModel node = (NodeViewModel)element.DataContext;
             node.Size = new Size(element.ActualWidth, element.ActualHeight);
         }
     }
