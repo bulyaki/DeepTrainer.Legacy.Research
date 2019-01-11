@@ -137,7 +137,7 @@ namespace DeepTrainerTester.ViewModel
                            case ButtonCommand.ShowErrors:               return _isLearning;
                            case ButtonCommand.ShowComparison:           return _isLearning;
                            case ButtonCommand.ShowParameterMatrix:      return _isLearning;
-                           case ButtonCommand.ShowNetworkView:          return _isLearning;
+                           case ButtonCommand.ShowNetworkView:          return true;
                            case ButtonCommand.StartPoly1500:            return true;
                            case ButtonCommand.StartPoly15000:           return true;
                            case ButtonCommand.StartSin3600:             return true;

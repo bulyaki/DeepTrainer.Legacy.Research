@@ -4,9 +4,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -35,6 +37,24 @@ namespace DeepTrainerTester.Model
 
     public class NeuralNetworkModel : NotifyPropertyChangedBase
     {
+        private bool areEventsSuspended = false;
+        public void SuspendEvents() { areEventsSuspended = true; }
+        public void ResumeEvents(bool processEvents = true) { areEventsSuspended = false; if (processEvents) OnPropertyChanged(); }
+
+        public event PropertyChangedEventHandler NeuralNetworkModelPropertyChanged;
+
+        public override void OnPropertyChanged([CallerMemberName] String propertyName = "")
+        {
+            if (!areEventsSuspended)
+            {
+                base.OnPropertyChanged(propertyName);
+                if (NeuralNetworkModelPropertyChanged != null)
+                {
+                    NeuralNetworkModelPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
+                }
+            }
+        }
+
         private NeuralNetworkParameters neuralNetworkParameters;
         public NeuralNetworkParameters NeuralNetworkParameters { get { return neuralNetworkParameters; } set { neuralNetworkParameters = value; OnPropertyChanged(); } }
 

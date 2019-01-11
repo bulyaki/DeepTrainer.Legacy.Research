@@ -7,13 +7,14 @@ using DeepTrainerTester.Model;
 using DeepTrainerTester.ViewModel;
 using DevZest.Windows.Docking;
 using System.Windows.Input;
-using NetworkUI;
+using NetworkViewer.NetworkUI;
 using NetworkViewer.NetworkModel;
 using NetworkViewer;
 using System.Windows.Controls;
 using NetworkViewer.ZoomAndPan;
 using System;
 using System.Collections;
+using DeepTrainerTester.Interfaces;
 
 namespace DeepTrainerTester.View
 {
@@ -25,6 +26,7 @@ namespace DeepTrainerTester.View
         public NetworkView(NeuralNetworkModel model)
         {
             InitializeComponent();
+            DataContext = new NeuralNetworkGraph(App.Current.MainWindow.DataContext as IDataProvider, model);
         }
 
         public NeuralNetworkGraph ViewModel

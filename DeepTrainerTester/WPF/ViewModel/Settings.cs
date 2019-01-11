@@ -12,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace DeepTrainerTester.ViewModel
@@ -42,12 +43,18 @@ namespace DeepTrainerTester.ViewModel
             _layerItems = new ObservableCollection<LayerItem>();
             for (int i = 0; i < 8; i++)
             {
-                _layerItems.Add(new LayerItem() { Value = 16, IsVisible = (i<3)?Visibility.Visible:Visibility.Hidden, SelectedActivation = new ActivationEntry(ActivationType.PReLU) });
+                _layerItems.Add(new LayerItem()
+                {
+                    Index = i + 1, // must be the same as the index in NeuronCounts
+                    Value = 16,
+                    IsVisible = (i<3)?Visibility.Visible:Visibility.Hidden,
+                    SelectedActivation = new ActivationEntry(ActivationType.PReLU),
+                    GetModel = () => { return Model; }
+                });
             }
 
             UpDownLayerInputOutputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
             TriggerUpDownMaxValuePropertyChanged();
-            UpDownLayerInputValue = Model.NeuronCounts[0];
 
             _sliderValue = (uint)Model.ActivationFunctions.Count - 2;
 
@@ -61,13 +68,16 @@ namespace DeepTrainerTester.ViewModel
                 }
             }
             _selectedActivationEntryLayerOutput = Utility.ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
+
+            UpDownLayerInputValue = 1;
             OnPropertyChanged("UpDownLayerInputValue");
+           
         }
 
         public override void OnPropertyChanged([CallerMemberName] String propertyName = "")
         {
             base.OnPropertyChanged(propertyName);
-            UpdateModel();
+            Task.Run(async () =>  { await UpdateModel(); } );
         }
 
         public bool IsFileLoaded
@@ -97,8 +107,8 @@ namespace DeepTrainerTester.ViewModel
             new ActivationEntry(ActivationType.SoftPlus)
         };
 
-        public String SelectedActivationEntryLayerInput { get { return _selectedActivationEntryLayerInput; } set { if (_selectedActivationEntryLayerInput == value) return; _selectedActivationEntryLayerInput = value; UpdateModel(); OnPropertyChanged(); } }
-        public String SelectedActivationEntryLayerOutput { get { return _selectedActivationEntryLayerOutput; } set { if (_selectedActivationEntryLayerOutput == value) return; _selectedActivationEntryLayerOutput = value; UpdateModel(); OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayerInput { get { return _selectedActivationEntryLayerInput; } set { if (_selectedActivationEntryLayerInput == value) return; _selectedActivationEntryLayerInput = value; OnPropertyChanged(); } }
+        public String SelectedActivationEntryLayerOutput { get { return _selectedActivationEntryLayerOutput; } set { if (_selectedActivationEntryLayerOutput == value) return; _selectedActivationEntryLayerOutput = value; OnPropertyChanged(); } }
 
         private string _fileName;
         public string FileName
@@ -193,7 +203,6 @@ namespace DeepTrainerTester.ViewModel
             {
                 _sliderValue = value;
                 OnPropertyChanged();
-                UpdateModel();
             }
         }
 
@@ -241,10 +250,11 @@ namespace DeepTrainerTester.ViewModel
             }));
         }
 
-        public void UpdateModel()
+        public async Task UpdateModel()
         {
-            Application.Current.Dispatcher.Invoke(new Action(() =>
+            Application.Current.Dispatcher?.Invoke(new Action(() =>
             {
+                Model.SuspendEvents();
                 Model.NeuronCounts = new List<uint>();
                 Model.ActivationFunctions = new List<ActivationType>();
                 Model.DataInputs = (uint)UpDownLayerInputValue;
@@ -262,6 +272,7 @@ namespace DeepTrainerTester.ViewModel
                 }
                 Model.NeuronCounts.Add((uint)UpDownLayerOutputValue);
                 Model.ActivationFunctions.Add(Utility.ToActivationType(SelectedActivationEntryLayerOutput));
+                Model.ResumeEvents();
             }));
         }
 

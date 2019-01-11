@@ -1,0 +1,8 @@
+version: '3.4'
+
+services:
+  deeptrainertesterservice:
+    image: ${DOCKER_REGISTRY-}deeptrainertesterservice
+    build:
+      context: .\DeepTrainerTester\OWIN\DeepTrainerTesterService
+      dockerfile: Dockerfile

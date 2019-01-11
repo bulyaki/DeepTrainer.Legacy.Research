@@ -45,9 +45,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZoomAndPan", "DeepTrainerTe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdornedControl", "DeepTrainerTester\WPF\NetworkView\AdornedControl\AdornedControl.csproj", "{94B81CB7-F8A6-44BC-BD71-E927F701E0D8}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Installer", "Installer", "{6E50E7A8-82F1-4F39-AD26-C0DAC8FB5A0D}"
-EndProject
-Project("{930C7802-8A8C-48F9-8165-68863BCCD9DD}") = "DeepTrainerInstaller", "Installer\DeepTrainerInstaller\DeepTrainerInstaller.wixproj", "{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetworkUI", "DeepTrainerTester\WPF\NetworkView\NetworkUI\NetworkUI.csproj", "{B7CA1480-C144-40AC-AB97-A626F800D5B4}"
 EndProject
 Global
 	GlobalSection(Performance) = preSolution
@@ -320,18 +318,26 @@ Global
 		{94B81CB7-F8A6-44BC-BD71-E927F701E0D8}.Release|x64.Build.0 = Release|Any CPU
 		{94B81CB7-F8A6-44BC-BD71-E927F701E0D8}.Release|x86.ActiveCfg = Release|Any CPU
 		{94B81CB7-F8A6-44BC-BD71-E927F701E0D8}.Release|x86.Build.0 = Release|Any CPU
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|Any CPU.ActiveCfg = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|CUDA x64.ActiveCfg = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|Intel x86.ActiveCfg = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|x64.ActiveCfg = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|x86.ActiveCfg = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Debug|x86.Build.0 = Debug|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|Any CPU.ActiveCfg = Release|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|CUDA x64.ActiveCfg = Release|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|Intel x86.ActiveCfg = Release|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|x64.ActiveCfg = Release|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|x86.ActiveCfg = Release|x86
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524}.Release|x86.Build.0 = Release|x86
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|CUDA x64.ActiveCfg = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|CUDA x64.Build.0 = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|Intel x86.ActiveCfg = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|Intel x86.Build.0 = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|x64.Build.0 = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Debug|x86.Build.0 = Debug|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|CUDA x64.ActiveCfg = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|CUDA x64.Build.0 = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|Intel x86.ActiveCfg = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|Intel x86.Build.0 = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|x64.ActiveCfg = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|x64.Build.0 = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|x86.ActiveCfg = Release|Any CPU
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -351,10 +357,13 @@ Global
 		{E7D6707B-D6EF-4FA8-9374-DC3B7D3CDFD6} = {A8641E73-B00A-4106-8773-043C91199C52}
 		{468ADEDE-6F5E-40C0-99C9-C6DAC4FAC934} = {A8641E73-B00A-4106-8773-043C91199C52}
 		{94B81CB7-F8A6-44BC-BD71-E927F701E0D8} = {A8641E73-B00A-4106-8773-043C91199C52}
-		{E1245213-2618-4ECB-BCD7-9BC1F5F2C524} = {6E50E7A8-82F1-4F39-AD26-C0DAC8FB5A0D}
+		{B7CA1480-C144-40AC-AB97-A626F800D5B4} = {A8641E73-B00A-4106-8773-043C91199C52}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {613532D8-008C-4E23-A6E1-AA0C942CE027}
+	EndGlobalSection
+	GlobalSection(Performance) = preSolution
+		HasPerformanceSessions = true
 	EndGlobalSection
 	GlobalSection(Performance) = preSolution
 		HasPerformanceSessions = true

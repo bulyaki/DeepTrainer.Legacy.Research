@@ -48,6 +48,7 @@ namespace DeepTrainerTester.ViewModel
         private Matrix currentMatrix = null;
 
         #endregion //Data shared from learn thread
+
         #region IDataConsumer implementation
 
 

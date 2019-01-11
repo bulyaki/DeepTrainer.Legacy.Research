@@ -38,9 +38,6 @@
     <Reference Include="DevZest.WpfDocking, Version=2.5.0.0, Culture=neutral, PublicKeyToken=861fc077c3dc39c3, processorArchitecture=MSIL">
       <HintPath>..\..\packages\DevZest.WpfDocking.3.0.0\lib\net35-Client\DevZest.WpfDocking.dll</HintPath>
     </Reference>
-    <Reference Include="NetworkUI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\NetworkView.1.0.0\lib\NetworkUI.dll</HintPath>
-    </Reference>
     <Reference Include="OxyPlot, Version=1.0.0.0, Culture=neutral, PublicKeyToken=638079a8f0bd61e9, processorArchitecture=MSIL">
       <HintPath>..\..\packages\OxyPlot.Core.1.0.0\lib\net45\OxyPlot.dll</HintPath>
     </Reference>
@@ -68,9 +65,6 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="Utils, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\NetworkView.1.0.0\lib\Utils.dll</HintPath>
     </Reference>
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
@@ -118,15 +112,7 @@
     <Compile Include="NetworkView\ConnectionBadIndicator.cs" />
     <Compile Include="NetworkView\ConnectionOkIndicator.cs" />
     <Compile Include="NetworkView\CurvedArrow.cs" />
-    <Compile Include="NetworkView\MainWindow.xaml.cs">
-      <DependentUpon>MainWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="NetworkView\MainWindowViewModel.cs" />
-    <Compile Include="NetworkView\MainWindow_ZoomAndPan.cs" />
     <Compile Include="NetworkView\MouseHandlingMode.cs" />
-    <Compile Include="NetworkView\OverviewWindow.xaml.cs">
-      <DependentUpon>OverviewWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="NetworkView\ScaleToPercentConverter.cs" />
     <Compile Include="NotifyPropertyChangedBase.cs" />
     <Compile Include="Utils\HardwareInfo.cs" />
@@ -173,18 +159,6 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="NetworkView\HelpText.xaml">
-      <SubType>Designer</SubType>
-      <Generator>XamlIntelliSenseFileGenerator</Generator>
-    </Page>
-    <Page Include="NetworkView\MainWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>XamlIntelliSenseFileGenerator</Generator>
-    </Page>
-    <Page Include="NetworkView\OverviewWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>XamlIntelliSenseFileGenerator</Generator>
-    </Page>
     <Page Include="NetworkView\SharedVisualTemplates.xaml">
       <SubType>Designer</SubType>
       <Generator>XamlIntelliSenseFileGenerator</Generator>
@@ -270,6 +244,10 @@
     <ProjectReference Include="NetworkView\NetworkModel\AdvancedNetworkModel.csproj">
       <Project>{669475da-8f89-4657-b917-0b0c126bcd1d}</Project>
       <Name>AdvancedNetworkModel</Name>
+    </ProjectReference>
+    <ProjectReference Include="NetworkView\NetworkUI\NetworkUI.csproj">
+      <Project>{b7ca1480-c144-40ac-ab97-a626f800d5b4}</Project>
+      <Name>NetworkUI</Name>
     </ProjectReference>
     <ProjectReference Include="NetworkView\Utils\NetworkViewUtils.csproj">
       <Project>{e7d6707b-d6ef-4fa8-9374-dc3b7d3cdfd6}</Project>

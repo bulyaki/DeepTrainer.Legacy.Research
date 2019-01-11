@@ -10,6 +10,7 @@ namespace DeepTrainerTester.Common
         TargetOutputRegression,
         InputOutputGraph,
         LayerParameterMatrix,
-        NeuralNetworkSettings
+        NeuralNetworkSettings,
+        NetworkGraphView,
     }
 }
