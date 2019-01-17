@@ -53,6 +53,12 @@
       <Filter>Cuda</Filter>
     </ClInclude>
     <ClInclude Include="..\DeepTrainerLib\DeviceSharedPtr.h" />
+    <ClInclude Include="..\DeepTrainerLib\DeepTrainerAlgorithmBase.h" />
+    <ClInclude Include="..\DeepTrainerLib\DistributedBase.h" />
+    <ClInclude Include="..\DeepTrainerLib\Globals.h" />
+    <ClInclude Include="..\DeepTrainerLib\IBackpropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\IResilientPropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\ResilientPropagationBase.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\DeepTrainerLib\Activation.cpp" />
@@ -70,5 +76,9 @@
     <ClCompile Include="..\DeepTrainerLib\NeuralNetwork.cpp" />
     <ClCompile Include="..\DeepTrainerLib\NeuralNetworkParameters.cpp" />
     <ClCompile Include="..\DeepTrainerLib\ResilientPropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DeepTrainerAlgorithmBase.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DistributedBase.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\Globals.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\ResilientPropagationBase.cpp" />
   </ItemGroup>
 </Project>

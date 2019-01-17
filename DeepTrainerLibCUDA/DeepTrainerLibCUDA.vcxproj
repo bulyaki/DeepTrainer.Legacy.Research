@@ -75,6 +75,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Console</SubSystem>
       <AdditionalDependencies>cudart_static.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <NoEntryPoint>true</NoEntryPoint>
     </Link>
     <CudaCompile>
       <TargetMachinePlatform>64</TargetMachinePlatform>
@@ -90,13 +91,18 @@
     <ClInclude Include="..\DeepTrainerLib\BackpropagationBase.h" />
     <ClInclude Include="..\DeepTrainerLib\BatchBackpropagation.h" />
     <ClInclude Include="..\DeepTrainerLib\BlockMatrix.h" />
+    <ClInclude Include="..\DeepTrainerLib\DeepTrainerAlgorithmBase.h" />
     <ClInclude Include="..\DeepTrainerLib\DeviceSharedPtr.h" />
+    <ClInclude Include="..\DeepTrainerLib\DistributedBase.h" />
     <ClInclude Include="..\DeepTrainerLib\DistributedBatchBackpropagation.h" />
     <ClInclude Include="..\DeepTrainerLib\DistributedResilientPropagation.h" />
     <ClInclude Include="..\DeepTrainerLib\FileUtility.h" />
+    <ClInclude Include="..\DeepTrainerLib\Globals.h" />
     <ClInclude Include="..\DeepTrainerLib\IActivation.h" />
     <ClInclude Include="..\DeepTrainerLib\IAlgorithm.h" />
+    <ClInclude Include="..\DeepTrainerLib\IBackpropagation.h" />
     <ClInclude Include="..\DeepTrainerLib\IMatrix.h" />
+    <ClInclude Include="..\DeepTrainerLib\IResilientPropagation.h" />
     <ClInclude Include="..\DeepTrainerLib\LayerParameterCollection.h" />
     <ClInclude Include="..\DeepTrainerLib\Locker.h" />
     <ClInclude Include="..\DeepTrainerLib\Matrix.h" />
@@ -107,6 +113,7 @@
     <ClInclude Include="..\DeepTrainerLib\NeuralNetworkParameters.h" />
     <ClInclude Include="..\DeepTrainerLib\Regularization.h" />
     <ClInclude Include="..\DeepTrainerLib\ResilientPropagation.h" />
+    <ClInclude Include="..\DeepTrainerLib\ResilientPropagationBase.h" />
     <ClInclude Include="..\DeepTrainerLib\targetver.h" />
     <ClInclude Include="CudaBase.h" />
     <ClInclude Include="CudaLayer.cuh" />
@@ -122,8 +129,11 @@
     <ClCompile Include="..\DeepTrainerLib\BackpropagationBase.cpp" />
     <ClCompile Include="..\DeepTrainerLib\BatchBackpropagation.cpp" />
     <ClCompile Include="..\DeepTrainerLib\BlockMatrix.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DeepTrainerAlgorithmBase.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\DistributedBase.cpp" />
     <ClCompile Include="..\DeepTrainerLib\DistributedBatchBackpropagation.cpp" />
     <ClCompile Include="..\DeepTrainerLib\DistributedResilientPropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\Globals.cpp" />
     <ClCompile Include="..\DeepTrainerLib\LayerParameterCollection.cpp" />
     <ClCompile Include="..\DeepTrainerLib\Locker.cpp" />
     <ClCompile Include="..\DeepTrainerLib\Matrix.cpp" />
@@ -131,6 +141,7 @@
     <ClCompile Include="..\DeepTrainerLib\NeuralNetwork.cpp" />
     <ClCompile Include="..\DeepTrainerLib\NeuralNetworkParameters.cpp" />
     <ClCompile Include="..\DeepTrainerLib\ResilientPropagation.cpp" />
+    <ClCompile Include="..\DeepTrainerLib\ResilientPropagationBase.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

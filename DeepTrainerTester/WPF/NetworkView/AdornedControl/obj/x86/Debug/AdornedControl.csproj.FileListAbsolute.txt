@@ -1,0 +1,9 @@
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\bin\x86\Debug\AdornedControl.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\bin\x86\Debug\AdornedControl.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\bin\x86\Debug\NetworkViewUtils.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\bin\x86\Debug\NetworkViewUtils.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\obj\x86\Debug\AdornedControl.csprojAssemblyReference.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\obj\x86\Debug\AdornedControl.csproj.CoreCompileInputs.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\obj\x86\Debug\AdornedControl.csproj.CopyComplete
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\obj\x86\Debug\AdornedControl.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\AdornedControl\obj\x86\Debug\AdornedControl.pdb

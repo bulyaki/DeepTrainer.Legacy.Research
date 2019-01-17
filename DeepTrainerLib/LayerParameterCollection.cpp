@@ -127,7 +127,7 @@ namespace DeepTrainer
 	{
 		layerParameters->push_back(make_shared<CMatrix>(CMatrix(matrix)));
 	}
-
+	
 	LayerParameterCollection LayerParameterCollection::Create(uint firstIndexValue)
 	{
 		return LayerParameterCollection(firstIndexValue);

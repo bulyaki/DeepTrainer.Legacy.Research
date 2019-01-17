@@ -13,7 +13,6 @@
 
 namespace DeepTrainer
 {
-
 	using namespace std;
 
 	namespace Threading { class Locker; }
@@ -95,14 +94,14 @@ namespace DeepTrainer
 		virtual MatrixType &operator[](uint index) = 0;
 		virtual const MatrixType &operator[](uint index) const = 0;
 
-		virtual std::vector<MatrixType, MatrixAllocator<MatrixType>>::iterator Begin() = 0;
-		virtual std::vector<MatrixType, MatrixAllocator<MatrixType>>::iterator End() = 0;
-		virtual std::vector<MatrixType, MatrixAllocator<MatrixType>>::iterator OriginalBegin() = 0;
-		virtual std::vector<MatrixType, MatrixAllocator<MatrixType>>::iterator OriginalEnd() = 0;
-		virtual const std::vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CBegin() const = 0;
-		virtual const std::vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CEnd() const = 0;
-		virtual const std::vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator OriginalCBegin() const = 0;
-		virtual const std::vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator OriginalCEnd() const = 0;
+		virtual Vector<MatrixType>::iterator Begin() = 0;
+		virtual Vector<MatrixType>::iterator End() = 0;
+		virtual Vector<MatrixType>::iterator OriginalBegin() = 0;
+		virtual Vector<MatrixType>::iterator OriginalEnd() = 0;
+		virtual const Vector<MatrixType>::const_iterator CBegin() const = 0;
+		virtual const Vector<MatrixType>::const_iterator CEnd() const = 0;
+		virtual const Vector<MatrixType>::const_iterator OriginalCBegin() const = 0;
+		virtual const Vector<MatrixType>::const_iterator OriginalCEnd() const = 0;
 
 		virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() = 0;
 	};

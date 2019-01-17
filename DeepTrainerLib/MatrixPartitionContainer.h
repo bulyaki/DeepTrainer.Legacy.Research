@@ -31,7 +31,7 @@ namespace DeepTrainer
 	{
 	public:
 		MatrixPartitionContainer(
-			function<weak_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>>()> inMatrixProvider,
+			function<weak_ptr<Vector<MatrixType>>()> inMatrixProvider,
 			function<uint()> inColumnCountProvider,
 			function<uint()> inRowCountProvider,
 			function<uint()> inOriginalColumnCountProvider,
@@ -50,7 +50,7 @@ namespace DeepTrainer
 		function<uint()> ColumnCountProvider;
 		function<uint()> OriginalColumnCountProvider;
 		function<bool()> IsTransposedProvider;
-		function<weak_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>>()> MatrixProvider;
+		function<weak_ptr<Vector<MatrixType>>()> MatrixProvider;
 
 	private:
 		MatrixPartitionContainer() {};

@@ -115,25 +115,25 @@ namespace DeepTrainer
 		virtual NNTRAINERLIB_API MatrixType &operator[](uint index);
 		virtual NNTRAINERLIB_API const MatrixType& CMatrix::operator[](uint index) const;
 
-		virtual NNTRAINERLIB_API vector<MatrixType, MatrixAllocator<MatrixType>>::iterator Begin();
-		virtual NNTRAINERLIB_API vector<MatrixType, MatrixAllocator<MatrixType>>::iterator End();
-		virtual NNTRAINERLIB_API vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::OriginalBegin();
-		virtual NNTRAINERLIB_API vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::OriginalEnd();
-		virtual NNTRAINERLIB_API const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CBegin() const;
-		virtual NNTRAINERLIB_API const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CEnd() const;
-		virtual NNTRAINERLIB_API const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::OriginalCBegin() const;
-		virtual NNTRAINERLIB_API const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::OriginalCEnd() const;
+		virtual NNTRAINERLIB_API Vector<MatrixType>::iterator Begin();
+		virtual NNTRAINERLIB_API Vector<MatrixType>::iterator End();
+		virtual NNTRAINERLIB_API Vector<MatrixType>::iterator CMatrix::OriginalBegin();
+		virtual NNTRAINERLIB_API Vector<MatrixType>::iterator CMatrix::OriginalEnd();
+		virtual NNTRAINERLIB_API const Vector<MatrixType>::const_iterator CBegin() const;
+		virtual NNTRAINERLIB_API const Vector<MatrixType>::const_iterator CEnd() const;
+		virtual NNTRAINERLIB_API const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
+		virtual NNTRAINERLIB_API const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 		virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() { return PartitionContainer; }
 #ifdef __DEEPTRAINERCUDA__
-		vector<MatrixType, MatrixAllocator<MatrixType>>* GetVector() { return &(*matrix); }
+		Vector<MatrixType>* GetVector() { return &(*matrix); }
 		int stride;
 #endif
 
 	private:
 		mutable bool Transposed;
 		uint Rows, Columns;
-		shared_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>> matrix;
+		shared_ptr<Vector<MatrixType>> matrix;
 		unique_ptr<Threading::Locker> locker;
 		void NonLockingSet(uint, uint, MatrixType);
 		void NonLockingZero();
@@ -144,13 +144,13 @@ namespace DeepTrainer
 
 	private:
 
-		class transposed_iterator : public vector<MatrixType, MatrixAllocator<MatrixType>>::iterator
+		class transposed_iterator : public Vector<MatrixType>::iterator
 		{
 		public:
 			typedef transposed_iterator self_type;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>> value_type;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>>& reference;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>>* pointer;
+			typedef Vector<MatrixType> value_type;
+			typedef Vector<MatrixType>& reference;
+			typedef Vector<MatrixType>* pointer;
 			typedef forward_iterator_tag iterator_category;
 			typedef int difference_type;
 			transposed_iterator(CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}
@@ -185,13 +185,13 @@ namespace DeepTrainer
 			pointer ptr_;
 		};
 
-		class const_transposed_iterator : public vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator
+		class const_transposed_iterator : public Vector<MatrixType>::const_iterator
 		{
 		public:
 			typedef const_transposed_iterator self_type;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>> value_type;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>>& reference;
-			typedef vector<MatrixType, MatrixAllocator<MatrixType>>* pointer;
+			typedef Vector<MatrixType> value_type;
+			typedef Vector<MatrixType>& reference;
+			typedef Vector<MatrixType>* pointer;
 			typedef int difference_type;
 			typedef forward_iterator_tag iterator_category;
 			const_transposed_iterator(const CMatrix *outer, pointer ptr) : outer_(outer), ptr_(ptr) {}

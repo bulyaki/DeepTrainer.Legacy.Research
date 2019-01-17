@@ -32,7 +32,7 @@ namespace DeepTrainer
 	using namespace Threading;
 
 	MatrixPartitionContainer::MatrixPartitionContainer(
-		function<weak_ptr<vector<MatrixType, MatrixAllocator<MatrixType>>>()> inMatrixProvider,
+		function<weak_ptr<Vector<MatrixType>>()> inMatrixProvider,
 		function<uint()> inColumnCountProvider,
 		function<uint()> inRowCountProvider,
 		function<uint()> inOriginalColumnCountProvider,

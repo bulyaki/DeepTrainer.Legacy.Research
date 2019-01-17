@@ -3,19 +3,19 @@
 //***************************************************************************
 
 using System;
+using System.Threading;
 using Microsoft.Owin.Hosting;
 
 namespace DeepTrainerTesterService
 {
     class Program
     {
-        const string url = "http://localhost:9000";
+        const string baseAddress = "http://*:80/";
         static void Main(string[] args)
         {
-            using (WebApp.Start<Startup>(url))
+            using (WebApp.Start<Startup>(url: baseAddress))
             {
-                Console.WriteLine("Server started at:" + url);
-                Console.ReadLine();
+                Thread.Sleep(Timeout.Infinite);
             }
         }
     }

@@ -390,18 +390,18 @@ namespace DeepTrainerTester
                         if (isInputOutputGraphNeeded)
                         {
                             comparisonPoints = new List<List<List<ScatterPoint>>>();
-                            for (uint i = 0; i < inputCount; ++i)
+                            for (int i = 0; i < inputCount; ++i)
                             {
                                 comparisonPoints.Add(new List<List<ScatterPoint>>());
-                                var tempInputs = Model.NeuralNetwork.GetInputs(i);
-                                for (uint j = 0; j < outputCount; ++j)
+                                var tempInputs = Model.NeuralNetwork.GetInputs((uint)i);
+                                for (int j = 0; j < outputCount; ++j)
                                 {
-                                    var tempTargets = Model.NeuralNetwork.GetTargets(j);
-                                    comparisonPoints[(int)i].Add(new List<ScatterPoint>());
-                                    for (uint k = 0; k < tempTargets.Columns; k++)
+                                    var tempTargets = Model.NeuralNetwork.GetTargets((uint)j);
+                                    comparisonPoints[i].Add(new List<ScatterPoint>());
+                                    for (int k = 0; k < tempTargets.Columns; k++)
                                     {
                                         if (ct.IsCancellationRequested) return;
-                                        comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempTargets[0, k]));
+                                        comparisonPoints[i][j].Add(new ScatterPoint(tempInputs[0, (uint)k], tempTargets[0, (uint)k]));
                                     }
                                 }
                             }
@@ -410,14 +410,14 @@ namespace DeepTrainerTester
                         if (isTargetOutputRegressionNeeded)
                         {
                             regressionPoints = new List<List<ScatterPoint>>();
-                            for (uint j = 0; j < outputCount; ++j)
+                            for (int j = 0; j < outputCount; ++j)
                             {
-                                tempTargets = Model.NeuralNetwork.GetTargets(j);
+                                tempTargets = Model.NeuralNetwork.GetTargets((uint)j);
                                 regressionPoints.Add(new List<ScatterPoint>());
-                                for (uint i = 0; i < tempTargets.Columns; i++)
+                                for (int i = 0; i < tempTargets.Columns; i++)
                                 {
                                     if (ct.IsCancellationRequested) return;
-                                    regressionPoints[(int)j].Add(new ScatterPoint(tempTargets[0, i], 0.0));
+                                    regressionPoints[j].Add(new ScatterPoint(tempTargets[0, (uint)i], 0.0));
                                 }
                             }
                         }
@@ -426,20 +426,20 @@ namespace DeepTrainerTester
 
                     if (isInputOutputGraphNeeded)
                     {
-                        for (uint i = 0; i < inputCount; ++i)
+                        for (int i = 0; i < inputCount; ++i)
                         {
-                            var tempInputs = Model.NeuralNetwork.GetInputs(i);
-                            for (uint j = 0; j < outputCount; ++j)
+                            var tempInputs = Model.NeuralNetwork.GetInputs((uint)i);
+                            for (int j = 0; j < outputCount; ++j)
                             {
-                                var tempOutputs = Model.NeuralNetwork.GetOutputs(j);
-                                if (comparisonPoints[(int)i][(int)j].Count > tempOutputs.Columns)
+                                var tempOutputs = Model.NeuralNetwork.GetOutputs((uint)j);
+                                if (comparisonPoints[i][j].Count > tempOutputs.Columns)
                                 {
-                                    comparisonPoints[(int)i][(int)j].RemoveRange((int)tempOutputs.Columns, (int)tempOutputs.Columns);
+                                    comparisonPoints[i][j].RemoveRange((int)tempOutputs.Columns, (int)tempOutputs.Columns);
                                 }
                                 for (uint k = 0; k < tempOutputs.Columns; k++)
                                 {
                                     if (ct.IsCancellationRequested) return;
-                                    comparisonPoints[(int)i][(int)j].Add(new ScatterPoint(tempInputs[0, k], tempOutputs[0, k]));
+                                    comparisonPoints[i][j].Add(new ScatterPoint(tempInputs[0, k], tempOutputs[0, k]));
                                 }
                             }
                         }
@@ -447,15 +447,15 @@ namespace DeepTrainerTester
 
                     if (isTargetOutputRegressionNeeded)
                     {
-                        for (uint j = 0; j < outputCount; ++j)
+                        for (int j = 0; j < outputCount; ++j)
                         {
-                            tempOutputs = Model.NeuralNetwork.GetOutputs(j);
-                            for (uint i = 0; i < tempOutputs.Columns; i++)
+                            tempOutputs = Model.NeuralNetwork.GetOutputs((uint)j);
+                            for (int i = 0; i < tempOutputs.Columns; i++)
                             {
                                 if (ct.IsCancellationRequested) return;
-                                double x = regressionPoints[(int)j][(int)i].X;
-                                double y = tempOutputs[0, i];
-                                regressionPoints[(int)j][(int)i] = new ScatterPoint(x, y);
+                                double x = regressionPoints[j][i].X;
+                                double y = tempOutputs[0, (uint)i];
+                                regressionPoints[j][i] = new ScatterPoint(x, y);
                             }
                         }
                     }
@@ -470,6 +470,7 @@ namespace DeepTrainerTester
                 }
             }
         }
+
         public void Initialize()
         {
             Settings.CurrentIteration = 0;

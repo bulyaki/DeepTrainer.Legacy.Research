@@ -19,6 +19,7 @@
 #include <functional>
 #include <algorithm>
 #include <immintrin.h>
+
 #include "mtype.h"
 #include "IMatrix.h"
 #include "BlockMatrix.h"

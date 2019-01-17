@@ -90,7 +90,7 @@
             this.dockPanel.DocumentTabStripLocation = WeifenLuo.WinFormsUI.Docking.DocumentTabStripLocation.Bottom;
             this.dockPanel.Location = new System.Drawing.Point(0, 51);
             this.dockPanel.Name = "dockPanel";
-            this.dockPanel.Size = new System.Drawing.Size(925, 793);
+            this.dockPanel.Size = new System.Drawing.Size(922, 800);
             this.dockPanel.TabIndex = 46;
             // 
             // statusStrip
@@ -101,10 +101,10 @@
             this.statusIteration,
             this.statusSpeed,
             this.progressBar});
-            this.statusStrip.Location = new System.Drawing.Point(0, 844);
+            this.statusStrip.Location = new System.Drawing.Point(0, 851);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.statusStrip.Size = new System.Drawing.Size(925, 22);
+            this.statusStrip.Size = new System.Drawing.Size(922, 22);
             this.statusStrip.TabIndex = 49;
             this.statusStrip.Text = "statusStrip1";
             this.statusStrip.Resize += new System.EventHandler(this.statusStrip_Resize);
@@ -154,7 +154,7 @@
             this.sampleDataToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(925, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(922, 24);
             this.menuStrip1.TabIndex = 54;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -372,7 +372,7 @@
             this.toolStrip.Location = new System.Drawing.Point(0, 24);
             this.toolStrip.Name = "toolStrip";
             this.toolStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
-            this.toolStrip.Size = new System.Drawing.Size(925, 27);
+            this.toolStrip.Size = new System.Drawing.Size(922, 27);
             this.toolStrip.TabIndex = 56;
             // 
             // startLearningToolStripButton
@@ -539,7 +539,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(925, 866);
+            this.ClientSize = new System.Drawing.Size(922, 873);
             this.Controls.Add(this.dockPanel);
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.toolStrip);

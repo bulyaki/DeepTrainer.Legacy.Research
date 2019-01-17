@@ -4,7 +4,7 @@
 library
 C#
 .cs
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\Release\
+c:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\Release\
 NetworkUI
 none
 false
@@ -12,9 +12,9 @@ TRACE
 
 1-731644535
 
-11-2020359650
-15-62512998
+12-721946038
+15503549083
 Themes\Generic.xaml;
 
-False
+True
 

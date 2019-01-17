@@ -70,7 +70,7 @@ namespace DeepTrainerTester.ViewModel
         #endregion Internal Data Members
 
         #region IDataConsumer implementation
-
+        private int interlockedIncrement;
         public EDataType DataType { get; } = EDataType.NetworkGraphView;
         public IDataProvider DataProvider { get; set; }
         public object SharedConsumerMutex { get; set; } = new object();
@@ -511,12 +511,13 @@ namespace DeepTrainerTester.ViewModel
                     innerNode.SizeChanged += sizeChangedEventHandler;
                 }
 
+                //
+                // Add the node to the view-model.
+                //
+                this.Network.Nodes.Add(innerNode);
+
                 return innerNode;
             });
-            //
-            // Add the node to the view-model.
-            //
-            this.Network.Nodes.Add(node);
 
             return node;
         }
@@ -534,75 +535,75 @@ namespace DeepTrainerTester.ViewModel
 
         private async Task PopulateWithNetworkData()
         {
-            if (Monitor.TryEnter(DataProvider?.SharedProviderMutex))
+            if (Interlocked.CompareExchange(ref interlockedIncrement, 1, 0) != 0) return;
+
+            try
             {
-                try
+                await Task.Run((Action)async delegate ()
                 {
-                        await App.Current.Dispatcher.BeginInvoke((Action)async delegate () 
+                    if (this.Network == null || this.Network.Nodes.Count == 0)
+                    {
+                        this.Network = new NetworkViewModel();
+                    }
+                    //
+                    // Create some nodes and add them to the view-model.
+                    //
+                    List<uint> neuronCounts;
+                    if (this.NetworkModel == null || this.NetworkModel.NeuronCounts == null)
+                    {
+                        return;
+                    }
+                    else
+                    {
+                        neuronCounts = this.NetworkModel.NeuronCounts;
+                        foreach (var i in neuronCounts)
                         {
-                            if (this.Network == null || this.Network.Nodes.Count == 0)
-                            {
-                                this.Network = new NetworkViewModel();
-                            }
-                            //
-                            // Create some nodes and add them to the view-model.
-                            //
-                            List<uint> neuronCounts;
-                            if (this.NetworkModel == null || this.NetworkModel.NeuronCounts == null)
-                            {
+                            if (i > 512 || i == 0)
                                 return;
-                            }
-                            else
+                        }
+                    }
+
+                    this.Network.Connections.Clear();
+                    this.Network.Nodes.Clear();
+
+                    for (int layer = 0; layer < neuronCounts.Count - 1; layer++)
+                    {
+                        List<NodeViewModel> prevNodes = new List<NodeViewModel>();
+                        List<NodeViewModel> nodes = new List<NodeViewModel>();
+                        for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
+                        {
+                            NodeViewModel node = await this.CreateNode("Node", new Point(50 + layer * 250, 20 + prevNeuron * 100), false);
+                            node.X = 50 + layer * 250;
+                            node.Y = 20 + prevNeuron * 100;
+                            prevNodes.Add(node);
+                        }
+
+                        for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
+                        {
+                            NodeViewModel node = await this.CreateNode("Node", new Point(50 + (layer + 1) * 250, 20 + neuron * 100), false);
+                            nodes.Add(node);
+                        }
+                        List<ConnectionViewModel> connections = new List<ConnectionViewModel>();
+                        for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
+                        {
+                            for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
                             {
-                                neuronCounts = this.NetworkModel.NeuronCounts;
-                                foreach (var i in neuronCounts)
-                                {
-                                    if (i > 512 || i == 0)
-                                        return;
-                                }
+                                ConnectionViewModel connection = new ConnectionViewModel();
+                                connection.SourceConnector = prevNodes[prevNeuron].OutputConnectors[0];
+                                connection.DestConnector = nodes[neuron].InputConnectors[0];
+                                connections.Add(connection);
                             }
+                        }
 
-                            this.Network.Connections.Clear();
-                            this.Network.Nodes.Clear();
-                            
-                            for (int layer = 0; layer < neuronCounts.Count - 1; layer++)
-                            {
-                                List<NodeViewModel> prevNodes = new List<NodeViewModel>();
-                                List<NodeViewModel> nodes = new List<NodeViewModel>();
-                                for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
-                                {
-                                    NodeViewModel node = await this.CreateNode("Node", new Point(50 + layer * 250, 20 + prevNeuron * 100), false);
-                                    node.X = 50 + layer * 250;
-                                    node.Y = 20 + prevNeuron * 100;
-                                    prevNodes.Add(node);
-                                }
-
-                                for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
-                                {
-                                    NodeViewModel node = await this.CreateNode("Node", new Point(50 + (layer + 1) * 250, 20 + neuron * 100), false);
-                                    nodes.Add(node);
-                                }
-                                List<ConnectionViewModel> connections = new List<ConnectionViewModel>();
-                                for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
-                                {
-                                    for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
-                                    {
-                                        ConnectionViewModel connection = new ConnectionViewModel();
-                                        connection.SourceConnector = prevNodes[prevNeuron].OutputConnectors[0];
-                                        connection.DestConnector = nodes[neuron].InputConnectors[0];
-                                        connections.Add(connection);
-                                    }
-                                }
-
-                                this.Network.Connections.AddRange(connections);
-                            }
-                        });
-                }
-                finally
-                {
-                    Monitor.Exit(DataProvider?.SharedProviderMutex);
-                }
+                        this.Network.Connections.AddRange(connections);
+                    }
+                });
             }
+            finally
+            {
+                Interlocked.Exchange(ref interlockedIncrement, 0);
+            }
+
         }
 
         #endregion Private Methods

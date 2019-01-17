@@ -42,7 +42,7 @@ namespace DeepTrainer
 		: Transposed(false)
 		, Rows(rows)
 		, Columns(columns)
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -59,7 +59,7 @@ namespace DeepTrainer
 		: Transposed(false)
 		, Rows(size)
 		, Columns(size)
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -76,7 +76,7 @@ namespace DeepTrainer
 		: Transposed(other.IsTransposed())
 		, Rows(other.GetRows())
 		, Columns(other.GetColumns())
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -97,7 +97,7 @@ namespace DeepTrainer
 		: Transposed(other.IsTransposed())
 		, Rows(other.GetRows())
 		, Columns(other.GetColumns())
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -118,7 +118,7 @@ namespace DeepTrainer
 		: Transposed(other.IsTransposed())
 		, Rows(other.GetRows())
 		, Columns(other.GetColumns())
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -137,7 +137,7 @@ namespace DeepTrainer
 		: Transposed(other.IsTransposed())
 		, Rows(other.GetRows())
 		, Columns(other.GetColumns())
-		, matrix(make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>()))
+		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
 		, locker(make_unique<Threading::Locker>())
 		, PartitionContainer(make_unique<MatrixPartitionContainer>(
 			[this] { return matrix; },
@@ -714,6 +714,7 @@ namespace DeepTrainer
 		MNegative.Zero();
 		MZero.Zero();
 		MPositive.Zero();
+		
 		for (uint index = 0; index < (Rows*Columns); index++)
 		{
 			Value = (*matrix)[index];
@@ -943,7 +944,7 @@ namespace DeepTrainer
 		{
 			inputStream.read((char *)&Rows, sizeof(uint));
 			inputStream.read((char *)&Columns, sizeof(uint));
-			matrix = make_shared<vector<MatrixType, MatrixAllocator<MatrixType>>>(vector<MatrixType, MatrixAllocator<MatrixType>>((size_t)Rows*Columns));
+			matrix = make_shared<Vector<MatrixType>>(Vector<MatrixType>((size_t)Rows*Columns));
 			matrix->resize(Rows*Columns);
 			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(*matrix));
 		}
@@ -954,43 +955,43 @@ namespace DeepTrainer
 		}
 	}
 
-	vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::Begin()
+	Vector<MatrixType>::iterator CMatrix::Begin()
 	{
 		return (Transposed ?
 			transposed_iterator(this, addressof(*matrix)) : matrix->begin());
 	}
 
-	vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::End()
+	Vector<MatrixType>::iterator CMatrix::End()
 	{
 		return end(*matrix);
 	}
 
-	vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::OriginalBegin()
+	Vector<MatrixType>::iterator CMatrix::OriginalBegin()
 	{
 		return begin(*matrix);
 	}
 
-	vector<MatrixType, MatrixAllocator<MatrixType>>::iterator CMatrix::OriginalEnd()
+	Vector<MatrixType>::iterator CMatrix::OriginalEnd()
 	{
 		return end(*matrix);
 	}
 
-	const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::CBegin() const
+	const Vector<MatrixType>::const_iterator CMatrix::CBegin() const
 	{
 		return (Transposed ? const_transposed_iterator(this, addressof(*matrix)) : matrix->cbegin());
 	}
 
-	const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::CEnd() const
+	const Vector<MatrixType>::const_iterator CMatrix::CEnd() const
 	{
 		return cend(*matrix);
 	}
 
-	const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::OriginalCBegin() const
+	const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const
 	{
 		return cbegin(*matrix);
 	}
 
-	const vector<MatrixType, MatrixAllocator<MatrixType>>::const_iterator CMatrix::OriginalCEnd() const
+	const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const
 	{
 		return cend(*matrix);
 	}
