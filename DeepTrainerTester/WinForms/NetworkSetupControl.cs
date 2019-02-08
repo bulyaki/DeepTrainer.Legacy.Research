@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -10,7 +10,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DeepTrainer.Disposable;
+using DeepTrainer.StaticGraph.Disposable;
 using System.Windows.Forms;
 using System.Threading;
 

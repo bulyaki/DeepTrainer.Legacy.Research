@@ -1,0 +1,215 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="mtype.h" />
+    <ClInclude Include="Algorithms\Types.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Extensions\Regularization.h">
+      <Filter>Algorithms\Extensions</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Distributed\BatchBackpropagation.h">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Distributed\DistributedBase.h">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Distributed\DistributedBatchBackpropagation.h">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Distributed\DistributedResilientPropagation.h">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Activation.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\ActivationFactory.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\AlgorithmBase.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\AlgorithmFactory.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Backpropagation.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\BackpropagationBase.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\ResilientPropagation.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\ResilientPropagationBase.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Algorithms\Types.h">
+      <Filter>Algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\IActivation.h">
+      <Filter>Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\IAlgorithm.h">
+      <Filter>Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\IBackpropagation.h">
+      <Filter>Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\IMatrix.h">
+      <Filter>Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\IResilientPropagation.h">
+      <Filter>Interfaces</Filter>
+    </ClInclude>
+    <ClInclude Include="Matrix\BlockMatrix.h">
+      <Filter>Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Matrix\Globals.h">
+      <Filter>Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Matrix\Matrix.h">
+      <Filter>Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Matrix\MatrixAllocator.h">
+      <Filter>Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Matrix\MatrixPartitionContainer.h">
+      <Filter>Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\InputLayer.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\Layer.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\LayerBase.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\LayerCollection.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\LayerFactory.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\Layers\ResilientPropagationLayer.h">
+      <Filter>Network\Layers</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\NeuralNetwork.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\NeuralNetworkParameters.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\DeviceSharedPtr.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\FileUtility.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\Locker.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Algorithms">
+      <UniqueIdentifier>{a933b547-5dd2-489c-90bf-ae5b10bd08bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Algorithms\Distributed">
+      <UniqueIdentifier>{024d7482-7fc7-464c-9808-17f1bd73a457}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Algorithms\Extensions">
+      <UniqueIdentifier>{5c4a1af1-da89-4231-b68d-48af6736ca35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interfaces">
+      <UniqueIdentifier>{d341a640-152d-47b9-8ce4-cd81c9dfa288}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Matrix">
+      <UniqueIdentifier>{c025c9ec-c928-42ba-b57e-7ebf4139ed58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{3723683c-8b2c-4c2e-ae2d-db97cf9fa254}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Network\Layers">
+      <UniqueIdentifier>{065abefe-a99f-4677-8ab7-e56abeba6339}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{68aefdf8-6d46-4ae8-bd11-5b69a88b9939}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Algorithms\Distributed\BatchBackpropagation.cpp">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\Distributed\DistributedBase.cpp">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\Distributed\DistributedBatchBackpropagation.cpp">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\Distributed\DistributedResilientPropagation.cpp">
+      <Filter>Algorithms\Distributed</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\Activation.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\ActivationFactory.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\AlgorithmBase.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\AlgorithmFactory.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\Backpropagation.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\BackpropagationBase.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\ResilientPropagation.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Algorithms\ResilientPropagationBase.cpp">
+      <Filter>Algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="Matrix\BlockMatrix.cpp">
+      <Filter>Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Matrix\Globals.cpp">
+      <Filter>Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Matrix\Matrix.cpp">
+      <Filter>Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Matrix\MatrixPartitionContainer.cpp">
+      <Filter>Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Layers\InputLayer.cpp">
+      <Filter>Network\Layers</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Layers\Layer.cpp">
+      <Filter>Network\Layers</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Layers\LayerBase.cpp">
+      <Filter>Network\Layers</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Layers\LayerCollection.cpp">
+      <Filter>Network\Layers</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\Layers\ResilientPropagationLayer.cpp">
+      <Filter>Network\Layers</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\NeuralNetwork.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\NeuralNetworkParameters.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils\Locker.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

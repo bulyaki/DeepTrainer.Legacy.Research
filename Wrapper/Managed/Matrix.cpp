@@ -1,5 +1,5 @@
 //***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 #pragma once
@@ -8,95 +8,98 @@
 
 namespace DeepTrainer
 {
-	namespace Managed
+	namespace StaticGraph
 	{
-		Matrix::Matrix(unsigned int rows, unsigned int columns)
-			: ManagedWrapper(new CMatrix(rows, columns))
+		namespace Managed
 		{
-		}
+			Matrix::Matrix(unsigned int rows, unsigned int columns)
+				: ManagedWrapper(new CMatrix(rows, columns))
+			{
+			}
 
-		Matrix::Matrix(unsigned int size)
-			: ManagedWrapper(new CMatrix(size))
-		{
-		}
+			Matrix::Matrix(unsigned int size)
+				: ManagedWrapper(new CMatrix(size))
+			{
+			}
 
-		Matrix::Matrix(const CMatrix &other)
-			: ManagedWrapper(new CMatrix(other))
-		{
-		}
+			Matrix::Matrix(const CMatrix &other)
+				: ManagedWrapper(new CMatrix(other))
+			{
+			}
 
-		Matrix::Matrix(Matrix^ other)
-			: ManagedWrapper(new CMatrix(*(*other).GetInstance()))
-		{
-		}
+			Matrix::Matrix(Matrix^ other)
+				: ManagedWrapper(new CMatrix(*(*other).GetInstance()))
+			{
+			}
 
-		Matrix::Matrix(const IMatrix &other)
-			: ManagedWrapper(new CMatrix(other))
-		{
-		}
+			Matrix::Matrix(const IMatrix &other)
+				: ManagedWrapper(new CMatrix(other))
+			{
+			}
 
-		void Matrix::default::set(System::UInt64 index, double value)
-		{
-			(*GetInstance())[index] = value;
-		}
+			void Matrix::default::set(System::UInt64 index, double value)
+			{
+				(*GetInstance())[index] = value;
+			}
 
-		double Matrix::default::get(System::UInt64 index)
-		{
-			return (*GetInstance())[index];
-		}
+			double Matrix::default::get(System::UInt64 index)
+			{
+				return (*GetInstance())[index];
+			}
 
-		void Matrix::default::set(System::UInt64 row, System::UInt64 column, double value)
-		{
-			GetInstance()->Set(row, column, value);
-		}
+			void Matrix::default::set(System::UInt64 row, System::UInt64 column, double value)
+			{
+				GetInstance()->Set(row, column, value);
+			}
 
-		double Matrix::default::get(System::UInt64 row, System::UInt64 column)
-		{
-			return GetInstance()->Get(row, column);
-		}
+			double Matrix::default::get(System::UInt64 row, System::UInt64 column)
+			{
+				return GetInstance()->Get(row, column);
+			}
 
-		double Matrix::Columns::get()
-		{
-			return GetInstance()->GetColumns();
-		};
+			double Matrix::Columns::get()
+			{
+				return GetInstance()->GetColumns();
+			};
 
-		double Matrix::Rows::get()
-		{
-			return GetInstance()->GetRows();
-		};
+			double Matrix::Rows::get()
+			{
+				return GetInstance()->GetRows();
+			};
 
-		Matrix ^Matrix::Row::get(unsigned int row)
-		{
-			return gcnew Matrix(GetInstance()->GetRow(row));
-		}
+			Matrix ^Matrix::Row::get(unsigned int row)
+			{
+				return gcnew Matrix(GetInstance()->GetRow(row));
+			}
 
-		Matrix ^Matrix::Column::get(unsigned int column)
-		{
-			return gcnew Matrix(GetInstance()->GetColumn(column));
-		}
+			Matrix ^Matrix::Column::get(unsigned int column)
+			{
+				return gcnew Matrix(GetInstance()->GetColumn(column));
+			}
 
-		void Matrix::Row::set(unsigned int row, Matrix ^matrix)
-		{
-			GetInstance()->SetRow(*matrix->GetNative(), row);
-		}
+			void Matrix::Row::set(unsigned int row, Matrix ^matrix)
+			{
+				GetInstance()->SetRow(*matrix->GetNative(), row);
+			}
 
-		void Matrix::Column::set(unsigned int column, Matrix ^matrix)
-		{
-			GetInstance()->SetColumn(*matrix->GetNative(), column);
-		}
+			void Matrix::Column::set(unsigned int column, Matrix ^matrix)
+			{
+				GetInstance()->SetColumn(*matrix->GetNative(), column);
+			}
 
-		shared_ptr<IMatrix> Matrix::GetNative()
-		{
-			return make_shared<CMatrix>(*GetInstance());
-		}
+			shared_ptr<IMatrix> Matrix::GetNative()
+			{
+				return make_shared<CMatrix>(*GetInstance());
+			}
 
-		void Matrix::Normalize(MatrixType min, MatrixType max, [System::Runtime::InteropServices::Out] MatrixType% MMin, [System::Runtime::InteropServices::Out] MatrixType% MMax)
-		{
-			MatrixType mMin = 0.0;
-			MatrixType mMax = 0.0;
-			GetInstance()->Normalize(min, max, mMin, mMax);
-			MMin = mMin;
-			MMax = mMax;
+			void Matrix::Normalize(MatrixType min, MatrixType max, [System::Runtime::InteropServices::Out] MatrixType% MMin, [System::Runtime::InteropServices::Out] MatrixType% MMax)
+			{
+				MatrixType mMin = 0.0;
+				MatrixType mMax = 0.0;
+				GetInstance()->Normalize(min, max, mMin, mMax);
+				MMin = mMin;
+				MMax = mMax;
+			}
 		}
 	}
 }

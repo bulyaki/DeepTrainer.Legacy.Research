@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="Activation.cpp" />
+    <ClCompile Include="ActivationFactory.cpp" />
+    <ClCompile Include="Backpropagation.cpp" />
+    <ClCompile Include="BackpropagationBase.cpp" />
+    <ClCompile Include="BatchBackpropagation.cpp" />
+    <ClCompile Include="BlockMatrix.cpp" />
+    <ClCompile Include="DeepTrainerAlgorithmBase.cpp" />
+    <ClCompile Include="DistributedBase.cpp" />
+    <ClCompile Include="DistributedBatchBackpropagation.cpp" />
+    <ClCompile Include="DistributedResilientPropagation.cpp" />
+    <ClCompile Include="Globals.cpp" />
+    <ClCompile Include="LayerParameterCollection.cpp" />
+    <ClCompile Include="Locker.cpp" />
+    <ClCompile Include="Matrix.cpp" />
+    <ClCompile Include="MatrixPartitionContainer.cpp" />
+    <ClCompile Include="NeuralNetwork.cpp" />
+    <ClCompile Include="NeuralNetworkParameters.cpp" />
+    <ClCompile Include="ResilientPropagation.cpp" />
+    <ClCompile Include="ResilientPropagationBase.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Activation.h" />
+    <ClInclude Include="ActivationFactory.h" />
+    <ClInclude Include="Backpropagation.h" />
+    <ClInclude Include="BackpropagationBase.h" />
+    <ClInclude Include="BatchBackpropagation.h" />
+    <ClInclude Include="BlockMatrix.h" />
+    <ClInclude Include="DeepTrainerAlgorithmBase.h" />
+    <ClInclude Include="DeviceSharedPtr.h" />
+    <ClInclude Include="DistributedBase.h" />
+    <ClInclude Include="DistributedBatchBackpropagation.h" />
+    <ClInclude Include="DistributedResilientPropagation.h" />
+    <ClInclude Include="FileUtility.h" />
+    <ClInclude Include="Globals.h" />
+    <ClInclude Include="IActivation.h" />
+    <ClInclude Include="IAlgorithm.h" />
+    <ClInclude Include="IBackpropagation.h" />
+    <ClInclude Include="IMatrix.h" />
+    <ClInclude Include="IResilientPropagation.h" />
+    <ClInclude Include="LayerParameterCollection.h" />
+    <ClInclude Include="Locker.h" />
+    <ClInclude Include="Matrix.h" />
+    <ClInclude Include="MatrixAllocator.h" />
+    <ClInclude Include="MatrixPartitionContainer.h" />
+    <ClInclude Include="NeuralNetwork.h" />
+    <ClInclude Include="NeuralNetworkParameters.h" />
+    <ClInclude Include="Regularization.h" />
+    <ClInclude Include="ResilientPropagation.h" />
+    <ClInclude Include="ResilientPropagationBase.h" />
+    <ClInclude Include="mtype.h" />
+    <ClInclude Include="targetver.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+</Project>

@@ -1,35 +1,38 @@
 //***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 #pragma once
 
 namespace DeepTrainer
 {
-	namespace Managed
+	namespace StaticGraph
 	{
-		template<class T>
-		public ref class ManagedWrapper
+		namespace Managed
 		{
-		protected:
-			T* m_Instance;
-		public:
-			ManagedWrapper(T* instance) : m_Instance(instance)
+			template<class T>
+			public ref class ManagedWrapper
 			{
-			}
-
-			!ManagedWrapper()
-			{
-				if (m_Instance != nullptr)
+			protected:
+				T* m_Instance;
+			public:
+				ManagedWrapper(T* instance) : m_Instance(instance)
 				{
-					delete m_Instance;
 				}
-			}
 
-			T* GetInstance()
-			{
-				return m_Instance;
-			}
-		};
+				!ManagedWrapper()
+				{
+					if (m_Instance != nullptr)
+					{
+						delete m_Instance;
+					}
+				}
+
+				T* GetInstance()
+				{
+					return m_Instance;
+				}
+			};
+		}
 	}
 }

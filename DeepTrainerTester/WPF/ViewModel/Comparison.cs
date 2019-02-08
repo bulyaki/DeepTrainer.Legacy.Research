@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using DeepTrainerTester.Common;
 using DeepTrainerTester.Interfaces;
 using DeepTrainerTester.Model;

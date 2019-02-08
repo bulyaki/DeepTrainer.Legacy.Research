@@ -1,8 +1,8 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using System;
 using System.Data;
 using System.IO;

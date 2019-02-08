@@ -1,4 +1,4 @@
-﻿using DeepTrainer.Disposable;
+﻿using DeepTrainer.StaticGraph.Disposable;
 using DeepTrainerTester;
 using DeepTrainerTester.Interfaces;
 using SharpGL;

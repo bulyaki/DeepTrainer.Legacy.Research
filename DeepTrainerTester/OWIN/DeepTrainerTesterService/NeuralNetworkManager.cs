@@ -5,7 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using DeepTrainerTesterService.Model;
 using DeepTrainerTesterService.Models;
 

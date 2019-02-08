@@ -78,6 +78,7 @@
             this.btnSample1 = new System.Windows.Forms.ToolStripButton();
             this.btnSample5 = new System.Windows.Forms.ToolStripButton();
             this.btnSample6 = new System.Windows.Forms.ToolStripButton();
+            this.statusEfficiency = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStrip.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             this.toolStrip.SuspendLayout();
@@ -100,6 +101,7 @@
             this.statusError,
             this.statusIteration,
             this.statusSpeed,
+            this.statusEfficiency,
             this.progressBar});
             this.statusStrip.Location = new System.Drawing.Point(0, 851);
             this.statusStrip.Name = "statusStrip";
@@ -133,8 +135,8 @@
             // statusSpeed
             // 
             this.statusSpeed.Name = "statusSpeed";
-            this.statusSpeed.Size = new System.Drawing.Size(54, 17);
-            this.statusSpeed.Text = "| Speed:  ";
+            this.statusSpeed.Size = new System.Drawing.Size(90, 17);
+            this.statusSpeed.Text = "| Performance:  ";
             this.statusSpeed.TextChanged += new System.EventHandler(this.statusStrip_Resize);
             // 
             // progressBar
@@ -535,6 +537,12 @@
             this.btnSample6.ToolTipText = "Hot rolling 30282x21";
             this.btnSample6.Click += new System.EventHandler(this.hotRollingProject30282x21DatasetToolStripMenuItem_Click);
             // 
+            // statusEfficiency
+            // 
+            this.statusEfficiency.Name = "statusEfficiency";
+            this.statusEfficiency.Size = new System.Drawing.Size(73, 17);
+            this.statusEfficiency.Text = "| Efficiency:  ";
+            // 
             // DeepTrainerGuiMainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -614,6 +622,7 @@
         private System.Windows.Forms.ToolStripMenuItem menuToggleDockPanelCaptions;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem2;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem3;
+        private System.Windows.Forms.ToolStripStatusLabel statusEfficiency;
     }
 }
 

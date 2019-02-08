@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -19,7 +19,7 @@ using System.Diagnostics;
 namespace DeepTrainerTester
 {
     using DeepTrainerTester.Interfaces;
-    using DeepTrainer.Disposable;
+    using DeepTrainer.StaticGraph.Disposable;
     using System.IO;
     using DeepTrainerTester;
     using WeifenLuo.WinFormsUI.Docking;
@@ -169,6 +169,7 @@ namespace DeepTrainerTester
             statusIteration.Text = " ";
             statusThreadCount.Text = " ";
             statusSpeed.Text = " ";
+            statusEfficiency.Text = " ";
             statusError.Text = " ";
             resetTargets = true;
             ProgressEvent = null;
@@ -216,6 +217,7 @@ namespace DeepTrainerTester
                 uint dataColumns = 2;
                 uint inputCount = Settings.NeuronCounts[0];
                 uint outputCount = Settings.NeuronCounts[Settings.NeuronCounts.Count - 1];
+                uint hardwareThreadCount = 1;
 
                 if (string.IsNullOrEmpty(Settings.Data))
                 {
@@ -225,7 +227,7 @@ namespace DeepTrainerTester
                     outputCount = Settings.NeuronCounts[Settings.NeuronCounts.Count - 1] = dataColumns - inputCount;
                 }
 
-                DeepTrainer.Disposable.Globals.SetMatrixPartitionSize((int)Settings.MatrixPartitionBlockSize);
+                DeepTrainer.StaticGraph.Disposable.Globals.SetMatrixPartitionSize((int)Settings.MatrixPartitionBlockSize);
 
                 var trainStartTime = DateTime.Now;
                 uint startIteration = 0;
@@ -238,6 +240,11 @@ namespace DeepTrainerTester
                     startIteration = Settings.CurrentIteration;
                     Model = NeuralNetworkModel.Initialize(ref Settings, selectedAlgorithm);
                 }
+
+                var distributedBatchBackpropagation = Model.Algorithm as DistributedBatchBackpropagation;
+                var distributedResilientPropagation = Model.Algorithm as DistributedResilientPropagation;
+                if (distributedBatchBackpropagation != null) { hardwareThreadCount = (Model.Algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
+                else if (distributedResilientPropagation != null) { hardwareThreadCount = (Model.Algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
 
                 // Create all dock windows, do not continue with thread until finished
                 await CreateDockLayout(this, new AlgorithmInitializationEventArgs(Settings.Data, inputCount, outputCount));
@@ -263,9 +270,12 @@ namespace DeepTrainerTester
 
                             synchronizationContext.Post(new SendOrPostCallback((o) =>
                             {
+                                statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
                                 statusIteration.Text = "| Iteration = " + Settings.CurrentIteration.ToString();
-                                statusSpeed.Text = "| Speed = " + kcps.ToString() + "kCpS";
                                 statusError.Text = "| Error = " + MeanSquareError.ToString("R");
+                                statusSpeed.Text = "| Performance = " + kcps.ToString() + "kCpS";
+                                float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)hardwareThreadCount;
+                                statusEfficiency.Text = "| Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
                             }), null);
                             kcpsPreviousTime = DateTime.Now;
                         }
@@ -694,6 +704,7 @@ namespace DeepTrainerTester
                 statusThreadCount.Text = " ";
                 statusSpeed.Text = " ";
                 statusError.Text = " ";
+                statusEfficiency.Text = " ";
                 progressBar.Value = 0;
                 resetTargets = true;
                 EnableSettings(true);
@@ -789,7 +800,7 @@ namespace DeepTrainerTester
 
         private void statusStrip_Resize(object sender, EventArgs e)
         {
-            progressBar.Width = statusStrip.Width - (statusError.Width + statusIteration.Width + statusSpeed.Width + statusThreadCount.Width + 20);
+            progressBar.Width = statusStrip.Width - (statusError.Width + statusIteration.Width + statusSpeed.Width + statusEfficiency.Width + statusThreadCount.Width + 25);
         }
 
         private void controlToolStripMenuItem_DropDownOpening(object sender, EventArgs e)

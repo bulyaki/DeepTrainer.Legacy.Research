@@ -138,6 +138,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <CompileAsManaged>true</CompileAsManaged>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <AdditionalDependencies>
@@ -153,6 +154,7 @@
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <AdditionalDependencies>cudart_static.lib</AdditionalDependencies>
@@ -185,6 +187,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <CompileAsManaged>true</CompileAsManaged>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <AdditionalDependencies>
@@ -199,6 +202,7 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <AdditionalDependencies>cudart_static.lib</AdditionalDependencies>
@@ -235,11 +239,11 @@
     <ProjectReference Include="..\..\DeepTrainerLib\DeepTrainerLib.vcxproj" Condition="'$(Platform)'=='Win32'">
       <Project>{8771643f-d568-4997-abbf-f0687d980b05}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\DeepTrainerLib\DeepTrainerLib.vcxproj" Condition="'$(Platform)'=='x64'">
-      <Project>{8771643f-d568-4997-abbf-f0687d980b05}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\..\DeepTrainerLibCUDA\DeepTrainerLibCUDA.vcxproj" Condition="'$(Platform)'=='CUDA64'">
       <Project>{93b6f984-51d3-48c2-b98d-25c3b51fe8a5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\DeepTrainerLib\StaticGraph\DeepTrainer.StaticGraph.vcxproj">
+      <Project>{8771643f-d568-4997-abbf-f0687d980b05}</Project>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Xml;
 using System.Xml.Serialization;
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using DeepTrainerTester.Utils;
 using Microsoft.Win32;
 
@@ -233,7 +233,7 @@ namespace DeepTrainerTester.Model
 
         public void Initialize(string input, AlgorithmType algorithmType, List<uint> neurons, List<ActivationType> activationFunctions)
         {
-            DeepTrainer.Managed.Globals.SetMatrixPartitionSize((int)this.MatrixPartitionBlockSize);
+            DeepTrainer.StaticGraph.Managed.Globals.SetMatrixPartitionSize((int)this.MatrixPartitionBlockSize);
             Data = input;
             AlgorithmType = algorithmType;
             NeuronCounts = neurons;

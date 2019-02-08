@@ -1,9 +1,9 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using DeepTrainerTester.Interfaces;
-using DeepTrainer.Disposable;
+using DeepTrainer.StaticGraph.Disposable;
 
 namespace DeepTrainerTester
 {

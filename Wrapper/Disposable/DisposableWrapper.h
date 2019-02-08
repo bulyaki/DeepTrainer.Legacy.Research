@@ -1,43 +1,46 @@
 //***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 #pragma once
 
 namespace DeepTrainer
 {
-	namespace Disposable
+	namespace StaticGraph
 	{
-		template<class T>
-		public ref class DisposableWrapper
+		namespace Disposable
 		{
-		protected:
-			T* m_Instance;
-		public:
-			DisposableWrapper(T* instance) : m_Instance(instance)
+			template<class T>
+			public ref class DisposableWrapper
 			{
-			}
-
-			virtual ~DisposableWrapper()
-			{
-				if (m_Instance != nullptr)
+			protected:
+				T* m_Instance;
+			public:
+				DisposableWrapper(T* instance) : m_Instance(instance)
 				{
-					delete m_Instance;
 				}
-			}
 
-			!DisposableWrapper()
-			{
-				if (m_Instance != nullptr)
+				virtual ~DisposableWrapper()
 				{
-					delete m_Instance;
+					if (m_Instance != nullptr)
+					{
+						delete m_Instance;
+					}
 				}
-			}
 
-			T* GetInstance()
-			{
-				return m_Instance;
-			}
-		};
+				!DisposableWrapper()
+				{
+					if (m_Instance != nullptr)
+					{
+						delete m_Instance;
+					}
+				}
+
+				T* GetInstance()
+				{
+					return m_Instance;
+				}
+			};
+		}
 	}
 }

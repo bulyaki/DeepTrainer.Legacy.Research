@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -14,7 +14,7 @@ using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTester.Interfaces;
-using DeepTrainer.Disposable;
+using DeepTrainer.StaticGraph.Disposable;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
 using OxyPlot.Series;
@@ -65,7 +65,6 @@ namespace DeepTrainerTester
             this.errorsModel = new PlotModel();
             this.errorsModel.Series.Add(lineSeries);
             this.plotView.Model = errorsModel;
-            //DeepTrainerGuiMainForm.DockPanelSuiteTheme.Apply(this.DockPanel);
         }
 
         public override void PeriodicUpdate(object sender, EventArgs e)

@@ -1,4 +1,4 @@
-﻿using DeepTrainer.Disposable;
+﻿using DeepTrainer.StaticGraph.Disposable;
 using DeepTrainerTester;
 using DeepTrainerTester.Model;
 using System;

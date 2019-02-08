@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using System;
@@ -14,7 +14,7 @@ using System.Windows.Forms;
 using OxyPlot.WindowsForms;
 using WeifenLuo.WinFormsUI.Docking;
 using DeepTrainerTester.Interfaces;
-using DeepTrainer.Disposable;
+using DeepTrainer.StaticGraph.Disposable;
 using OxyPlot.Series;
 using OxyPlot;
 using OxyPlot.Axes;

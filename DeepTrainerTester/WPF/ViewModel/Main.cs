@@ -1,5 +1,5 @@
 ﻿//***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 using DeepTrainerTester.Model;
@@ -10,10 +10,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using System.ComponentModel;
 using OxyPlot.Series;
-using Matrix = DeepTrainer.Managed.Matrix;
+using Matrix = DeepTrainer.StaticGraph.Managed.Matrix;
 using DeepTrainerTester.View;
 using DeepTrainerTester.Common;
 using System.IO;
@@ -273,8 +273,6 @@ namespace DeepTrainerTester.ViewModel
                     neuralNetworkModel.Initialize(input, selectedAlgorithm, neurons, activations);
                 }
 
-                StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
-
                 await CreateDockLayout(this, new AlgorithmInitializationEventArgs(input, inputCount, outputCount));
 
                 for (neuralNetworkModel.CurrentIteration = startIteration; neuralNetworkModel.CurrentIteration < neuralNetworkModel.NumberOfIterations; neuralNetworkModel.CurrentIteration++)
@@ -295,10 +293,11 @@ namespace DeepTrainerTester.ViewModel
 
                         synchronizationContext.Post(new SendOrPostCallback((o) =>
                         {
+                            StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
                             StatusIterationText = "Iteration = " + neuralNetworkModel.CurrentIteration.ToString();
                             StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
                             float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)neuralNetworkModel.HardwareThreadCount;
-                            StatusEfficiencyText = "Efficiency = " + efficiency.ToString() + "kCpS/GHz/Cores";
+                            StatusEfficiencyText = "Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
                             StatusErrorText = "Error = " + MeanSquareError.ToString("R");
                         }), null);
                         kcpsPreviousTime = DateTime.Now;

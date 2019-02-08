@@ -1,5 +1,0 @@
-D:\Work\NetworkViewSampleCode\Utils\bin\Release\Utils.dll
-D:\Work\NetworkViewSampleCode\Utils\bin\Release\Utils.pdb
-D:\Work\NetworkViewSampleCode\Utils\obj\Release\Utils.2010.csproj.CoreCompileInputs.cache
-D:\Work\NetworkViewSampleCode\Utils\obj\Release\Utils.dll
-D:\Work\NetworkViewSampleCode\Utils\obj\Release\Utils.pdb

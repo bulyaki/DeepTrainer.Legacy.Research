@@ -1,31 +1,34 @@
 //***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 #pragma once
 
-#include "../../DeepTrainerLib/DistributedResilientPropagation.h"
+#include "../../DeepTrainerLib/StaticGraph/DistributedResilientPropagation.h"
 #include "NeuralNetwork.h"
 #include "IAlgorithm.h"
 #include "ManagedWrapper.h"
 
 namespace DeepTrainer
 {
-	namespace Managed
+	namespace StaticGraph
 	{
-		public ref class DistributedResilientPropagation : ManagedWrapper<CDistributedResilientPropagation>, IResilientPropagationAlgorithm
+		namespace Managed
 		{
-		public:
-			DistributedResilientPropagation(NeuralNetwork ^neuralNetwork);
-			virtual double Learn();
-			virtual void Stop() { GetInstance()->Stop(); };
-			virtual unsigned long long GetConnections();
-			virtual property MatrixType UpdateIncrement { MatrixType get(); void set(MatrixType value); };
-			virtual property MatrixType UpdateDecrement { MatrixType get(); void set(MatrixType value); };
-			virtual property MatrixType UpdateMinimum { MatrixType get(); void set(MatrixType value); };
-			virtual property MatrixType UpdateMaximum { MatrixType get(); void set(MatrixType value); };
-			uint GetHardwareThreadCount();
-			virtual NeuralNetwork^ GetNeuralNetwork();
-		};
+			public ref class DistributedResilientPropagation : ManagedWrapper<CDistributedResilientPropagation>, IResilientPropagationAlgorithm
+			{
+			public:
+				DistributedResilientPropagation(NeuralNetwork ^neuralNetwork);
+				virtual double Learn();
+				virtual void Stop() { GetInstance()->Stop(); };
+				virtual unsigned long long GetConnections();
+				virtual property MatrixType UpdateIncrement { MatrixType get(); void set(MatrixType value); };
+				virtual property MatrixType UpdateDecrement { MatrixType get(); void set(MatrixType value); };
+				virtual property MatrixType UpdateMinimum { MatrixType get(); void set(MatrixType value); };
+				virtual property MatrixType UpdateMaximum { MatrixType get(); void set(MatrixType value); };
+				uint GetHardwareThreadCount();
+				virtual NeuralNetwork^ GetNeuralNetwork();
+			};
+		}
 	}
 }

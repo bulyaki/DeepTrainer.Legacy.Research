@@ -1,5 +1,5 @@
 //***************************************************************************
-//	copyright            : (C) 2018 by Peter Bulyaki
+//	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
 #pragma once
@@ -8,12 +8,15 @@
 
 namespace DeepTrainer
 {
-	namespace Managed
+	namespace StaticGraph
 	{
-		void Globals::SetMatrixPartitionSize(int size)
+		namespace Managed
 		{
-			if (size == 4 || size == 8)
-				MatrixPartitionSize = size;
+			void Globals::SetMatrixPartitionSize(int size)
+			{
+				if (size == 4 || size == 8)
+					MatrixPartitionSize = size;
+			}
 		}
 	}
 }
