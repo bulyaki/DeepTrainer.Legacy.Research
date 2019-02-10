@@ -22,23 +22,26 @@ namespace DeepTrainer::DynamicGraph
 		class CAlgorithmBase : public IAlgorithm
 		{
 		public:
-			NNTRAINERLIB_API explicit CAlgorithmBase(const CNeuralNetwork &neuralNetwork);
-			NNTRAINERLIB_API virtual ~CAlgorithmBase();
-			NNTRAINERLIB_API CAlgorithmBase(CAlgorithmBase&& other);
-			NNTRAINERLIB_API CAlgorithmBase(const CAlgorithmBase& other);
-			NNTRAINERLIB_API CAlgorithmBase& operator=(const CAlgorithmBase& other);
-			NNTRAINERLIB_API CAlgorithmBase& operator=(CAlgorithmBase&& other);
+			DEEPTRAINER_API explicit CAlgorithmBase(const CNeuralNetwork &neuralNetwork);
+			DEEPTRAINER_API virtual ~CAlgorithmBase();
+			DEEPTRAINER_API CAlgorithmBase(CAlgorithmBase&& other);
+			DEEPTRAINER_API CAlgorithmBase(const CAlgorithmBase& other);
+			DEEPTRAINER_API CAlgorithmBase& operator=(const CAlgorithmBase& other);
+			DEEPTRAINER_API CAlgorithmBase& operator=(CAlgorithmBase&& other);
 
-			NNTRAINERLIB_API void Test();
-			NNTRAINERLIB_API void PropagateForward();
-			NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
-			NNTRAINERLIB_API virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork();
-			NNTRAINERLIB_API uint GetHardwareThreadCount();
-			NNTRAINERLIB_API virtual void SetConnections(unsigned long long);
-			NNTRAINERLIB_API virtual unsigned long long GetConnections();
-			NNTRAINERLIB_API virtual shared_ptr<Layer> LayerFactoryCreate(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount) = 0;
-			NNTRAINERLIB_API virtual double Learn() = 0;
-			NNTRAINERLIB_API virtual EAlgorithmType GetAlgorithmType() = 0;
+			DEEPTRAINER_API void Test();
+			DEEPTRAINER_API void PropagateForward();
+			DEEPTRAINER_API void PropagateForward(CNeuralNetwork &nn);
+			DEEPTRAINER_API void PropagateBack();
+			DEEPTRAINER_API void PropagateBack(CNeuralNetwork &nn);
+			DEEPTRAINER_API virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork();
+			DEEPTRAINER_API uint GetHardwareThreadCount();
+			DEEPTRAINER_API virtual void SetConnections(unsigned long long);
+			DEEPTRAINER_API virtual unsigned long long GetConnections();
+			DEEPTRAINER_API virtual long double GetTempMeanSquareError();
+			DEEPTRAINER_API virtual shared_ptr<Layer> LayerFactoryCreate(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount) = 0;
+			DEEPTRAINER_API virtual double Learn() = 0;
+			DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() = 0;
 
 		public:
 			optional<shared_ptr<Layer>> PreviousLayer;
@@ -48,8 +51,6 @@ namespace DeepTrainer::DynamicGraph
 		protected:
 			CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);
 			void ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation &);
-			void PropagateBack();
-			void PropagateBack(CNeuralNetwork &nn);
 
 			unsigned long long Connections;
 			long double TempMeanSquareError;

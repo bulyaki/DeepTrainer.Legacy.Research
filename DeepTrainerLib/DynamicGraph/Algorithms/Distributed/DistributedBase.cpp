@@ -76,14 +76,14 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 			CNeuralNetwork &nn = (*(*distributedNeuralNetworks)[distributionIndex]);
 			bool found = false;
 			uint index = 1;
-			while (found || !(*nn.NetworkLayers)[index].Next.has_value())
+			while (found || !(*nn.Layers)[index].Next.has_value())
 			{
-				found = &((*nn.NetworkLayers)[index]) == &*CurrentLayer.value();
+				found = &((*nn.Layers)[index]) == &*CurrentLayer.value();
 				if (!found) index++; else break;
 			}
-			auto PL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index - 1]);
-			auto CL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index]);
-			auto NL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index + 1]);
+			auto PL = dynamic_cast<Layer&>((*nn.Layers)[index - 1]);
+			auto CL = dynamic_cast<Layer&>((*nn.Layers)[index]);
+			auto NL = dynamic_cast<Layer&>((*nn.Layers)[index + 1]);
 
 			for (uint VectorIndex = startDataIndex; VectorIndex < endDataIndex; VectorIndex++)
 			{
@@ -173,13 +173,13 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 			{
 				if (isCancelling) return 0.0;
 				auto distIndex = e.get();
-				auto inputLayer = dynamic_cast<InputLayer&>((*NN.NetworkLayers)[0]);
-				auto distInputLayer = dynamic_cast<InputLayer&>((*(*(*distributedNeuralNetworks)[distIndex]).NetworkLayers)[0]);
+				auto inputLayer = dynamic_cast<InputLayer&>((*NN.Layers)[0]);
+				auto distInputLayer = dynamic_cast<InputLayer&>((*(*(*distributedNeuralNetworks)[distIndex]).Layers)[0]);
 				*inputLayer.NeuronOutputs += *distInputLayer.NeuronOutputs;
 				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
-					auto &L = dynamic_cast<Layer&>((*NN.NetworkLayers)[layer]);
-					auto &dL = dynamic_cast<Layer&>((*(*(*distributedNeuralNetworks)[distIndex]).NetworkLayers)[layer]);
+					auto &L = dynamic_cast<Layer&>((*NN.Layers)[layer]);
+					auto &dL = dynamic_cast<Layer&>((*(*(*distributedNeuralNetworks)[distIndex]).Layers)[layer]);
 
 					if (isCancelling) return 0.0;
 					*L.WeightGradient += *dL.WeightGradient;
@@ -193,13 +193,13 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 			for (auto &d : (*distributedNeuralNetworks))
 			{
 				if (isCancelling) return 0.0;
-				auto inputLayer = dynamic_cast<InputLayer&>((*NN.NetworkLayers)[0]);
-				auto distInputLayer = dynamic_cast<InputLayer&>((*d->NetworkLayers)[0]);
+				auto inputLayer = dynamic_cast<InputLayer&>((*NN.Layers)[0]);
+				auto distInputLayer = dynamic_cast<InputLayer&>((*d->Layers)[0]);
 				*inputLayer.NeuronOutputs += *distInputLayer.NeuronOutputs;
 				for (uint layer = 1; layer < NN.LayerCount; layer++)
 				{
-					auto L = dynamic_cast<Layer&>((*NN.NetworkLayers)[layer]);
-					auto dL = dynamic_cast<Layer&>((*d->NetworkLayers)[layer]);
+					auto L = dynamic_cast<Layer&>((*NN.Layers)[layer]);
+					auto dL = dynamic_cast<Layer&>((*d->Layers)[layer]);
 
 					if (isCancelling) return 0.0;
 					*dL.Weight = *L.Weight;

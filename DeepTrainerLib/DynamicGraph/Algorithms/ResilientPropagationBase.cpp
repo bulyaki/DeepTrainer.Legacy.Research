@@ -85,7 +85,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	{
 		for (uint layer = 1; layer < NN.LayerCount; layer++)
 		{ 
-			auto N = dynamic_cast<ResilientPropagationLayer&>((*NN.NetworkLayers)[layer]);
+			auto N = dynamic_cast<ResilientPropagationLayer&>((*NN.Layers)[layer]);
 			//	WEIGHTS
 			//	Product of current and previous gradients. Only their sign matters.
 			*N.WeightDecision = N.WeightGradient->Signum();

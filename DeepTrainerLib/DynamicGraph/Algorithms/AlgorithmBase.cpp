@@ -68,6 +68,8 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 
 	unsigned long long CAlgorithmBase::GetConnections() { return Connections; }
 
+	long double CAlgorithmBase::GetTempMeanSquareError() { return TempMeanSquareError; }
+
 	///////////////////////////////////////////////////////////////////////////////
 	// Backpropagation
 	//
@@ -83,7 +85,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 				//if (layer == NN.LayerCount - 1)
 				if (!NextLayer.has_value())
 				{
-					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation);
+					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
 					*CL.Error = (*NN.Target - *NN.Output);
 					*CL.Error *= *CL.NeuronInputs;
 					MatrixType TempError = CL.Error->Average();
@@ -91,7 +93,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 				}
 				else
 				{
-					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation);
+					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
 					*CL.Error = (NL.Error->Transpose() * *NL.Weight).Transpose();
 					NL.Error->Transpose(); // switch back to normal
 					CL.Error->Transpose();
@@ -166,7 +168,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 			{
 				*CL.NeuronInputs = *CL.Weight * *PL.NeuronOutputs;
 				*CL.NeuronInputs += *CL.Bias;
-				*CL.NeuronOutputs = ActivateForward(*CL.NeuronInputs, *CL.Activation);
+				*CL.NeuronOutputs = ActivateForward(*CL.NeuronInputs, *CL.Activation.value());
 			}
 			if (!NextLayer.has_value())
 			{
@@ -186,20 +188,20 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 		{
 			bool found = false;
 			uint index = 1;
-			while (found || !(*nn.NetworkLayers)[index].Next.has_value())
+			while (found || !(*nn.Layers)[index].Next.has_value())
 			{
-				found = &((*nn.NetworkLayers)[index]) == &*CurrentLayer.value();
+				found = &((*nn.Layers)[index]) == &*CurrentLayer.value();
 				if (!found) index++; else break;
 			}
-			auto PL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index - 1]);
-			auto CL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index]);
-			auto NL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index + 1]);
+			auto PL = dynamic_cast<Layer&>((*nn.Layers)[index - 1]);
+			auto CL = dynamic_cast<Layer&>((*nn.Layers)[index]);
+			auto NL = dynamic_cast<Layer&>((*nn.Layers)[index + 1]);
 
 			//for (uint layer = 1; layer < nn.LayerCount; layer++)
 			{
 				*CL.NeuronInputs = *CL.Weight * *PL.NeuronOutputs;
 				*CL.NeuronInputs += *CL.Bias;
-				*CL.NeuronOutputs = ActivateForward(*CL.NeuronInputs, *CL.Activation);
+				*CL.NeuronOutputs = ActivateForward(*CL.NeuronInputs, *CL.Activation.value());
 				if (CL.NeuronOutputs->GetColumns() == PL.NeuronOutputs->GetColumns() &&
 					CL.NeuronOutputs->GetRows() == PL.NeuronOutputs->GetRows())
 				{
@@ -270,19 +272,19 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 			{
 				bool found = false;
 				uint index = 1;
-				while (found || !(*nn.NetworkLayers)[index].Next.has_value())
+				while (found || !(*nn.Layers)[index].Next.has_value())
 				{
-					found = &((*nn.NetworkLayers)[index]) == &*CurrentLayer.value();
+					found = &((*nn.Layers)[index]) == &*CurrentLayer.value();
 					if (!found) index++; else break;
 				}
-				auto PL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index - 1]);
-				auto CL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index]);
-				auto NL = dynamic_cast<Layer&>((*nn.NetworkLayers)[index + 1]);
+				auto PL = dynamic_cast<Layer&>((*nn.Layers)[index - 1]);
+				auto CL = dynamic_cast<Layer&>((*nn.Layers)[index]);
+				auto NL = dynamic_cast<Layer&>((*nn.Layers)[index + 1]);
 
 				//if (layer == nn.LayerCount - 1)
 				if (!NextLayer.has_value())
 				{
-					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation);
+					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
 					*CL.Error = (*nn.Target - *nn.Output);
 					*CL.Error *= *CL.NeuronInputs;
 					MatrixType TempError = CL.Error->Average();
@@ -290,7 +292,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 				}
 				else
 				{
-					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation);
+					ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
 					*CL.Error = (NL.Error->Transpose() * *NL.Weight).Transpose();
 					NL.Error->Transpose(); // switch back to normal
 					CL.Error->Transpose();

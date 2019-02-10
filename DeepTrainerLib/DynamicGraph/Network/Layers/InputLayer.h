@@ -17,11 +17,11 @@ namespace DeepTrainer::DynamicGraph
 			class InputLayer : public LayerBase
 			{
 			public:
-				NNTRAINERLIB_API InputLayer(shared_ptr<LayerBase> next, uint inputCount);
-				NNTRAINERLIB_API InputLayer(const InputLayer &other);
-				NNTRAINERLIB_API InputLayer(InputLayer &&other);
-				NNTRAINERLIB_API InputLayer& operator=(const InputLayer &other);
-				NNTRAINERLIB_API InputLayer& operator=(InputLayer &&other);
+				DEEPTRAINER_API InputLayer(shared_ptr<LayerBase> next, uint inputCount);
+				DEEPTRAINER_API InputLayer(const InputLayer &other);
+				DEEPTRAINER_API InputLayer(InputLayer &&other);
+				DEEPTRAINER_API InputLayer& operator=(const InputLayer &other);
+				DEEPTRAINER_API InputLayer& operator=(InputLayer &&other);
 			public:
 				union {
 					uint NeuronCount;

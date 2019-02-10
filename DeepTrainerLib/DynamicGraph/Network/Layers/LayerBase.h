@@ -22,15 +22,15 @@ namespace DeepTrainer::DynamicGraph
 			class LayerBase
 			{
 			public:
-				NNTRAINERLIB_API LayerBase(shared_ptr<LayerBase> previous, shared_ptr<LayerBase> next);
-				NNTRAINERLIB_API LayerBase(const LayerBase &other);
-				NNTRAINERLIB_API LayerBase(LayerBase &&other);
-				NNTRAINERLIB_API LayerBase& operator=(const LayerBase &other);
-				NNTRAINERLIB_API LayerBase& operator=(LayerBase &&other);
-				NNTRAINERLIB_API virtual ~LayerBase();
+				DEEPTRAINER_API LayerBase(shared_ptr<LayerBase> previous, shared_ptr<LayerBase> next);
+				DEEPTRAINER_API LayerBase(const LayerBase &other);
+				DEEPTRAINER_API LayerBase(LayerBase &&other);
+				DEEPTRAINER_API LayerBase& operator=(const LayerBase &other);
+				DEEPTRAINER_API LayerBase& operator=(LayerBase &&other);
+				DEEPTRAINER_API virtual ~LayerBase();
 			public:
-				shared_ptr<CAlgorithmBase> Algorithm;
-				shared_ptr<IActivation> Activation;
+				optional<shared_ptr<CAlgorithmBase>> Algorithm;
+				optional<shared_ptr<IActivation>> Activation;
 				optional<shared_ptr<LayerBase>> Previous;
 				optional<shared_ptr<LayerBase>> Next;
 			};

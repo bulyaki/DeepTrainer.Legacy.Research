@@ -13,14 +13,14 @@ namespace DeepTrainer::DynamicGraph
 		class CBackpropagation : public CBackpropagationBase
 		{
 		public:
-			NNTRAINERLIB_API explicit CBackpropagation(const CNeuralNetwork& neuralNetwork);
-			NNTRAINERLIB_API virtual ~CBackpropagation();
-			NNTRAINERLIB_API CBackpropagation(const CBackpropagation& other);
-			NNTRAINERLIB_API CBackpropagation(CBackpropagation&& other);
-			NNTRAINERLIB_API CBackpropagation& operator=(const CBackpropagation& other);
-			NNTRAINERLIB_API CBackpropagation& operator=(CBackpropagation&& other);
-			NNTRAINERLIB_API virtual double Learn();
-			NNTRAINERLIB_API virtual EAlgorithmType GetAlgorithmType() { return EAlgorithmType::Backpropagation; }
+			DEEPTRAINER_API explicit CBackpropagation(const CNeuralNetwork& neuralNetwork);
+			DEEPTRAINER_API virtual ~CBackpropagation();
+			DEEPTRAINER_API CBackpropagation(const CBackpropagation& other);
+			DEEPTRAINER_API CBackpropagation(CBackpropagation&& other);
+			DEEPTRAINER_API CBackpropagation& operator=(const CBackpropagation& other);
+			DEEPTRAINER_API CBackpropagation& operator=(CBackpropagation&& other);
+			DEEPTRAINER_API virtual double Learn();
+			DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() { return EAlgorithmType::Backpropagation; }
 
 		protected:
 			void CalculateGradients(unsigned int vectorIndex);

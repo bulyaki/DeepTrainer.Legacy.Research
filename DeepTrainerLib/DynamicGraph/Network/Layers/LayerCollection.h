@@ -29,21 +29,45 @@ namespace DeepTrainer::DynamicGraph
 			class LayerCollection
 			{
 			public:
-				NNTRAINERLIB_API LayerCollection();
-				NNTRAINERLIB_API LayerCollection(const LayerCollection &other);
-				NNTRAINERLIB_API LayerCollection(LayerCollection &&other);
-				NNTRAINERLIB_API LayerCollection& operator=(const LayerCollection &other);
-				NNTRAINERLIB_API LayerCollection& operator=(LayerCollection &&other);
-				NNTRAINERLIB_API virtual shared_ptr<Layer> Share(uint layerIndex);
-				NNTRAINERLIB_API virtual Layer& operator[](uint layerIndex);
-				NNTRAINERLIB_API virtual const Layer& operator[](uint layerIndex) const;
-				NNTRAINERLIB_API virtual void AddLayer(const Layer& matrix);
-				NNTRAINERLIB_API virtual IActivation& GetActivation(uint layerIndex) const;
+				typedef vector<shared_ptr<Layer>>::iterator Iterator;
+				typedef vector<shared_ptr<Layer>>::reverse_iterator ReverseIterator;
+				DEEPTRAINER_API LayerCollection();
+				DEEPTRAINER_API LayerCollection(const LayerCollection &other);
+				DEEPTRAINER_API LayerCollection(LayerCollection &&other);
+				DEEPTRAINER_API LayerCollection& operator=(const LayerCollection &other);
+				DEEPTRAINER_API LayerCollection& operator=(LayerCollection &&other);
+				DEEPTRAINER_API virtual shared_ptr<Layer> Share(uint layerIndex);
+				DEEPTRAINER_API virtual Layer& operator[](uint layerIndex);
+				DEEPTRAINER_API virtual const Layer& operator[](uint layerIndex) const;
+				DEEPTRAINER_API virtual void AddLayer(const Layer& matrix);
+				DEEPTRAINER_API virtual IActivation& GetActivation(uint layerIndex) const;
 				static shared_ptr<LayerCollection> Create(const CNeuralNetwork& neuralNetwork, vector<EActivationType>& activationFunctions, vector<uint>& neuronCounts, vector<EAlgorithmType>& algorithms);
-
+				DEEPTRAINER_API virtual Iterator last();
+				DEEPTRAINER_API virtual Iterator begin();
+				DEEPTRAINER_API virtual Iterator end();
+				DEEPTRAINER_API virtual ReverseIterator rbegin();
+				DEEPTRAINER_API virtual ReverseIterator rend();
 			private:
 				shared_ptr<vector<shared_ptr<Layer>>> layers;
 			};
+
+			template<class T>
+			class ReverseAdapter
+			{
+			public:
+				ReverseAdapter(T& container) : m_container(container) {}
+				typename T::ReverseIterator begin() { return m_container.rbegin(); }
+				typename T::ReverseIterator end() { return m_container.rend(); }
+
+			private:
+				T& m_container;
+			};
+
+			template<class T>
+			ReverseAdapter<T> MakeReverse(T& container)
+			{
+				return ReverseAdapter<T>(container);
+			}
 		}
 	}
 }

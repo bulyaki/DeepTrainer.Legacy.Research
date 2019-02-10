@@ -15,14 +15,14 @@ namespace DeepTrainer::DynamicGraph
 			class CBatchBackpropagation : public CBackpropagation
 			{
 			public:
-				NNTRAINERLIB_API explicit CBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
-				NNTRAINERLIB_API virtual ~CBatchBackpropagation();
-				NNTRAINERLIB_API CBatchBackpropagation(const CBatchBackpropagation& other);
-				NNTRAINERLIB_API CBatchBackpropagation(CBatchBackpropagation&& other);
-				NNTRAINERLIB_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);
-				NNTRAINERLIB_API CBatchBackpropagation& operator=(CBatchBackpropagation&& other);
-				NNTRAINERLIB_API virtual double Learn();
-				NNTRAINERLIB_API virtual EAlgorithmType GetAlgorithmType() override { return EAlgorithmType::BatchBackpropagation; }
+				DEEPTRAINER_API explicit CBatchBackpropagation(const CNeuralNetwork& neuralNetwork);
+				DEEPTRAINER_API virtual ~CBatchBackpropagation();
+				DEEPTRAINER_API CBatchBackpropagation(const CBatchBackpropagation& other);
+				DEEPTRAINER_API CBatchBackpropagation(CBatchBackpropagation&& other);
+				DEEPTRAINER_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);
+				DEEPTRAINER_API CBatchBackpropagation& operator=(CBatchBackpropagation&& other);
+				DEEPTRAINER_API virtual double Learn();
+				DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() override { return EAlgorithmType::BatchBackpropagation; }
 				uint BatchSize;
 			protected:
 				void CalculateGradients(uint batchStart, uint batchEnd);

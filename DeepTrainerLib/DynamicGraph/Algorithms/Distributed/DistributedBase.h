@@ -24,15 +24,15 @@ namespace DeepTrainer::DynamicGraph
 			class CDistributedBase : virtual public CAlgorithmBase
 			{
 			public:
-				NNTRAINERLIB_API explicit CDistributedBase(const CNeuralNetwork& neuralNetwork);
-				NNTRAINERLIB_API virtual ~CDistributedBase();
-				NNTRAINERLIB_API CDistributedBase(const CDistributedBase& other);
-				NNTRAINERLIB_API CDistributedBase(CDistributedBase&& other);
-				NNTRAINERLIB_API CDistributedBase& operator=(const CDistributedBase& other);
-				NNTRAINERLIB_API CDistributedBase& operator=(CDistributedBase&& other);
-				NNTRAINERLIB_API virtual double Learn();
-				NNTRAINERLIB_API virtual void UpdateWeights() = 0;
-				NNTRAINERLIB_API virtual void Stop();
+				DEEPTRAINER_API explicit CDistributedBase(const CNeuralNetwork& neuralNetwork);
+				DEEPTRAINER_API virtual ~CDistributedBase();
+				DEEPTRAINER_API CDistributedBase(const CDistributedBase& other);
+				DEEPTRAINER_API CDistributedBase(CDistributedBase&& other);
+				DEEPTRAINER_API CDistributedBase& operator=(const CDistributedBase& other);
+				DEEPTRAINER_API CDistributedBase& operator=(CDistributedBase&& other);
+				DEEPTRAINER_API virtual double Learn();
+				DEEPTRAINER_API virtual void UpdateWeights() = 0;
+				DEEPTRAINER_API virtual void Stop();
 			protected:
 				uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 				unique_ptr<Locker> locker;

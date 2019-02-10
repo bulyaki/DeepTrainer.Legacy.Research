@@ -13,11 +13,11 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	class ResilientPropagationLayer : public Layer
 	{
 	public:
-		NNTRAINERLIB_API ResilientPropagationLayer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
-		NNTRAINERLIB_API ResilientPropagationLayer(const ResilientPropagationLayer &other);
-		NNTRAINERLIB_API ResilientPropagationLayer(ResilientPropagationLayer &&other);
-		NNTRAINERLIB_API ResilientPropagationLayer& operator=(const ResilientPropagationLayer &other);
-		NNTRAINERLIB_API ResilientPropagationLayer& operator=(ResilientPropagationLayer &&other);
+		DEEPTRAINER_API ResilientPropagationLayer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
+		DEEPTRAINER_API ResilientPropagationLayer(const ResilientPropagationLayer &other);
+		DEEPTRAINER_API ResilientPropagationLayer(ResilientPropagationLayer &&other);
+		DEEPTRAINER_API ResilientPropagationLayer& operator=(const ResilientPropagationLayer &other);
+		DEEPTRAINER_API ResilientPropagationLayer& operator=(ResilientPropagationLayer &&other);
 
 		shared_ptr<CMatrix> MetaWeightGradient;
 		shared_ptr<CMatrix> WeightDecision;

@@ -6,5 +6,5 @@
 
 namespace DeepTrainer::DynamicGraph::Matrix
 {
-	NNTRAINERLIB_API unsigned int Globals::MatrixPartitionSize = 8;
+	DEEPTRAINER_API unsigned int Globals::MatrixPartitionSize = 8;
 }

@@ -58,15 +58,16 @@ namespace DeepTrainer::DynamicGraph
 			shared_ptr<IMatrix> TestOutput;
 			shared_ptr<IMatrix> TestTarget;
 
-			shared_ptr<LayerCollection> NetworkLayers;
+			shared_ptr<LayerCollection> Layers;
 
-			NNTRAINERLIB_API explicit CNeuralNetwork(const CNeuralNetworkParameters &parameters);
-			NNTRAINERLIB_API CNeuralNetwork(const CNeuralNetwork &other);
-			NNTRAINERLIB_API CNeuralNetwork& operator=(const CNeuralNetwork& other);
-			NNTRAINERLIB_API virtual ~CNeuralNetwork();
-			NNTRAINERLIB_API void Initialize();
-			NNTRAINERLIB_API void Load(const string &filename);
-			NNTRAINERLIB_API void Save(const string &filename);
+			DEEPTRAINER_API explicit CNeuralNetwork(const CNeuralNetworkParameters &parameters);
+			DEEPTRAINER_API CNeuralNetwork(const CNeuralNetwork &other);
+			DEEPTRAINER_API CNeuralNetwork& operator=(const CNeuralNetwork& other);
+			DEEPTRAINER_API virtual ~CNeuralNetwork();
+			DEEPTRAINER_API void Initialize();
+			DEEPTRAINER_API void Load(const string &filename);
+			DEEPTRAINER_API void Save(const string &filename);
+			DEEPTRAINER_API MatrixType Learn();
 
 		protected:
 			void Initialize(const IMatrix& loadedData);

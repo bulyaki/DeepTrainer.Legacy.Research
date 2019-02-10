@@ -19,12 +19,12 @@ namespace DeepTrainer::DynamicGraph
 			class Layer : public LayerBase
 			{
 			public:
-				NNTRAINERLIB_API Layer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
-				NNTRAINERLIB_API Layer(const Layer &other);
-				NNTRAINERLIB_API Layer(Layer &&other);
-				NNTRAINERLIB_API Layer& operator=(const Layer &other);
-				NNTRAINERLIB_API Layer& operator=(Layer &&other);
-				NNTRAINERLIB_API virtual ~Layer();
+				DEEPTRAINER_API Layer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
+				DEEPTRAINER_API Layer(const Layer &other);
+				DEEPTRAINER_API Layer(Layer &&other);
+				DEEPTRAINER_API Layer& operator=(const Layer &other);
+				DEEPTRAINER_API Layer& operator=(Layer &&other);
+				DEEPTRAINER_API virtual ~Layer();
 				union {
 					uint NeuronCount;
 					uint MatrixRows;

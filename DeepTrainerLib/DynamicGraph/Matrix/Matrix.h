@@ -32,97 +32,97 @@ namespace DeepTrainer::DynamicGraph
 		class CMatrix : public IMatrix
 		{
 		public:
-			static NNTRAINERLIB_API CMatrix Create(uint size);
-			static NNTRAINERLIB_API CMatrix Create(uint rows, uint columns);
+			static DEEPTRAINER_API CMatrix Create(uint size);
+			static DEEPTRAINER_API CMatrix Create(uint rows, uint columns);
 
-			NNTRAINERLIB_API CMatrix(uint rows, uint columns);
-			NNTRAINERLIB_API CMatrix(uint size);
-			NNTRAINERLIB_API CMatrix(const IMatrix & other);
-			NNTRAINERLIB_API CMatrix(const CMatrix & other);
-			NNTRAINERLIB_API CMatrix(CMatrix && other);
-			NNTRAINERLIB_API CMatrix(IMatrix && other);
-			NNTRAINERLIB_API virtual ~CMatrix();
+			DEEPTRAINER_API CMatrix(uint rows, uint columns);
+			DEEPTRAINER_API CMatrix(uint size);
+			DEEPTRAINER_API CMatrix(const IMatrix & other);
+			DEEPTRAINER_API CMatrix(const CMatrix & other);
+			DEEPTRAINER_API CMatrix(CMatrix && other);
+			DEEPTRAINER_API CMatrix(IMatrix && other);
+			DEEPTRAINER_API virtual ~CMatrix();
 
-			NNTRAINERLIB_API virtual IMatrix& operator=(const IMatrix &);
-			NNTRAINERLIB_API virtual IMatrix& operator=(const CMatrix &);
-			NNTRAINERLIB_API virtual IMatrix& operator=(IMatrix &&);
-			NNTRAINERLIB_API virtual IMatrix& operator=(CMatrix &&);
-			NNTRAINERLIB_API virtual IMatrix& operator=(MatrixType);
+			DEEPTRAINER_API virtual IMatrix& operator=(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator=(const CMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator=(IMatrix &&);
+			DEEPTRAINER_API virtual IMatrix& operator=(CMatrix &&);
+			DEEPTRAINER_API virtual IMatrix& operator=(MatrixType);
 
-			NNTRAINERLIB_API virtual IMatrix& operator+=(MatrixType);
-			NNTRAINERLIB_API virtual IMatrix& operator-=(MatrixType);
-			NNTRAINERLIB_API virtual IMatrix& operator*=(MatrixType);
-			NNTRAINERLIB_API virtual IMatrix& operator/=(MatrixType);
+			DEEPTRAINER_API virtual IMatrix& operator+=(MatrixType);
+			DEEPTRAINER_API virtual IMatrix& operator-=(MatrixType);
+			DEEPTRAINER_API virtual IMatrix& operator*=(MatrixType);
+			DEEPTRAINER_API virtual IMatrix& operator/=(MatrixType);
 
-			NNTRAINERLIB_API virtual IMatrix& operator+=(const IMatrix &);
-			NNTRAINERLIB_API virtual IMatrix& operator-=(const IMatrix &);
-			NNTRAINERLIB_API virtual IMatrix& operator*=(const IMatrix &);
-			NNTRAINERLIB_API virtual IMatrix& operator/=(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator+=(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator-=(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator*=(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix& operator/=(const IMatrix &);
 
-			NNTRAINERLIB_API virtual CMatrix operator+(const IMatrix &);
-			NNTRAINERLIB_API virtual CMatrix operator-(const IMatrix &);
-			NNTRAINERLIB_API virtual CMatrix operator*(IMatrix &);
-			NNTRAINERLIB_API virtual CMatrix operator/(const IMatrix &);
+			DEEPTRAINER_API virtual CMatrix operator+(const IMatrix &);
+			DEEPTRAINER_API virtual CMatrix operator-(const IMatrix &);
+			DEEPTRAINER_API virtual CMatrix operator*(IMatrix &);
+			DEEPTRAINER_API virtual CMatrix operator/(const IMatrix &);
 
-			NNTRAINERLIB_API virtual CMatrix operator+(MatrixType);
-			NNTRAINERLIB_API virtual CMatrix operator-(MatrixType);
-			NNTRAINERLIB_API virtual CMatrix operator*(MatrixType);
-			NNTRAINERLIB_API virtual CMatrix operator/(MatrixType);
-			NNTRAINERLIB_API virtual CMatrix Pow2();
-			NNTRAINERLIB_API virtual CMatrix Pow(MatrixType exponent);
-			NNTRAINERLIB_API virtual MatrixType Sum();
-			NNTRAINERLIB_API virtual CMatrix operator-();
+			DEEPTRAINER_API virtual CMatrix operator+(MatrixType);
+			DEEPTRAINER_API virtual CMatrix operator-(MatrixType);
+			DEEPTRAINER_API virtual CMatrix operator*(MatrixType);
+			DEEPTRAINER_API virtual CMatrix operator/(MatrixType);
+			DEEPTRAINER_API virtual CMatrix Pow2();
+			DEEPTRAINER_API virtual CMatrix Pow(MatrixType exponent);
+			DEEPTRAINER_API virtual MatrixType Sum();
+			DEEPTRAINER_API virtual CMatrix operator-();
 
-			NNTRAINERLIB_API virtual void Set(uint, uint, MatrixType);
-			NNTRAINERLIB_API virtual MatrixType const Get(uint, uint) const;
-			NNTRAINERLIB_API virtual uint const GetUInt(uint, uint) const;
-			NNTRAINERLIB_API virtual int const GetInt(uint, uint) const;
-			NNTRAINERLIB_API virtual CMatrix GetRow(uint) const;
-			NNTRAINERLIB_API virtual CMatrix GetColumn(uint) const;
-			NNTRAINERLIB_API virtual void SetRow(const IMatrix &, uint);
-			NNTRAINERLIB_API virtual void SetColumn(const IMatrix &, uint);
-			NNTRAINERLIB_API virtual CMatrix Minimum(const IMatrix &, const IMatrix &);
-			NNTRAINERLIB_API virtual CMatrix Maximum(const IMatrix &, const IMatrix &);
-			NNTRAINERLIB_API virtual CMatrix Minimum(const IMatrix &, MatrixType);
-			NNTRAINERLIB_API virtual CMatrix Maximum(const IMatrix &, MatrixType);
-			NNTRAINERLIB_API virtual CMatrix MinimumWhereNotZero(const IMatrix &, MatrixType);
-			NNTRAINERLIB_API virtual CMatrix MaximumWhereNotZero(const IMatrix &, MatrixType);
-			NNTRAINERLIB_API virtual void Mask(const IMatrix &);
-			NNTRAINERLIB_API virtual IMatrix &Transpose();
-			NNTRAINERLIB_API virtual bool IsTransposed() const;
-			NNTRAINERLIB_API virtual CMatrix Signum();
-			NNTRAINERLIB_API virtual void Zero();
-			NNTRAINERLIB_API virtual void Diag(const IMatrix &);
-			NNTRAINERLIB_API virtual void Diag(MatrixType);
-			NNTRAINERLIB_API virtual void ZeroDiag(const IMatrix &);
-			NNTRAINERLIB_API virtual void ZeroDiag(MatrixType);
-			NNTRAINERLIB_API virtual void SeparateBySign(IMatrix &, IMatrix &, IMatrix &);
-			NNTRAINERLIB_API virtual void ConjoinBySign(const IMatrix &, const IMatrix &, const IMatrix &);
-			NNTRAINERLIB_API virtual void Upper();
-			NNTRAINERLIB_API virtual MatrixType Det();
-			NNTRAINERLIB_API virtual MatrixType Average();
-			NNTRAINERLIB_API virtual void Rand(MatrixType, MatrixType);
-			NNTRAINERLIB_API virtual void Normalize(MatrixType, MatrixType, MatrixType &, MatrixType &);
-			NNTRAINERLIB_API virtual void NormalizeRows(MatrixType, MatrixType, IMatrix &);
-			NNTRAINERLIB_API virtual void DeNormalizeRows(IMatrix &);
-			NNTRAINERLIB_API virtual uint GetRows() const;
-			NNTRAINERLIB_API virtual void SetRows(uint rows);
-			NNTRAINERLIB_API virtual uint GetColumns() const;
-			NNTRAINERLIB_API virtual void SetColumns(uint columns);
-			NNTRAINERLIB_API virtual void Write(ofstream &outputStream) const;
-			NNTRAINERLIB_API virtual void Read(ifstream &inputStream);
-			NNTRAINERLIB_API virtual void Destroy();
-			NNTRAINERLIB_API virtual MatrixType &operator[](uint index);
-			NNTRAINERLIB_API virtual const MatrixType& CMatrix::operator[](uint index) const;
+			DEEPTRAINER_API virtual void Set(uint, uint, MatrixType);
+			DEEPTRAINER_API virtual MatrixType const Get(uint, uint) const;
+			DEEPTRAINER_API virtual uint const GetUInt(uint, uint) const;
+			DEEPTRAINER_API virtual int const GetInt(uint, uint) const;
+			DEEPTRAINER_API virtual CMatrix GetRow(uint) const;
+			DEEPTRAINER_API virtual CMatrix GetColumn(uint) const;
+			DEEPTRAINER_API virtual void SetRow(const IMatrix &, uint);
+			DEEPTRAINER_API virtual void SetColumn(const IMatrix &, uint);
+			DEEPTRAINER_API virtual CMatrix Minimum(const IMatrix &, const IMatrix &);
+			DEEPTRAINER_API virtual CMatrix Maximum(const IMatrix &, const IMatrix &);
+			DEEPTRAINER_API virtual CMatrix Minimum(const IMatrix &, MatrixType);
+			DEEPTRAINER_API virtual CMatrix Maximum(const IMatrix &, MatrixType);
+			DEEPTRAINER_API virtual CMatrix MinimumWhereNotZero(const IMatrix &, MatrixType);
+			DEEPTRAINER_API virtual CMatrix MaximumWhereNotZero(const IMatrix &, MatrixType);
+			DEEPTRAINER_API virtual void Mask(const IMatrix &);
+			DEEPTRAINER_API virtual IMatrix &Transpose();
+			DEEPTRAINER_API virtual bool IsTransposed() const;
+			DEEPTRAINER_API virtual CMatrix Signum();
+			DEEPTRAINER_API virtual void Zero();
+			DEEPTRAINER_API virtual void Diag(const IMatrix &);
+			DEEPTRAINER_API virtual void Diag(MatrixType);
+			DEEPTRAINER_API virtual void ZeroDiag(const IMatrix &);
+			DEEPTRAINER_API virtual void ZeroDiag(MatrixType);
+			DEEPTRAINER_API virtual void SeparateBySign(IMatrix &, IMatrix &, IMatrix &);
+			DEEPTRAINER_API virtual void ConjoinBySign(const IMatrix &, const IMatrix &, const IMatrix &);
+			DEEPTRAINER_API virtual void Upper();
+			DEEPTRAINER_API virtual MatrixType Det();
+			DEEPTRAINER_API virtual MatrixType Average();
+			DEEPTRAINER_API virtual void Rand(MatrixType, MatrixType);
+			DEEPTRAINER_API virtual void Normalize(MatrixType, MatrixType, MatrixType &, MatrixType &);
+			DEEPTRAINER_API virtual void NormalizeRows(MatrixType, MatrixType, IMatrix &);
+			DEEPTRAINER_API virtual void DeNormalizeRows(IMatrix &);
+			DEEPTRAINER_API virtual uint GetRows() const;
+			DEEPTRAINER_API virtual void SetRows(uint rows);
+			DEEPTRAINER_API virtual uint GetColumns() const;
+			DEEPTRAINER_API virtual void SetColumns(uint columns);
+			DEEPTRAINER_API virtual void Write(ofstream &outputStream) const;
+			DEEPTRAINER_API virtual void Read(ifstream &inputStream);
+			DEEPTRAINER_API virtual void Destroy();
+			DEEPTRAINER_API virtual MatrixType &operator[](uint index);
+			DEEPTRAINER_API virtual const MatrixType& CMatrix::operator[](uint index) const;
 
-			NNTRAINERLIB_API virtual Vector<MatrixType>::iterator Begin();
-			NNTRAINERLIB_API virtual Vector<MatrixType>::iterator End();
-			NNTRAINERLIB_API virtual Vector<MatrixType>::iterator CMatrix::OriginalBegin();
-			NNTRAINERLIB_API virtual Vector<MatrixType>::iterator CMatrix::OriginalEnd();
-			NNTRAINERLIB_API virtual const Vector<MatrixType>::const_iterator CBegin() const;
-			NNTRAINERLIB_API virtual const Vector<MatrixType>::const_iterator CEnd() const;
-			NNTRAINERLIB_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
-			NNTRAINERLIB_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator Begin();
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator End();
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator CMatrix::OriginalBegin();
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator CMatrix::OriginalEnd();
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CBegin() const;
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CEnd() const;
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
 
 			virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() { return PartitionContainer; }
 #ifdef __DEEPTRAINERCUDA__
@@ -143,7 +143,6 @@ namespace DeepTrainer::DynamicGraph
 			shared_ptr<MatrixPartitionContainer> PartitionContainer;
 
 		private:
-
 			class transposed_iterator : public Vector<MatrixType>::iterator
 			{
 			public:

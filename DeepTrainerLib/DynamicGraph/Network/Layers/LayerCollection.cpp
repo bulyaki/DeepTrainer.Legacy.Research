@@ -114,7 +114,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			shared_ptr<Layer> layer = algorithm->LayerFactoryCreate(activationFunctions[i], neuronCounts[i], neuronCounts[i - 1]);
 
 			// Create the activation for the layer
-			layer->Activation = ActivationFactory::CreateOrRetrieve(activationFunctions[i]);
+			layer->Activation.emplace(ActivationFactory::CreateOrRetrieve(activationFunctions[i]));
 
 			// Set the backward pointer to the previous layer 
 			layer->Previous.emplace((*layerCollection.layers)[i - 1]);
@@ -123,7 +123,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			(*layerCollection.layers)[i - 1]->Next.emplace(layer);
 
 			// Set the forward pointer of the previous algorithm to the current layer
-			(*(*layerCollection.layers)[i - 1]->Algorithm).NextLayer.emplace(layer);
+			(*(*layerCollection.layers)[i - 1]->Algorithm.value()).NextLayer.emplace(layer);
 
 			// Set the backward pointer of the current algorithm to the previous layer
 			algorithm->PreviousLayer.emplace((*layerCollection.layers)[i - 1]);
@@ -132,7 +132,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			algorithm->CurrentLayer.emplace(layer);
 
 			// Set the algorithm of the layer
-			layer->Algorithm = algorithm;
+			layer->Algorithm.emplace(algorithm);
 
 			// Add current layer to the collection
 			layerCollection.layers->push_back(layer);
@@ -148,7 +148,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			throw invalid_argument("index out of range");
 		}
 		
-		return *(((*layers)[layerIndex])->Activation);
+		return *(((*layers)[layerIndex])->Activation.value());
 	}
 
 	shared_ptr<Layer> LayerCollection::Share(uint layerIndex)
@@ -158,5 +158,41 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			throw invalid_argument("index out of range");
 		}
 		return (*layers)[layerIndex];
+	}
+
+	LayerCollection::Iterator LayerCollection::last()
+	{
+		auto it = layers->end();
+		return --it;
+	}
+
+	LayerCollection::Iterator LayerCollection::begin()
+	{
+		return layers->begin();
+	}
+
+	LayerCollection::Iterator LayerCollection::end()
+	{
+		return layers->end();
+	}
+
+	LayerCollection::ReverseIterator LayerCollection::rbegin()
+	{
+		return layers->rbegin();
+	}
+
+	LayerCollection::ReverseIterator LayerCollection::rend()
+	{
+		return layers->rend();
+	}
+
+	LayerCollection::Iterator begin(LayerCollection& collection)
+	{
+		return collection.begin();
+	}
+
+	LayerCollection::Iterator end(LayerCollection& collection)
+	{
+		return collection.end();
 	}
 }

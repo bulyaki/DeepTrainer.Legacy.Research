@@ -18,6 +18,8 @@
 #include "Layers/InputLayer.h"
 #include "Layers/LayerCollection.h"
 #include "../Utils/Locker.h"
+#include "../Algorithms/Backpropagation.h"
+#include "../Algorithms/ResilientPropagation.h"
 
 namespace DeepTrainer::DynamicGraph::Network
 {
@@ -44,19 +46,19 @@ namespace DeepTrainer::DynamicGraph::Network
 			InputCount = layers[0];
 			OutputCount = layers[layers.size() - 1];
 
-			NetworkLayers = LayerCollection::Create(*this, Parameters->ActivationFunctions, Parameters->NeuronCountCollection, Parameters->AlgorithmTypes);
+			Layers = LayerCollection::Create(*this, Parameters->ActivationFunctions, Parameters->NeuronCountCollection, Parameters->AlgorithmTypes);
 
 			InitializeLayers(InputCount, OutputCount);
 
-			auto inputLayer = dynamic_cast<InputLayer&>((*NetworkLayers)[0]);
+			auto inputLayer = dynamic_cast<InputLayer&>((*Layers)[0]);
 			inputLayer.NeuronOutputs->Zero();
 
 			for (uint layer = 1; layer < LayerCount; layer++)
 			{
-				if ((*NetworkLayers)[layer].Algorithm->GetAlgorithmType() == EAlgorithmType::ResilientPropagation ||
-					(*NetworkLayers)[layer].Algorithm->GetAlgorithmType() == EAlgorithmType::DistributedResilientPropagation)
+				if ((*Layers)[layer].Algorithm.value()->GetAlgorithmType() == EAlgorithmType::ResilientPropagation ||
+					(*Layers)[layer].Algorithm.value()->GetAlgorithmType() == EAlgorithmType::DistributedResilientPropagation)
 				{
-					auto L = dynamic_cast<ResilientPropagationLayer&>((*NetworkLayers)[layer]);
+					auto L = dynamic_cast<ResilientPropagationLayer&>((*Layers)[layer]);
 
 					*L.MetaBiasGradient = 0.1;
 					L.BiasDecision->Zero();
@@ -76,7 +78,7 @@ namespace DeepTrainer::DynamicGraph::Network
 					L.MetaWeightGradientZero->Zero();
 					L.MetaWeightGradientNegative->Zero();
 				}
-				auto L = dynamic_cast<Layer&>((*NetworkLayers)[layer]);
+				auto L = dynamic_cast<Layer&>((*Layers)[layer]);
 
 				L.NeuronInputs->Zero();
 				L.NeuronOutputs->Zero();
@@ -86,7 +88,7 @@ namespace DeepTrainer::DynamicGraph::Network
 				L.PreviousBiasGradient->Rand(-0.5, 0.5);
 				L.PreviousBiasUpdate->Zero();
 
-				L.Weight->Rand(L.Activation->GetNormalizationLowerBound(), L.Activation->GetNormalizationUpperBound());
+				L.Weight->Rand(L.Activation.value()->GetNormalizationLowerBound(), L.Activation.value()->GetNormalizationUpperBound());
 				L.WeightGradient->Zero();
 				L.WeightUpdate->Zero();
 				L.PreviousWeightGradient->Zero();
@@ -128,14 +130,14 @@ namespace DeepTrainer::DynamicGraph::Network
 	CNeuralNetwork::CNeuralNetwork(const CNeuralNetwork &other)
 		: Parameters(other.Parameters)
 		, locker(make_unique<Locker>())
-		, NetworkLayers(other.NetworkLayers)
+		, Layers(other.Layers)
 	{
 		Lock(*locker);
 
 		auto layers = Parameters->NeuronCountCollection;
 		LayerCount = other.LayerCount;
 
-		auto inputLayer = dynamic_cast<InputLayer&>((*NetworkLayers)[0]);
+		auto inputLayer = dynamic_cast<InputLayer&>((*Layers)[0]);
 
 		InputCount = (Parameters->NeuronCountCollection)[0];
 		OutputCount = (Parameters->NeuronCountCollection)[(Parameters->NeuronCountCollection).size() - 1];
@@ -177,7 +179,7 @@ namespace DeepTrainer::DynamicGraph::Network
 		if (this != &other)
 		{
 			Lock(*locker);
-			NetworkLayers = other.NetworkLayers;
+			Layers = other.Layers;
 			LayerCount = other.LayerCount;
 			Parameters = other.Parameters;
 
@@ -186,7 +188,7 @@ namespace DeepTrainer::DynamicGraph::Network
 
 			InitializeLayers(InputCount, OutputCount);
 
-			auto inputLayer = dynamic_cast<InputLayer&>((*NetworkLayers)[0]);
+			auto inputLayer = dynamic_cast<InputLayer&>((*Layers)[0]);
 
 			Data = other.Data;
 			TargetData = other.TargetData;
@@ -206,117 +208,6 @@ namespace DeepTrainer::DynamicGraph::Network
 			//Initialize();
 		}
 		return *this;
-	}
-
-	///////////////////////////////////////////////////////////////////////////////
-	// Save the current state of the Neural Network in to a binary file
-	//
-	void CNeuralNetwork::Save(const string &filename)
-	{
-		try
-		{
-			Lock(*locker);
-
-			ofstream outputStream(filename, ofstream::out);
-			if (outputStream)
-			{
-				uint layerCount = Parameters->NeuronCountCollection.size();
-				outputStream.write((const char *)&layerCount, sizeof(uint));
-				std::copy(Parameters->NeuronCountCollection.begin(), Parameters->NeuronCountCollection.end(), ostream_iterator<uint>(outputStream));
-				InBounds->Write(outputStream);
-				OutBounds->Write(outputStream);
-				for (uint layer = 0; layer < layerCount; layer++)
-				{
-					//Weight[layer].Write(outputStream);
-					//WeightGradient[layer].Write(outputStream);
-					//PreviousWeightGradient[layer].Write(outputStream);
-					//WeightUpdate[layer].Write(outputStream);
-					//PreviousWeightUpdate[layer].Write(outputStream);
-					//MetaWeightGradient[layer].Write(outputStream);
-					//Bias[layer].Write(outputStream);
-					//BiasGradient[layer].Write(outputStream);
-					//PreviousBiasGradient[layer].Write(outputStream);
-					//BiasUpdate[layer].Write(outputStream);
-					//PreviousBiasUpdate[layer].Write(outputStream);
-					//MetaBiasGradient[layer].Write(outputStream);
-				}
-				/*
-				outputStream.write((const char *)&RPropUpdateIncrement, sizeof(MatrixType));
-				outputStream.write((const char *)&RPropUpdateDecrement, sizeof(MatrixType));
-				outputStream.write((const char *)&RPropMinUpdate, sizeof(MatrixType));
-				outputStream.write((const char *)&RPropMaxUpdate, sizeof(MatrixType));
-				*/
-				outputStream.write((const char *)&TestSetRatio, sizeof(double));
-				outputStream.write((const char *)&TestingFrequency, sizeof(unsigned long));
-				outputStream.write((const char *)&LearnIterations, sizeof(unsigned long));
-				outputStream.write((const char *)&Iteration, sizeof(unsigned long));
-				outputStream.write((const char *)&TrainingDataRowCount, sizeof(uint));
-				outputStream.write((const char *)&TrainingDataColumnCount, sizeof(uint));
-			}
-		}
-		catch (const int e)
-		{
-			exit(e);
-		}
-	}
-
-	///////////////////////////////////////////////////////////////////////////////
-	// Initialize the network from a saved state
-	//
-	void CNeuralNetwork::Load(const string &filename)
-	{
-		try
-		{
-			Lock(*locker);
-
-			uint layers;
-			ifstream inputStream(filename);
-			inputStream.open(filename);
-			if (inputStream.is_open())
-			{
-				inputStream.read((char *)&layers, sizeof(uint));
-
-				Parameters->NeuronCountCollection.clear();
-				Parameters->NeuronCountCollection.resize(layers);
-				copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter((Parameters->NeuronCountCollection)));
-				CNeuralNetworkParameters parameters(*Parameters);
-				*this = CNeuralNetwork(parameters);
-
-				InBounds->Read(inputStream);
-				OutBounds->Read(inputStream);
-				for (uint layer = 1; layer < layers; layer++)
-				{
-					//Weight[layer].Read(inputStream);
-					//WeightGradient[layer].Read(inputStream);
-					//PreviousWeightGradient[layer].Read(inputStream);
-					//WeightUpdate[layer].Read(inputStream);
-					//PreviousWeightUpdate[layer].Read(inputStream);
-					//MetaWeightGradient[layer].Read(inputStream);
-					//Bias[layer].Read(inputStream);
-					//BiasGradient[layer].Read(inputStream);
-					//PreviousBiasGradient[layer].Read(inputStream);
-					//BiasUpdate[layer].Read(inputStream);
-					//PreviousBiasUpdate[layer].Read(inputStream);
-					//MetaBiasGradient[layer].Read(inputStream);
-				}
-			}
-			/*
-			inputStream.read((char *)&(RPropUpdateIncrement), sizeof(MatrixType));
-			inputStream.read((char *)&(RPropUpdateDecrement), sizeof(MatrixType));
-			inputStream.read((char *)&(RPropMinUpdate), sizeof(MatrixType));
-			inputStream.read((char *)&(RPropMaxUpdate), sizeof(MatrixType));
-			*/
-			inputStream.read((char *)&(TestSetRatio), sizeof(double));
-			inputStream.read((char *)&(TestingFrequency), sizeof(unsigned long));
-			inputStream.read((char *)&(LearnIterations), sizeof(unsigned long));
-			inputStream.read((char *)&(Iteration), sizeof(unsigned long));
-			inputStream.read((char *)&TrainingDataRowCount, sizeof(uint));
-			inputStream.read((char *)&TrainingDataColumnCount, sizeof(uint));
-		}
-		catch (const int e)
-		{
-			exit(e);
-		}
 	}
 
 	void CNeuralNetwork::Initialize()
@@ -445,6 +336,67 @@ namespace DeepTrainer::DynamicGraph::Network
 		{
 			exit(e);
 		}
+	}
+
+	MatrixType CNeuralNetwork::Learn()
+	{
+		auto inputDataCount = InputData->GetColumns();
+		for (uint VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
+		{
+			*NetworkInput = InputData->GetColumn(VectorIndex);
+			*Target = TargetData->GetColumn(VectorIndex);
+
+			for (auto layer : *Layers)
+			{
+				if (layer->Algorithm.has_value())
+				{
+					layer->Algorithm.value()->PropagateForward();
+				}
+			}
+
+			OutputData->SetColumn(*Output, VectorIndex);
+
+			for (auto layer : MakeReverse(*Layers))
+			{
+				if (layer->Algorithm.has_value())
+				{
+					layer->Algorithm.value()->PropagateBack();
+				}
+			}
+
+			for (auto layer : *Layers)
+			{
+				if (layer->Algorithm.has_value())
+				{
+					auto PL = dynamic_pointer_cast<Layer>(layer->Previous.value());
+
+					*layer->WeightGradient += *layer->Error * PL->NeuronOutputs->Transpose();
+					PL->NeuronOutputs->Transpose(); // switch back to normal
+					*layer->BiasGradient += *layer->Error;
+					layer->Algorithm.value()->SetConnections(layer->Algorithm.value()->GetConnections() + (unsigned long long)(layer->WeightGradient->GetRows() * layer->WeightGradient->GetColumns()));
+				}
+			}
+
+			for (auto layer : *Layers)
+			{
+				if (layer->Algorithm.has_value())
+				{
+					auto backprop = dynamic_pointer_cast<CBackpropagation>(layer->Algorithm.value());
+					auto rprop = dynamic_pointer_cast<CResilientPropagation>(layer->Algorithm.value());
+					if (backprop != nullptr)
+					{
+						backprop->UpdateWeights();
+					}
+					else if (rprop != nullptr)
+					{
+						rprop->UpdateWeights();
+					}
+				}
+			}
+
+			MeanSquareError = (*Layers->last())->Algorithm.value()->GetTempMeanSquareError() / (2.0 * (MatrixType)inputDataCount);
+		}
+		return 0.0f;
 	}
 }
 

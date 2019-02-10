@@ -5,9 +5,9 @@
 #pragma once
 
 #ifdef NNTRAINERLIB_EXPORTS
-#define NNTRAINERLIB_API __declspec(dllexport)
+#define DEEPTRAINER_API __declspec(dllexport)
 #else
-#define NNTRAINERLIB_API __declspec(dllimport)
+#define DEEPTRAINER_API __declspec(dllimport)
 #endif
 
 #include "../Matrix/Matrix.h"

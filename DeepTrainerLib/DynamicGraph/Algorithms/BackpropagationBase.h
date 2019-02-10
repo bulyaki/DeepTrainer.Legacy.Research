@@ -18,26 +18,24 @@ namespace DeepTrainer::DynamicGraph
 		class CBackpropagationBase : virtual public CAlgorithmBase, public IBackpropagation
 		{
 		public:
-			NNTRAINERLIB_API explicit CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
-			NNTRAINERLIB_API virtual ~CBackpropagationBase();
-			NNTRAINERLIB_API CBackpropagationBase(CBackpropagationBase&& other);
-			NNTRAINERLIB_API CBackpropagationBase(const CBackpropagationBase& other);
-			NNTRAINERLIB_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
-			NNTRAINERLIB_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
+			DEEPTRAINER_API explicit CBackpropagationBase(const CNeuralNetwork &neuralNetwork);
+			DEEPTRAINER_API virtual ~CBackpropagationBase();
+			DEEPTRAINER_API CBackpropagationBase(CBackpropagationBase&& other);
+			DEEPTRAINER_API CBackpropagationBase(const CBackpropagationBase& other);
+			DEEPTRAINER_API CBackpropagationBase& operator=(const CBackpropagationBase& other);
+			DEEPTRAINER_API CBackpropagationBase& operator=(CBackpropagationBase&& other);
 
-			NNTRAINERLIB_API virtual void SetLearnRate(MatrixType);
-			NNTRAINERLIB_API virtual void SetMomentum(MatrixType);
-			NNTRAINERLIB_API virtual void SetL2Lambda(MatrixType);
-			NNTRAINERLIB_API virtual MatrixType GetLearnRate();
-			NNTRAINERLIB_API virtual MatrixType GetMomentum();
-			NNTRAINERLIB_API virtual MatrixType GetL2Lambda();
-			NNTRAINERLIB_API virtual shared_ptr<Layer> LayerFactoryCreate(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount);
-			NNTRAINERLIB_API virtual double Learn() = 0;
-			NNTRAINERLIB_API virtual EAlgorithmType GetAlgorithmType() = 0;
-
+			DEEPTRAINER_API virtual void SetLearnRate(MatrixType);
+			DEEPTRAINER_API virtual void SetMomentum(MatrixType);
+			DEEPTRAINER_API virtual void SetL2Lambda(MatrixType);
+			DEEPTRAINER_API virtual MatrixType GetLearnRate();
+			DEEPTRAINER_API virtual MatrixType GetMomentum();
+			DEEPTRAINER_API virtual MatrixType GetL2Lambda();
+			DEEPTRAINER_API virtual shared_ptr<Layer> LayerFactoryCreate(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount);
+			DEEPTRAINER_API virtual double Learn() = 0;
+			DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() = 0;
+			DEEPTRAINER_API void UpdateWeights();
 		protected:
-			void UpdateWeights();
-
 			MatrixType LearnRate;
 			MatrixType Momentum;
 			MatrixType L2Lambda;
