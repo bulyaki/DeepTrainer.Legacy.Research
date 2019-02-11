@@ -179,8 +179,7 @@ namespace DeepTrainer::DynamicGraph::Utils
 				ifstream inputStream(filename);
 				if (inputStream.is_open())
 				{
-					streamoff CPos, NPos;
-					CPos = inputStream.tellg();
+					streamoff CPos = inputStream.tellg();
 					l = 0;
 					while (inputStream.tellg() < filesize)
 					{

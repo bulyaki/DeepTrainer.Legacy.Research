@@ -15,9 +15,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 {
 	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
 		: CAlgorithmBase(neuralNetwork)
-		, LearnRate(0.003)
-		, Momentum(0.6)
-		, L2Lambda(0.0)
+		, LearnRate(0.003f)
+		, Momentum(0.6f)
+		, L2Lambda(0.0f)
 	{
 	}
 
@@ -84,9 +84,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 			auto& N = *CurrentLayer.value();
 
 			*N.Weight += 
-				(*N.PreviousWeightGradient * (1.0 - Momentum) 
+				(*N.PreviousWeightGradient * (1.0f - Momentum) 
 					+ *N.WeightGradient * Momentum * -LearnRate - (*N.Weight * L2Lambda)) 
-				/ (double)NN.InputData->GetColumns();
+				/ (float)NN.InputData->GetColumns();
 
 			*N.PreviousWeightGradient = *N.WeightGradient;
 			N.WeightGradient->Zero();

@@ -3,9 +3,9 @@
 //***************************************************************************
 
 #ifdef NNTRAINERLIB_EXPORTS
-#define NNTRAINERLIB_API __declspec(dllexport)
+#define DEEPTRAINER_API __declspec(dllexport)
 #else
-#define NNTRAINERLIB_API __declspec(dllimport)
+#define DEEPTRAINER_API __declspec(dllimport)
 #endif
 
 #pragma once
@@ -17,8 +17,8 @@ namespace DeepTrainer
 		class Globals
 		{
 		public:
-			NNTRAINERLIB_API static void SetMatrixPartitionSize(int size);
-			NNTRAINERLIB_API static unsigned int MatrixPartitionSize;
+			DEEPTRAINER_API static void SetMatrixPartitionSize(int size);
+			DEEPTRAINER_API static unsigned int MatrixPartitionSize;
 		};
 	}
 }

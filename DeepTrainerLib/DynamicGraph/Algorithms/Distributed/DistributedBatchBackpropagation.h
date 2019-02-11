@@ -13,6 +13,7 @@ namespace DeepTrainer::DynamicGraph
 	{
 		namespace Distributed
 		{
+#pragma warning (disable:4250)
 			class CDistributedBatchBackpropagation : public CBackpropagationBase, public CDistributedBase
 			{
 			public:

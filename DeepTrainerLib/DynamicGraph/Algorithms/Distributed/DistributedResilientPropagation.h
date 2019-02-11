@@ -16,6 +16,7 @@ namespace DeepTrainer::DynamicGraph
 	{
 		namespace Distributed
 		{
+#pragma warning (disable:4250)
 			class CDistributedResilientPropagation : public CResilientPropagationBase, public CDistributedBase
 			{
 			public:

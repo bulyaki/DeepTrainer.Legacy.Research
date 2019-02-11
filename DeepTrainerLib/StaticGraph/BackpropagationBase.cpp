@@ -13,9 +13,9 @@ namespace DeepTrainer::StaticGraph
 {
 	CBackpropagationBase::CBackpropagationBase(const CNeuralNetwork &neuralNetwork)
 		: CDeepTrainerAlgorithmBase(neuralNetwork)
-		, LearnRate(0.003)
-		, Momentum(0.6)
-		, L2Lambda(0.0)
+		, LearnRate(0.003f)
+		, Momentum(0.6f)
+		, L2Lambda(0.0f)
 	{
 	}
 
@@ -75,9 +75,9 @@ namespace DeepTrainer::StaticGraph
 		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 		{
 			NN.Weight[layer] += 
-				(NN.PreviousWeightGradient[layer] * (1.0 - Momentum) 
+				(NN.PreviousWeightGradient[layer] * (1.0f - Momentum) 
 					+ NN.WeightGradient[layer] * Momentum * -LearnRate - (NN.Weight[layer] * L2Lambda)) 
-				/ (double)NN.InputData->GetColumns();
+				/ (MatrixType)NN.InputData->GetColumns();
 
 			NN.PreviousWeightGradient[layer] = NN.WeightGradient[layer];
 			NN.WeightGradient[layer].Zero();

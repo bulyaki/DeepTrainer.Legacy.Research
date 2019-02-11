@@ -256,7 +256,7 @@ namespace DeepTrainer::StaticGraph
 
 	MatrixType CMatrix::Sum()
 	{
-		return accumulate(CBegin(), CEnd(), 0.0);
+		return accumulate(CBegin(), CEnd(), 0.0f);
 	}
 
 	CMatrix CMatrix::operator*(IMatrix &RMatrix)
@@ -505,13 +505,13 @@ namespace DeepTrainer::StaticGraph
 
 	void CMatrix::NonLockingZero()
 	{
-		fill(Begin(), End(), 0.0);
+		fill(Begin(), End(), 0.0f);
 	}
 
 	void CMatrix::Zero()
 	{
 		Lock lock(*locker);
-		fill(Begin(), End(), 0.0);
+		fill(Begin(), End(), 0.0f);
 	}
 
 	void CMatrix::ZeroDiag(const IMatrix &vector)
@@ -631,7 +631,7 @@ namespace DeepTrainer::StaticGraph
 			throw invalid_argument("dimensions not equal");
 		}
 
-		transform(Matrix2.CBegin(), Matrix2.CEnd(), CBegin(), Begin(), [](MatrixType i, MatrixType j) { return (i < 0.0) ? 0.0 : j; });
+		transform(Matrix2.CBegin(), Matrix2.CEnd(), CBegin(), Begin(), [](MatrixType i, MatrixType j) { return (i < 0.0f) ? 0.0f : j; });
 	}
 
 	CMatrix CMatrix::Minimum(const IMatrix &Matrix1, const IMatrix &Matrix2)
@@ -675,14 +675,14 @@ namespace DeepTrainer::StaticGraph
 	CMatrix CMatrix::MinimumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 	{
 		CMatrix ret(Matrix1);
-		transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0) ? ((Value2 < i) ? Value2 : i) : i; });
+		transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0f) ? ((Value2 < i) ? Value2 : i) : i; });
 		return ret;
 	}
 
 	CMatrix CMatrix::MaximumWhereNotZero(const IMatrix &Matrix1, MatrixType Value2)
 	{
 		CMatrix ret(Matrix1);
-		transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0) ? ((Value2 > i) ? Value2 : i) : i; });
+		transform(Matrix1.CBegin(), Matrix1.CEnd(), ret.Begin(), [Value2](MatrixType i) { return (i != 0.0f) ? ((Value2 > i) ? Value2 : i) : i; });
 		return ret;
 	}
 
@@ -703,7 +703,7 @@ namespace DeepTrainer::StaticGraph
 		CMatrix ret(GetRows(), GetColumns());
 		transform(CBegin(), CEnd(), ret.Begin(), [](MatrixType i)
 		{
-			return ((i > 0.0) ? 1.0 : ((i < 0.0) ? -1.0 : 0.0)); }
+			return ((i > 0.0f) ? 1.0f : ((i < 0.0f) ? -1.0f : 0.0f)); }
 		);
 		return ret;
 	}
@@ -718,13 +718,13 @@ namespace DeepTrainer::StaticGraph
 		for (uint index = 0; index < (Rows*Columns); index++)
 		{
 			Value = (*matrix)[index];
-			if (Value == 0.0) MZero[index] = 1.0;
+			if (Value == 0.0f) MZero[index] = 1.0f;
 			else
 			{
 				if (signbit(Value))
-					MNegative[index] = 1.0;
+					MNegative[index] = 1.0f;
 				else
-					MPositive[index] = 1.0;
+					MPositive[index] = 1.0f;
 			}
 		}
 	}
@@ -734,9 +734,9 @@ namespace DeepTrainer::StaticGraph
 		Lock lock(*locker);
 		for (uint index = 0; index < (Rows*Columns); index++)
 		{
-			if (MPositive[index] != 0.0) (*matrix)[index] = MPositive[index];
-			if (MZero[index] != 0.0) (*matrix)[index] = MZero[index];
-			if (MNegative[index] != 0.0) (*matrix)[index] = MNegative[index];
+			if (MPositive[index] != 0.0f) (*matrix)[index] = MPositive[index];
+			if (MZero[index] != 0.0f) (*matrix)[index] = MZero[index];
+			if (MNegative[index] != 0.0f) (*matrix)[index] = MNegative[index];
 		}
 	}
 
@@ -780,7 +780,7 @@ namespace DeepTrainer::StaticGraph
 	MatrixType CMatrix::Det()
 	{
 		Lock lock(*locker);
-		MatrixType det = 0.0;
+		MatrixType det = 0.0f;
 		if (Rows != Columns)
 		{
 			throw invalid_argument("dimensions not equal");
@@ -800,8 +800,8 @@ namespace DeepTrainer::StaticGraph
 	MatrixType CMatrix::Average()
 	{
 		Lock lock(*locker);
-		MatrixType sum = accumulate(CBegin(), CEnd(), 0.0, [&](MatrixType i, MatrixType j) {
-			return i + fabsl(j);
+		MatrixType sum = accumulate(CBegin(), CEnd(), 0.0f, [&](MatrixType i, MatrixType j) {
+			return i + (MatrixType)fabsl(j);
 		});
 		return sum / (MatrixType)(Rows*Columns);
 	}
@@ -829,7 +829,7 @@ namespace DeepTrainer::StaticGraph
 			if (i >= MMax) MMax = i;
 		}
 		Multiplier = (MMax - MMin) / (max - min);
-		if ((Multiplier) == 0) Multiplier = 0.000000000001;
+		if ((Multiplier) == 0) Multiplier = 0.000000000001f;
 		transform(CBegin(), CEnd(), Begin(), [MMin, min, Multiplier](MatrixType i) { return ((i - MMin) / Multiplier) + min; });
 	}
 

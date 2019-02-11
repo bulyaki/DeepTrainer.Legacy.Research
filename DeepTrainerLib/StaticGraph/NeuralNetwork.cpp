@@ -25,10 +25,11 @@ namespace DeepTrainer::StaticGraph
 	{
 		try
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			auto layers = Parameters->NeuronCountCollection;
-			LayerCount = layers.size();
+			LayerCount = (uint)layers.size();
 			if (LayerCount < 3)
 			{
 				throw invalid_argument("Minimum number of hidden layers is 1, vector must have a minimal size of 3");
@@ -102,12 +103,12 @@ namespace DeepTrainer::StaticGraph
 
 				NeuronInputs[layer].Zero();
 				NeuronOutputs[layer].Zero();
-				Bias[layer].Rand(0.0, 1.0);
+				Bias[layer].Rand(0.0f, 1.0f);
 				BiasGradient[layer].Zero();
 				BiasUpdate[layer].Zero();
-				PreviousBiasGradient[layer].Rand(-0.5, 0.5);
+				PreviousBiasGradient[layer].Rand(-0.5f, 0.5f);
 				PreviousBiasUpdate[layer].Zero();
-				MetaBiasGradient[layer] = 0.1;
+				MetaBiasGradient[layer] = 0.1f;
 
 				BiasDecision[layer].Zero();
 				BiasUpdatePositive[layer].Zero();
@@ -123,7 +124,7 @@ namespace DeepTrainer::StaticGraph
 
 				PreviousWeightGradient[layer].Zero();
 				PreviousWeightUpdate[layer].Zero();
-				MetaWeightGradient[layer] = 0.1;
+				MetaWeightGradient[layer] = 0.1f;
 
 				WeightDecision[layer].Zero();
 				WeightUpdatePositive[layer].Zero();
@@ -150,8 +151,8 @@ namespace DeepTrainer::StaticGraph
 			Target->Zero();
 			TestOutput->Zero();
 			TestTarget->Zero();
-			MeanSquareError = 0.0;
-			TestMeanSquareError = 0.0;
+			MeanSquareError = 0.0f;
+			TestMeanSquareError = 0.0f;
 			Iteration = 0;
 			TestSetRatio = 0;
 			TestingFrequency = 0;
@@ -170,6 +171,7 @@ namespace DeepTrainer::StaticGraph
 		: Parameters(make_shared<CNeuralNetworkParameters>(*other.Parameters))
 		, locker(make_unique<Threading::Locker>())
 	{
+#pragma warning (suppress:4101)
 		Lock(*locker);
 
 		auto layers = Parameters->NeuronCountCollection;
@@ -288,6 +290,7 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			LayerCount = other.LayerCount;
@@ -362,13 +365,14 @@ namespace DeepTrainer::StaticGraph
 	void CNeuralNetwork::Save(const string &filename)
 	{
 		try
-		{
+		{/*
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			ofstream outputStream(filename, ofstream::out);
 			if (outputStream)
 			{
-				uint layerCount = Parameters->NeuronCountCollection.size();
+				uint layerCount = (uint)Parameters->NeuronCountCollection.size();
 				outputStream.write((const char *)&layerCount, sizeof(uint));
 				std::copy(Parameters->NeuronCountCollection.begin(), Parameters->NeuronCountCollection.end(), ostream_iterator<uint>(outputStream));
 				InBounds->Write(outputStream);
@@ -388,12 +392,12 @@ namespace DeepTrainer::StaticGraph
 					PreviousBiasUpdate[layer].Write(outputStream);
 					MetaBiasGradient[layer].Write(outputStream);
 				}
-				/*
+
 				outputStream.write((const char *)&RPropUpdateIncrement, sizeof(MatrixType));
 				outputStream.write((const char *)&RPropUpdateDecrement, sizeof(MatrixType));
 				outputStream.write((const char *)&RPropMinUpdate, sizeof(MatrixType));
 				outputStream.write((const char *)&RPropMaxUpdate, sizeof(MatrixType));
-				*/
+
 				outputStream.write((const char *)&TestSetRatio, sizeof(double));
 				outputStream.write((const char *)&TestingFrequency, sizeof(unsigned long));
 				outputStream.write((const char *)&LearnIterations, sizeof(unsigned long));
@@ -401,6 +405,7 @@ namespace DeepTrainer::StaticGraph
 				outputStream.write((const char *)&TrainingDataRowCount, sizeof(uint));
 				outputStream.write((const char *)&TrainingDataColumnCount, sizeof(uint));
 			}
+		*/
 		}
 		catch (const int e)
 		{
@@ -415,6 +420,8 @@ namespace DeepTrainer::StaticGraph
 	{
 		try
 		{
+			/*
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			uint layers;
@@ -426,7 +433,7 @@ namespace DeepTrainer::StaticGraph
 
 				Parameters->NeuronCountCollection.clear();
 				Parameters->NeuronCountCollection.resize(layers);
-				copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter((Parameters->NeuronCountCollection)));
+				copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(Parameters->NeuronCountCollection));
 				CNeuralNetworkParameters parameters(*Parameters);
 				*this = CNeuralNetwork(parameters);
 
@@ -449,18 +456,20 @@ namespace DeepTrainer::StaticGraph
 
 				}
 			}
-			/*
+
 			inputStream.read((char *)&(RPropUpdateIncrement), sizeof(MatrixType));
 			inputStream.read((char *)&(RPropUpdateDecrement), sizeof(MatrixType));
 			inputStream.read((char *)&(RPropMinUpdate), sizeof(MatrixType));
 			inputStream.read((char *)&(RPropMaxUpdate), sizeof(MatrixType));
-			*/
+
 			inputStream.read((char *)&(TestSetRatio), sizeof(double));
 			inputStream.read((char *)&(TestingFrequency), sizeof(unsigned long));
 			inputStream.read((char *)&(LearnIterations), sizeof(unsigned long));
 			inputStream.read((char *)&(Iteration), sizeof(unsigned long));
 			inputStream.read((char *)&TrainingDataRowCount, sizeof(uint));
 			inputStream.read((char *)&TrainingDataColumnCount, sizeof(uint));
+			*/
+
 		}
 		catch (const int e)
 		{
@@ -483,6 +492,7 @@ namespace DeepTrainer::StaticGraph
 	{
 		try
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			TrainingDataRowCount = loadedData.GetRows();

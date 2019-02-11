@@ -34,10 +34,11 @@ namespace DeepTrainer::DynamicGraph::Network
 	{
 		try
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			auto layers = Parameters->NeuronCountCollection;
-			LayerCount = layers.size();
+			LayerCount = (uint)layers.size();
 			if (LayerCount < 3)
 			{
 				throw invalid_argument("Minimum number of hidden layers is 1, vector must have a minimal size of 3");
@@ -60,7 +61,7 @@ namespace DeepTrainer::DynamicGraph::Network
 				{
 					auto L = dynamic_cast<ResilientPropagationLayer&>((*Layers)[layer]);
 
-					*L.MetaBiasGradient = 0.1;
+					*L.MetaBiasGradient = 0.1f;
 					L.BiasDecision->Zero();
 					L.BiasUpdatePositive->Zero();
 					L.BiasUpdateZero->Zero();
@@ -69,7 +70,7 @@ namespace DeepTrainer::DynamicGraph::Network
 					L.MetaBiasGradientZero->Zero();
 					L.MetaBiasGradientNegative->Zero();
 
-					*L.MetaWeightGradient = 0.1;
+					*L.MetaWeightGradient = 0.1f;
 					L.WeightDecision->Zero();
 					L.WeightUpdatePositive->Zero();
 					L.WeightUpdateZero->Zero();
@@ -82,10 +83,10 @@ namespace DeepTrainer::DynamicGraph::Network
 
 				L.NeuronInputs->Zero();
 				L.NeuronOutputs->Zero();
-				L.Bias->Rand(0.0, 1.0);
+				L.Bias->Rand(0.0f, 1.0f);
 				L.BiasGradient->Zero();
 				L.BiasUpdate->Zero();
-				L.PreviousBiasGradient->Rand(-0.5, 0.5);
+				L.PreviousBiasGradient->Rand(-0.5f, 0.5f);
 				L.PreviousBiasUpdate->Zero();
 
 				L.Weight->Rand(L.Activation.value()->GetNormalizationLowerBound(), L.Activation.value()->GetNormalizationUpperBound());
@@ -132,6 +133,7 @@ namespace DeepTrainer::DynamicGraph::Network
 		, locker(make_unique<Locker>())
 		, Layers(other.Layers)
 	{
+#pragma warning (suppress:4101)
 		Lock(*locker);
 
 		auto layers = Parameters->NeuronCountCollection;
@@ -178,6 +180,7 @@ namespace DeepTrainer::DynamicGraph::Network
 	{
 		if (this != &other)
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 			Layers = other.Layers;
 			LayerCount = other.LayerCount;
@@ -225,6 +228,7 @@ namespace DeepTrainer::DynamicGraph::Network
 	{
 		try
 		{
+#pragma warning (suppress:4101)
 			Lock(*locker);
 
 			TrainingDataRowCount = loadedData.GetRows();

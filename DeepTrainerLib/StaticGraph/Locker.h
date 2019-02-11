@@ -18,8 +18,8 @@ namespace DeepTrainer
 			class Locker
 			{
 			public:
-				NNTRAINERLIB_API Locker() = default;
-				NNTRAINERLIB_API Locker(const Locker&) = default;
+				DEEPTRAINER_API Locker() = default;
+				DEEPTRAINER_API Locker(const Locker&) = default;
 				mutex m;
 			};
 
@@ -28,8 +28,8 @@ namespace DeepTrainer
 				Locker &lock;
 
 			public:
-				NNTRAINERLIB_API Lock(Locker &l);
-				NNTRAINERLIB_API ~Lock();
+				DEEPTRAINER_API Lock(Locker &l);
+				DEEPTRAINER_API ~Lock();
 			};
 		}
 	}

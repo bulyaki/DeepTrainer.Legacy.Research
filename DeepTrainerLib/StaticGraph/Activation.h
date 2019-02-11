@@ -28,8 +28,8 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return Linear; }
 		private:
-			MatrixType NormalizationUpperBound = 0.0;
-			MatrixType NormalizationLowerBound = 0.0;
+			MatrixType NormalizationUpperBound = 0.0f;
+			MatrixType NormalizationLowerBound = 0.0f;
 			MatrixType Steepness = 1.0;
 		};
 
@@ -41,8 +41,8 @@ namespace DeepTrainer
 			SigmoidActivation() {};
 			virtual ~SigmoidActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return 1.0 / (1.0 + exp(-(Steepness * In))); }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness * Out * (1.0 - Out); };
+			virtual MatrixType Forward(MatrixType In) { return 1.0f / (1.0f + exp(-(Steepness * In))); }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness * Out * (1.0f - Out); };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -51,9 +51,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return Sigmoid; }
 		private:
-			MatrixType NormalizationUpperBound = 0.9;
-			MatrixType NormalizationLowerBound = 0.1;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = 0.1f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class HyperbolicTangentActivation : public IActivation
@@ -62,8 +62,8 @@ namespace DeepTrainer
 			HyperbolicTangentActivation() {};
 			virtual ~HyperbolicTangentActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return tanh(0.5 * Steepness * In); }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = 0.5 * Steepness * (1.0 - Out * Out); };
+			virtual MatrixType Forward(MatrixType In) { return tanh(0.5f * Steepness * In); }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = 0.5f * Steepness * (1.0f - Out * Out); };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -72,9 +72,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return HyperbolicTangent; }
 		private:
-			MatrixType NormalizationUpperBound = 0.9;
-			MatrixType NormalizationLowerBound = -0.9;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = -0.9f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class ArcusTangentActivation : public IActivation
@@ -84,7 +84,7 @@ namespace DeepTrainer
 			virtual ~ArcusTangentActivation() {};
 
 			virtual MatrixType Forward(MatrixType In) { return atan(Steepness * In); }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness / (Steepness * Steepness * In * In + 1); };
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = Steepness / (Steepness * Steepness * In * In + 1.0f); };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -93,9 +93,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return ArcusTangent; }
 		private:
-			MatrixType NormalizationUpperBound = 1.0;
-			MatrixType NormalizationLowerBound = -1.0;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 1.0f;
+			MatrixType NormalizationLowerBound = -1.0f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class ReLUActivation : public IActivation
@@ -104,8 +104,8 @@ namespace DeepTrainer
 			ReLUActivation() {};
 			virtual ~ReLUActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.0 : In; }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? 0.0 : 1.0; };
+			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.0f : In; }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? 0.0f : 1.0f; };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound() const { return NormalizationLowerBound; };
@@ -114,9 +114,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return ReLU; }
 		private:
-			MatrixType NormalizationUpperBound = 0.5;
-			MatrixType NormalizationLowerBound = -0.5;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.5f;
+			MatrixType NormalizationLowerBound = -0.5f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class PReLUActivation : public IActivation
@@ -125,8 +125,8 @@ namespace DeepTrainer
 			PReLUActivation() {};
 			virtual ~PReLUActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.01 * In : /*Steepness * */ In; }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? 0.01 : Steepness; };
+			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * In : /*Steepness * */ In; }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? 0.01f : Steepness; };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -135,9 +135,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return PReLU; }
 		private:
-			MatrixType NormalizationUpperBound = 0.9;
-			MatrixType NormalizationLowerBound = 0.1;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = 0.1f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class ELUActivation : public IActivation
@@ -146,8 +146,8 @@ namespace DeepTrainer
 			ELUActivation() {};
 			virtual ~ELUActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return In < 0.0 ? 0.01 * exp(In) - 1 : In; }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0 ? Out + 0.01 : 1.0; };
+			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * exp(In) - 1.0f : In; }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? Out + 0.01f : 1.0f; };
 			virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -156,9 +156,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return ELU; }
 		private:
-			MatrixType NormalizationUpperBound = 0.9;
-			MatrixType NormalizationLowerBound = 0.0;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = 0.0f;
+			MatrixType Steepness = 1.0f;
 		};
 
 		class SoftPlusActivation : public IActivation
@@ -167,8 +167,8 @@ namespace DeepTrainer
 			SoftPlusActivation() {};
 			virtual ~SoftPlusActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return log(1.0 + exp(In)); }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = 1.0 / (1.0 + exp(-In)); };
+			virtual MatrixType Forward(MatrixType In) { return log(1.0f + exp(In)); }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = 1.0f / (1.0f + exp(-In)); };
 			virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -177,9 +177,9 @@ namespace DeepTrainer
 			virtual void SetSteepness(MatrixType value) { Steepness = value; };
 			virtual EActivation GetActivationType() { return SoftPlus; }
 		private:
-			MatrixType NormalizationUpperBound = 0.9;
-			MatrixType NormalizationLowerBound = -0.1;
-			MatrixType Steepness = 1.0;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = -0.1f;
+			MatrixType Steepness = 1.0f;
 		};
 	}
 }

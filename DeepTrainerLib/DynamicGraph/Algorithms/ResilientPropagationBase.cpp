@@ -12,10 +12,10 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 {
 	CResilientPropagationBase::CResilientPropagationBase(const CNeuralNetwork &neuralNetwork)
 		: CAlgorithmBase(neuralNetwork)
-		, UpdateIncrement(1.2)
-		, UpdateDecrement(0.5)
-		, UpdateMaximum(50.0)
-		, UpdateMinimum(0.000001)
+		, UpdateIncrement(1.2f)
+		, UpdateDecrement(0.5f)
+		, UpdateMaximum(50.0f)
+		, UpdateMinimum(0.000001f)
 	{
 	}
 

@@ -40,7 +40,7 @@ namespace DeepTrainer::DynamicGraph::Matrix
 			, matrixPartitionSize(partitionSize)
 			, vectorSize(partitionSize*partitionSize)
 		{
-			fill_n(all, vectorSize, 0.0);
+			fill_n(all, vectorSize, 0.0f);
 		}
 
 		MatrixType &At(int row, int col)

@@ -17,22 +17,22 @@ namespace DeepTrainer
 		{
 			friend class CDistributedBase;
 		public:
-			NNTRAINERLIB_API explicit CDeepTrainerAlgorithmBase(const CNeuralNetwork &neuralNetwork);
-			NNTRAINERLIB_API virtual ~CDeepTrainerAlgorithmBase();
-			NNTRAINERLIB_API CDeepTrainerAlgorithmBase(CDeepTrainerAlgorithmBase&& other);
-			NNTRAINERLIB_API CDeepTrainerAlgorithmBase(const CDeepTrainerAlgorithmBase& other);
-			NNTRAINERLIB_API CDeepTrainerAlgorithmBase& operator=(const CDeepTrainerAlgorithmBase& other);
-			NNTRAINERLIB_API CDeepTrainerAlgorithmBase& operator=(CDeepTrainerAlgorithmBase&& other);
+			DEEPTRAINER_API explicit CDeepTrainerAlgorithmBase(const CNeuralNetwork &neuralNetwork);
+			DEEPTRAINER_API virtual ~CDeepTrainerAlgorithmBase();
+			DEEPTRAINER_API CDeepTrainerAlgorithmBase(CDeepTrainerAlgorithmBase&& other);
+			DEEPTRAINER_API CDeepTrainerAlgorithmBase(const CDeepTrainerAlgorithmBase& other);
+			DEEPTRAINER_API CDeepTrainerAlgorithmBase& operator=(const CDeepTrainerAlgorithmBase& other);
+			DEEPTRAINER_API CDeepTrainerAlgorithmBase& operator=(CDeepTrainerAlgorithmBase&& other);
 
-			NNTRAINERLIB_API void Test();
-			NNTRAINERLIB_API void PropagateForward();
-			NNTRAINERLIB_API void PropagateForward(CNeuralNetwork &nn);
-			NNTRAINERLIB_API virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork();
-			NNTRAINERLIB_API uint GetHardwareThreadCount();
-			NNTRAINERLIB_API virtual void SetConnections(unsigned long long);
-			NNTRAINERLIB_API virtual unsigned long long GetConnections();
+			DEEPTRAINER_API void Test();
+			DEEPTRAINER_API void PropagateForward();
+			DEEPTRAINER_API void PropagateForward(CNeuralNetwork &nn);
+			DEEPTRAINER_API virtual const weak_ptr<CNeuralNetwork> GetNeuralNetwork();
+			DEEPTRAINER_API uint GetHardwareThreadCount();
+			DEEPTRAINER_API virtual void SetConnections(unsigned long long);
+			DEEPTRAINER_API virtual unsigned long long GetConnections();
 
-			NNTRAINERLIB_API virtual double Learn() = 0;
+			DEEPTRAINER_API virtual double Learn() = 0;
 
 		protected:
 			CMatrix ActivateForward(const IMatrix& Inputs, IActivation &);

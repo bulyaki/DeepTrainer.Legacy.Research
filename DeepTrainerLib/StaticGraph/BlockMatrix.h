@@ -5,9 +5,9 @@
 #pragma once
 
 #ifdef NNTRAINERLIB_EXPORTS
-#define NNTRAINERLIB_API __declspec(dllexport)
+#define DEEPTRAINER_API __declspec(dllexport)
 #else
-#define NNTRAINERLIB_API __declspec(dllimport)
+#define DEEPTRAINER_API __declspec(dllimport)
 #endif
 
 #include <exception>
@@ -42,7 +42,7 @@ namespace DeepTrainer
 				, matrixPartitionSize(partitionSize)
 				, vectorSize(partitionSize*partitionSize)
 			{
-				fill_n(all, vectorSize, 0.0);
+				fill_n(all, vectorSize, 0.0f);
 			}
 
 			MatrixType &At(int row, int col)
@@ -90,10 +90,10 @@ namespace DeepTrainer
 
 			function<bool()> IsTransposed;
 
-			NNTRAINERLIB_API void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-			NNTRAINERLIB_API void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-			NNTRAINERLIB_API void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
-			NNTRAINERLIB_API void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+			DEEPTRAINER_API void MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+			DEEPTRAINER_API void MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+			DEEPTRAINER_API void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
+			DEEPTRAINER_API void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
 
 			__m512d _mm512_gatheru_pd(void const * column, size_t offset);
 			__m256 _mm256_gatheru_ps(void const * column, size_t offset);

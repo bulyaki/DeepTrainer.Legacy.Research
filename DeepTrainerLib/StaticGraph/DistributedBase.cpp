@@ -94,9 +94,9 @@ namespace DeepTrainer::StaticGraph
 			}
 			return distributionIndex;
 		}
-		catch (const future_error &fe)
+		catch (const future_error /* &fe */)
 		{
-			return 0.0;
+			return 0;
 		}
 		catch (const exception &e)
 		{
@@ -189,7 +189,7 @@ namespace DeepTrainer::StaticGraph
 			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
 			return NN.MeanSquareError;
 		}
-		catch (const future_error &fe)
+		catch (const future_error /* &fe */)
 		{
 			concurrentTasks->clear();
 			distributedNeuralNetworks->clear();

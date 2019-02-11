@@ -5,9 +5,9 @@
 #pragma once
 
 #ifdef NNTRAINERLIB_EXPORTS
-#define NNTRAINERLIB_API __declspec(dllexport)
+#define DEEPTRAINER_API __declspec(dllexport)
 #else
-#define NNTRAINERLIB_API __declspec(dllimport)
+#define DEEPTRAINER_API __declspec(dllimport)
 #endif
 
 #include "Matrix.h"
@@ -181,8 +181,7 @@ namespace DeepTrainer
 					ifstream inputStream(filename);
 					if (inputStream.is_open())
 					{
-						streamoff CPos, NPos;
-						CPos = inputStream.tellg();
+						streamoff CPos = inputStream.tellg();
 						l = 0;
 						while (inputStream.tellg() < filesize)
 						{

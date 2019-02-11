@@ -22,24 +22,24 @@ namespace DeepTrainer
 			double UpdateMinimum;
 			double UpdateMaximum;
 		public:
-			NNTRAINERLIB_API explicit CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
-			NNTRAINERLIB_API virtual ~CDistributedResilientPropagation();
-			NNTRAINERLIB_API CDistributedResilientPropagation(const CDistributedResilientPropagation& other);
-			NNTRAINERLIB_API CDistributedResilientPropagation(CDistributedResilientPropagation&& other);
-			NNTRAINERLIB_API CDistributedResilientPropagation& operator=(const CDistributedResilientPropagation& other);
-			NNTRAINERLIB_API CDistributedResilientPropagation& operator=(CDistributedResilientPropagation&& other);
+			DEEPTRAINER_API explicit CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
+			DEEPTRAINER_API virtual ~CDistributedResilientPropagation();
+			DEEPTRAINER_API CDistributedResilientPropagation(const CDistributedResilientPropagation& other);
+			DEEPTRAINER_API CDistributedResilientPropagation(CDistributedResilientPropagation&& other);
+			DEEPTRAINER_API CDistributedResilientPropagation& operator=(const CDistributedResilientPropagation& other);
+			DEEPTRAINER_API CDistributedResilientPropagation& operator=(CDistributedResilientPropagation&& other);
 
-			NNTRAINERLIB_API virtual void SetUpdateIncrement(MatrixType value) { CResilientPropagationBase::SetUpdateIncrement(value); }
-			NNTRAINERLIB_API virtual void SetUpdateDecrement(MatrixType value) { CResilientPropagationBase::SetUpdateDecrement(value); }
-			NNTRAINERLIB_API virtual void SetUpdateMinimum(MatrixType value) { CResilientPropagationBase::SetUpdateMinimum(value); }
-			NNTRAINERLIB_API virtual void SetUpdateMaximum(MatrixType value) { CResilientPropagationBase::SetUpdateMaximum(value); }
-			NNTRAINERLIB_API virtual MatrixType GetUpdateIncrement() { return CResilientPropagationBase::GetUpdateIncrement(); }
-			NNTRAINERLIB_API virtual MatrixType GetUpdateDecrement() { return CResilientPropagationBase::GetUpdateDecrement(); }
-			NNTRAINERLIB_API virtual MatrixType GetUpdateMinimum() { return CResilientPropagationBase::GetUpdateMinimum(); }
-			NNTRAINERLIB_API virtual MatrixType GetUpdateMaximum() { return CResilientPropagationBase::GetUpdateMaximum(); }
+			DEEPTRAINER_API virtual void SetUpdateIncrement(MatrixType value) { CResilientPropagationBase::SetUpdateIncrement(value); }
+			DEEPTRAINER_API virtual void SetUpdateDecrement(MatrixType value) { CResilientPropagationBase::SetUpdateDecrement(value); }
+			DEEPTRAINER_API virtual void SetUpdateMinimum(MatrixType value) { CResilientPropagationBase::SetUpdateMinimum(value); }
+			DEEPTRAINER_API virtual void SetUpdateMaximum(MatrixType value) { CResilientPropagationBase::SetUpdateMaximum(value); }
+			DEEPTRAINER_API virtual MatrixType GetUpdateIncrement() { return CResilientPropagationBase::GetUpdateIncrement(); }
+			DEEPTRAINER_API virtual MatrixType GetUpdateDecrement() { return CResilientPropagationBase::GetUpdateDecrement(); }
+			DEEPTRAINER_API virtual MatrixType GetUpdateMinimum() { return CResilientPropagationBase::GetUpdateMinimum(); }
+			DEEPTRAINER_API virtual MatrixType GetUpdateMaximum() { return CResilientPropagationBase::GetUpdateMaximum(); }
 			virtual void UpdateWeights() { CResilientPropagationBase::UpdateWeights(); }
 
-			NNTRAINERLIB_API virtual double Learn() { return CDistributedBase::Learn(); }
+			DEEPTRAINER_API virtual double Learn() { return CDistributedBase::Learn(); }
 		};
 	}
 }

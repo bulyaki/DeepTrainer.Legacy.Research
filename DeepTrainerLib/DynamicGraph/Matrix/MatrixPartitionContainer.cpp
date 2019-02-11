@@ -210,10 +210,10 @@ namespace DeepTrainer::DynamicGraph::Matrix
 							{
 								(sum.*BlockMultiplyAndAdd)(sum, Partitions[i][t], inPartitionContainer->Partitions[t][j]);
 							}
-							for (ii = 0, r = i * PartitionBlockSize; ii < PartitionBlockSize && r < lrows; ++ii, r = i * PartitionBlockSize + ii)
+							for (ii = 0, r = i * (uint)PartitionBlockSize; ii < (uint)PartitionBlockSize && r < lrows; ++ii, r = i * (uint)PartitionBlockSize + ii)
 							{
 								column_product = r * rcolumns;
-								for (jj = 0, c = j * PartitionBlockSize; jj < PartitionBlockSize && c < rcolumns; ++jj, c = j * PartitionBlockSize + jj)
+								for (jj = 0, c = j * (uint)PartitionBlockSize; jj < (uint)PartitionBlockSize && c < rcolumns; ++jj, c = j * (uint)PartitionBlockSize + jj)
 								{
 									(*resultMatrix)[column_product + c] = sum.At(ii, jj);
 								}
