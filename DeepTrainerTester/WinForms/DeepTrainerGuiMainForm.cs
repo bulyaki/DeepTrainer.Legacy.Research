@@ -45,6 +45,7 @@ namespace DeepTrainerTester
         private readonly SynchronizationContext synchronizationContext;
         private DateTime previousTime = DateTime.Now;
         private DateTime kcpsPreviousTime = DateTime.Now;
+        private DateTime trainStartTime = DateTime.Now;
         private string fileName = "";
         private uint currentOutput = 0;
         private List<DataVisualizationBase> dockWindowCollection = new List<DataVisualizationBase>();
@@ -63,6 +64,7 @@ namespace DeepTrainerTester
         private bool IsLearningPaused = false;
         private NeuralNetworkModel Model { get; set; } = null;
         private NeuralNetworkSettings Settings = new NeuralNetworkSettings();
+        private uint hardwareThreadCount = 1;
 
         // properties
         private string FileName { get { return fileName; } set { if (!string.IsNullOrEmpty(value) && File.Exists(value)) { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = true; fileName = value; } else { startLearningToolStripButton.Enabled = startLearningToolStripMenuItem.Enabled = false; } } }
@@ -217,7 +219,7 @@ namespace DeepTrainerTester
                 uint dataColumns = 2;
                 uint inputCount = Settings.NeuronCounts[0];
                 uint outputCount = Settings.NeuronCounts[Settings.NeuronCounts.Count - 1];
-                uint hardwareThreadCount = 1;
+                hardwareThreadCount = 1;
 
                 if (string.IsNullOrEmpty(Settings.Data))
                 {
@@ -229,7 +231,7 @@ namespace DeepTrainerTester
 
                 DeepTrainer.StaticGraph.Disposable.Globals.SetMatrixPartitionSize((int)Settings.MatrixPartitionBlockSize);
 
-                var trainStartTime = DateTime.Now;
+                trainStartTime = DateTime.Now;
                 uint startIteration = 0;
                 if (initializedModel != null)
                 {
@@ -263,23 +265,6 @@ namespace DeepTrainerTester
                         // Make one learn iteration, do not continue with thread until finished
                         MeanSquareError = (await Learn()).Value;
 
-                        if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
-                        {
-                            ulong connections = Model.Algorithm.GetConnections();
-                            ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
-
-                            synchronizationContext.Post(new SendOrPostCallback((o) =>
-                            {
-                                statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
-                                statusIteration.Text = "| Iteration = " + Settings.CurrentIteration.ToString();
-                                statusError.Text = "| Error = " + MeanSquareError.ToString("R");
-                                statusSpeed.Text = "| Performance = " + kcps.ToString() + "kCpS";
-                                float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)hardwareThreadCount;
-                                statusEfficiency.Text = "| Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
-                            }), null);
-                            kcpsPreviousTime = DateTime.Now;
-                        }
-
 #if DEBUG
                     if (Settings.CurrentIteration % 2 == 0)
 #else
@@ -289,18 +274,25 @@ namespace DeepTrainerTester
                             if (Settings.SynchronizeViewsWithIteration)
                             {
                                 // Update visualization data, do not continue thread until finished
-                                await Task.Run(() => { UpdateVisualizationData(ct); });
+                                await Task.Run(() => UpdateVisualizationData(ct) );
                             }
                             else
                             {
                                 // Update visualization data, continue with thread in parallel
-                                Task.Run(() => { UpdateVisualizationData(ct); });
+                                Task.Run(() => UpdateVisualizationData(ct) );
                             }
                         }
 
                         if (Settings.CurrentIteration % (Settings.NumberOfIterations / 100) == 0)
                         {
                             localProgressEvent(this, new ProgressChangedEventArgs((int)(Settings.CurrentIteration / (Settings.NumberOfIterations / 100)), null));
+                        }
+
+                        if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
+                        {
+                            //UpdateStatusBar(ct);
+                            kcpsPreviousTime = DateTime.Now;
+                            Task.Run(() => UpdateStatusBar(ct) );
                         }
                     }
                 }
@@ -320,6 +312,19 @@ namespace DeepTrainerTester
                 workerResetEvent.Set();
                 IsWorkerBusy = false;
             }
+        }
+
+        private async void UpdateStatusBar(CancellationToken ct)
+        {
+            ulong connections = Model.Algorithm.GetConnections();
+            ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
+
+            statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
+            statusIteration.Text = "| Iteration = " + Settings.CurrentIteration.ToString();
+            statusError.Text = "| Error = " + MeanSquareError.ToString("R");
+            statusSpeed.Text = "| Performance = " + kcps.ToString() + "kCpS";
+            float efficiency = kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)hardwareThreadCount;
+            statusEfficiency.Text = "| Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
         }
 
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)

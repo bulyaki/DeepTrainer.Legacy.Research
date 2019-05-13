@@ -141,12 +141,12 @@ namespace DeepTrainer::StaticGraph
 					BatchEndPosition = inputDataCount;
 				}
 
-				future<uint> calculate(
-					async([this](uint start, uint end, uint index)
-				{
-					return CalculateGradients(start, end, index);
-				},
-						BatchPosition, BatchEndPosition, distributionIndex));
+				future<uint> calculate = async(launch::async, 
+					[this](uint start, uint end, uint index) 
+				{ 
+					return CalculateGradients(start, end, index); 
+				}, BatchPosition, BatchEndPosition, distributionIndex);
+
 				concurrentTasks->push_back(move(calculate));
 
 				BatchPosition = BatchEndPosition;
@@ -199,6 +199,7 @@ namespace DeepTrainer::StaticGraph
 			cout << e.what() << endl;
 			exit(-1);
 		}
+		return 0.0;
 	}
 
 	void CDistributedBase::Stop()

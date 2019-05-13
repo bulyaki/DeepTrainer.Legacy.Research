@@ -97,7 +97,7 @@ namespace DeepTrainerTester
 
             for (int i = 1; i < 9; i++)
             {
-                comboBoxes[i].SelectedIndex = 5;
+                comboBoxes[i].SelectedIndex = 2;
             }
 
             numericUpDowns[0].ValueChanged += NetworkSetupControl0_ValueChanged;

@@ -1,0 +1,13 @@
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\AdvancedNetworkModel.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\AdvancedNetworkModel.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\AdornedControl.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\NetworkViewUtils.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\ZoomAndPan.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\AdornedControl.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\NetworkViewUtils.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\bin\x64\Release\ZoomAndPan.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\obj\x64\Release\AdvancedNetworkModel.csprojAssemblyReference.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\obj\x64\Release\AdvancedNetworkModel.csproj.CoreCompileInputs.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\obj\x64\Release\AdvancedNetworkModel.csproj.CopyComplete
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\obj\x64\Release\AdvancedNetworkModel.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkModel\obj\x64\Release\AdvancedNetworkModel.pdb

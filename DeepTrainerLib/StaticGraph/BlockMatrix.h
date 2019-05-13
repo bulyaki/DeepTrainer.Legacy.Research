@@ -86,6 +86,7 @@ namespace DeepTrainer
 						return &BlockMatrix::MultiplyAndAddMM8x8D;
 					}
 				}
+				return &BlockMatrix::MultiplyAndAddMM4x4F;
 			}
 
 			function<bool()> IsTransposed;

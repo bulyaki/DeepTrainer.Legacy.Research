@@ -16,7 +16,7 @@
     Closing="DockItem_Closing"
     Style="{DynamicResource {x:Type dz:DockItem}}"    
     HideOnPerformClose="True"
-    Background="Transparent"
+    Background="White"
     Name="mainDockItem"
     DataContext="DeepTrainerTester.ViewModel.Settings">
     <dz:DockItem.Resources>

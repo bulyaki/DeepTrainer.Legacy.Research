@@ -150,9 +150,9 @@ namespace DeepTrainerTester.Model
             NeuronCounts = new List<uint>() { 1, 16, 16, 16, 1 };
             ActivationFunctions = new List<ActivationType>() {
                 ActivationType.Linear,
-                ActivationType.PReLU,
-                ActivationType.PReLU,
-                ActivationType.PReLU,
+                ActivationType.HyperbolicTangent,
+                ActivationType.HyperbolicTangent,
+                ActivationType.HyperbolicTangent,
                 ActivationType.HyperbolicTangent };
             NumberOfIterations = 100000;
             CurrentIteration = 0;
@@ -166,7 +166,7 @@ namespace DeepTrainerTester.Model
             UpdateMinimum = 0.000001f;
             UpdateMaximum = 50.0f;
             AutoGenerateViews = true;
-            AutoGenerate3DParameterViews = false;
+            AutoGenerate3DParameterViews = true;
             SynchronizeViewsWithIteration = false;
             MatrixPartitionBlockSize = BlockMatrixSize.block8x8;
         }

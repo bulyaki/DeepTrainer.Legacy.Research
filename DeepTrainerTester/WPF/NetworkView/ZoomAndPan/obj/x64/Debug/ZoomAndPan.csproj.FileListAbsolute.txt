@@ -1,0 +1,11 @@
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\bin\x64\Debug\ZoomAndPan.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\bin\x64\Debug\ZoomAndPan.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan.csprojAssemblyReference.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\GeneratedInternalTypeHelper.g.cs
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan_MarkupCompile.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan_MarkupCompile.lref
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\Themes\Generic.baml
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan.g.resources
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan.csproj.CoreCompileInputs.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\ZoomAndPan\obj\x64\Debug\ZoomAndPan.pdb

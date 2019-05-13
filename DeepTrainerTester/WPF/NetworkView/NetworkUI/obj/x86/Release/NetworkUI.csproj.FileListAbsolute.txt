@@ -1,0 +1,14 @@
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\bin\x86\Release\NetworkUI.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\bin\x86\Release\NetworkUI.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\bin\x86\Release\NetworkViewUtils.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\bin\x86\Release\NetworkViewUtils.pdb
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.csprojAssemblyReference.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\GeneratedInternalTypeHelper.g.cs
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI_MarkupCompile.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI_MarkupCompile.lref
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\Themes\Generic.baml
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.g.resources
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.csproj.CoreCompileInputs.cache
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.csproj.CopyComplete
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.dll
+C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\NetworkUI\obj\x86\Release\NetworkUI.pdb

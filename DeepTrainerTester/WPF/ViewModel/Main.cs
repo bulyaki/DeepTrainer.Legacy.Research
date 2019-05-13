@@ -58,6 +58,7 @@ namespace DeepTrainerTester.ViewModel
         private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
         private bool IsWorkerBusy = false;
         private bool IsLearningPaused = false;
+        private DateTime trainStartTime = DateTime.Now;
         public NeuralNetworkModel neuralNetworkModel { get; set; } = new NeuralNetworkModel();
 
         private string startLearningToolStripButtonText;
@@ -262,7 +263,7 @@ namespace DeepTrainerTester.ViewModel
                     outputCount = neurons[neurons.Count - 1] = dataColumns - inputCount;
                 }
 
-                var trainStartTime = DateTime.Now;
+                trainStartTime = DateTime.Now;
                 uint startIteration = 0;
                 if (isContinued)
                 {
@@ -286,44 +287,34 @@ namespace DeepTrainerTester.ViewModel
 
                     MeanSquareError = (await Learn()).Value;
 
-                    if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
-                    {
-                        ulong connections = neuralNetworkModel.Algorithm.GetConnections();
-                        ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
-
-                        synchronizationContext.Post(new SendOrPostCallback((o) =>
-                        {
-                            StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
-                            StatusIterationText = "Iteration = " + neuralNetworkModel.CurrentIteration.ToString();
-                            StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
-                            float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)neuralNetworkModel.HardwareThreadCount;
-                            StatusEfficiencyText = "Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
-                            StatusErrorText = "Error = " + MeanSquareError.ToString("R");
-                        }), null);
-                        kcpsPreviousTime = DateTime.Now;
-                    }
-
 #if DEBUG
                     if (neuralNetworkModel.CurrentIteration % 2 == 0)
 #else
-                    //if (iteration % 2 == 0)
+                    if (neuralNetworkModel.CurrentIteration % 2 == 0)
 #endif
                     {
                         if (neuralNetworkModel.SynchronizeViewsWithIteration)
                         {
                             // Update visualization data, do not continue thread until finished
-                            await Task.Run(() => { UpdateVisualizationData(ct); });
+                            await Task.Run(() => UpdateVisualizationData(ct));
                         }
                         else
                         {
                             // Update visualization data, continue with thread in parallel
-                            Task.Run(() => { UpdateVisualizationData(ct); });
+                            Task.Run(() => UpdateVisualizationData(ct));
                         }
                     }
 
                     if (neuralNetworkModel.CurrentIteration % (neuralNetworkModel.NumberOfIterations / 100) == 0)
                     {
                         localProgressEvent(this, new ProgressChangedEventArgs((int)(neuralNetworkModel.CurrentIteration / (neuralNetworkModel.NumberOfIterations / 100)), null));
+                    }
+
+                    if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
+                    {
+                        //UpdateStatusBar(ct);
+                        kcpsPreviousTime = DateTime.Now;
+                        Task.Run(() => UpdateStatusBar(ct));
                     }
                 }
             }
@@ -341,6 +332,19 @@ namespace DeepTrainerTester.ViewModel
                 IsWorkerBusy = false;
                 _isLearning = false;
             }
+        }
+
+        private async void UpdateStatusBar(CancellationToken ct)
+        {
+            ulong connections = neuralNetworkModel.Algorithm.GetConnections();
+            ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
+
+            StatusThreadCountText = "Hardware thread count: " + neuralNetworkModel.HardwareThreadCount.ToString();
+            StatusIterationText = "Iteration = " + neuralNetworkModel.CurrentIteration.ToString();
+            StatusSpeedText = "Performance = " + kcps.ToString() + "kCpS";
+            float efficiency = (float)kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)neuralNetworkModel.HardwareThreadCount;
+            StatusEfficiencyText = "Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
+            StatusErrorText = "Error = " + MeanSquareError.ToString("R");
         }
 
         private async void UpdateVisualizationData(CancellationToken ct)

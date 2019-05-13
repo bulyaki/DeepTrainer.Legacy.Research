@@ -48,7 +48,7 @@ namespace DeepTrainerTester.ViewModel
                     Index = i + 1, // must be the same as the index in NeuronCounts
                     Value = 16,
                     IsVisible = (i<3)?Visibility.Visible:Visibility.Hidden,
-                    SelectedActivation = new ActivationEntry(ActivationType.PReLU),
+                    SelectedActivation = new ActivationEntry(ActivationType.HyperbolicTangent),
                     GetModel = () => { return Model; }
                 });
             }
@@ -195,7 +195,7 @@ namespace DeepTrainerTester.ViewModel
         private ObservableCollection<LayerItem> _layerItems;
         public ObservableCollection<LayerItem> LayerItems { get { SetUpDownVisibility(); return _layerItems; } set { _layerItems = value; } }
 
-        private uint _sliderValue = 2;
+        private uint _sliderValue = 3;
         public uint SliderValue
         {
             get { return _sliderValue; }
