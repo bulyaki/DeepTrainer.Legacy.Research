@@ -1,0 +1,27 @@
+# Local settings, generated files and platform build products
+.DS_Store
+.vs/
+.vscode/
+.cache/
+*.user
+*.suo
+*.pubxml
+*.publishsettings
+*.pfx
+**/[Bb]in/
+**/[Oo]bj/
+**/[Dd]ebug/
+**/[Rr]elease/
+**/x64/
+**/x86/
+**/ipch/
+*.VC.db
+packages/
+Releases/*.zip
+Releases/*/*.zip
+.build/
+.swiftpm/
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+out/

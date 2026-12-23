@@ -1,5 +1,0 @@
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\Utils\bin\x86\Debug\NetworkViewUtils.dll
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\Utils\bin\x86\Debug\NetworkViewUtils.pdb
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\Utils\obj\x86\Debug\NetworkViewUtils.csproj.CoreCompileInputs.cache
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\Utils\obj\x86\Debug\NetworkViewUtils.dll
-C:\Work\DeepTrainer\DeepTrainerTester\WPF\NetworkView\Utils\obj\x86\Debug\NetworkViewUtils.pdb

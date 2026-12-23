@@ -1,9 +1,0 @@
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\bin\Release\NetworkModel.dll
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\bin\Release\NetworkModel.pdb
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\bin\Release\Utils.dll
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\bin\Release\Utils.pdb
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\obj\Release\AdvancedNetworkModel.2010.csprojAssemblyReference.cache
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\obj\Release\AdvancedNetworkModel.2010.csproj.CoreCompileInputs.cache
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\obj\Release\AdvancedNetworkModel.2010.csproj.CopyComplete
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\obj\Release\NetworkModel.dll
-D:\Work\NetworkViewSampleCode\AdvancedSample\NetworkModel\obj\Release\NetworkModel.pdb
