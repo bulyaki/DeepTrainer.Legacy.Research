@@ -25,7 +25,6 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() override { return EAlgorithmType::BatchBackpropagation; }
 				uint BatchSize;
 			protected:
-				void CalculateGradients(uint batchStart, uint batchEnd);
 			};
 		}
 	}

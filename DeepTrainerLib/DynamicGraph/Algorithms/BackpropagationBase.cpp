@@ -79,20 +79,6 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 
 	void CBackpropagationBase::UpdateWeights()
 	{
-		//for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
-		{
-			auto& N = *CurrentLayer.value();
-
-			*N.Weight += 
-				(*N.PreviousWeightGradient * (1.0f - Momentum) 
-					+ *N.WeightGradient * Momentum * -LearnRate - (*N.Weight * L2Lambda)) 
-				/ (float)NN.InputData->GetColumns();
-
-			*N.PreviousWeightGradient = *N.WeightGradient;
-			N.WeightGradient->Zero();
-
-			*N.PreviousBiasGradient = *N.BiasGradient;
-			N.BiasGradient->Zero();
-		}
+		NN.Update(Options());
 	}
 }

@@ -131,8 +131,8 @@ namespace DeepTrainer::DynamicGraph
 #endif
 
 		private:
-			mutable bool Transposed;
-			uint Rows, Columns;
+			mutable bool Transposed = false;
+			uint Rows = 0, Columns = 0;
 			shared_ptr<Vector<MatrixType>> matrix;
 			unique_ptr<Locker> locker;
 			void NonLockingSet(uint, uint, MatrixType);

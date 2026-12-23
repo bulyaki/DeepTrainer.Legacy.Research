@@ -19,12 +19,12 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	public:
 		static shared_ptr<Layer> Create(EActivationType activation, uint currentLayerNeuronCount)
 		{
-			return make_shared<Layer>(Layer(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, 1));
+			return make_shared<Layer>(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, 1);
 		}
 
 		static shared_ptr<Layer> Create(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount)
 		{
-			return make_shared<Layer>(Layer(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, previousLayerNeuronCount));
+			return make_shared<Layer>(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, previousLayerNeuronCount);
 		}
 	};
 
@@ -33,12 +33,12 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	public:
 		static shared_ptr<Layer> Create(EActivationType activation, uint currentLayerNeuronCount)
 		{
-			return make_shared<Layer>(ResilientPropagationLayer(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, 1));
+			return make_shared<ResilientPropagationLayer>(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, 1);
 		}
 
 		static shared_ptr<Layer> Create(EActivationType activation, uint currentLayerNeuronCount, uint previousLayerNeuronCount)
 		{
-			return make_shared<Layer>(ResilientPropagationLayer(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, previousLayerNeuronCount));
+			return make_shared<ResilientPropagationLayer>(ActivationFactory::CreateOrRetrieve(activation), currentLayerNeuronCount, previousLayerNeuronCount);
 		}
 	};
 }

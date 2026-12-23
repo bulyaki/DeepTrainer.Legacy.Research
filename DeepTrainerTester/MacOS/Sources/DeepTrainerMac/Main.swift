@@ -8,25 +8,13 @@ import SwiftUI
 @main
 struct DeepTrainerMacApp: App {
 
-    @State private var appState  = AppState()
-    @State private var engine: TrainingEngine?
+    @StateObject private var holder = EngineHolder()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(appState)
-                .onAppear {
-                    let e = TrainingEngine(state: appState)
-                    engine = e
-                    // Load sine sample so the UI is immediately usable
-                    let sample = Utility.sineSample()
-                    appState.csvData     = sample.csv
-                    appState.csvFilename = "Sine (built-in)"
-                    appState.settings.inputCount  = sample.inputs
-                    appState.settings.outputCount = sample.outputs
-                    appState.dataColumns = sample.inputs + sample.outputs
-                }
-                .environmentObject(EngineHolder(engine: engine))
+                .environment(holder.state)
+                .environmentObject(holder)
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
@@ -36,9 +24,20 @@ struct DeepTrainerMacApp: App {
     }
 }
 
-// ── Thin wrapper so ContentView can reach the engine via @EnvironmentObject ─
-
+@MainActor
 final class EngineHolder: ObservableObject {
-    var engine: TrainingEngine?
-    init(engine: TrainingEngine?) { self.engine = engine }
+    let state: AppState
+    let engine: TrainingEngine
+
+    init() {
+        let appState = AppState()
+        let sample = Utility.sineSample()
+        appState.csvData = sample.csv
+        appState.csvFilename = "Sine (built-in)"
+        appState.settings.inputCount = sample.inputs
+        appState.settings.outputCount = sample.outputs
+        appState.dataColumns = sample.inputs + sample.outputs
+        state = appState
+        engine = TrainingEngine(state: appState)
+    }
 }

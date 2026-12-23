@@ -71,7 +71,7 @@ namespace DeepTrainer
                 if (matrix->Rows != target.GetRows() || matrix->Columns != target.GetColumns())
                     throw gcnew System::ArgumentException("Matrix dimensions do not match this layer.");
                 for (uint i = 0; i < matrix->Columns * matrix->Rows; ++i)
-                    target[i] = matrix[i];
+                    target[i] = static_cast<float>(matrix[i]);
 			}
 
 			void NeuralNetwork::SetBias(unsigned int index, Matrix^ matrix)
@@ -82,7 +82,7 @@ namespace DeepTrainer
                 if (matrix->Rows != target.GetRows() || matrix->Columns != target.GetColumns())
                     throw gcnew System::ArgumentException("Matrix dimensions do not match this layer.");
                 for (uint i = 0; i < matrix->Columns * matrix->Rows; ++i)
-                    target[i] = matrix[i];
+                    target[i] = static_cast<float>(matrix[i]);
 			}
 
 			Matrix^ NeuralNetwork::GetWeight(unsigned int index)

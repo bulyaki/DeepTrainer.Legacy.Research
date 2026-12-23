@@ -23,7 +23,7 @@ namespace DeepTrainerTester
 {
     public partial class RegressionForm : DataVisualizationBase
     {
-        private uint currentOutput = 0;
+        private uint currentOutput;
         public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; numericUpDown1.Value = value; } }
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
@@ -34,9 +34,7 @@ namespace DeepTrainerTester
 
         #region IDataConsumer implementation
         private EDataType dataType = EDataType.TargetOutputRegression;
-        public EDataType DataType { get { return dataType; } }
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get { return dataType; } }
         #endregion
 
         private ScatterSeries scatterSeries = new ScatterSeries();

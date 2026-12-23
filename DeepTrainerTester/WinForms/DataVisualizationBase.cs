@@ -18,8 +18,7 @@ namespace DeepTrainerTester
     {
         public virtual void Initialize()
         {
-            this.components = new System.ComponentModel.Container();
-            updateTimer = new System.Windows.Forms.Timer(this.components);
+            updateTimer = new System.Windows.Forms.Timer();
             this.SuspendLayout();
             this.updateTimer.Tick += new System.EventHandler(this.PeriodicUpdate);
             this.ClientSize = new System.Drawing.Size(395, 174);
@@ -32,20 +31,24 @@ namespace DeepTrainerTester
             DockPanel.DocumentStyle = DocumentStyle.DockingMdi;
         }
 
-        protected System.ComponentModel.IContainer components;
-        protected System.Windows.Forms.Timer updateTimer;
-        public Size DefaultSize { get; set; }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) updateTimer?.Dispose();
+            base.Dispose(disposing);
+        }
 
-        public EDataType DataType { get; }
+        protected System.Windows.Forms.Timer updateTimer;
+
+        public virtual EDataType DataType { get; }
         public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; }
+        public object SharedConsumerMutex { get; set; } = new object();
 
         public virtual void PeriodicUpdate(object sender, EventArgs e) { }
         public virtual void UpdateWindow() { }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            updateTimer.Stop();
+            updateTimer?.Stop();
             base.OnFormClosing(e);
         }
     }

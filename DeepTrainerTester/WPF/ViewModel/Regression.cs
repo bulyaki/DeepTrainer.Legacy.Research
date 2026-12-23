@@ -24,9 +24,7 @@ namespace DeepTrainerTester.ViewModel
 
         private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private NeuralNetworkParameters parameters = null;
-        public EDataType DataType { get; } = EDataType.TargetOutputRegression;
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get; } = EDataType.TargetOutputRegression;
 
         #endregion
 

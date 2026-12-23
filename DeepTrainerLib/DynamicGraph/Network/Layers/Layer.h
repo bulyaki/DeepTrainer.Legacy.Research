@@ -19,7 +19,7 @@ namespace DeepTrainer::DynamicGraph
 			class Layer : public LayerBase
 			{
 			public:
-				DEEPTRAINER_API Layer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
+				DEEPTRAINER_API Layer(shared_ptr<IActivation> activation, uint neuronCount, uint previousLayerNeuronCount);
 				DEEPTRAINER_API Layer(const Layer &other);
 				DEEPTRAINER_API Layer(Layer &&other);
 				DEEPTRAINER_API Layer& operator=(const Layer &other);
@@ -27,6 +27,7 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API virtual ~Layer();
 				union {
 					uint NeuronCount;
+					uint InputCount;
 					uint MatrixRows;
 				};
 				union {

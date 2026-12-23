@@ -114,10 +114,10 @@ struct ContentView: View {
 
     // ── Actions ───────────────────────────────────────────────────────────
 
-    private var engine: TrainingEngine? { holder.engine }
+    private var engine: TrainingEngine { holder.engine }
 
     private func startOrResume() {
-        guard let e = engine else { return }
+        let e = engine
         if state.isRunning {
             e.pause()
         } else if state.isPaused {
@@ -128,7 +128,7 @@ struct ContentView: View {
     }
 
     private func stopTraining() {
-        engine?.stop()
+        engine.stop()
     }
 
     private func loadCSV() {
@@ -165,8 +165,7 @@ struct ContentView: View {
 
     private func applyNewData(csv: String, filename: String, cols: Int,
                               inputs: Int, outputs: Int) {
-        engine?.tearDown()
-        engine?.tearDown()
+        engine.tearDown()
         state.csvData     = csv
         state.csvFilename = filename
         state.dataColumns = cols
@@ -176,12 +175,12 @@ struct ContentView: View {
     }
 
     private func exportXNNS() {
-        guard let e = engine else { return }
+        let e = engine
         Task { await e.exportXNNS() }
     }
 
     private func importXNNS() {
-        guard let e = engine else { return }
+        let e = engine
         Task { await e.importXNNS() }
     }
 

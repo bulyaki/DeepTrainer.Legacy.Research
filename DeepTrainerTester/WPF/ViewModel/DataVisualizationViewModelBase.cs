@@ -29,9 +29,9 @@ namespace DeepTrainerTester.ViewModel
         protected DispatcherTimer updateTimer;
         public Size DefaultSize { get; set; }
 
-        public EDataType DataType { get; }
+        public virtual EDataType DataType { get; }
         public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; }
+        public object SharedConsumerMutex { get; set; } = new object();
 
         public virtual void PeriodicUpdate(object sender, EventArgs e) { }
         public virtual void UpdateWindow() { }

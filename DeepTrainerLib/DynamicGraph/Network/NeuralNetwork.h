@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../Interfaces/IMatrix.h"
+#include <atomic>
 #include "NeuralNetworkParameters.h"
 
 namespace DeepTrainer::DynamicGraph
@@ -21,6 +22,16 @@ namespace DeepTrainer::DynamicGraph
 		using namespace std;
 		using namespace Layers;
 
+		struct TrainingOptions
+		{
+			optional<EAlgorithmType> algorithm;
+			uint batchSize = 0;
+			float rate = 0.003f, momentum = 0.6f, decay = 0;
+			float increase = 1.2f, decrease = 0.5f, minimum = 1e-6f, maximum = 50;
+			const atomic<bool>* cancelled = nullptr;
+			unsigned long long* connections = nullptr;
+		};
+
 		class CNeuralNetwork
 		{
 		public:
@@ -30,7 +41,7 @@ namespace DeepTrainer::DynamicGraph
 			long double MeanSquareError = 0;
 			long double TestMeanSquareError = 0;
 			double TestSetRatio = 0;
-			unsigned long TestingFrequency = 0;
+			unsigned long TestingFrequency = 1;
 			uint InputCount = 0;
 			uint OutputCount = 0;
 			uint TrainingDataRowCount = 0;
@@ -69,10 +80,18 @@ namespace DeepTrainer::DynamicGraph
 			DEEPTRAINER_API void Save(const string &filename);
 			DEEPTRAINER_API MatrixType Learn();
 
-		protected:
-			void Initialize(const IMatrix& loadedData);
-			void GetSummedGradient();
-			void InitializeLayers(uint inputCount, uint outputCount);
+			DEEPTRAINER_API void ResizeHiddenLayer(uint index, uint width);
+			DEEPTRAINER_API void InsertHiddenLayer(uint index, uint width, EActivationType activation, EAlgorithmType algorithm);
+			DEEPTRAINER_API void RemoveHiddenLayer(uint index);
+			DEEPTRAINER_API double TrainEpoch(const TrainingOptions& options);
+			DEEPTRAINER_API void Test();
+			DEEPTRAINER_API void Forward();
+			DEEPTRAINER_API void Backward();
+			DEEPTRAINER_API void Update(const TrainingOptions& options);
+		private:
+			enum class Edit { Insert, Remove, Resize };
+			void ChangeLayer(Edit edit, uint index, uint width, EActivationType activation, EAlgorithmType algorithm);
+			void BindLayers();
 			unique_ptr<Locker> locker;
 		};
 	}

@@ -572,7 +572,6 @@
         }
 
         #endregion
-        private System.Windows.Forms.TextBox textBox16;
         public WeifenLuo.WinFormsUI.Docking.DockPanel dockPanel;
         private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel statusThreadCount;
@@ -625,4 +624,3 @@
         private System.Windows.Forms.ToolStripStatusLabel statusEfficiency;
     }
 }
-

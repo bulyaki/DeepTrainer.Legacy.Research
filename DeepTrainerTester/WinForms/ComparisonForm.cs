@@ -24,7 +24,7 @@ namespace DeepTrainerTester
 {
     public partial class ComparisonForm : DataVisualizationBase
     {
-        private uint currentOutput = 0;
+        private uint currentOutput;
         public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; outputNumericUpDown.Value = value; } }
         private uint currentInput = 0;
         public uint CurrentInput { get { return currentInput; } set { currentInput = value; inputNumericUpDown.Value = value; } }
@@ -37,9 +37,7 @@ namespace DeepTrainerTester
 
         #region IDataConsumer implementation
         private EDataType dataType = EDataType.InputOutputGraph;
-        public EDataType DataType { get { return dataType; } }
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get { return dataType; } }
         #endregion
 
         private ScatterSeries scatterSeriesTarget = new ScatterSeries();

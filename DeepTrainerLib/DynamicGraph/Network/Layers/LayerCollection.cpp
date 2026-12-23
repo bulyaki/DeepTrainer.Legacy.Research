@@ -2,197 +2,81 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#include <exception>
-#include <stdexcept>
-#include <iostream>
 #include "LayerCollection.h"
-#include "Layer.h"
+#include "LayerFactory.h"
 #include "InputLayer.h"
-#include "../../Network/NeuralNetwork.h"
-#include "../../Algorithms/AlgorithmBase.h"
-#include "../../Algorithms/ActivationFactory.h"
-#include "../../Algorithms/AlgorithmFactory.h"
+#include <random>
 
 namespace DeepTrainer::DynamicGraph::Network::Layers
 {
-	LayerCollection::LayerCollection(const LayerCollection &other)
+	LayerCollection::LayerCollection() = default;
+	LayerCollection::LayerCollection(LayerCollection&&) = default;
+	LayerCollection& LayerCollection::operator=(LayerCollection&&) = default;
+	LayerCollection::LayerCollection(const LayerCollection& other)
 	{
-		layers = make_shared<vector<shared_ptr<Layer>>>(vector<shared_ptr<Layer>>());
-		for (uint i = 0; i < other.layers->size(); ++i)
-		{
-			layers->push_back(make_shared<Layer>(*(*other.layers)[i]));
-		}
+		for (const auto& layer : other.layers) AddLayer(*layer);
 	}
 
-	LayerCollection::LayerCollection(LayerCollection &&other)
+	LayerCollection& LayerCollection::operator=(const LayerCollection& other)
 	{
-		layers = make_shared<vector<shared_ptr<Layer>>>(vector<shared_ptr<Layer>>());
-		for (uint i = 0; i < other.layers->size(); ++i)
-		{
-			layers->push_back(make_shared<Layer>(*(*other.layers)[i]));
-			(*other.layers)[i] = nullptr;
-		}
-		other.layers = nullptr;
-	}
-
-	LayerCollection& LayerCollection::operator=(const LayerCollection &other)
-	{
-		if (this != &other)
-		{
-			layers = make_shared<vector<shared_ptr<Layer>>>(vector<shared_ptr<Layer>>());
-			for (uint i = 0; i < other.layers->size(); ++i)
-			{
-				layers->push_back(make_shared<Layer>(*(*other.layers)[i]));
-			}
-		}
+		if (this != &other) *this = LayerCollection(other);
 		return *this;
 	}
 
-	LayerCollection::LayerCollection()
+	void LayerCollection::Append(shared_ptr<Layer> layer)
 	{
-		auto tempLayerParameters = new vector<shared_ptr<Layer>>();
-		layers = make_shared<vector<shared_ptr<Layer>>>(*tempLayerParameters);
-	}
-
-	LayerCollection& LayerCollection::operator=(LayerCollection &&other)
-	{
-		if (this != &other)
+		if (!layers.empty())
 		{
-			layers = make_shared<vector<shared_ptr<Layer>>>(vector<shared_ptr<Layer>>());
-			for (uint i = 0; i < other.layers->size(); ++i)
-			{
-				layers->push_back(make_shared<Layer>(*(*other.layers)[i]));
-				(*other.layers)[i] = nullptr;
-			}
-			other.layers = nullptr;
+			layer->Previous = layers.back();
+			layers.back()->Next = layer;
 		}
-		return *this;
+		layers.push_back(layer);
 	}
 
-	Layer& LayerCollection::operator[](uint layerIndex)
+	void LayerCollection::AddLayer(const Layer& layer)
 	{
-		if (layerIndex < 0 || layerIndex > layers->size() - 1)
+		if (auto input = dynamic_cast<const InputLayer*>(&layer))
+			Append(make_shared<InputLayer>(*input));
+		else if (auto resilient = dynamic_cast<const ResilientPropagationLayer*>(&layer))
+			Append(make_shared<ResilientPropagationLayer>(*resilient));
+		else
+			Append(make_shared<Layer>(layer));
+	}
+
+	shared_ptr<LayerCollection> LayerCollection::Create(const CNeuralNetwork&,
+		vector<EActivationType>& activations, vector<uint>& widths, vector<EAlgorithmType>& algorithms)
+	{
+		if (widths.size() < 2 || widths.size() != activations.size() || widths.size() != algorithms.size())
+			throw invalid_argument("Specify a width, activation and algorithm for every layer");
+		for (size_t i = 0; i < widths.size(); ++i)
+			if (!widths[i] || algorithms[i] < Backpropagation || algorithms[i] > DistributedResilientPropagation ||
+				(i && activations[i] == Input))
+				throw invalid_argument("Invalid layer configuration");
+
+		auto result = make_shared<LayerCollection>();
+		result->Append(make_shared<InputLayer>(nullptr, widths.front()));
+		mt19937 generator(random_device{}());
+		for (size_t i = 1; i < widths.size(); ++i)
 		{
-			throw invalid_argument("index out of range");
+			auto layer = algorithms[i] >= ResilientPropagation
+				? ResilientPropagationLayerFactory::Create(activations[i], widths[i], widths[i-1])
+				: LayerFactory::Create(activations[i], widths[i], widths[i-1]);
+			const auto limit = sqrt(6.0f / (float(widths[i]) + float(widths[i-1])));
+			uniform_real_distribution<MatrixType> weight(-limit, limit);
+			for (uint j = 0; j < widths[i] * widths[i-1]; ++j)
+				(*layer->Weight)[j] = weight(generator);
+			result->Append(layer);
 		}
-
-		return *(*layers)[layerIndex];
+		return result;
 	}
 
-	const Layer& LayerCollection::operator[](uint layerIndex) const
-	{
-		if (layerIndex < 0 || layerIndex > layers->size() - 1)
-		{
-			throw invalid_argument("index out of range");
-		}
-
-		return *(*layers)[layerIndex];
-	}
-
-	void LayerCollection::AddLayer(const Layer &layer)
-	{
-		layers->push_back(make_shared<Layer>(Layer(layer)));
-	}
-
-	shared_ptr<LayerCollection> LayerCollection::Create(const CNeuralNetwork& neuralNetwork, vector<EActivationType>& activationFunctions, vector<uint>& neuronCounts, vector<EAlgorithmType>& algorithms)
-	{
-		LayerCollection layerCollection;
-
-		// The input layer is a special one, it only contains a NeuronOutputs matrix,
-		// which represents the inputs of the whole network. However, we call it as
-		// 'Outputs' because if it was an actual layer this is where we would expect
-		// to receive the neuron outputs.
-		auto inputLayer = dynamic_pointer_cast<Layer>(make_shared<InputLayer>(InputLayer(nullptr, neuronCounts[0])));
-		layerCollection.layers->push_back(inputLayer);
-
-		for (int i = 1; i < neuronCounts.size(); ++i)
-		{
-			// Create the algorithm first
-			auto algorithm = AlgorithmFactory::Create(neuralNetwork, algorithms[i]);
-
-			// Create the layer
-			shared_ptr<Layer> layer = algorithm->LayerFactoryCreate(activationFunctions[i], neuronCounts[i], neuronCounts[i - 1]);
-
-			// Create the activation for the layer
-			layer->Activation.emplace(ActivationFactory::CreateOrRetrieve(activationFunctions[i]));
-
-			// Set the backward pointer to the previous layer 
-			layer->Previous.emplace((*layerCollection.layers)[i - 1]);
-
-			// Set the forward pointer of the previous layer to the current layer
-			(*layerCollection.layers)[i - 1]->Next.emplace(layer);
-
-			// Set the forward pointer of the previous algorithm to the current layer
-			(*(*layerCollection.layers)[i - 1]->Algorithm.value()).NextLayer.emplace(layer);
-
-			// Set the backward pointer of the current algorithm to the previous layer
-			algorithm->PreviousLayer.emplace((*layerCollection.layers)[i - 1]);
-
-			// Set the current pointer of the current algorithm to the current layer
-			algorithm->CurrentLayer.emplace(layer);
-
-			// Set the algorithm of the layer
-			layer->Algorithm.emplace(algorithm);
-
-			// Add current layer to the collection
-			layerCollection.layers->push_back(layer);
-		}
-
-		return make_shared<LayerCollection>(layerCollection);
-	}
-
-	IActivation& LayerCollection::GetActivation(uint layerIndex) const
-	{
-		if (layerIndex < 0 || layerIndex > layers->size() - 1)
-		{
-			throw invalid_argument("index out of range");
-		}
-
-		return *(((*layers)[layerIndex])->Activation.value());
-	}
-
-	shared_ptr<Layer> LayerCollection::Share(uint layerIndex)
-	{
-		if (layerIndex < 0 || layerIndex > layers->size() - 1)
-		{
-			throw invalid_argument("index out of range");
-		}
-		return (*layers)[layerIndex];
-	}
-
-	LayerCollection::Iterator LayerCollection::last()
-	{
-		auto it = layers->end();
-		return --it;
-	}
-
-	LayerCollection::Iterator LayerCollection::begin()
-	{
-		return layers->begin();
-	}
-
-	LayerCollection::Iterator LayerCollection::end()
-	{
-		return layers->end();
-	}
-
-	LayerCollection::ReverseIterator LayerCollection::rbegin()
-	{
-		return layers->rbegin();
-	}
-
-	LayerCollection::ReverseIterator LayerCollection::rend()
-	{
-		return layers->rend();
-	}
-
-	LayerCollection::Iterator begin(LayerCollection& collection)
-	{
-		return collection.begin();
-	}
-
-	LayerCollection::Iterator end(LayerCollection& collection)
-	{
-		return collection.end();
-	}
+	shared_ptr<Layer> LayerCollection::Share(uint i) { return layers.at(i); }
+	Layer& LayerCollection::operator[](uint i) { return *layers.at(i); }
+	const Layer& LayerCollection::operator[](uint i) const { return *layers.at(i); }
+	IActivation& LayerCollection::GetActivation(uint i) const { return *layers.at(i)->Activation.value(); }
+	LayerCollection::Iterator LayerCollection::last() { return layers.empty() ? layers.end() : prev(layers.end()); }
+	LayerCollection::Iterator LayerCollection::begin() { return layers.begin(); }
+	LayerCollection::Iterator LayerCollection::end() { return layers.end(); }
+	LayerCollection::ReverseIterator LayerCollection::rbegin() { return layers.rbegin(); }
+	LayerCollection::ReverseIterator LayerCollection::rend() { return layers.rend(); }
 }

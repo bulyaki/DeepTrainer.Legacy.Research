@@ -584,7 +584,7 @@
             0,
             0});
             this.counterIterations.Minimum = new decimal(new int[] {
-            100,
+            1,
             0,
             0,
             0});

@@ -19,6 +19,8 @@ namespace DeepTrainerTester.ViewModel
 {
     public partial class Settings : NotifyPropertyChangedBase
     {
+        private bool updatingView = true;
+
         public Settings(NeuralNetworkModel model)
         {
             Model = model;
@@ -49,35 +51,21 @@ namespace DeepTrainerTester.ViewModel
                     Value = 16,
                     IsVisible = (i<3)?Visibility.Visible:Visibility.Hidden,
                     SelectedActivation = new ActivationEntry(ActivationType.HyperbolicTangent),
-                    GetModel = () => { return Model; }
                 });
             }
 
-            UpDownLayerInputOutputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
-            TriggerUpDownMaxValuePropertyChanged();
-
-            _sliderValue = (uint)Model.ActivationFunctions.Count - 2;
-
-            _selectedActivationEntryLayerInput = Utility.ActivationTypeToString(Model.ActivationFunctions[0]);
-            for (int i = 0; i < 8; i++)
-            {
-                if (Model.ActivationFunctions.Count - 2 >= (i + 1))
+            UpdateUI();
+            foreach (var item in _layerItems)
+                item.PropertyChanged += (sender, change) =>
                 {
-                    _layerItems[i].SelectedActivation = new ActivationEntry( Model.ActivationFunctions[i + 1]);
-                    _layerItems[i].Value = Model.NeuronCounts[i + 1];
-                }
-            }
-            _selectedActivationEntryLayerOutput = Utility.ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
-
-            UpDownLayerInputValue = 1;
-            OnPropertyChanged("UpDownLayerInputValue");
-           
+                    if (!updatingView && change.PropertyName != nameof(LayerItem.IsVisible)) UpdateModel();
+                };
         }
 
         public override void OnPropertyChanged([CallerMemberName] String propertyName = "")
         {
             base.OnPropertyChanged(propertyName);
-            Task.Run(async () =>  { await UpdateModel(); } );
+            if (!updatingView) UpdateModel();
         }
 
         public bool IsFileLoaded
@@ -193,7 +181,7 @@ namespace DeepTrainerTester.ViewModel
 
 
         private ObservableCollection<LayerItem> _layerItems;
-        public ObservableCollection<LayerItem> LayerItems { get { SetUpDownVisibility(); return _layerItems; } set { _layerItems = value; } }
+        public ObservableCollection<LayerItem> LayerItems { get { return _layerItems; } set { _layerItems = value; } }
 
         private uint _sliderValue = 3;
         public uint SliderValue
@@ -202,6 +190,7 @@ namespace DeepTrainerTester.ViewModel
             set
             {
                 _sliderValue = value;
+                SetUpDownVisibility();
                 OnPropertyChanged();
             }
         }
@@ -231,6 +220,7 @@ namespace DeepTrainerTester.ViewModel
         {
             Application.Current.Dispatcher.Invoke(new Action(() =>
             {
+                updatingView = true;
                 _selectedAlgorithmEntry = AlgorithmEntries[(int)Model.SelectedAlgorithm].Name;
 
                 UpDownLayerInputOutputMaxValue = Model.NeuronCounts[0] + Model.NeuronCounts[Model.NeuronCounts.Count - 1];
@@ -238,6 +228,7 @@ namespace DeepTrainerTester.ViewModel
                 UpDownLayerInputValue = Model.NeuronCounts[0];
 
                 _sliderValue = (uint)Model.ActivationFunctions.Count - 2;
+                SetUpDownVisibility();
                 for (int i = 0; i < 8; i++)
                 {
                     if (Model.ActivationFunctions.Count - 2 >= (i + 1))
@@ -247,35 +238,38 @@ namespace DeepTrainerTester.ViewModel
                     }
                 }
                 _selectedActivationEntryLayerOutput = Utility.ActivationTypeToString(Model.ActivationFunctions[Model.ActivationFunctions.Count - 1]);
+                OnPropertyChanged(string.Empty);
+                updatingView = false;
             }));
         }
 
-        public async Task UpdateModel()
+        public void UpdateModel()
         {
             Application.Current.Dispatcher?.Invoke(new Action(() =>
             {
                 Model.SuspendEvents();
-                Model.NeuronCounts = new List<uint>();
-                Model.ActivationFunctions = new List<ActivationType>();
+                var counts = new List<uint>();
+                var activations = new List<ActivationType>();
                 Model.DataInputs = (uint)UpDownLayerInputValue;
                 Model.DataOutputs = (uint)UpDownLayerOutputValue;
 
-                Model.NeuronCounts.Add((uint)UpDownLayerInputValue);
-                Model.ActivationFunctions.Add(ActivationType.Linear);
+                counts.Add((uint)UpDownLayerInputValue);
+                activations.Add(ActivationType.Linear);
                 for (int i = 0; i < 8; i++)
                 {
                     if (_layerItems[i].IsVisible == Visibility.Visible)
                     {
-                        Model.NeuronCounts.Add((uint)LayerItems[i].Value);
-                        Model.ActivationFunctions.Add(LayerItems[i].SelectedActivation.Type);
+                        counts.Add((uint)LayerItems[i].Value);
+                        activations.Add(LayerItems[i].SelectedActivation.Type);
                     }
                 }
-                Model.NeuronCounts.Add((uint)UpDownLayerOutputValue);
-                Model.ActivationFunctions.Add(Utility.ToActivationType(SelectedActivationEntryLayerOutput));
+                counts.Add((uint)UpDownLayerOutputValue);
+                activations.Add(Utility.ToActivationType(SelectedActivationEntryLayerOutput));
+                Model.NeuronCounts = counts;
+                Model.ActivationFunctions = activations;
                 Model.ResumeEvents();
             }));
         }
 
     }
 }
-

@@ -42,20 +42,13 @@
     <Folder Include="Profiles" />
   </ItemGroup>
   <ItemGroup>
-    <DiagnosticsConfiguration Include="DeepTrainerWorkerRoleContent\diagnostics.wadcfgx" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\DeepTrainerWorkerRole\DeepTrainerWorkerRole.csproj">
       <Name>DeepTrainerWorkerRole</Name>
       <Project>{0faa2545-3645-427d-be7d-573f7f40c9ff}</Project>
       <Private>True</Private>
       <RoleType>Worker</RoleType>
       <RoleName>DeepTrainerWorkerRole</RoleName>
-      <UpdateDiagnosticsConnectionStringOnPublish>True</UpdateDiagnosticsConnectionStringOnPublish>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <PublishProfile Include="Profiles\DeepTrainerServiceProduction.azurePubxml" />
   </ItemGroup>
   <!-- Import the target files for this project template -->
   <PropertyGroup>

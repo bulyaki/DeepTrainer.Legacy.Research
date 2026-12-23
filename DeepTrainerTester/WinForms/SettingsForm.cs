@@ -25,7 +25,6 @@ namespace DeepTrainerTester
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
 
         #region Data shared from learn thread
-        private NeuralNetworkParameters parameters = null;
         #endregion //Data shared from learn thread
 
         public NeuralNetworkSettings Settings { get; set; } = new NeuralNetworkSettings();

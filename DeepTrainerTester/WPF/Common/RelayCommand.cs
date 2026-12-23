@@ -19,7 +19,6 @@ namespace DeepTrainerTester.Common
         private readonly Action<object> _execute;
         private readonly Predicate<object> _canExecute;
         public static List<string> Log = new List<string>();
-        private Action<object> action;
 
         #endregion // Fields
 

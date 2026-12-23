@@ -10,7 +10,7 @@ struct SettingsPanel: View {
     @Environment(AppState.self) private var state
     @EnvironmentObject private var holder: EngineHolder
 
-    private var engine: TrainingEngine? { holder.engine }
+    private var engine: TrainingEngine { holder.engine }
 
     var body: some View {
         @Bindable var s = state
@@ -152,8 +152,8 @@ struct SettingsPanel: View {
 
                 // Apply button — re-runs prepare() so new settings take effect.
                 Button("Apply & Restart") {
-                    engine?.tearDown()
-                    engine?.prepare()
+                    engine.tearDown()
+                    engine.prepare()
                 }
                 .buttonStyle(.borderedProminent)
                 .padding(.horizontal, 12)

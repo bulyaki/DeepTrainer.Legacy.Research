@@ -21,9 +21,7 @@ namespace DeepTrainerTester.ViewModel
         public ErrorsPlotModel ErrorsPlotModel { get; set; }
 
         #region IDataConsumer implementation
-        public EDataType DataType { get; } = EDataType.ErrorHistory;
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get; } = EDataType.ErrorHistory;
         #endregion
 
         private NeuralNetworkModel neuralNetworkModel;

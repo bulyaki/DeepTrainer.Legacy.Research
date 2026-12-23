@@ -39,22 +39,22 @@ namespace DeepTrainer
 
 			void Matrix::default::set(System::UInt64 index, double value)
 			{
-				(*GetInstance())[index] = value;
+				(*GetInstance())[System::Convert::ToUInt32(index)] = static_cast<float>(value);
 			}
 
 			double Matrix::default::get(System::UInt64 index)
 			{
-				return (*GetInstance())[index];
+				return (*GetInstance())[System::Convert::ToUInt32(index)];
 			}
 
 			void Matrix::default::set(System::UInt64 row, System::UInt64 column, double value)
 			{
-				GetInstance()->Set(row, column, value);
+				GetInstance()->Set(System::Convert::ToUInt32(row), System::Convert::ToUInt32(column), static_cast<float>(value));
 			}
 
 			double Matrix::default::get(System::UInt64 row, System::UInt64 column)
 			{
-				return GetInstance()->Get(row, column);
+				return GetInstance()->Get(System::Convert::ToUInt32(row), System::Convert::ToUInt32(column));
 			}
 
 			double Matrix::Columns::get()

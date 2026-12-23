@@ -16,20 +16,18 @@ namespace DeepTrainerTester
 {
     public class Utility
     {
-        public static async Task<DataTable> MatrixToDataTable(Matrix matrix)
+        public static Task<DataTable> MatrixToDataTable(Matrix matrix)
         {
-            DataTable ret = new DataTable();
+            var table = new DataTable();
             for (uint i = 0; i < matrix.Columns; ++i)
+                table.Columns.Add();
+            for (uint j = 0; j < matrix.Rows; ++j)
             {
-                DataColumn column = ret.Columns.Add();
-
-                for (uint j = 0; j < matrix.Rows; ++j)
-                {
-                    DataRow row = ret.Rows.Add();
-                    ret.Rows[(int)j][(int)i] = matrix[j, i];
-                }
+                var row = table.Rows.Add();
+                for (uint i = 0; i < matrix.Columns; ++i)
+                    row[(int)i] = matrix[j, i];
             }
-            return ret;
+            return Task.FromResult(table);
         }
 
         public static ActivationType ToActivationType(String value)
@@ -71,7 +69,7 @@ namespace DeepTrainerTester
             }
         }
 
-        public static async Task<byte[]> Decompress(byte[] fileToDecompress)
+        public static Task<byte[]> Decompress(byte[] fileToDecompress)
         {
             using (MemoryStream originalFileStream = new MemoryStream(fileToDecompress))
             {
@@ -87,7 +85,7 @@ namespace DeepTrainerTester
                             decompressedFileStream.Write(buffer, 0, numRead);
                         }
 
-                        return decompressedFileStream.ToArray();
+                        return Task.FromResult(decompressedFileStream.ToArray());
                     }
                 }
             }

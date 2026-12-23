@@ -9,7 +9,6 @@
 #include "../../Algorithms/ActivationFactory.h"
 #include "../../Algorithms/AlgorithmBase.h"
 #include "Layer.h"
-#include "LayerCollection.h"
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
@@ -48,7 +47,8 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API virtual ReverseIterator rbegin();
 				DEEPTRAINER_API virtual ReverseIterator rend();
 			private:
-				shared_ptr<vector<shared_ptr<Layer>>> layers;
+				void Append(shared_ptr<Layer> layer);
+				vector<shared_ptr<Layer>> layers;
 			};
 
 			template<class T>

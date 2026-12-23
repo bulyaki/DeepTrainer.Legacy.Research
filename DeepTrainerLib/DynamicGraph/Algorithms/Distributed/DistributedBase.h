@@ -33,9 +33,6 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API virtual void UpdateWeights() = 0;
 				DEEPTRAINER_API virtual void Stop();
 			protected:
-				void CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
-				unique_ptr<Locker> locker;
-				unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
 				std::atomic<bool> isCancelling{false};
 			};
 		}

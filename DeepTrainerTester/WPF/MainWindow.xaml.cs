@@ -9,7 +9,7 @@ using System;
 using System.Windows;
 
 namespace DeepTrainerTester
-{           
+{
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
@@ -20,15 +20,22 @@ namespace DeepTrainerTester
             var model = new NeuralNetworkModel();
             var viewModel = new Main(model);
             DataContext = viewModel;
-                InitializeComponent();
+            InitializeComponent();
             viewModel.mainDockControl = dockControl;
+            Closing += async (sender, args) =>
+            {
+                if (!viewModel.IsLearning) return;
+                args.Cancel = true;
+                await viewModel.StopTraining();
+                await Dispatcher.InvokeAsync(Close);
+            };
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            var model = new NeuralNetworkModel();
-            (DataContext as ViewModel.Main).settingsView = new View.SettingsView((DataContext as ViewModel.Main).neuralNetworkModel);
-            (DataContext as ViewModel.Main).settingsView.Show((DataContext as ViewModel.Main).mainDockControl, DockPosition.Top);
+            var main = (Main)DataContext;
+            main.settingsView = new View.SettingsView(main.neuralNetworkModel);
+            main.settingsView.Show(main.mainDockControl, DockPosition.Top);
         }
     }
 }

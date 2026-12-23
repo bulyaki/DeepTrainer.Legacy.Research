@@ -326,6 +326,6 @@
         <Label x:Name="labelSelectedFilename" Content="{Binding Path=Model.SelectedFilename}" HorizontalAlignment="Left" Margin="90,4,0,0" Grid.Row="4" VerticalAlignment="Top" Width="266" Height="26" Grid.ColumnSpan="3"/>
         <CheckBox x:Name="chkSynchronizeViewsWithIteration" IsChecked="{Binding Path=Model.SynchronizeViewsWithIteration}" Content="Synchronize views with iteration" HorizontalAlignment="Left" Margin="75,5,0,0" Grid.Row="4" VerticalAlignment="Top" Grid.Column="2" Width="194" Height="15"/>
         <Label Grid.Column="3" Content="Iterations" HorizontalAlignment="Left" Margin="14,0,0,20" VerticalAlignment="Bottom" Width="66" Grid.Row="4" />
-        <wpfx:IntegerUpDown x:Name="UpDownIterations" HorizontalAlignment="Stretch" Value="{Binding Model.NumberOfIterations, Mode=TwoWay}" Minimum="100" Maximum="10000000" Increment="100" TextAlignment="Center" VerticalAlignment="Bottom" Margin="80,0,35,20" Grid.Column="3" Grid.Row="4"/>
+        <wpfx:IntegerUpDown x:Name="UpDownIterations" HorizontalAlignment="Stretch" Value="{Binding Model.NumberOfIterations, Mode=TwoWay}" Minimum="1" Maximum="10000000" Increment="100" TextAlignment="Center" VerticalAlignment="Bottom" Margin="80,0,35,20" Grid.Column="3" Grid.Row="4"/>
     </Grid>
 </dz:DockItem>

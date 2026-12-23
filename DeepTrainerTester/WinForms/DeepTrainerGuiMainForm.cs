@@ -35,7 +35,7 @@ namespace DeepTrainerTester
         public double MeanSquareError = 0;
 
         // events
-        public static event EventHandler<ProgressChangedEventArgs> ProgressEvent;
+        public event EventHandler<ProgressChangedEventArgs> ProgressEvent;
 
         #endregion
 
@@ -47,7 +47,6 @@ namespace DeepTrainerTester
         private DateTime kcpsPreviousTime = DateTime.Now;
         private DateTime trainStartTime = DateTime.Now;
         private string fileName = "";
-        private uint currentOutput = 0;
         private List<DataVisualizationBase> dockWindowCollection = new List<DataVisualizationBase>();
         private object mutex2 = new object();
         private SettingsForm settingsForm;
@@ -55,13 +54,12 @@ namespace DeepTrainerTester
         private List<List<ScatterPoint>> regressionPoints = new List<List<ScatterPoint>>();
         private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
         private bool resetTargets = true;
-        private List<Task> runningTasks = new List<Task>();
+        private NeuralNetwork displayedNetwork;
+        private readonly Task<double?> cpuSpeed = Task.Run(() => HardwareInfo.GetCpuSpeedInGHz());
         private Matrix tempTargets;
         private Matrix tempOutputs;
-        private Thread worker = null;
-        private AutoResetEvent workerResetEvent = new AutoResetEvent(false);
-        private bool IsWorkerBusy = false;
-        private bool IsLearningPaused = false;
+        private Task worker = Task.CompletedTask;
+        private volatile bool IsLearningPaused = false;
         private NeuralNetworkModel Model { get; set; } = null;
         private NeuralNetworkSettings Settings = new NeuralNetworkSettings();
         private uint hardwareThreadCount = 1;
@@ -89,7 +87,7 @@ namespace DeepTrainerTester
                         case EDataType.ErrorHistory:
                             return Tuple.Create<uint, double>(Settings.CurrentIteration, errorList.LastOrDefault());
                         case EDataType.LayerParameterMatrix:
-                            return Model.Algorithm.GetNeuralNetwork();
+                            return displayedNetwork;
                         case EDataType.InputOutputGraph:
                             return Tuple.Create<List<List<List<ScatterPoint>>>, NeuralNetworkParameters>(comparisonPoints, Model.NeuralNetworkParameters);
                         default:
@@ -146,13 +144,13 @@ namespace DeepTrainerTester
             if (suspendLayout) dockPanel.ResumeLayout();
         }
 
-        private async void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
+        private void NNTrainerGuiMainForm_Load(object sender, EventArgs e)
         {
             settingsForm = new SettingsForm((string filename) => {
                 FileName = filename;
                 EnableSettings(true);
             }, Settings);
-            
+
             settingsForm.Show(this.dockPanel, DockState.DockTop, settingsForm.Bounds);
             settingsForm.SetBounds(settingsForm.Bounds.X, settingsForm.Bounds.Y, settingsForm.Bounds.Width, 270);
             settingsForm.DockPanel.DockTopPortion = 270;
@@ -164,7 +162,6 @@ namespace DeepTrainerTester
 
         public void InitializeWorker()
         {
-            worker = null;
             regressionPoints.Clear();
             comparisonPoints.Clear();
             errorList.Clear();
@@ -179,34 +176,10 @@ namespace DeepTrainerTester
             progressBar.Value = 0;
         }
 
-        static EventHandler<ProgressChangedEventArgs> GetProgressEvent()
+        private async Task Worker_DoWork(object sender, DoWorkEventArgs e)
         {
-            Thread.MemoryBarrier();
-            var local = ProgressEvent;
-            return local;
-        }
-
-        private void OnProgress(ProgressChangedEventArgs e)
-        {
-            progressBar.Value = e.ProgressPercentage;
-        }
-
-        private async Task<double?> Learn()
-        {
-            return await Task.Run(() => { return Model.Algorithm?.Learn(); });
-        }
-
-        private async void Worker_DoWork(object sender, DoWorkEventArgs e)
-        {
-            var localProgressEvent = GetProgressEvent();
-            while (localProgressEvent == null)
-            {
-                localProgressEvent = GetProgressEvent();
-            }
-
             try
             {
-                IsWorkerBusy = true;
                 List<object> args = e.Argument as List<object>;
                 if (args.Count != 7) return;
                 uint selectedAlgorithm = (uint)args[0];
@@ -236,10 +209,10 @@ namespace DeepTrainerTester
                 if (initializedModel != null)
                 {
                     Model = initializedModel;
+                    startIteration = Settings.CurrentIteration;
                 }
                 else
                 {
-                    startIteration = Settings.CurrentIteration;
                     Model = NeuralNetworkModel.Initialize(ref Settings, selectedAlgorithm);
                 }
 
@@ -248,146 +221,74 @@ namespace DeepTrainerTester
                 if (distributedBatchBackpropagation != null) { hardwareThreadCount = (Model.Algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
                 else if (distributedResilientPropagation != null) { hardwareThreadCount = (Model.Algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
 
-                // Create all dock windows, do not continue with thread until finished
-                await CreateDockLayout(this, new AlgorithmInitializationEventArgs(Settings.Data, inputCount, outputCount));
+                if (ct.IsCancellationRequested) return;
+                var lastRefresh = DateTime.MinValue;
+                int lastProgress = -1;
+                CreateDockLayout(this, new AlgorithmInitializationEventArgs(Settings.Data, inputCount, outputCount));
 
-                using (Model)
+                for (Settings.CurrentIteration = startIteration; Settings.CurrentIteration < Settings.NumberOfIterations; Settings.CurrentIteration++)
                 {
-                    for (Settings.CurrentIteration = startIteration; Settings.CurrentIteration < Settings.NumberOfIterations; Settings.CurrentIteration++)
+                    while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
                     {
-                        while (IsLearningPaused && !ct.IsCancellationRequested && !e.Cancel)
-                        {
-                            Thread.Sleep(500);
-                        }
-                        if (ct.IsCancellationRequested || e.Cancel) return;
-                        var timeNow = DateTime.Now;
+                        await Task.Delay(50);
+                    }
+                    if (ct.IsCancellationRequested || e.Cancel) return;
 
-                        // Make one learn iteration, do not continue with thread until finished
-                        MeanSquareError = (await Learn()).Value;
+                    // Make one learn iteration, do not continue with thread until finished
+                    MeanSquareError = Model.Algorithm.Learn();
+                    if (ct.IsCancellationRequested) return;
 
-#if DEBUG
-                    if (Settings.CurrentIteration % 2 == 0)
-#else
-                        if (Settings.CurrentIteration % 5 == 0)
-#endif
-                        {
-                            if (Settings.SynchronizeViewsWithIteration)
-                            {
-                                // Update visualization data, do not continue thread until finished
-                                await Task.Run(() => UpdateVisualizationData(ct) );
-                            }
-                            else
-                            {
-                                // Update visualization data, continue with thread in parallel
-                                Task.Run(() => UpdateVisualizationData(ct) );
-                            }
-                        }
+                    var completed = Settings.CurrentIteration + 1;
+                    var total = Settings.NumberOfIterations;
+                    if (Settings.SynchronizeViewsWithIteration || completed == total ||
+                        (DateTime.Now - lastRefresh).TotalMilliseconds >= 100)
+                    {
+                        UpdateVisualizationData(ct);
+                        lastRefresh = DateTime.Now;
+                    }
+                    var progress = (int)(100UL * completed / total);
+                    if (progress != lastProgress)
+                    {
+                        ProgressEvent?.Invoke(this, new ProgressChangedEventArgs(progress, null));
+                        lastProgress = progress;
+                    }
 
-                        if (Settings.CurrentIteration % (Settings.NumberOfIterations / 100) == 0)
-                        {
-                            localProgressEvent(this, new ProgressChangedEventArgs((int)(Settings.CurrentIteration / (Settings.NumberOfIterations / 100)), null));
-                        }
-
-                        if ((DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromMilliseconds(2000))
-                        {
-                            //UpdateStatusBar(ct);
-                            kcpsPreviousTime = DateTime.Now;
-                            Task.Run(() => UpdateStatusBar(ct) );
-                        }
+                    if (completed == total || (DateTime.Now - kcpsPreviousTime) >= TimeSpan.FromSeconds(2))
+                    {
+                        kcpsPreviousTime = DateTime.Now;
+                        UpdateStatusBar(ct);
                     }
                 }
-                Model = null;
-            }
-            catch (ThreadAbortException tax)
-            {
-                //
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
-            }
-            finally
-            {
-                Model = null;
-                workerResetEvent.Set();
-                IsWorkerBusy = false;
+                synchronizationContext.Post(_ => MessageBox.Show(ex.Message, "Training failed"), null);
             }
         }
 
-        private async void UpdateStatusBar(CancellationToken ct)
+        private void UpdateStatusBar(CancellationToken ct)
         {
-            ulong connections = Model.Algorithm.GetConnections();
-            ulong kcps = (ulong)connections / (ulong)(DateTime.Now - trainStartTime).TotalMilliseconds;
-
-            statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
-            statusIteration.Text = "| Iteration = " + Settings.CurrentIteration.ToString();
-            statusError.Text = "| Error = " + MeanSquareError.ToString("R");
-            statusSpeed.Text = "| Performance = " + kcps.ToString() + "kCpS";
-            float efficiency = kcps / (float)HardwareInfo.GetCpuSpeedInGHz() / (float)hardwareThreadCount;
-            statusEfficiency.Text = "| Efficiency = " + efficiency.ToString() + "kCpS / GHz / Core";
+            var elapsed = Math.Max(1, (DateTime.Now - trainStartTime).TotalMilliseconds);
+            var kcps = Model.Algorithm.GetConnections() / elapsed;
+            var iteration = Settings.CurrentIteration + 1;
+            var error = MeanSquareError;
+            var threads = hardwareThreadCount;
+            var speed = cpuSpeed.Status == TaskStatus.RanToCompletion ? cpuSpeed.Result : null;
+            var efficiency = speed > 0 && threads > 0
+                ? (kcps / speed.Value / threads).ToString("F2") + " kCpS / GHz / Core"
+                : "unavailable";
+            synchronizationContext.Post(_ =>
+            {
+                if (ct.IsCancellationRequested || IsDisposed) return;
+                statusThreadCount.Text = "Hardware threads: " + threads;
+                statusIteration.Text = "Iteration = " + iteration;
+                statusSpeed.Text = "Performance = " + kcps.ToString("F2") + " kCpS";
+                statusEfficiency.Text = "Efficiency = " + efficiency;
+                statusError.Text = "Error = " + error.ToString("R");
+            }, null);
         }
 
-        NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
-        {
-            DataTable data = DeepTrainer.Data.NumericCsv.Parse(inputData);
-            Settings.DataColumns = (uint)(int)data.Columns.Count;
-            var parameters = new NeuralNetworkParameters(
-                data,
-                neurons,
-                activations);
-            parameters.NormalizationLowerBound = settingsForm.NormalizationLowerBound;
-            parameters.NormalizationUpperBound = settingsForm.NormalizationUpperBound;
-            return parameters;
-        }
-
-        NeuralNetwork InitializeNetwork(NeuralNetworkParameters parameters)
-        {
-            return new NeuralNetwork(parameters);
-        }
-
-        ITrainingAlgorithm InitializeAlgorithm(uint selectedAlgorithm, NeuralNetwork network)
-        {
-            uint hardwareThreadCount = 1;
-            ITrainingAlgorithm algorithm = null;
-            switch (selectedAlgorithm)
-            {
-                default:
-                case 0: algorithm = new Backpropagation(network); break;
-                case 1: algorithm = new BatchBackpropagation(network); break;
-                case 2: algorithm = new DistributedBatchBackpropagation(network); break;
-                case 3: algorithm = new ResilientPropagation(network); break;
-                case 4: algorithm = new DistributedResilientPropagation(network); break;
-            }
-
-            var distributedBatchBackpropagation = algorithm as DistributedBatchBackpropagation;
-            var distributedResilientPropagation = algorithm as DistributedResilientPropagation;
-            var backpropAlgorithm = algorithm as IBackpropagationAlgorithm;
-            var rpropAlgorithm = algorithm as IResilientPropagationAlgorithm;
-
-            if (distributedBatchBackpropagation != null) { hardwareThreadCount = (algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
-            else if (distributedResilientPropagation != null) { hardwareThreadCount = (algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
-            else if (backpropAlgorithm != null)
-            {
-                backpropAlgorithm.LearnRate = (float)Settings.LearnRate;
-                backpropAlgorithm.Momentum = (float)Settings.Momentum;
-                backpropAlgorithm.L2Lambda = (float)Settings.L2Lambda;
-            }
-            else if (rpropAlgorithm != null)
-            {
-                rpropAlgorithm.UpdateIncrement = (float)Settings.UpdateIncrement;
-                rpropAlgorithm.UpdateDecrement = (float)Settings.UpdateDecrement;
-                rpropAlgorithm.UpdateMinimum = (float)Settings.UpdateMinimum;
-                rpropAlgorithm.UpdateMaximum = (float)Settings.UpdateMaximum;
-            }
-
-            synchronizationContext.Post(new SendOrPostCallback((o) =>
-            {
-                statusThreadCount.Text = "Hardware threads in use: " + hardwareThreadCount.ToString();
-            }), null);
-            return algorithm;
-        }
-
-        private async void UpdateVisualizationData(CancellationToken ct)
+        private void UpdateVisualizationData(CancellationToken ct)
         {
             if (Monitor.TryEnter(SharedProviderMutex))
             {
@@ -395,6 +296,7 @@ namespace DeepTrainerTester
                 {
                     if (Model == null || Model.Algorithm == null || Model.NeuralNetwork == null || Model.NeuralNetworkParameters == null) return;
 
+                    displayedNetwork = Model.Algorithm.GetNeuralNetwork();
                     bool isInputOutputGraphNeeded = dockWindowCollection.Find(v => (v as ComparisonForm) != null) != null;
                     bool isTargetOutputRegressionNeeded = dockWindowCollection.Find(v => (v as RegressionForm) != null) != null;
                     var inputCount = Model.NeuralNetworkParameters.GetInputCount();
@@ -446,7 +348,7 @@ namespace DeepTrainerTester
                             var tempInputs = Model.NeuralNetwork.GetInputs((uint)i);
                             for (int j = 0; j < outputCount; ++j)
                             {
-                                var tempOutputs = Model.NeuralNetwork.GetOutputs((uint)j);
+                                var tempOutputs = displayedNetwork.GetOutputs((uint)j);
                                 if (comparisonPoints[i][j].Count > tempOutputs.Columns)
                                 {
                                     comparisonPoints[i][j].RemoveRange((int)tempOutputs.Columns, (int)tempOutputs.Columns);
@@ -464,7 +366,7 @@ namespace DeepTrainerTester
                     {
                         for (int j = 0; j < outputCount; ++j)
                         {
-                            tempOutputs = Model.NeuralNetwork.GetOutputs((uint)j);
+                            tempOutputs = displayedNetwork.GetOutputs((uint)j);
                             for (int i = 0; i < tempOutputs.Columns; i++)
                             {
                                 if (ct.IsCancellationRequested) return;
@@ -509,7 +411,7 @@ namespace DeepTrainerTester
             EndChangeSettings(state);
         }
 
-        public async Task CreateDockLayout(object sender, AlgorithmInitializationEventArgs args)
+        public void CreateDockLayout(object sender, AlgorithmInitializationEventArgs args)
         {
             synchronizationContext.Send(new SendOrPostCallback((o) => {
                 var outputCount = args.OutputCount;
@@ -624,10 +526,10 @@ namespace DeepTrainerTester
             }
         }
 
-        void ContinueLearning()
+        async Task ContinueLearning()
         {
             if (Model == null) return;
-            StopTraining();
+            await StopTraining();
             InitializeWorker();
             EnableSettings(false);
             settingsForm.SetSettings(Model.Settings);
@@ -635,12 +537,13 @@ namespace DeepTrainerTester
             Settings = Model.Settings;
             settingsForm.SetSettings(Settings);
 
+            cancellationTokenSource?.Dispose();
             cancellationTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = cancellationTokenSource.Token;
 
             kcpsPreviousTime = DateTime.Now;
 
-            worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
+            worker = Task.Run(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
             {
                 Settings.SelectedAlgorithm,
                 cancellationToken,
@@ -650,16 +553,19 @@ namespace DeepTrainerTester
                 Settings.ActivationFunctions,
                 Model,
             })));
-
-            worker.Start();
+            await worker;
+            if (!cancellationToken.IsCancellationRequested && !IsDisposed) EnableSettings(true);
         }
 
-        void StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
+        async Task StartSample(string inputData, uint inputCount = 0, uint outputCount = 0)
         {
-            StopTraining();
+            await StopTraining();
             InitializeWorker();
             EnableSettings(false);
 
+            IsLearningPaused = false;
+            Model?.Dispose();
+            Model = null;
             Settings = settingsForm.GetSettings();
             if (inputCount != 0 && outputCount != 0)
             {
@@ -672,12 +578,13 @@ namespace DeepTrainerTester
             Settings.Data = inputData;
             settingsForm.SetSettings(Settings);
 
+            cancellationTokenSource?.Dispose();
             cancellationTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = cancellationTokenSource.Token;
 
             kcpsPreviousTime = DateTime.Now;
 
-            worker = new Thread(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
+            worker = Task.Run(() => Worker_DoWork(this, new DoWorkEventArgs(new List<object>
             {
                 Settings.SelectedAlgorithm,
                 cancellationToken,
@@ -687,21 +594,17 @@ namespace DeepTrainerTester
                 Settings.ActivationFunctions,
                 null,
             })));
-
-            worker.Start();
+            await worker;
+            if (!cancellationToken.IsCancellationRequested && !IsDisposed) EnableSettings(true);
         }
 
-        private void StopTraining()
+        private async Task StopTraining()
         {
+            cancellationTokenSource?.Cancel();
+            await worker;
             Monitor.Enter(SharedProviderMutex);
             try
             {
-                if (IsWorkerBusy)
-                {
-                    cancellationTokenSource.Cancel();
-                    workerResetEvent.WaitOne();
-                }
-
                 regressionPoints.Clear();
                 comparisonPoints.Clear();
                 errorList.Clear();
@@ -712,11 +615,13 @@ namespace DeepTrainerTester
                 statusEfficiency.Text = " ";
                 progressBar.Value = 0;
                 resetTargets = true;
+                displayedNetwork = null;
                 EnableSettings(true);
                 foreach (var dockWindow in dockWindowCollection)
                 {
                     dockWindow.Close();
                 }
+                dockWindowCollection.Clear();
             }
             finally
             {
@@ -724,13 +629,17 @@ namespace DeepTrainerTester
             }
         }
 
-        private void NNTrainerGuiMainForm_FormClosing(object sender, FormClosingEventArgs e)
+        private async void NNTrainerGuiMainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (IsWorkerBusy)
+            if (worker.IsCompleted)
             {
-                cancellationTokenSource.Cancel();
-                workerResetEvent.WaitOne();
+                Model?.Dispose();
+                Model = null;
+                return;
             }
+            e.Cancel = true;
+            await StopTraining();
+            Close();
         }
 
         private void addTargetOutputRegressionToolStripMenuItem_Click(object sender, EventArgs e)
@@ -759,48 +668,48 @@ namespace DeepTrainerTester
                 string inputString = tuple.Item1;
                 dataColumns = tuple.Item2;
 
-                StartSample(inputString, 1, dataColumns - 1);
+                await StartSample(inputString, 1, dataColumns - 1);
             }
         }
 
-        private void stopLearningToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void stopLearningToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StopTraining();
+            await StopTraining();
         }
 
-        private void quadraticCubicToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void quadraticCubicToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.sqr_sqrt_1500_rows, 1, 5);
+            await StartSample(DeepTrainerTester.Properties.Resources.sqr_sqrt_1500_rows, 1, 5);
         }
 
-        private void variousDegreePolynomials15000PatternsToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void variousDegreePolynomials15000PatternsToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.sqr_sqrt_15000_rows, 1, 5);
+            await StartSample(DeepTrainerTester.Properties.Resources.sqr_sqrt_15000_rows, 1, 5);
         }
 
-        private void sineWaveToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void sineWaveToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.sin, 1, 1);
+            await StartSample(DeepTrainerTester.Properties.Resources.sin, 1, 1);
         }
 
-        private void sinxx3600SamplesToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void sinxx3600SamplesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.SINX_per_X, 1, 1);
+            await StartSample(DeepTrainerTester.Properties.Resources.SINX_per_X, 1, 1);
         }
 
-        private void spiralToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void spiralToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.Spiral.Replace(";\r", "\r").Replace(";\n", "\n").TrimEnd(';'), 1, 1);
+            await StartSample(DeepTrainerTester.Properties.Resources.Spiral.Replace(";\r", "\r").Replace(";\n", "\n").TrimEnd(';'), 1, 1);
         }
 
-        private void hotRollingProjectToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void hotRollingProjectToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.I5.Replace(";;;;;0", ""), 4, 3);
+            await StartSample(DeepTrainerTester.Properties.Resources.I5.Replace(";;;;;0", ""), 4, 3);
         }
 
-        private void hotRollingProject30282x21DatasetToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void hotRollingProject30282x21DatasetToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.F5, 7, 14);
+            await StartSample(DeepTrainerTester.Properties.Resources.F5, 7, 14);
         }
 
         private void statusStrip_Resize(object sender, EventArgs e)
@@ -860,11 +769,15 @@ namespace DeepTrainerTester
             RepaintWidgets();
         }
 
-        private void loadNeuralNetworkStateToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void loadNeuralNetworkStateToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IsLearningPaused = true;
-            Model = NeuralNetworkModel.ImportXNNS(ref Settings);
-            ContinueLearning();
+            await StopTraining();
+            var imported = NeuralNetworkModel.ImportXNNS(ref Settings);
+            if (imported == null) return;
+            Model?.Dispose();
+            Model = imported;
+            await ContinueLearning();
         }
 
         private async void saveNeuralNetworkStateToolStripMenuItem_Click(object sender, EventArgs e)

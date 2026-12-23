@@ -1,6 +1,5 @@
 #pragma once
 
-#include "NeuralNetwork.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -16,16 +15,17 @@ namespace DeepTrainer::StaticGraph::Checkpoint
     constexpr std::uint32_t signature = 0x44545001;
     static_assert(sizeof(float) == sizeof(std::uint32_t));
 
-    inline void write(std::ostream& stream, const CNeuralNetwork& network)
+    template<class Network>
+    inline void write(std::ostream& stream, const Network& network)
     {
         auto word = [&](std::uint32_t value) {
             for (int shift = 24; shift >= 0; shift -= 8)
                 stream.put(static_cast<char>((value >> shift) & 0xff));
         };
-        auto matrix = [&](const IMatrix& data) {
+        auto matrix = [&](const auto& data) {
             word(data.GetRows());
             word(data.GetColumns());
-            for (uint i = 0; i < data.GetRows() * data.GetColumns(); ++i) {
+            for (unsigned int i = 0; i < data.GetRows() * data.GetColumns(); ++i) {
                 const float value = data[i];
                 if (!std::isfinite(value)) throw std::runtime_error("Invalid checkpoint value");
                 std::uint32_t bits;
@@ -35,14 +35,15 @@ namespace DeepTrainer::StaticGraph::Checkpoint
         };
         word(signature);
         word(network.LayerCount);
-        for (uint layer = 1; layer < network.LayerCount; ++layer) {
+        for (unsigned int layer = 1; layer < network.LayerCount; ++layer) {
             matrix(network.Weight[layer]);
             matrix(network.Bias[layer]);
         }
         if (!stream) throw std::runtime_error("Could not write checkpoint");
     }
 
-    inline void read(std::istream& stream, CNeuralNetwork& network)
+    template<class Network>
+    inline void read(std::istream& stream, Network& network)
     {
         auto word = [&]() {
             std::uint32_t value = 0;
@@ -58,10 +59,10 @@ namespace DeepTrainer::StaticGraph::Checkpoint
 
         // Validate every field before modifying the live network.
         std::vector<float> values;
-        auto matrix = [&](const IMatrix& data) {
+        auto matrix = [&](const auto& data) {
             if (word() != data.GetRows() || word() != data.GetColumns())
                 throw std::runtime_error("Checkpoint dimensions do not match the network");
-            for (uint i = 0; i < data.GetRows() * data.GetColumns(); ++i) {
+            for (unsigned int i = 0; i < data.GetRows() * data.GetColumns(); ++i) {
                 const auto bits = word();
                 float value;
                 std::memcpy(&value, &bits, sizeof(value));
@@ -69,7 +70,7 @@ namespace DeepTrainer::StaticGraph::Checkpoint
                 values.push_back(value);
             }
         };
-        for (uint layer = 1; layer < network.LayerCount; ++layer) {
+        for (unsigned int layer = 1; layer < network.LayerCount; ++layer) {
             matrix(network.Weight[layer]);
             matrix(network.Bias[layer]);
         }
@@ -77,10 +78,10 @@ namespace DeepTrainer::StaticGraph::Checkpoint
             throw std::runtime_error("Invalid checkpoint length");
 
         auto next = values.begin();
-        auto restore = [&](IMatrix& data) {
-            for (uint i = 0; i < data.GetRows() * data.GetColumns(); ++i) data[i] = *next++;
+        auto restore = [&](auto& data) {
+            for (unsigned int i = 0; i < data.GetRows() * data.GetColumns(); ++i) data[i] = *next++;
         };
-        for (uint layer = 1; layer < network.LayerCount; ++layer) {
+        for (unsigned int layer = 1; layer < network.LayerCount; ++layer) {
             restore(network.Weight[layer]);
             restore(network.Bias[layer]);
         }

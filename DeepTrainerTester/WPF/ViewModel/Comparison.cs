@@ -24,13 +24,11 @@ namespace DeepTrainerTester.ViewModel
 
         private List<List<List<ScatterPoint>>> comparisonPoints = new List<List<List<ScatterPoint>>>();
         private NeuralNetworkParameters parameters = null;
-        public EDataType DataType { get; } = EDataType.InputOutputGraph;
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get; } = EDataType.InputOutputGraph;
 
         #endregion
 
-        private uint currentOutput = 0;
+        private uint currentOutput;
         public uint CurrentOutput { get { return currentOutput; } set { currentOutput = value; DataProvider?.ResetData(); OnPropertyChanged(); ResetOutputs = true; } }
 
         private uint currentInput = 0;

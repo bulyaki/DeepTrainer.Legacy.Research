@@ -6,6 +6,7 @@
 *.user
 *.suo
 *.pubxml
+*.azurePubxml
 *.publishsettings
 *.pfx
 **/[Bb]in/

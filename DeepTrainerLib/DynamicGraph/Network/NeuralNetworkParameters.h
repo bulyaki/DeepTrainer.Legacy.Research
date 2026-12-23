@@ -54,9 +54,8 @@ namespace DeepTrainer::DynamicGraph
 			vector<EActivationType> ActivationFunctions;
 			vector<EAlgorithmType> AlgorithmTypes;
 		private:
-		private:
-			MatrixType NormalizationUpperBound;
-			MatrixType NormalizationLowerBound;
+			MatrixType NormalizationUpperBound = 0.9f;
+			MatrixType NormalizationLowerBound = -0.9f;
 			shared_ptr<CMatrix> InputData;
 		};
 	}

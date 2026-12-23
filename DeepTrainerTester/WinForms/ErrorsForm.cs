@@ -26,7 +26,6 @@ namespace DeepTrainerTester
     public partial class ErrorsForm : DataVisualizationBase, IDataConsumer
     {
         private object mutex = new object();
-        private uint currentOutput = 0;
         private NeuralNetworkParameters parameters = null;
         public int HashCode { get { return (int)((object)this).GetHashCode(); } }
         private LineSeries lineSeries = new LineSeries();
@@ -36,9 +35,7 @@ namespace DeepTrainerTester
 
         #region IDataConsumer implementation
         private EDataType dataType = EDataType.ErrorHistory;
-        public EDataType DataType { get { return dataType; } }
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get { return dataType; } }
         #endregion
 
         public override void Initialize()

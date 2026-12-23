@@ -20,16 +20,25 @@ namespace DeepTrainer
 				{
 				}
 
+				~ManagedWrapper()
+				{
+					this->!ManagedWrapper();
+				}
+
+			protected:
 				!ManagedWrapper()
 				{
 					if (m_Instance != nullptr)
 					{
 						delete m_Instance;
+						m_Instance = nullptr;
 					}
 				}
 
+			public:
 				T* GetInstance()
 				{
+					if (!m_Instance) throw gcnew System::ObjectDisposedException(GetType()->Name);
 					return m_Instance;
 				}
 			};

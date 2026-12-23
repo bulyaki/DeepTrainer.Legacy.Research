@@ -31,8 +31,8 @@ namespace DeepTrainer::DynamicGraph
 			public:
 				optional<shared_ptr<CAlgorithmBase>> Algorithm;
 				optional<shared_ptr<IActivation>> Activation;
-				optional<shared_ptr<LayerBase>> Previous;
-				optional<shared_ptr<LayerBase>> Next;
+				weak_ptr<LayerBase> Previous;
+				weak_ptr<LayerBase> Next;
 			};
 		}
 	}

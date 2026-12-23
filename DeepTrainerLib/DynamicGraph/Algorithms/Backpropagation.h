@@ -23,7 +23,6 @@ namespace DeepTrainer::DynamicGraph
 			DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() { return EAlgorithmType::Backpropagation; }
 
 		protected:
-			void CalculateGradients(unsigned int vectorIndex);
 		};
 	}
 }

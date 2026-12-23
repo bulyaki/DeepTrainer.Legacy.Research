@@ -22,7 +22,6 @@ namespace DeepTrainer::DynamicGraph
 			DEEPTRAINER_API virtual double Learn();
 			DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() { return EAlgorithmType::ResilientPropagation; }
 		protected:
-			void CalculateGradients();
 		};
 	}
 }

@@ -1,14 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Net;
 using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.WindowsAzure;
-using Microsoft.WindowsAzure.Diagnostics;
 using Microsoft.WindowsAzure.ServiceRuntime;
-using Microsoft.WindowsAzure;
 using Microsoft.Owin.Hosting;
 using DeepTrainerTesterService;
 
@@ -26,7 +20,7 @@ namespace DeepTrainerWorkerRole
 
             try
             {
-                this.RunAsync(this.cancellationTokenSource.Token).Wait();
+                cancellationTokenSource.Token.WaitHandle.WaitOne();
             }
             finally
             {
@@ -66,16 +60,6 @@ namespace DeepTrainerWorkerRole
             base.OnStop();
 
             Trace.TraceInformation("DeepTrainerWorkerRole has stopped");
-        }
-
-        private async Task RunAsync(CancellationToken cancellationToken)
-        {
-            // TODO: Replace the following with your own logic.
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                Trace.TraceInformation("Working");
-                await Task.Delay(1000);
-            }
         }
     }
 }

@@ -20,7 +20,7 @@ namespace DeepTrainer
 				std::vector<unsigned int> vecLayers;
 				vecLayers.resize(layerCounts->Count);
 				int index = 0;
-				for each (double v in layerCounts)
+				for each (unsigned int v in layerCounts)
 				{
 					vecLayers[index++] = v;
 				}
@@ -43,7 +43,7 @@ namespace DeepTrainer
 				std::vector<unsigned int> vecLayers;
 				vecLayers.resize(layerCounts->Count);
 				int index = 0;
-				for each (double v in layerCounts)
+				for each (unsigned int v in layerCounts)
 				{
 					vecLayers[index++] = v;
 				}
@@ -94,7 +94,7 @@ namespace DeepTrainer
 				std::vector<unsigned int> vecLayers;
 				vecLayers.resize(layerCounts->Count);
 				int index = 0;
-				for each (double v in layerCounts)
+				for each (unsigned int v in layerCounts)
 				{
 					vecLayers[index++] = v;
 				}
@@ -220,7 +220,7 @@ namespace DeepTrainer
 
 			unsigned int NeuralNetworkParameters::GetLayerCount()
 			{
-				return GetInstance()->NeuronCountCollection.size();
+				return System::Convert::ToUInt32(GetInstance()->NeuronCountCollection.size());
 			}
 		}
 	}

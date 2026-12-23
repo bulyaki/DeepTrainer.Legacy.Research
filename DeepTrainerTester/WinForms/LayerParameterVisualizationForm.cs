@@ -23,24 +23,21 @@ namespace DeepTrainerTester
         OpenGL gl;
         bool HQBlending = true;
         float MMin, MMax;
-        float MaxX, MaxY, MaxZ;
+        float MaxX, MaxZ;
         Matrix matrix;
         int MouseX;
         int MouseY;
         int FoV;
         float AspectRatio;
         uint StartOfDisplayList;
-        float nRange, xRange, yRange;
         float Near, Far, Trans;
         float CameraRotationX, CameraRotationY, CameraRotationZ;
-        float x, y, xstep, ystep, w, h;
 
         #endregion
 
         #region Data shared from learn thread
         private NeuralNetwork neuralNetwork = null;
         private NeuralNetworkParameters parameters = null;
-        private Matrix currentMatrix = null;
         #endregion //Data shared from learn thread
 
         #region IDataConsumer implementation
@@ -72,9 +69,7 @@ namespace DeepTrainerTester
             MouseY = e.Location.Y;
         }
 
-        public EDataType DataType { get { return dataType; } }
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get { return dataType; } }
 
         #endregion
 
@@ -249,7 +244,7 @@ namespace DeepTrainerTester
 
                 DrawObjects();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -267,7 +262,7 @@ namespace DeepTrainerTester
 //                gl.PopMatrix();
 //                gl.Flush();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -374,7 +369,7 @@ namespace DeepTrainerTester
 
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -562,7 +557,7 @@ namespace DeepTrainerTester
                     //gl.PopMatrix();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }

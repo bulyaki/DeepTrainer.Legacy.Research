@@ -28,13 +28,13 @@ namespace DeepTrainer::DynamicGraph
 			{
 				switch (algorithm)
 				{
-				default:
-				case EAlgorithmType::Backpropagation: return dynamic_pointer_cast<CAlgorithmBase>(make_shared<CBackpropagation>(CBackpropagation(neuralNetwork)));
-				case EAlgorithmType::BatchBackpropagation: return dynamic_pointer_cast<CAlgorithmBase>(make_shared<CBatchBackpropagation>(CBatchBackpropagation(neuralNetwork)));
-				case EAlgorithmType::DistributedBatchBackpropagation: return dynamic_pointer_cast<CAlgorithmBase>(make_shared<CDistributedBatchBackpropagation>(CDistributedBatchBackpropagation(neuralNetwork)));
-				case EAlgorithmType::ResilientPropagation: return dynamic_pointer_cast<CAlgorithmBase>(make_shared<CResilientPropagation>(CResilientPropagation(neuralNetwork)));
-				case EAlgorithmType::DistributedResilientPropagation: return dynamic_pointer_cast<CAlgorithmBase>(make_shared<CDistributedResilientPropagation>(CDistributedResilientPropagation(neuralNetwork)));
+				case EAlgorithmType::Backpropagation: return make_shared<CBackpropagation>(neuralNetwork);
+				case EAlgorithmType::BatchBackpropagation: return make_shared<CBatchBackpropagation>(neuralNetwork);
+				case EAlgorithmType::DistributedBatchBackpropagation: return make_shared<CDistributedBatchBackpropagation>(neuralNetwork);
+				case EAlgorithmType::ResilientPropagation: return make_shared<CResilientPropagation>(neuralNetwork);
+				case EAlgorithmType::DistributedResilientPropagation: return make_shared<CDistributedResilientPropagation>(neuralNetwork);
 				}
+				throw std::invalid_argument("Unknown algorithm");
 			}
 
 		private:

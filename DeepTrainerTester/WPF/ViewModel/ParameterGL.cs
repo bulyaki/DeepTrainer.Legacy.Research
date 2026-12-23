@@ -29,23 +29,20 @@ namespace DeepTrainerTester.ViewModel
         OpenGL gl;
         bool HQBlending = true;
         float MMin, MMax;
-        float MaxX, MaxY, MaxZ;
+        float MaxX, MaxZ;
         Matrix matrix;
         int MouseX;
         int MouseY;
         int FoV;
         float AspectRatio;
         uint StartOfDisplayList;
-        float nRange, xRange, yRange;
         float Near, Far, Trans;
         float CameraRotationX, CameraRotationY, CameraRotationZ;
-        float x, y, xstep, ystep, w, h;
 
         #endregion
 
         #region Data shared from learn thread
         private NeuralNetworkModel Model = null;
-        private Matrix currentMatrix = null;
 
         #endregion //Data shared from learn thread
 
@@ -100,9 +97,7 @@ namespace DeepTrainerTester.ViewModel
             MouseY = e.Location.Y;
         }
         */
-        public EDataType DataType { get; } = EDataType.LayerParameterMatrix;
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get; } = EDataType.LayerParameterMatrix;
 
         #endregion
 
@@ -288,7 +283,7 @@ namespace DeepTrainerTester.ViewModel
 
                 DrawObjects();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -306,7 +301,7 @@ namespace DeepTrainerTester.ViewModel
                 //                gl.PopMatrix();
                 //                gl.Flush();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -413,7 +408,7 @@ namespace DeepTrainerTester.ViewModel
 
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -601,7 +596,7 @@ namespace DeepTrainerTester.ViewModel
                     //gl.PopMatrix();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }

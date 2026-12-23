@@ -13,7 +13,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	class ResilientPropagationLayer : public Layer
 	{
 	public:
-		DEEPTRAINER_API ResilientPropagationLayer(shared_ptr<IActivation> activation, uint previousLayerNeuronCount, uint neuronCount);
+		DEEPTRAINER_API ResilientPropagationLayer(shared_ptr<IActivation> activation, uint neuronCount, uint previousLayerNeuronCount);
 		DEEPTRAINER_API ResilientPropagationLayer(const ResilientPropagationLayer &other);
 		DEEPTRAINER_API ResilientPropagationLayer(ResilientPropagationLayer &&other);
 		DEEPTRAINER_API ResilientPropagationLayer& operator=(const ResilientPropagationLayer &other);

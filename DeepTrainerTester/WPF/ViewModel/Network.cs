@@ -71,9 +71,7 @@ namespace DeepTrainerTester.ViewModel
 
         #region IDataConsumer implementation
         private int interlockedIncrement;
-        public EDataType DataType { get; } = EDataType.NetworkGraphView;
-        public IDataProvider DataProvider { get; set; }
-        public object SharedConsumerMutex { get; set; } = new object();
+        public override EDataType DataType { get; } = EDataType.NetworkGraphView;
 
         #endregion
 
@@ -87,9 +85,16 @@ namespace DeepTrainerTester.ViewModel
             PopulateWithNetworkData();
         }
         
-        private async void NetworkModel_NeuralNetworkModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        private void NetworkModel_NeuralNetworkModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            await PopulateWithNetworkData();
+            if (!string.IsNullOrEmpty(e.PropertyName) && e.PropertyName != nameof(NetworkModel.NeuronCounts)
+                && e.PropertyName != "ResumeEvents") return;
+            if (Interlocked.Exchange(ref interlockedIncrement, 1) != 0) return;
+            synchronizationContext.Post(_ =>
+            {
+                Interlocked.Exchange(ref interlockedIncrement, 0);
+                PopulateWithNetworkData();
+            }, null);
         }
 
         /// <summary>
@@ -463,63 +468,58 @@ namespace DeepTrainerTester.ViewModel
         /// <summary>
         /// Create a node and add it to the view-model.
         /// </summary>
-        public async Task<NodeViewModel> CreateNode(string name, Point nodeLocation, bool centerNode)
+        public NodeViewModel CreateNode(string name, Point nodeLocation, bool centerNode)
         {
-            var node = await Task.Run(() =>
+            var innerNode = new NodeViewModel(name);
+            innerNode.X = nodeLocation.X;
+            innerNode.Y = nodeLocation.Y;
+
+            innerNode.InputConnectors.Add(new ConnectorViewModel("In"));
+            innerNode.OutputConnectors.Add(new ConnectorViewModel("Out"));
+
+            if (centerNode)
             {
-                var innerNode = new NodeViewModel(name);
-                innerNode.X = nodeLocation.X;
-                innerNode.Y = nodeLocation.Y;
-
-                innerNode.InputConnectors.Add(new ConnectorViewModel("In"));
-                innerNode.OutputConnectors.Add(new ConnectorViewModel("Out"));
-
-                if (centerNode)
+                //
+                // We want to center the node.
+                //
+                // For this to happen we need to wait until the UI has determined the
+                // size based on the node's data-template.
+                //
+                // So we define an anonymous method to handle the SizeChanged event for a node.
+                //
+                // Note: If you don't declare sizeChangedEventHandler before initializing it you will get
+                //       an error when you try and unsubscribe the event from within the event handler.
+                //
+                EventHandler<EventArgs> sizeChangedEventHandler = null;
+                sizeChangedEventHandler = delegate (object sender, EventArgs e)
                 {
-                    // 
-                    // We want to center the node.
                     //
-                    // For this to happen we need to wait until the UI has determined the 
-                    // size based on the node's data-template.
+                    // This event handler will be called after the size of the node has been determined.
+                    // So we can now use the size of the node to modify its position.
                     //
-                    // So we define an anonymous method to handle the SizeChanged event for a node.
-                    //
-                    // Note: If you don't declare sizeChangedEventHandler before initializing it you will get
-                    //       an error when you try and unsubscribe the event from within the event handler.
-                    //
-                    EventHandler<EventArgs> sizeChangedEventHandler = null;
-                    sizeChangedEventHandler = delegate (object sender, EventArgs e)
-                    {
-                        //
-                        // This event handler will be called after the size of the node has been determined.
-                        // So we can now use the size of the node to modify its position.
-                        //
-                        innerNode.X -= innerNode.Size.Width / 2;
-                        innerNode.Y -= innerNode.Size.Height / 2;
-
-                        //
-                        // Don't forget to unhook the event, after the initial centering of the node
-                        // we don't need to be notified again of any size changes.
-                        //
-                        innerNode.SizeChanged -= sizeChangedEventHandler;
-                    };
+                    innerNode.X -= innerNode.Size.Width / 2;
+                    innerNode.Y -= innerNode.Size.Height / 2;
 
                     //
-                    // Now we hook the SizeChanged event so the anonymous method is called later
-                    // when the size of the node has actually been determined.
+                    // Don't forget to unhook the event, after the initial centering of the node
+                    // we don't need to be notified again of any size changes.
                     //
-                    innerNode.SizeChanged += sizeChangedEventHandler;
-                }
+                    innerNode.SizeChanged -= sizeChangedEventHandler;
+                };
 
                 //
-                // Add the node to the view-model.
+                // Now we hook the SizeChanged event so the anonymous method is called later
+                // when the size of the node has actually been determined.
                 //
-                this.Network.Nodes.Add(innerNode);
+                innerNode.SizeChanged += sizeChangedEventHandler;
+            }
 
-                return innerNode;
-            });
+            //
+            // Add the node to the view-model.
+            //
+            this.Network.Nodes.Add(innerNode);
 
-            return node;
+            return innerNode;
         }
 
         /// <summary>
@@ -533,77 +533,31 @@ namespace DeepTrainerTester.ViewModel
 
         #region Private Methods
 
-        private async Task PopulateWithNetworkData()
+        private void PopulateWithNetworkData()
         {
-            if (Interlocked.CompareExchange(ref interlockedIncrement, 1, 0) != 0) return;
+            if (Network == null) Network = new NetworkViewModel();
+            var counts = NetworkModel?.NeuronCounts;
+            Network.Connections.Clear();
+            Network.Nodes.Clear();
+            if (counts == null || counts.Any(count => count == 0 || count > 512)) return;
 
-            try
+            var previous = new List<NodeViewModel>();
+            for (int layer = 0; layer < counts.Count; ++layer)
             {
-                await Task.Run((Action)async delegate ()
+                var current = new List<NodeViewModel>();
+                for (int neuron = 0; neuron < counts[layer]; ++neuron)
                 {
-                    if (this.Network == null || this.Network.Nodes.Count == 0)
-                    {
-                        this.Network = new NetworkViewModel();
-                    }
-                    //
-                    // Create some nodes and add them to the view-model.
-                    //
-                    List<uint> neuronCounts;
-                    if (this.NetworkModel == null || this.NetworkModel.NeuronCounts == null)
-                    {
-                        return;
-                    }
-                    else
-                    {
-                        neuronCounts = this.NetworkModel.NeuronCounts;
-                        foreach (var i in neuronCounts)
+                    var node = CreateNode("Node", new Point(50 + layer * 250, 20 + neuron * 100), false);
+                    current.Add(node);
+                    foreach (var source in previous)
+                        Network.Connections.Add(new ConnectionViewModel
                         {
-                            if (i > 512 || i == 0)
-                                return;
-                        }
-                    }
-
-                    this.Network.Connections.Clear();
-                    this.Network.Nodes.Clear();
-
-                    for (int layer = 0; layer < neuronCounts.Count - 1; layer++)
-                    {
-                        List<NodeViewModel> prevNodes = new List<NodeViewModel>();
-                        List<NodeViewModel> nodes = new List<NodeViewModel>();
-                        for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
-                        {
-                            NodeViewModel node = await this.CreateNode("Node", new Point(50 + layer * 250, 20 + prevNeuron * 100), false);
-                            node.X = 50 + layer * 250;
-                            node.Y = 20 + prevNeuron * 100;
-                            prevNodes.Add(node);
-                        }
-
-                        for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
-                        {
-                            NodeViewModel node = await this.CreateNode("Node", new Point(50 + (layer + 1) * 250, 20 + neuron * 100), false);
-                            nodes.Add(node);
-                        }
-                        List<ConnectionViewModel> connections = new List<ConnectionViewModel>();
-                        for (int prevNeuron = 0; prevNeuron < neuronCounts[layer]; prevNeuron++)
-                        {
-                            for (int neuron = 0; neuron < neuronCounts[layer + 1]; neuron++)
-                            {
-                                ConnectionViewModel connection = new ConnectionViewModel();
-                                connection.SourceConnector = prevNodes[prevNeuron].OutputConnectors[0];
-                                connection.DestConnector = nodes[neuron].InputConnectors[0];
-                                connections.Add(connection);
-                            }
-                        }
-
-                        this.Network.Connections.AddRange(connections);
-                    }
-                });
+                            SourceConnector = source.OutputConnectors[0],
+                            DestConnector = node.InputConnectors[0]
+                        });
+                }
+                previous = current;
             }
-            finally
-            {
-                Interlocked.Exchange(ref interlockedIncrement, 0);
-            }
-
         }
 
         #endregion Private Methods

@@ -5,6 +5,11 @@
 
 #ifdef TEST_DYNAMIC_GRAPH
 #include "Algorithms/Activation.h"
+#include "Algorithms/AlgorithmFactory.h"
+#include "Network/NeuralNetwork.h"
+#include "Network/Layers/LayerCollection.h"
+#include <cstdio>
+using namespace DeepTrainer::DynamicGraph::Network;
 #include "Matrix/Matrix.h"
 using namespace DeepTrainer::DynamicGraph::Algorithms;
 using DeepTrainer::DynamicGraph::Matrix::CMatrix;
@@ -12,6 +17,7 @@ using DeepTrainer::DynamicGraph::Matrix::CMatrix;
 #include "Activation.h"
 #include "Matrix.h"
 #include "DeepTrainerBridge.h"
+#include "NeuralNetwork.h"
 #include "Checkpoint.h"
 #include "NeuralNetworkParameters.h"
 #include <sstream>
@@ -33,7 +39,7 @@ static void matrixTests()
     CMatrix a(2, 3), bounds(2, 2);
     for (unsigned i = 0; i < 3; ++i) {
         a.Set(0, i, 7);
-        a.Set(1, i, 2 * i + 1);
+        a.Set(1, i, static_cast<float>(2 * i + 1));
     }
     a.NormalizeRows(-1, 1, bounds);
     check(near(a.Get(0, 2), -1) && near(a.Get(1, 1), 0), "normalization");
@@ -45,7 +51,7 @@ static void matrixTests()
     check(copied.GetRows() == 3 && copied.GetColumns() == 2 && near(copied.Get(2, 1), 5), "transpose copy");
     a.Transpose();
     CMatrix b(3, 1);
-    for (unsigned i = 0; i < 3; ++i) b.Set(i, 0, i + 1);
+    for (unsigned i = 0; i < 3; ++i) b.Set(i, 0, static_cast<float>(i + 1));
     auto result = a * b;
     check(near(result.Get(0, 0), 42) && near(result.Get(1, 0), 22), "rectangular product");
 
@@ -132,11 +138,92 @@ static Result train(int algorithm)
 }
 #endif
 
+#ifdef TEST_DYNAMIC_GRAPH
+static void dynamicTraining()
+{
+    CMatrix data(7, 2);
+    for (unsigned i = 0; i < 7; ++i) {
+        data.Set(i, 0, float(i));
+        data.Set(i, 1, float(2 * i + 1));
+    }
+    CNeuralNetwork original(CNeuralNetworkParameters(data, {1, 2, 1},
+        {Input, HyperbolicTangent, Linear}, {Backpropagation, BatchBackpropagation, BatchBackpropagation}));
+    auto& hidden = (*original.Layers)[1];
+    auto& output = (*original.Layers)[2];
+    *hidden.Weight = 0.5f;
+    *output.Weight = 0.25f;
+    *output.Bias = 0.2f;
+    (*original.NetworkInput)[0] = 0.6f;
+    original.Forward();
+    check(near((*original.Output)[0], 0.5 * std::tanh(0.15) + 0.2), "dynamic forward");
+    double errors[5]{};
+    for (auto type : {Backpropagation, BatchBackpropagation, DistributedBatchBackpropagation,
+                      ResilientPropagation, DistributedResilientPropagation}) {
+        auto trainer = AlgorithmFactory::Create(original, type);
+        auto model = trainer->GetNeuralNetwork().lock();
+        if (auto batch = dynamic_cast<CBatchBackpropagation*>(trainer.get())) batch->BatchSize = 7;
+        const double first = trainer->Learn();
+        for (int i = 0; i < 11; ++i) errors[type] = trainer->Learn();
+        check(trainer->GetConnections() == 7 * 4 * 12, "connection count");
+        check(errors[type] < first && model->Iteration == 12, "dynamic loss must fall");
+        double mse = 0;
+        for (unsigned i = 0; i < 7; ++i)
+            mse += std::pow(model->OutputData->Get(0, i) - model->TargetData->Get(0, i), 2);
+        check(near(mse / 7, errors[type]), "dynamic displayed error");
+        check(!near((*(*model->Layers)[1].Weight)[0], 0.5), "hidden layer did not train");
+        check(near((*hidden.Weight)[0], 0.5), "trainer mutated the original network");
+    }
+    check(near(errors[1], errors[2]) && near(errors[3], errors[4]), "parallel and serial updates differ");
+
+    CNeuralNetwork net(original);
+    net.TestSetRatio = 0.3;
+    net.Initialize();
+    check(net.TrainIndex.size() == 5 && net.TestIndex.size() == 2, "split counts");
+    net.Learn();
+    check(net.TestMeanSquareError > 0, "held-out samples were not evaluated");
+    const auto before = (*net.Output)[0];
+    const auto weight = (*(*net.Layers)[1].Weight)[0];
+    const auto input = (*net.NetworkInput)[0];
+    auto predict = [&] {
+        (*net.NetworkInput)[0] = input;
+        net.Forward();
+        return (*net.Output)[0];
+    };
+    net.ResizeHiddenLayer(1, 4);
+    check(near((*(*net.Layers)[1].Weight)[0], weight) && near(predict(), before), "growth changed prediction");
+    net.InsertHiddenLayer(2, 4, Linear, ResilientPropagation);
+    check(net.LayerCount == 4 && near(predict(), before), "identity insertion");
+    check((*net.Layers)[2].Previous.lock() == net.Layers->Share(1), "broken predecessor");
+    CNeuralNetwork edited(net);
+    const auto next = edited.Learn();
+    check(std::isfinite(next) && edited.Iteration == 2, "mixed optimizer epoch");
+    check(!near((*(*edited.Layers)[2].Weight)[0], 1), "new layer did not learn");
+    check(near(predict(), before), "edited clone modified original");
+    net.RemoveHiddenLayer(2);
+    net.ResizeHiddenLayer(1, 2);
+    check(near(predict(), before), "remove and shrink");
+    try { net.ResizeHiddenLayer(1, 0); check(false, "zero width accepted"); }
+    catch (const std::invalid_argument&) {}
+    try { net.RemoveHiddenLayer(2); check(false, "output removal accepted"); }
+    catch (const std::out_of_range&) {}
+    check(near(predict(), before), "failed edit modified the network");
+    net.Save("dynamic-test.dtp");
+    const double first = net.Learn();
+    for (int i = 0; i < 10; ++i) net.Learn();
+    check(net.MeanSquareError < first && net.Iteration == 12, "training after edit");
+    net.Load("dynamic-test.dtp");
+    std::remove("dynamic-test.dtp");
+    check(near(predict(), before), "dynamic checkpoint restoration");
+}
+#endif
+
 int main()
 {
     try {
         matrixTests();
-#ifndef TEST_DYNAMIC_GRAPH
+#ifdef TEST_DYNAMIC_GRAPH
+        dynamicTraining();
+#else
         checkpointTest();
         for (auto csv : {"0,0\n1", "1,no", "1,2,3", "1,2\n3,4,", "1,NaN", "2,3x"})
             check(!create(csv, DT_ALGO_RPROP), "malformed input");

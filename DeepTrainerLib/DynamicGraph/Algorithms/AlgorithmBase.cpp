@@ -7,19 +7,11 @@
 #include "../Network/NeuralNetwork.h"
 #include "../Network/Layers/LayerCollection.h"
 #include <thread>
+#include "../Interfaces/IBackpropagation.h"
+#include "../Interfaces/IResilientPropagation.h"
 
 namespace DeepTrainer::DynamicGraph::Algorithms
 {
-    static double meanSquare(const IMatrix& residual)
-    {
-        double sum = 0;
-        for (uint i = 0; i < residual.GetRows(); ++i)
-        {
-            const double value = residual.Get(i, 0);
-            sum += value * value;
-        }
-        return sum / residual.GetRows();
-    }
 
 	CAlgorithmBase::CAlgorithmBase(const CNeuralNetwork &neuralNetwork)
 		: NeuralNetwork(make_shared<CNeuralNetwork>(neuralNetwork))
@@ -56,8 +48,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	{
 		if (this != &other)
 		{
-			NeuralNetwork = make_shared<CNeuralNetwork>(*other.NeuralNetwork);
-			NN = *NeuralNetwork;
+			NN = other.NN;
 			TempMeanSquareError = other.TempMeanSquareError;
 			Connections = other.Connections;
 		}
@@ -68,8 +59,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	{
 		if (this != &other)
 		{
-			NeuralNetwork = make_shared<CNeuralNetwork>(std::move(*other.NeuralNetwork));
-			NN = *NeuralNetwork;
+			NN = other.NN;
 			TempMeanSquareError = std::move(other.TempMeanSquareError);
 			Connections = std::move(other.Connections);
 		}
@@ -85,150 +75,59 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	///////////////////////////////////////////////////////////////////////////////
 	// Backpropagation
 	//
-	void CAlgorithmBase::PropagateBack()
+
+	CMatrix CAlgorithmBase::ActivateForward(const IMatrix& inputs, IActivation& activation)
 	{
-		auto PL = *PreviousLayer.value();
-		auto CL = *CurrentLayer.value();
-		auto NL = *NextLayer.value();
-		//for (uint layer = NN.LayerCount - 1; layer >= 1; layer--)
-		{
-			//if (layer == NN.LayerCount - 1)
-			if (!NextLayer.has_value())
-			{
-				ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
-				*CL.Error = (*NN.Target - *NN.Output);
-				TempMeanSquareError += meanSquare(*CL.Error);
-				*CL.Error *= *CL.NeuronInputs;
-			}
-			else
-			{
-				ActivateBack(*CL.NeuronInputs, *CL.NeuronOutputs, *CL.Activation.value());
-				*CL.Error = (NL.Error->Transpose() * *NL.Weight).Transpose();
-				NL.Error->Transpose(); // switch back to normal
-				*CL.Error *= *CL.NeuronInputs;
-			}
-		}
+		CMatrix values(inputs);
+		for (uint i = 0; i < values.GetRows() * values.GetColumns(); ++i)
+			values[i] = activation.Forward(values[i]);
+		return values;
 	}
 
-	uint CAlgorithmBase::GetHardwareThreadCount()
+	void CAlgorithmBase::ActivateBack(IMatrix& inputs, const IMatrix& outputs, IActivation& activation)
 	{
-		return std::thread::hardware_concurrency();
+		if (inputs.GetRows() != outputs.GetRows() || inputs.GetColumns() != outputs.GetColumns())
+			throw invalid_argument("Activation shapes do not match");
+		for (uint i = 0; i < inputs.GetRows() * inputs.GetColumns(); ++i)
+			activation.Backward(inputs[i], outputs[i]);
 	}
 
-	const weak_ptr<CNeuralNetwork> CAlgorithmBase::GetNeuralNetwork()
+	void CAlgorithmBase::PropagateBack() { NN.Backward(); }
+	void CAlgorithmBase::PropagateBack(CNeuralNetwork& nn) { nn.Backward(); }
+	void CAlgorithmBase::PropagateForward() { NN.Forward(); }
+	void CAlgorithmBase::PropagateForward(CNeuralNetwork& nn) { nn.Forward(); }
+	void CAlgorithmBase::Test() { NN.Test(); }
+	uint CAlgorithmBase::GetHardwareThreadCount() { return max(1u, thread::hardware_concurrency()); }
+	const weak_ptr<CNeuralNetwork> CAlgorithmBase::GetNeuralNetwork() { return NeuralNetwork; }
+
+	TrainingOptions CAlgorithmBase::Options()
 	{
-		return NeuralNetwork;
+		TrainingOptions options;
+		options.algorithm = GetAlgorithmType();
+		if (auto bp = dynamic_cast<IBackpropagation*>(this))
+		{
+			options.rate = bp->GetLearnRate();
+			options.momentum = bp->GetMomentum();
+			options.decay = bp->GetL2Lambda();
+		}
+		if (auto rp = dynamic_cast<IResilientPropagation*>(this))
+		{
+			options.increase = rp->GetUpdateIncrement();
+			options.decrease = rp->GetUpdateDecrement();
+			options.minimum = rp->GetUpdateMinimum();
+			options.maximum = rp->GetUpdateMaximum();
+		}
+		return options;
 	}
 
-	///////////////////////////////////////////////////////////////////////////////
-	// Get the testing error
-	//
-	void CAlgorithmBase::Test(void)
+	double CAlgorithmBase::RunEpoch(uint batchSize, const atomic<bool>* cancelled)
 	{
-		/*
-		for (uint VectorIndex = 0; VectorIndex < NN.TestInputData->GetColumns(); VectorIndex++)
-		{
-			*NN.NetworkTestInput = NN.TestInputData->GetColumn(VectorIndex);
-			*NN.TestTarget = NN.TestTargetData->GetColumn(VectorIndex);
-
-			for (uint layer = 1; layer < NN.LayerCount; layer++)
-			{
-
-				NN.NeuronInputs[layer] = NN.Weight[layer] * NN.NeuronOutputs[layer - 1];
-				NN.NeuronInputs[layer] += NN.Bias[layer];
-
-				NN.NeuronOutputs[layer] = ActivateForward(NN.NeuronInputs[layer], NN.NeuronInputs.GetActivation(layer));
-				Connections += (NN.Weight[layer].GetRows() * NN.Weight[layer].GetColumns());
-			}
-
-			ActivateBack(NN.NeuronInputs[NN.LayerCount - 1], NN.NeuronOutputs[NN.LayerCount - 1], NN.NeuronOutputs.GetActivation(NN.LayerCount - 1));
-			*NN.TestOutput = NN.NeuronOutputs[NN.LayerCount - 1];
-			NN.Error[NN.LayerCount - 1] = (*NN.TestTarget - *NN.TestOutput);
-			TempMeanSquareError += meanSquare(NN.Error[NN.LayerCount - 1]);
-			NN.Error[NN.LayerCount - 1] *= NN.NeuronInputs[NN.LayerCount - 1];
-			NN.TestOutputData->SetColumn(*NN.TestOutput, VectorIndex);
-		}
-		*/
-	}
-
-	void CAlgorithmBase::PropagateForward()
-	{
-		auto& PL = *PreviousLayer.value();
-		auto& CL = *CurrentLayer.value();
-		auto& NL = *NextLayer.value();
-		//for (uint layer = 1; layer < NN.LayerCount; layer++)
-		{
-			*CL.NeuronInputs = *CL.Weight * *PL.NeuronOutputs;
-			*CL.NeuronInputs += *CL.Bias;
-			*CL.NeuronOutputs = ActivateForward(*CL.NeuronInputs, *CL.Activation.value());
-		}
-		if (!NextLayer.has_value())
-		{
-			*NN.Output = *CL.NeuronOutputs;
-		}
-	}
-
-	void CAlgorithmBase::PropagateForward(CNeuralNetwork &nn)
-	{
-		for (uint index = 1; index < nn.LayerCount; ++index)
-		{
-			auto& current = (*nn.Layers)[index];
-			const auto& previous = (*nn.Layers)[index - 1];
-			*current.NeuronInputs = *current.Weight * *previous.NeuronOutputs;
-			*current.NeuronInputs += *current.Bias;
-			*current.NeuronOutputs = ActivateForward(*current.NeuronInputs, *current.Activation.value());
-			if (current.NeuronOutputs->GetRows() == previous.NeuronOutputs->GetRows() &&
-				current.NeuronOutputs->GetColumns() == previous.NeuronOutputs->GetColumns())
-			{
-				*current.NeuronOutputs += *previous.NeuronOutputs;
-			}
-		}
-		*nn.Output = *(*nn.Layers)[nn.LayerCount - 1].NeuronOutputs;
-	}
-
-	CMatrix CAlgorithmBase::ActivateForward(const IMatrix& In, IActivation& activation)
-	{
-		CMatrix out(In.GetRows(), In.GetColumns());
-		for (uint index = 0; index < In.GetRows(); index++)
-		{
-			out.Set(index, 0, activation.Forward(In.Get(index, 0)));
-		}
-
-		return out;
-	}
-
-	///////////////////////////////////////////////////////////////////////////////
-	// Derivative of Activation Function
-	//
-	void CAlgorithmBase::ActivateBack(IMatrix& Inputs, const IMatrix& Outputs, IActivation& activation)
-	{
-		MatrixType tempInput;
-		for (uint index = 0; index < Outputs.GetRows(); index++)
-		{
-			tempInput = Inputs.Get(index, 0);
-			activation.Backward(tempInput, Outputs.Get(index, 0));
-			Inputs.Set(index, 0, tempInput);
-		}
-	}
-
-	void CAlgorithmBase::PropagateBack(CNeuralNetwork &nn)
-	{
-		for (uint index = nn.LayerCount - 1; index > 0; --index)
-		{
-			auto& current = (*nn.Layers)[index];
-			ActivateBack(*current.NeuronInputs, *current.NeuronOutputs, *current.Activation.value());
-			if (index == nn.LayerCount - 1)
-			{
-				*current.Error = *nn.Target - *nn.Output;
-				nn.MeanSquareError += meanSquare(*current.Error);
-			}
-			else
-			{
-				auto& next = (*nn.Layers)[index + 1];
-				*current.Error = (next.Error->Transpose() * *next.Weight).Transpose();
-				next.Error->Transpose();
-			}
-			*current.Error *= *current.NeuronInputs;
-		}
+		auto options = Options();
+		options.batchSize = batchSize;
+		options.cancelled = cancelled;
+		options.connections = &Connections;
+		const auto error = NN.TrainEpoch(options);
+		TempMeanSquareError = error;
+		return error;
 	}
 }

@@ -4,58 +4,31 @@
 
 #include "../../Algorithms/AlgorithmBase.h"
 #include "LayerBase.h"
+#include "../../Algorithms/ActivationFactory.h"
 #include <optional>
 
 namespace DeepTrainer::DynamicGraph::Network::Layers
 {
 	LayerBase::LayerBase(shared_ptr<LayerBase> previous, shared_ptr<LayerBase> next)
-		: Previous(make_optional<shared_ptr<LayerBase>>(previous))
-		, Next(make_optional<shared_ptr<LayerBase>>(next))
-		, Algorithm(nullptr)
-		, Activation(nullptr)
-	{}
+		: Previous(previous), Next(next) {}
 
-	LayerBase::LayerBase(const LayerBase &other)
-		: Previous(other.Previous)
-		, Next(other.Next)
-		, Algorithm(other.Algorithm)
-		, Activation(other.Activation)
-	{}
-
-	LayerBase::LayerBase(LayerBase &&other)
-		: Previous(std::move(other.Previous))
-		, Next(std::move(other.Next))
-		, Algorithm(std::move(other.Algorithm))
-		, Activation(std::move(other.Activation))
-	{}
-
-	LayerBase& LayerBase::operator=(const LayerBase &other)
+	LayerBase::LayerBase(const LayerBase& other) { *this = other; }
+	LayerBase& LayerBase::operator=(const LayerBase& other)
 	{
-		if (this != &other)
+		if (this == &other) return *this;
+		Activation.reset();
+		if (other.Activation && *other.Activation)
 		{
-			Previous = other.Previous;
-			Next = other.Next;
-			Algorithm = other.Algorithm;
-			Activation = other.Activation;
+			auto& source = **other.Activation;
+			auto value = ActivationFactory::CreateOrRetrieve(source.GetActivationType());
+			value->SetSteepness(source.GetSteepness());
+			value->SetNormalizationLowerBound(source.GetNormalizationLowerBound());
+			value->SetNormalizationUpperBound(source.GetNormalizationUpperBound());
+			Activation = value;
 		}
 		return *this;
 	}
-
-	LayerBase& LayerBase::operator=(LayerBase &&other)
-	{
-		if (this != &other)
-		{
-			Previous = std::move(other.Previous);
-			Next = std::move(other.Next);
-			Algorithm = std::move(other.Algorithm);
-			Activation = std::move(other.Activation);
-		}
-		return *this;
-	}
-
-	LayerBase::~LayerBase()
-	{
-		Previous.reset();
-		Next.reset();
-	}
+	LayerBase::LayerBase(LayerBase&&) = default;
+	LayerBase& LayerBase::operator=(LayerBase&&) = default;
+	LayerBase::~LayerBase() = default;
 }
