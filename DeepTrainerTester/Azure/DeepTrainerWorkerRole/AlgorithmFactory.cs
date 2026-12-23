@@ -2,7 +2,7 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-using DeepTrainer.Managed;
+using DeepTrainer.StaticGraph.Managed;
 using DeepTrainerTesterService.Models;
 
 namespace DeepTrainerTesterService

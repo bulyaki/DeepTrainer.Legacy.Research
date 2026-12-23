@@ -2,6 +2,7 @@
 
 #include <QMainWindow>
 class QTableView;
+class QComboBox;
 class DatasetModel;
 class QProgressBar;
 class QThread;
@@ -20,6 +21,7 @@ class MainWindow : public QMainWindow
 	Q_OBJECT
 public:
 	explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
 private:
 	void createMenus();
     void createToolbar();
@@ -46,7 +48,8 @@ private slots:
     void onSampleHotRolling21();
 private:
     QString currentDatasetPath;
-private:
+    QByteArray trainedModel;
+    QByteArray pendingModel;
     QTableView* table;
     DatasetModel* model;
     QProgressBar* progressBar;
@@ -60,6 +63,7 @@ private:
     QSpinBox* inputSpin;
     QSpinBox* outputSpin;
     QLineEdit* layersEdit;
+    QComboBox* algorithmBox;
     QPushButton* initBtn;
     QPushButton* startBtn;
     QPushButton* cancelBtn;

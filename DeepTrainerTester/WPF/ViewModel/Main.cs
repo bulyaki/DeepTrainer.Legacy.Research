@@ -119,8 +119,8 @@ namespace DeepTrainerTester.ViewModel
                            case ButtonCommand.StartPoly15000:           StartSample(Properties.Resources.sqr_sqrt_15000_rows, false, 1, 5); break;
                            case ButtonCommand.StartSin3600:             StartSample(Properties.Resources.sin, false, 1, 1); break;
                            case ButtonCommand.StartSinx_per_x3600:      StartSample(Properties.Resources.SINX_per_X, false, 1, 1); break;
-                           case ButtonCommand.StartSpiral2200:          StartSample(Properties.Resources.Spiral, false, 1, 1); break;
-                           case ButtonCommand.StartHotRolling7:         StartSample(Properties.Resources.I5, false, 4, 3); break;
+                           case ButtonCommand.StartSpiral2200:          StartSample(Properties.Resources.Spiral.Replace(";\r", "\r").Replace(";\n", "\n").TrimEnd(';'), false, 1, 1); break;
+                           case ButtonCommand.StartHotRolling7:         StartSample(Properties.Resources.I5.Replace(";;;;;0", ""), false, 4, 3); break;
                            case ButtonCommand.StartHotRolling21:        StartSample(Properties.Resources.F5, false, 7, 14); break;
                        }
                    },
@@ -704,7 +704,7 @@ namespace DeepTrainerTester.ViewModel
 
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
-            DataTable data = Utility.LoadCSVFromString(inputData).Result;
+            DataTable data = DeepTrainer.Data.NumericCsv.Parse(inputData);
             neuralNetworkModel.DataColumns = (uint)(int)data.Columns.Count;
             var parameters = new NeuralNetworkParameters(
                 data,

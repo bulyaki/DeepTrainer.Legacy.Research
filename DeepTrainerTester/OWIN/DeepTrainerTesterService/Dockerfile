@@ -1,7 +1,6 @@
-#Depending on the operating system of the host machines(s) that will build or run the containers, the image specified in the FROM statement may need to be changed.
-#For more information, please see http://aka.ms/containercompat 
-
-FROM microsoft/dotnet-framework:4.7.2-runtime-windowsservercore-1803
-ADD . /app
-WORKDIR /app
-ENTRYPOINT ["cmd.exe", "-k", "C:\\app\\DeepTrainerTesterService.exe"]
+FROM mcr.microsoft.com/dotnet/framework/runtime:4.8-windowsservercore-ltsc2022
+WORKDIR C:/app
+COPY bin/x64/Release/ ./
+ENV DEEPTRAINER_URL=http://+:8080/
+EXPOSE 8080
+ENTRYPOINT ["DeepTrainerTesterService.exe"]

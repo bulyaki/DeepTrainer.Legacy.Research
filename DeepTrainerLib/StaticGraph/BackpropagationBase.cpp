@@ -20,10 +20,10 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other)
-		: CDeepTrainerAlgorithmBase(move(*other.NeuralNetwork))
-		, LearnRate(move(other.LearnRate))
-		, Momentum(move(other.Momentum))
-		, L2Lambda(move(other.L2Lambda))
+		: CDeepTrainerAlgorithmBase(std::move(*other.NeuralNetwork))
+		, LearnRate(std::move(other.LearnRate))
+		, Momentum(std::move(other.Momentum))
+		, L2Lambda(std::move(other.L2Lambda))
 	{
 	}
 
@@ -55,10 +55,10 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CDeepTrainerAlgorithmBase::operator=(move(other));
-			LearnRate = move(other.LearnRate);
-			Momentum = move(other.Momentum);
-			L2Lambda = move(other.L2Lambda);
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
+			LearnRate = std::move(other.LearnRate);
+			Momentum = std::move(other.Momentum);
+			L2Lambda = std::move(other.L2Lambda);
 		}
 		return *this;
 	}

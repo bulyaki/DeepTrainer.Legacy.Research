@@ -38,4 +38,22 @@ if(APPLE)
 	set_target_properties(DeepTrainerTesterQT PROPERTIES MACOSX_BUNDLE TRUE)
 endif()
 
-
+# Package the historical examples with the executable. Two spreadsheets
+# include unused export columns after their last target.
+set(samples "${CMAKE_CURRENT_SOURCE_DIR}/../WinForms/DataFiles")
+set(prepared "${CMAKE_CURRENT_BINARY_DIR}/samples")
+file(MAKE_DIRECTORY "${prepared}")
+foreach(name sin SINX_per_X Spiral I5 F5 sqr_sqrt_1500_rows sqr_sqrt_15000_rows)
+    configure_file("${samples}/${name}.csv" "${prepared}/${name}.csv" COPYONLY)
+endforeach()
+file(READ "${prepared}/I5.csv" rolling)
+string(REPLACE ";;;;;0" "" rolling "${rolling}")
+file(WRITE "${prepared}/I5.csv" "${rolling}")
+file(READ "${prepared}/Spiral.csv" spiral)
+string(REPLACE ";\n" "\n" spiral "${spiral}")
+string(REGEX REPLACE ";$" "" spiral "${spiral}")
+file(WRITE "${prepared}/Spiral.csv" "${spiral}")
+add_custom_target(DeepTrainerSamples ALL
+    DEPENDS DeepTrainerTesterQT
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${prepared}" "$<TARGET_FILE_DIR:DeepTrainerTesterQT>/DataFiles"
+    VERBATIM)

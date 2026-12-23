@@ -2,8 +2,6 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
@@ -173,7 +171,6 @@ void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &M
 			_mm256_storeu_pd((double *)result.value4[i], resultRow[i]);
 		}
 	}
-
 
 void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
@@ -362,5 +359,4 @@ void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &M
 
 #endif
 }
-
 

@@ -107,49 +107,22 @@ namespace DeepTrainer
 					vecActivation[index++] = ConvertActivation(v);
 				}
 
-				CMatrix inputMatrix(inputData->Rows->Count, inputData->Columns->Count);
-				System::String^ str = "";
-				for (int i = 0; i < inputData->Rows->Count; ++i)
-				{
-					for (int j = 0; j < inputData->Columns->Count; ++j)
-					{
-						System::Object^ field = inputData->Rows[i]->ItemArray[j];
-						str = "";
-						try
-						{
-							str = safe_cast<System::String ^>(field);
-							System::Double value = 0.0;
-							if (System::Double::TryParse(str, value))
-							{
-								inputMatrix.Set(i, j, value);
-							}
-						}
-						catch (System::InvalidCastException^ ic)
-						{
-							str = "";
-						}
-
-						if (System::String::IsNullOrEmpty(str))
-						{
-							if (IsInstance<System::Double>(field))
-							{
-								inputMatrix.Set(i, j, (::double_t)AsInstance<System::Double>(field).GetValueOrDefault());
-							}
-							else if (IsInstance<float>(field))
-							{
-								inputMatrix.Set(i, j, (::float_t)AsInstance<float>(field).GetValueOrDefault());
-							}
-							else if (IsInstance<int>(field))
-							{
-								inputMatrix.Set(i, j, (::float_t)(float)AsInstance<int>(field).GetValueOrDefault());
-							}
-							else
-							{
-								inputMatrix.Set(i, j, (::double_t)0);
-							}
-						}
-					}
-				}
+                if (vecLayers.size() < 3 || vecLayers.size() != vecActivation.size() ||
+                    inputData == nullptr || !inputData->Rows->Count ||
+                    static_cast<unsigned long long>(vecLayers.front()) + vecLayers.back() != inputData->Columns->Count)
+                    throw gcnew System::ArgumentException("Dataset and network dimensions do not match.");
+                CMatrix inputMatrix(inputData->Rows->Count, inputData->Columns->Count);
+                for (int i = 0; i < inputData->Rows->Count; ++i)
+                {
+                    auto row = inputData->Rows[i];
+                    for (int j = 0; j < inputData->Columns->Count; ++j)
+                    {
+                        float value = System::Convert::ToSingle(row[j], System::Globalization::CultureInfo::InvariantCulture);
+                        if (System::Single::IsNaN(value) || System::Single::IsInfinity(value))
+                            throw gcnew System::FormatException("Expected finite numeric data.");
+                        inputMatrix.Set(i, j, value);
+                    }
+                }
 
 				m_Instance = new CNeuralNetworkParameters(
 					inputMatrix,
@@ -171,7 +144,7 @@ namespace DeepTrainer
 			Matrix^ NeuralNetworkParameters::LoadDatafile(System::String ^filename)
 			{
 				msclr::interop::marshal_context context;
-				CMatrix &matrix = FileUtility::LoadDatafile(context.marshal_as<std::string>(filename));
+				CMatrix matrix = FileUtility::LoadDatafile(context.marshal_as<std::string>(filename));
 				return gcnew Matrix(matrix);
 			}
 

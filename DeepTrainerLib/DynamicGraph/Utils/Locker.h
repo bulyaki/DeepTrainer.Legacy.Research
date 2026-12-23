@@ -17,7 +17,7 @@ namespace DeepTrainer::DynamicGraph::Utils
 		{
 		public:
 			Locker() = default;
-			Locker(const Locker&) = default;
+			Locker(const Locker&) = delete;
 			mutex m;
 		};
 
@@ -27,6 +27,8 @@ namespace DeepTrainer::DynamicGraph::Utils
 
 		public:
 			Lock(Locker &l);
+				Lock(const Lock&) = delete;
+				Lock& operator=(const Lock&) = delete;
 			~Lock();
 		};
 	}

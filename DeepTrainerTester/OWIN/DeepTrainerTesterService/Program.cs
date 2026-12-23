@@ -10,7 +10,7 @@ namespace DeepTrainerTesterService
 {
     class Program
     {
-        const string baseAddress = "http://*:80/";
+        static readonly string baseAddress = Environment.GetEnvironmentVariable("DEEPTRAINER_URL") ?? "http://127.0.0.1:8080/";
         static void Main(string[] args)
         {
             using (WebApp.Start<Startup>(url: baseAddress))

@@ -2,8 +2,6 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include <time.h>
 #include <math.h>
 #include <vector>
@@ -23,6 +21,8 @@
 #include <immintrin.h>
 #endif
 #include "Matrix.h"
+#include <limits>
+#include <cmath>
 #include "BlockMatrix.h"
 #include "Locker.h"
 
@@ -54,107 +54,31 @@ namespace DeepTrainer::StaticGraph
 			[this] { return Columns; },
 			[this] { return Transposed; }))
 	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-	}
+        if (Columns && Rows > (std::numeric_limits<uint>::max)() / Columns)
+            throw length_error("Matrix exceeds the supported index range");
+        matrix->resize(static_cast<size_t>(Rows) * Columns);
+    }
 
-	CMatrix::CMatrix(uint size)
-		: Transposed(false)
-		, Rows(size)
-		, Columns(size)
-		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
-		, locker(make_unique<Threading::Locker>())
-		, PartitionContainer(make_unique<MatrixPartitionContainer>(
-			[this] { return matrix; },
-			[this] { return GetColumns(); },
-			[this] { return GetRows(); },
-			[this] { return Columns; },
-			[this] { return Transposed; }))
-	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-	}
+    CMatrix::CMatrix(uint size) : CMatrix(size, size) {}
 
-	CMatrix::CMatrix(const IMatrix &other)
-		: Transposed(other.IsTransposed())
-		, Rows(other.GetRows())
-		, Columns(other.GetColumns())
-		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
-		, locker(make_unique<Threading::Locker>())
-		, PartitionContainer(make_unique<MatrixPartitionContainer>(
-			[this] { return matrix; },
-			[this] { return GetColumns(); },
-			[this] { return GetRows(); },
-			[this] { return Columns; },
-			[this] { return Transposed; }))
-	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-		if (Rows == other.GetRows() && Columns == other.GetColumns())
-		{
-			copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
-		}
-	}
+    CMatrix::CMatrix(const IMatrix& other) : CMatrix(other.GetRows(), other.GetColumns())
+    {
+        *this = other;
+    }
 
-	CMatrix::CMatrix(const CMatrix &other)
-		: Transposed(other.IsTransposed())
-		, Rows(other.GetRows())
-		, Columns(other.GetColumns())
-		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
-		, locker(make_unique<Threading::Locker>())
-		, PartitionContainer(make_unique<MatrixPartitionContainer>(
-			[this] { return matrix; },
-			[this] { return GetColumns(); },
-			[this] { return GetRows(); },
-			[this] { return Columns; },
-			[this] { return Transposed; }))
-	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-		if (Rows == other.GetRows() && Columns == other.GetColumns())
-		{
-			copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
-		}
-	}
+    CMatrix::CMatrix(const CMatrix& other) : CMatrix(static_cast<const IMatrix&>(other)) {}
 
-	CMatrix::CMatrix(CMatrix &&other)
-		: Transposed(other.IsTransposed())
-		, Rows(other.GetRows())
-		, Columns(other.GetColumns())
-		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
-		, locker(make_unique<Threading::Locker>())
-		, PartitionContainer(make_unique<MatrixPartitionContainer>(
-			[this] { return matrix; },
-			[this] { return GetColumns(); },
-			[this] { return GetRows(); },
-			[this] { return Columns; },
-			[this] { return Transposed; }))
-	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-		matrix = move(other.matrix);
-		other.Destroy();
-	}
+    CMatrix::CMatrix(CMatrix&& other) : CMatrix(0, 0)
+    {
+        Rows = other.Rows;
+        Columns = other.Columns;
+        Transposed = other.Transposed;
+        matrix.swap(other.matrix);
+        other.Rows = other.Columns = 0;
+        other.Transposed = false;
+    }
 
-	CMatrix::CMatrix(IMatrix &&other)
-		: Transposed(other.IsTransposed())
-		, Rows(other.GetRows())
-		, Columns(other.GetColumns())
-		, matrix(make_shared<Vector<MatrixType>>(Vector<MatrixType>()))
-		, locker(make_unique<Threading::Locker>())
-		, PartitionContainer(make_unique<MatrixPartitionContainer>(
-			[this] { return matrix; },
-			[this] { return GetColumns(); },
-			[this] { return GetRows(); },
-			[this] { return Columns; },
-			[this] { return Transposed; }))
-	{
-		Lock lock(*locker);
-		matrix->resize(Rows*Columns);
-		CMatrix &&tempRvalue = (CMatrix &&)other;
-		matrix = move(tempRvalue.matrix);
-		other.Destroy();
-	}
+    CMatrix::CMatrix(IMatrix&& other) : CMatrix(static_cast<const IMatrix&>(other)) {}
 
 	CMatrix::~CMatrix()
 	{
@@ -168,59 +92,39 @@ namespace DeepTrainer::StaticGraph
 		matrix.reset();
 	}
 
-	IMatrix& CMatrix::operator=(const IMatrix &other)
-	{
-		if (this != &other)
-		{
-			if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
-			{
-				throw invalid_argument("matrix dimensions mismatch");
-			}
-			matrix->resize(Rows*Columns);
-			Transposed = other.IsTransposed();
-			copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
-		}
-		return *this;
-	}
+    IMatrix& CMatrix::operator=(const IMatrix& other)
+    {
+        if (this == &other) return *this;
+        if (GetRows() != other.GetRows() || GetColumns() != other.GetColumns())
+            throw invalid_argument("matrix dimensions mismatch");
+        if (IsTransposed() == other.IsTransposed() || Rows == 1 || Columns == 1)
+            copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
+        else
+            for (uint row = 0; row < GetRows(); ++row)
+                for (uint col = 0; col < GetColumns(); ++col)
+                    NonLockingSet(row, col, other.Get(row, col));
+        return *this;
+    }
 
-	IMatrix& CMatrix::operator=(const CMatrix &other)
-	{
-		if (this != &other)
-		{
-			if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
-			{
-				throw invalid_argument("matrix dimensions mismatch");
-			}
-			Rows = other.GetRows();
-			Columns = other.GetColumns();
-			matrix->resize(other.GetRows()*other.GetColumns());
-			Transposed = other.IsTransposed();
-			copy(other.OriginalCBegin(), other.OriginalCEnd(), matrix->begin());
-		}
-		return *this;
-	}
+    IMatrix& CMatrix::operator=(const CMatrix& other)
+    {
+        return operator=(static_cast<const IMatrix&>(other));
+    }
 
+    IMatrix& CMatrix::operator=(IMatrix&& other)
+    {
+        return operator=(static_cast<const IMatrix&>(other));
+    }
 
-	IMatrix& CMatrix::operator=(IMatrix &&other)
-	{
-		return operator=((CMatrix &&)other);
-	}
-
-	IMatrix& CMatrix::operator=(CMatrix &&other)
-	{
-		if (this != &other)
-		{
-			if ((Rows != other.GetRows()) || (Columns != other.GetColumns()))
-			{
-				throw invalid_argument("matrix dimensions mismatch");
-			}
-			matrix->resize(other.GetRows()*other.GetColumns());
-			Transposed = other.IsTransposed();
-			matrix = move(other.matrix);
-			other.Destroy();
-		}
-		return *this;
-	}
+    IMatrix& CMatrix::operator=(CMatrix&& other)
+    {
+        if (this == &other) return *this;
+        if (GetRows() != other.GetRows() || GetColumns() != other.GetColumns())
+            throw invalid_argument("matrix dimensions mismatch");
+        if (Transposed != other.Transposed) return operator=(static_cast<const IMatrix&>(other));
+        matrix.swap(other.matrix);
+        return *this;
+    }
 
 	IMatrix& CMatrix::operator=(MatrixType scalar)
 	{
@@ -271,21 +175,9 @@ namespace DeepTrainer::StaticGraph
 
 		Lock lock(*locker);
 
-		auto pRMatrix = static_cast<CMatrix*>(&RMatrix);
-		auto lrows = PartitionContainer->RowCountProvider();// GetRows();
-		auto lcolumns = PartitionContainer->ColumnCountProvider(); //GetColumns();
-		uint rrows, rcolumns;
-
-		if (auto rPartitionContainer = RMatrix.GetPartitionContainer().lock())
-		{
-			rrows = rPartitionContainer->RowCountProvider(); //GetRows();
-			rcolumns = rPartitionContainer->ColumnCountProvider();//GetColumns();
-		}
-
-		CMatrix ret(lrows, rcolumns);
-
+        CMatrix ret(GetRows(), RMatrix.GetColumns());
 #ifdef __DEEPTRAINERCUDA__
-		PartitionContainer->CUDAMultiply(*this, *pRMatrix, ret);
+        PartitionContainer->CUDAMultiply(*this, RMatrix, ret);
 #else
 		PartitionContainer->MultiplyAndAdd(ret, RMatrix);
 #endif
@@ -594,7 +486,7 @@ namespace DeepTrainer::StaticGraph
 
 	CMatrix CMatrix::GetRow(uint r) const
 	{
-		CMatrix ret(1, Columns);
+		CMatrix ret(1, GetColumns());
 		for (uint column = 0; column < GetColumns(); column++)
 			ret.NonLockingSet(0, column, Get(r, column));
 		return ret;
@@ -602,7 +494,7 @@ namespace DeepTrainer::StaticGraph
 
 	CMatrix CMatrix::GetColumn(uint c) const
 	{
-		CMatrix ret(Rows, 1);
+		CMatrix ret(GetRows(), 1);
 		for (uint row = 0; row < GetRows(); row++)
 			ret.NonLockingSet(row, 0, Get(row, c));
 		return ret;
@@ -717,7 +609,7 @@ namespace DeepTrainer::StaticGraph
 		MNegative.Zero();
 		MZero.Zero();
 		MPositive.Zero();
-		
+
 		for (uint index = 0; index < (Rows*Columns); index++)
 		{
 			Value = (*matrix)[index];
@@ -836,63 +728,52 @@ namespace DeepTrainer::StaticGraph
 		transform(CBegin(), CEnd(), Begin(), [MMin, min, Multiplier](MatrixType i) { return ((i - MMin) / Multiplier) + min; });
 	}
 
-	void CMatrix::NormalizeRows(MatrixType min, MatrixType max, IMatrix &Bounds)
+	void CMatrix::NormalizeRows(MatrixType min, MatrixType max, IMatrix& bounds)
 	{
-		Lock lock(*locker);
-		CMatrix Multiplier(Rows, 1);
-		MatrixType Temp;
-		CMatrix MMin(GetColumn(0));
-		CMatrix MMax(GetColumn(0));
-		for (uint column = 0; column < GetColumns(); column++)
-		{
-			for (uint row = 0; row < GetRows(); row++)
-			{
-				if (Get(row, column) <= MMin.Get(row, 0)) MMin.NonLockingSet(row, 0, Get(row, column));
-				if (Get(row, column) >= MMax.Get(row, 0)) MMax.NonLockingSet(row, 0, Get(row, column));
-			}
-		}
-		for (uint row = 0; row < GetRows(); row++)
-			Multiplier.NonLockingSet(row, 0, ((MMax.Get(row, 0) - MMin.Get(row, 0)) / (max - min)));
+		Lock guard(*locker);
+		if (GetColumns() == 0 || bounds.GetRows() != GetRows() || bounds.GetColumns() != 2 ||
+			&bounds == this || !std::isfinite(min) || !std::isfinite(max) || min >= max)
+			throw invalid_argument("Invalid row normalization range or bounds");
 
-		for (uint column = 0; column < GetColumns(); column++)
+		for (uint row = 0; row < GetRows(); ++row)
 		{
-			for (uint row = 0; row < GetRows(); row++)
+			MatrixType low = Get(row, 0), high = low;
+			for (uint column = 0; column < GetColumns(); ++column)
 			{
-				Temp = ((Get(row, column) - MMin.Get(row, 0)) / Multiplier.Get(row, 0)) + min;
-				NonLockingSet(row, column, Temp);
+				const auto value = Get(row, column);
+				if (!std::isfinite(value)) throw invalid_argument("Input must be finite");
+				low = (std::min)(low, value);
+				high = (std::max)(high, value);
+			}
+			bounds.Set(row, 0, low);
+			bounds.Set(row, 1, high);
+			const double range = static_cast<double>(high) - low;
+			for (uint column = 0; column < GetColumns(); ++column)
+			{
+				const double fraction = range == 0 ? 0 : (static_cast<double>(Get(row, column)) - low) / range;
+				NonLockingSet(row, column, static_cast<MatrixType>(min + fraction * (static_cast<double>(max) - min)));
 			}
 		}
-		Bounds.SetColumn(MMin.GetColumn(0), 0);
-		Bounds.SetColumn(MMax.GetColumn(0), 1);
 	}
 
-	void CMatrix::DeNormalizeRows(IMatrix &Bounds)
+	void CMatrix::DeNormalizeRows(IMatrix& bounds)
 	{
-		Lock lock(*locker);
-		CMatrix Multiplier(Rows, 1);
-		CMatrix Result(Rows, 2);
-		MatrixType Temp;
-		MatrixType max, min;
-		const IMatrix& MMin = Bounds.GetColumn(0);
-		const IMatrix& MMax = Bounds.GetColumn(1);
-		min = Get(0, 0);
-		max = Get(0, 0);
-		for (uint column = 0; column < GetColumns(); column++)
+		Lock guard(*locker);
+		if (GetColumns() == 0 || bounds.GetRows() != GetRows() || bounds.GetColumns() != 2 || &bounds == this)
+			throw invalid_argument("Invalid row normalization bounds");
+		for (uint row = 0; row < GetRows(); ++row)
 		{
-			if (Get(0, column) <= min) min = Get(0, column);
-			if (Get(0, column) >= max) max = Get(0, column);
-		}
-		for (uint row = 0; row < GetRows(); row++)
-		{
-			Multiplier.NonLockingSet(row, 0, ((MMax.Get(row, 0) - MMin.Get(row, 0)) / (max - min)));
-		}
-		for (uint column = 0; column < GetColumns(); column++)
-		{
-			for (uint row = 0; row < GetRows(); row++)
+			double low = Get(row, 0), high = low;
+			for (uint column = 1; column < GetColumns(); ++column)
 			{
-				Temp = ((Get(row, column) - min)*Multiplier.Get(row, 0)) + MMin.Get(row, 0);
-				NonLockingSet(row, column, Temp);
+				const double value = Get(row, column);
+				low = (std::min)(low, value);
+				high = (std::max)(high, value);
 			}
+			const double original = bounds.Get(row, 0);
+			const double scale = low == high ? 0 : (bounds.Get(row, 1) - original) / (high - low);
+			for (uint column = 0; column < GetColumns(); ++column)
+				NonLockingSet(row, column, static_cast<MatrixType>(original + (Get(row, column) - low) * scale));
 		}
 	}
 
@@ -926,43 +807,47 @@ namespace DeepTrainer::StaticGraph
 		return (*matrix)[index];
 	}
 
-	void CMatrix::Write(ofstream &outputStream) const
-	{
-		try
-		{
-			outputStream.write((const char *)&Rows, sizeof(uint));
-			outputStream.write((const char *)&Columns, sizeof(uint));
-			copy(CBegin(), CEnd(), ostream_iterator<MatrixType>(outputStream));
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
-	}
+    void CMatrix::Write(ofstream& outputStream) const
+    {
+        const uint dimensions[] = {GetRows(), GetColumns()};
+        outputStream.write(reinterpret_cast<const char*>(dimensions), sizeof(dimensions));
+        if (Transposed) {
+            CMatrix logical(*this);
+            outputStream.write(reinterpret_cast<const char*>(logical.matrix->data()), matrix->size() * sizeof(MatrixType));
+        } else {
+            outputStream.write(reinterpret_cast<const char*>(matrix->data()), matrix->size() * sizeof(MatrixType));
+        }
+        if (!outputStream) throw runtime_error("Cannot write matrix");
+    }
 
-	void CMatrix::Read(ifstream &inputStream)
-	{
-		try
-		{
-			inputStream.read((char *)&Rows, sizeof(uint));
-			inputStream.read((char *)&Columns, sizeof(uint));
-			matrix = make_shared<Vector<MatrixType>>(Vector<MatrixType>((size_t)Rows*Columns));
-			matrix->resize(Rows*Columns);
-			copy(istream_iterator<MatrixType>(inputStream), istream_iterator<MatrixType>(), back_inserter(*matrix));
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
-	}
+    void CMatrix::Read(ifstream& inputStream)
+    {
+        uint dimensions[2] = {};
+        if (!inputStream.read(reinterpret_cast<char*>(dimensions), sizeof(dimensions)))
+            throw runtime_error("Missing matrix dimensions");
+        const auto count = static_cast<unsigned long long>(dimensions[0]) * dimensions[1];
+        if (count > (std::numeric_limits<uint>::max)())
+            throw length_error("Invalid matrix size");
+        const auto position = inputStream.tellg();
+        inputStream.seekg(0, ios::end);
+        const auto remaining = inputStream.tellg() - position;
+        inputStream.seekg(position);
+        if (remaining < 0 || count > static_cast<unsigned long long>(remaining) / sizeof(MatrixType))
+            throw runtime_error("Incomplete matrix data");
+        auto values = make_shared<Vector<MatrixType>>(static_cast<size_t>(count));
+        if (!inputStream.read(reinterpret_cast<char*>(values->data()), count * sizeof(MatrixType)))
+            throw runtime_error("Cannot read matrix");
+        Rows = dimensions[0];
+        Columns = dimensions[1];
+        Transposed = false;
+        matrix.swap(values);
+    }
 
-	Vector<MatrixType>::iterator CMatrix::Begin()
-	{
-		return (Transposed ?
-			transposed_iterator(this, addressof(*matrix)) : matrix->begin());
-	}
+    // Contiguous iterators visit storage order. Get(row, column) honors the transpose view.
+    Vector<MatrixType>::iterator CMatrix::Begin()
+    {
+        return matrix->begin();
+    }
 
 	Vector<MatrixType>::iterator CMatrix::End()
 	{
@@ -981,7 +866,7 @@ namespace DeepTrainer::StaticGraph
 
 	const Vector<MatrixType>::const_iterator CMatrix::CBegin() const
 	{
-		return (Transposed ? const_transposed_iterator(this, addressof(*matrix)) : matrix->cbegin());
+		return matrix->cbegin();
 	}
 
 	const Vector<MatrixType>::const_iterator CMatrix::CEnd() const

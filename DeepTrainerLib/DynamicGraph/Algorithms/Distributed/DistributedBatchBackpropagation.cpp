@@ -21,9 +21,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 	}
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other)
-		: CBackpropagationBase(move(other))
-		, CDistributedBase(move(other))
-		, CAlgorithmBase(move(other))
+		: CBackpropagationBase(std::move(other))
+		, CDistributedBase(std::move(other))
+		, CAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -53,9 +53,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 	{
 		if (this != &other)
 		{
-			CBackpropagationBase::operator=(move(other));
-			CDistributedBase::operator=(move(other));
-			CAlgorithmBase::operator=(move(other));
+			CBackpropagationBase::operator=(std::move(other));
+			CDistributedBase::operator=(std::move(other));
+			CAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}

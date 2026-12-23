@@ -2,8 +2,6 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include <time.h>
 #include <math.h>
 #include <vector>
@@ -21,8 +19,7 @@
 #include "MatrixPartitionContainer.h"
 
 #ifdef __DEEPTRAINERCUDA__
-#include "cuda_runtime.h"
-#include "../DeepTrainerLibCUDA/cudaMatrixMultiplierKernel.cuh"
+#include "../../../DeepTrainerLibCUDA/cudaMatrixMultiplierKernel.cuh"
 #endif
 
 namespace DeepTrainer::DynamicGraph::Matrix
@@ -153,30 +150,23 @@ namespace DeepTrainer::DynamicGraph::Matrix
 	}
 
 #ifdef __DEEPTRAINERCUDA__
-	void MatrixPartitionContainer::CUDAMultiply(CMatrix& inLeftMatrix, CMatrix& inRightMatrix, CMatrix& outMatrix)
-	{
-		auto lrows = RowCountProvider();
-		auto lcolumns = ColumnCountProvider();
-		auto rrows = inRightMatrix.GetRows();
-		auto rcolumns = inRightMatrix.GetColumns();
-		KernelCudaMatrix cmA, cmB, cmC;
-		cmA.height = inLeftMatrix.GetRows();
-		cmA.width = inLeftMatrix.GetColumns();
-		cmA.values = inLeftMatrix.GetVector()->data();
-		cmB.height = inRightMatrix.GetRows();
-		cmB.width = inRightMatrix.GetColumns();
-		cmB.values = inRightMatrix.GetVector()->data();
-		cmC.height = outMatrix.GetRows();
-		cmC.width = outMatrix.GetColumns();
-		cmC.values = outMatrix.GetVector()->data();
-		
-		MatMul(cmA, cmB, cmC);
-
-		for (int i = 0; i < outMatrix.GetVector()->size(); ++i)
-		{
-			outMatrix.GetVector()->data()[i] = cmC.values[i];
-		}
-	}
+    void MatrixPartitionContainer::CUDAMultiply(CMatrix& left, IMatrix& right, CMatrix& result)
+    {
+        // Materialize logical rows for transposed views, which share their source storage.
+        auto pack = [](IMatrix& matrix, std::vector<float>& storage) {
+            const auto rows = matrix.GetRows(), cols = matrix.GetColumns();
+            storage.resize(static_cast<size_t>(rows) * cols);
+            for (uint i = 0; i < rows; ++i)
+                for (uint j = 0; j < cols; ++j)
+                    storage[static_cast<size_t>(i) * cols + j] = matrix.Get(i, j);
+            return KernelCudaMatrix{storage.data(), static_cast<int>(cols), static_cast<int>(rows)};
+        };
+        std::vector<float> leftData, rightData;
+        auto a = pack(left, leftData);
+        auto b = pack(right, rightData);
+        KernelCudaMatrix c{result.GetVector()->data(), b.width, a.height};
+        MatMul(a, b, c);
+    }
 #endif
 
 	void MatrixPartitionContainer::MultiplyAndAdd(CMatrix& outMatrix, IMatrix& inRightMatrix)

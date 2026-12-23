@@ -2,8 +2,6 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include "Locker.h"
 
 namespace DeepTrainer::StaticGraph

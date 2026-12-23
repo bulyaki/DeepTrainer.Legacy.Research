@@ -4,19 +4,10 @@
 
 #pragma once
 
-#include <thrust/host_vector.h>
-#include <thrust/device_vector.h>
-#include <thrust/device_allocator.h>
-#include "../DeepTrainerLib/mtype.h"
-
-
-using namespace thrust;
-
-__device__ struct KernelCudaMatrix
+struct KernelCudaMatrix
 {
-public:
-	MatrixType* values;
-	int width;
-	int height;
-	int stride;
+    float* values;
+    int width;
+    int height;
+    int stride = 0; // Zero selects contiguous rows. Otherwise measured in floats.
 };

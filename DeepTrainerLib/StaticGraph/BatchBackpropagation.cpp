@@ -19,9 +19,9 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CBatchBackpropagation::CBatchBackpropagation(CBatchBackpropagation&& other)
-		: CBackpropagation(move(other))
-		, CDeepTrainerAlgorithmBase(move(other))
-		, BatchSize(move(other.BatchSize))
+		: CBackpropagation(std::move(other))
+		, CDeepTrainerAlgorithmBase(std::move(other))
+		, BatchSize(std::move(other.BatchSize))
 	{
 	}
 
@@ -52,77 +52,61 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CBackpropagation::operator=(move(other));
-			CDeepTrainerAlgorithmBase::operator=(move(other));
-			NeuralNetwork = move(other.NeuralNetwork);
-			BatchSize = move(other.BatchSize);
+			CBackpropagation::operator=(std::move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
+			NeuralNetwork = std::move(other.NeuralNetwork);
+			BatchSize = std::move(other.BatchSize);
 		}
 		return *this;
 	}
 
 	void CBatchBackpropagation::CalculateGradients(uint batchStart, uint batchEnd)
 	{
-		try
+		for (uint VectorIndex = batchStart; VectorIndex < batchEnd; VectorIndex++)
 		{
-			for (uint VectorIndex = batchStart; VectorIndex < batchEnd; VectorIndex++)
+			*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
+			*NN.Target = NN.TargetData->GetColumn(VectorIndex);
+
+			PropagateForward();
+			NN.OutputData->SetColumn(*NN.Output, VectorIndex);
+
+			PropagateBack();
+
+			for (uint layer = 1; layer < NN.LayerCount; layer++)
 			{
-				*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
-				*NN.Target = NN.TargetData->GetColumn(VectorIndex);
-
-				PropagateForward();
-				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
-
-				PropagateBack();
-
-				for (uint layer = 1; layer < NN.LayerCount; layer++)
-				{
-					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
-					NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-					NN.BiasGradient[layer] += NN.Error[layer];
-					Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
-				}
+				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
+				NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
+				NN.BiasGradient[layer] += NN.Error[layer];
+				Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
 			}
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
 		}
 	}
 
 	double CBatchBackpropagation::Learn()
 	{
-		try
+		auto BatchPosition = 0u;
+		auto BatchEndPosition = 0u;
+		TempMeanSquareError = 0;
+		auto inputDataCount = NN.InputData->GetColumns();
+		while (BatchPosition < inputDataCount)
 		{
-			auto BatchPosition = 0u;
-			auto BatchEndPosition = 0u;
-			TempMeanSquareError = 0;
-			auto inputDataCount = NN.InputData->GetColumns();
-			while (BatchPosition < inputDataCount)
+			if (BatchPosition >= inputDataCount)
 			{
-				if (BatchPosition >= inputDataCount)
-				{
-					BatchPosition = 0;
-				}
-				BatchEndPosition = BatchPosition + BatchSize;
-				if (BatchEndPosition > inputDataCount)
-				{
-					BatchEndPosition = inputDataCount;
-				}
-
-				CalculateGradients(BatchPosition, BatchEndPosition);
-
-				UpdateWeights();
-
-				BatchPosition = BatchEndPosition;
+				BatchPosition = 0;
 			}
-			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
-			return NN.MeanSquareError;
+			BatchEndPosition = BatchPosition + BatchSize;
+			if (BatchEndPosition > inputDataCount)
+			{
+				BatchEndPosition = inputDataCount;
+			}
+
+			CalculateGradients(BatchPosition, BatchEndPosition);
+
+			UpdateWeights();
+
+			BatchPosition = BatchEndPosition;
 		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
+		NN.MeanSquareError = TempMeanSquareError / inputDataCount;
+		return NN.MeanSquareError;
 	}
 }

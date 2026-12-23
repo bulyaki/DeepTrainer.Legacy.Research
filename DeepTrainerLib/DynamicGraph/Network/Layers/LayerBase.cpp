@@ -23,10 +23,10 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{}
 
 	LayerBase::LayerBase(LayerBase &&other)
-		: Previous(move(other.Previous))
-		, Next(move(other.Next))
-		, Algorithm(move(other.Algorithm))
-		, Activation(move(other.Activation))
+		: Previous(std::move(other.Previous))
+		, Next(std::move(other.Next))
+		, Algorithm(std::move(other.Algorithm))
+		, Activation(std::move(other.Activation))
 	{}
 
 	LayerBase& LayerBase::operator=(const LayerBase &other)
@@ -45,10 +45,10 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{
 		if (this != &other)
 		{
-			Previous = move(other.Previous);
-			Next = move(other.Next);
-			Algorithm = move(other.Algorithm);
-			Activation = move(other.Activation);
+			Previous = std::move(other.Previous);
+			Next = std::move(other.Next);
+			Algorithm = std::move(other.Algorithm);
+			Activation = std::move(other.Activation);
 		}
 		return *this;
 	}

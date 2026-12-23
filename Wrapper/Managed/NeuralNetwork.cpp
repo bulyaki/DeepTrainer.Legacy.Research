@@ -29,14 +29,28 @@ namespace DeepTrainer
 
 			void NeuralNetwork::Save(System::String ^filename)
 			{
-				msclr::interop::marshal_context context;
-				GetInstance()->Load(context.marshal_as<std::string>(filename));
+                msclr::interop::marshal_context context;
+                try
+                {
+                    GetInstance()->Save(context.marshal_as<std::string>(filename));
+                }
+                catch (const std::exception& failure)
+                {
+                    throw gcnew System::IO::IOException(gcnew System::String(failure.what()));
+                }
 			}
 
 			void NeuralNetwork::Load(System::String ^filename)
 			{
-				msclr::interop::marshal_context context;
-				GetInstance()->Load(context.marshal_as<std::string>(filename));
+                msclr::interop::marshal_context context;
+                try
+                {
+                    GetInstance()->Load(context.marshal_as<std::string>(filename));
+                }
+                catch (const std::exception& failure)
+                {
+                    throw gcnew System::IO::IOException(gcnew System::String(failure.what()));
+                }
 			}
 
 			void NeuralNetwork::Initialize()
@@ -51,20 +65,24 @@ namespace DeepTrainer
 
 			void NeuralNetwork::SetWeight(unsigned int index, Matrix^ matrix)
 			{
-				uint size = matrix->Columns * matrix->Rows;
-				for (int i = 0; i < size; i++)
-				{
-					GetInstance()->Weight[index][i] = matrix[i];
-				}
+                if (matrix == nullptr || index == 0 || index >= GetInstance()->LayerCount)
+                    throw gcnew System::ArgumentException("Invalid layer or matrix.");
+                auto& target = GetInstance()->Weight[index];
+                if (matrix->Rows != target.GetRows() || matrix->Columns != target.GetColumns())
+                    throw gcnew System::ArgumentException("Matrix dimensions do not match this layer.");
+                for (uint i = 0; i < matrix->Columns * matrix->Rows; ++i)
+                    target[i] = matrix[i];
 			}
 
 			void NeuralNetwork::SetBias(unsigned int index, Matrix^ matrix)
 			{
-				uint size = matrix->Columns * matrix->Rows;
-				for (int i = 0; i < size; i++)
-				{
-					GetInstance()->Bias[index][i] = matrix[i];
-				}
+                if (matrix == nullptr || index == 0 || index >= GetInstance()->LayerCount)
+                    throw gcnew System::ArgumentException("Invalid layer or matrix.");
+                auto& target = GetInstance()->Bias[index];
+                if (matrix->Rows != target.GetRows() || matrix->Columns != target.GetColumns())
+                    throw gcnew System::ArgumentException("Matrix dimensions do not match this layer.");
+                for (uint i = 0; i < matrix->Columns * matrix->Rows; ++i)
+                    target[i] = matrix[i];
 			}
 
 			Matrix^ NeuralNetwork::GetWeight(unsigned int index)

@@ -18,8 +18,6 @@ let staticGraphTarget: Target = .target(
         // Non-source files that SPM must not try to compile
         "DeepTrainer.StaticGraph.vcxproj",
         "DeepTrainer.StaticGraph.vcxproj.filters",
-        "DeepTrainer.StaticGraph.vcxproj.user",
-        "ReadMe.txt",
         // targetver.h includes <SDKDDKVer.h> (Windows-only SDK header).
         // No .cpp file includes it directly, but we list it to be explicit.
         "targetver.h",

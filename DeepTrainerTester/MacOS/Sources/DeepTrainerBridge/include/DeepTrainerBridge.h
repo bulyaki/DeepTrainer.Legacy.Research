@@ -58,6 +58,7 @@ DTHandle dt_create(
 void dt_destroy(DTHandle h);
 
 // ── Training ──────────────────────────────────────────────────────────────
+// Returns the mean squared prediction error, or NaN if the epoch failed.
 double   dt_learn(DTHandle h);
 uint64_t dt_get_connections(DTHandle h);
 uint32_t dt_get_hardware_threads(DTHandle h);
@@ -81,6 +82,7 @@ void dt_get_outputs(DTHandle h, uint32_t outputIdx, float* outBuf, uint32_t* out
 
 // ── Layer weight / bias access ────────────────────────────────────────────
 // layerIdx is 1-based (layer 1 = first hidden/output layer).
+// Pass a null outBuf to query dimensions or bias count before allocating.
 // *rows and *cols receive the matrix dimensions; outBuf must hold rows*cols floats.
 void dt_get_weight_matrix(DTHandle h, uint32_t layerIdx,
                           float* outBuf, uint32_t* rows, uint32_t* cols);

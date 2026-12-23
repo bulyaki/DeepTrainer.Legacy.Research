@@ -32,7 +32,7 @@ namespace DeepTrainer::DynamicGraph::Network
 		, NormalizationUpperBound(0.9f)
 		, NormalizationLowerBound(-0.9f)
 	{
-		StoreDatafile(filename);
+		InputData = make_shared<CMatrix>(FileUtility::LoadDatafile(filename));
 	}
 
 	CNeuralNetworkParameters::CNeuralNetworkParameters(const CMatrix& inputData, const vector<uint> &neuronCountCollection, const vector<EActivationType> &activationFunctions, const vector<EAlgorithmType>& algorithmTypes)
@@ -59,12 +59,12 @@ namespace DeepTrainer::DynamicGraph::Network
 	}
 
 	CNeuralNetworkParameters::CNeuralNetworkParameters(CNeuralNetworkParameters&& other)
-		: ActivationFunctions(move(other.ActivationFunctions))
-		, NeuronCountCollection(move(other.NeuronCountCollection))
-		, AlgorithmTypes(move(other.AlgorithmTypes))
-		, InputData(move(other.InputData))
-		, NormalizationUpperBound(move(other.NormalizationUpperBound))
-		, NormalizationLowerBound(move(other.NormalizationLowerBound))
+		: ActivationFunctions(std::move(other.ActivationFunctions))
+		, NeuronCountCollection(std::move(other.NeuronCountCollection))
+		, AlgorithmTypes(std::move(other.AlgorithmTypes))
+		, InputData(std::move(other.InputData))
+		, NormalizationUpperBound(std::move(other.NormalizationUpperBound))
+		, NormalizationLowerBound(std::move(other.NormalizationLowerBound))
 	{
 	}
 
@@ -91,12 +91,12 @@ namespace DeepTrainer::DynamicGraph::Network
 	{
 		if (this != &other)
 		{
-			NeuronCountCollection = move(other.NeuronCountCollection);
-			ActivationFunctions = move(other.ActivationFunctions);
-			AlgorithmTypes = move(other.AlgorithmTypes);
-			InputData = move(other.InputData);
-			NormalizationUpperBound = move(other.NormalizationUpperBound);
-			NormalizationLowerBound = move(other.NormalizationLowerBound);
+			NeuronCountCollection = std::move(other.NeuronCountCollection);
+			ActivationFunctions = std::move(other.ActivationFunctions);
+			AlgorithmTypes = std::move(other.AlgorithmTypes);
+			InputData = std::move(other.InputData);
+			NormalizationUpperBound = std::move(other.NormalizationUpperBound);
+			NormalizationLowerBound = std::move(other.NormalizationLowerBound);
 		}
 		return *this;
 	}
@@ -128,14 +128,7 @@ namespace DeepTrainer::DynamicGraph::Network
 
 	void  CNeuralNetworkParameters::SetLayers(const vector<uint> &layers)
 	{
-		try
-		{
-			NeuronCountCollection = vector<uint>(layers);
-		}
-		catch (const int e)
-		{
-			exit(e);
-		}
+		NeuronCountCollection = vector<uint>(layers);
 	}
 
 	bool CNeuralNetworkParameters::StoreDatafile(const string &filename)
@@ -154,7 +147,6 @@ namespace DeepTrainer::DynamicGraph::Network
 
 	void CNeuralNetworkParameters::SetInputData(const CMatrix& data)
 	{
-		CMatrix tempData = data;
 		InputData = make_shared<CMatrix>(data);
 	}
 

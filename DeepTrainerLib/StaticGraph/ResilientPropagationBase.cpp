@@ -18,11 +18,11 @@ namespace DeepTrainer
 		}
 
 		CResilientPropagationBase::CResilientPropagationBase(CResilientPropagationBase&& other)
-			: CDeepTrainerAlgorithmBase(move(*other.NeuralNetwork))
-			, UpdateIncrement(move(other.UpdateIncrement))
-			, UpdateDecrement(move(other.UpdateDecrement))
-			, UpdateMaximum(move(other.UpdateMaximum))
-			, UpdateMinimum(move(other.UpdateMinimum))
+			: CDeepTrainerAlgorithmBase(std::move(*other.NeuralNetwork))
+			, UpdateIncrement(std::move(other.UpdateIncrement))
+			, UpdateDecrement(std::move(other.UpdateDecrement))
+			, UpdateMaximum(std::move(other.UpdateMaximum))
+			, UpdateMinimum(std::move(other.UpdateMinimum))
 		{
 		}
 
@@ -57,10 +57,10 @@ namespace DeepTrainer
 			if (this != &other)
 			{
 				CDeepTrainerAlgorithmBase::operator=(other);
-				UpdateIncrement = move(other.UpdateIncrement);
-				UpdateDecrement = move(other.UpdateDecrement);
-				UpdateMaximum = move(other.UpdateMaximum);
-				UpdateMinimum = move(other.UpdateMinimum);
+				UpdateIncrement = std::move(other.UpdateIncrement);
+				UpdateDecrement = std::move(other.UpdateDecrement);
+				UpdateMaximum = std::move(other.UpdateMaximum);
+				UpdateMinimum = std::move(other.UpdateMinimum);
 			}
 			return *this;
 		}

@@ -55,8 +55,8 @@ set_target_properties(DeepTrainerLib.DynamicGraph PROPERTIES
 
 # Windows-specific settings
 if(MSVC)
-    target_compile_definitions(DeepTrainerLib.StaticGraph PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_compile_definitions(DeepTrainerLib.DynamicGraph PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_compile_definitions(DeepTrainerLib.StaticGraph PUBLIC DEEPTRAINER_API= NOMINMAX PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_compile_definitions(DeepTrainerLib.DynamicGraph PUBLIC DEEPTRAINER_API= NOMINMAX PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 
 
@@ -68,9 +68,22 @@ add_custom_target(DeepTrainerLib
 )
 
 # Optional Qt tester app
-option(BUILD_QT_TESTER "Build Qt tester app" ON)
+option(BUILD_QT_TESTER "Build Qt tester app" OFF)
 if(BUILD_QT_TESTER)
     add_subdirectory(DeepTrainerTester/QT)
 endif()
 
 
+include(CTest)
+if(BUILD_TESTING)
+    foreach(graph StaticGraph DynamicGraph)
+        add_executable(Test${graph} DeepTrainerLibTest/MatrixTest.cpp)
+        target_link_libraries(Test${graph} PRIVATE DeepTrainerLib.${graph})
+        add_test(NAME ${graph} COMMAND Test${graph})
+        set_tests_properties(${graph} PROPERTIES TIMEOUT 30)
+    endforeach()
+    target_compile_definitions(TestDynamicGraph PRIVATE TEST_DYNAMIC_GRAPH)
+    set(bridge DeepTrainerTester/MacOS/Sources/DeepTrainerBridge)
+    target_sources(TestStaticGraph PRIVATE ${bridge}/DeepTrainerBridge.cpp)
+    target_include_directories(TestStaticGraph PRIVATE ${bridge}/include)
+endif()

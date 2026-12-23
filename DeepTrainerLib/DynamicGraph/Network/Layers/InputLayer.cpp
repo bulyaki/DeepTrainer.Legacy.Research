@@ -20,8 +20,8 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{}
 
 	InputLayer::InputLayer(InputLayer &&other)
-		: LayerBase(move(other))
-		, NeuronOutputs(move(other.NeuronOutputs))
+		: LayerBase(std::move(other))
+		, NeuronOutputs(std::move(other.NeuronOutputs))
 	{}
 
 	InputLayer& InputLayer::operator=(const InputLayer &other)
@@ -38,8 +38,8 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{
 		if (this != &other)
 		{
-			LayerBase::operator=(move(other));
-			NeuronOutputs = move(other.NeuronOutputs);
+			LayerBase::operator=(std::move(other));
+			NeuronOutputs = std::move(other.NeuronOutputs);
 		}
 		return *this;
 	}

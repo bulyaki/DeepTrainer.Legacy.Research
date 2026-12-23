@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QObject>
-#include <atomic>
+#include <QByteArray>
 #include <vector>
 #include <QString>
 
@@ -15,13 +15,12 @@ public:
     void setActivations(const std::vector<int>& acts) { activations = acts; }
     void setMaxEpochs(int epochs) { maxEpochs = epochs; }
     void setTargetMSE(double mse) { targetMSE = mse; }
-    void setSavePath(const QString& path) { savePath = path; }
-    void setLoadPath(const QString& path) { loadPath = path; }
+    void setCheckpoint(const QByteArray& bytes) { checkpoint = bytes; }
     void setAlgorithm(int algo) { algorithm = algo; }
 public slots:
 	void start();
-	void cancel();
 signals:
+    void modelReady(QByteArray data);
 	void progress(int value);
 	void finished();
     void mseUpdated(double value);
@@ -29,7 +28,7 @@ signals:
     void finalMSE(double value);
     void epochCompleted(int epoch, double mse, double elapsed);
 private:
-	std::atomic<bool> cancelled;
+    QByteArray checkpoint;
     QString datasetPath;
     unsigned int inputCount = 0;
     unsigned int outputCount = 0;
@@ -37,8 +36,6 @@ private:
     std::vector<int> activations;
     int maxEpochs = 100;
     double targetMSE = 0.0; // 0 means no early stop by MSE
-    QString savePath;
-    QString loadPath;
     int algorithm = 1; // 0=Backprop, 1=RProp (default)
 };
 

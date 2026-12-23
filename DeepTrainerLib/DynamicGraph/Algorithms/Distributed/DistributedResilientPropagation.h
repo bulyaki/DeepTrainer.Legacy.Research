@@ -20,11 +20,6 @@ namespace DeepTrainer::DynamicGraph
 			class CDistributedResilientPropagation : public CResilientPropagationBase, public CDistributedBase
 			{
 			public:
-				double UpdateIncrement;
-				double UpdateDecrement;
-				double UpdateMinimum;
-				double UpdateMaximum;
-			public:
 				DEEPTRAINER_API explicit CDistributedResilientPropagation(const CNeuralNetwork &neuralNetwork);
 				DEEPTRAINER_API virtual ~CDistributedResilientPropagation();
 				DEEPTRAINER_API CDistributedResilientPropagation(const CDistributedResilientPropagation& other);

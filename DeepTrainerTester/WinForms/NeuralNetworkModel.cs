@@ -39,37 +39,44 @@ namespace DeepTrainerTester
         {
             NeuralNetworkModel model = new NeuralNetworkModel(settings);
             Globals.SetMatrixPartitionSize((int)settings.MatrixPartitionBlockSize);
-            DataTable dataTable = Utility.LoadCSVFromString(settings.Data).Result;
+            DataTable dataTable = DeepTrainer.Data.NumericCsv.Parse(settings.Data);
 
             model.NeuralNetworkParameters = new NeuralNetworkParameters(
                 dataTable,
                 model.Settings.NeuronCounts,
                 model.Settings.ActivationFunctions);
+            model.NeuralNetworkParameters.NormalizationLowerBound = (float)settings.NormalizationLowerBound;
+            model.NeuralNetworkParameters.NormalizationUpperBound = (float)settings.NormalizationUpperBound;
             model.NeuralNetwork = new NeuralNetwork(model.NeuralNetworkParameters);
-            model.Algorithm = CreateAlgorithm(model.NeuralNetwork, settings.AlgorithmType);
+            model.ConfigureAlgorithm();
+            return model;
+        }
 
-            var distributedBatchBackpropagation = model.Algorithm as DistributedBatchBackpropagation;
-            var distributedResilientPropagation = model.Algorithm as DistributedResilientPropagation;
-            var backpropAlgorithm = model.Algorithm as IBackpropagationAlgorithm;
-            var rpropAlgorithm = model.Algorithm as IResilientPropagationAlgorithm;
+        private void ConfigureAlgorithm()
+        {
+            Algorithm = CreateAlgorithm(NeuralNetwork, Settings.AlgorithmType);
 
-            if (distributedBatchBackpropagation != null) { settings.HardwareThreadCount = (model.Algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
-            else if (distributedResilientPropagation != null) { settings.HardwareThreadCount = (model.Algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
-            else if (backpropAlgorithm != null)
+            var distributedBatchBackpropagation = Algorithm as DistributedBatchBackpropagation;
+            var distributedResilientPropagation = Algorithm as DistributedResilientPropagation;
+            var backpropAlgorithm = Algorithm as IBackpropagationAlgorithm;
+            var rpropAlgorithm = Algorithm as IResilientPropagationAlgorithm;
+
+            if (distributedBatchBackpropagation != null) { Settings.HardwareThreadCount = (Algorithm as DistributedBatchBackpropagation).GetHardwareThreadCount(); }
+            else if (distributedResilientPropagation != null) { Settings.HardwareThreadCount = (Algorithm as DistributedResilientPropagation).GetHardwareThreadCount(); }
+            if (backpropAlgorithm != null)
             {
-                backpropAlgorithm.LearnRate = (float)model.Settings.LearnRate;
-                backpropAlgorithm.Momentum = (float)model.Settings.Momentum;
-                backpropAlgorithm.L2Lambda = (float)model.Settings.L2Lambda;
+                backpropAlgorithm.LearnRate = (float)Settings.LearnRate;
+                backpropAlgorithm.Momentum = (float)Settings.Momentum;
+                backpropAlgorithm.L2Lambda = (float)Settings.L2Lambda;
             }
             else if (rpropAlgorithm != null)
             {
-                rpropAlgorithm.UpdateIncrement = (float)model.Settings.UpdateIncrement;
-                rpropAlgorithm.UpdateDecrement = (float)model.Settings.UpdateDecrement;
-                rpropAlgorithm.UpdateMinimum = (float)model.Settings.UpdateMinimum;
-                rpropAlgorithm.UpdateMaximum = (float)model.Settings.UpdateMaximum;
+                rpropAlgorithm.UpdateIncrement = (float)Settings.UpdateIncrement;
+                rpropAlgorithm.UpdateDecrement = (float)Settings.UpdateDecrement;
+                rpropAlgorithm.UpdateMinimum = (float)Settings.UpdateMinimum;
+                rpropAlgorithm.UpdateMaximum = (float)Settings.UpdateMaximum;
             }
 
-            return model;
         }
 
         public static ITrainingAlgorithm CreateAlgorithm(NeuralNetwork network, AlgorithmType algorithmType)
@@ -146,6 +153,7 @@ namespace DeepTrainerTester
                 {
                     fileName = dlg.FileName;
                 }
+                else return null;
             }
             var serializableModel = new SerializableModel();
             XmlSerializer serializer = new XmlSerializer(typeof(SerializableModel));
@@ -154,8 +162,6 @@ namespace DeepTrainerTester
                 serializableModel = (SerializableModel)serializer.Deserialize(sr);
             }
 
-            settings.DataInputs = serializableModel.InputCount;
-            settings.DataOutputs = serializableModel.OutputCount;
             settings.CurrentIteration = serializableModel.CurrentIteration;
             settings.AlgorithmType = serializableModel.AlgorithmType;
             settings.NormalizationLowerBound = serializableModel.NormalizationLowerBound;
@@ -179,10 +185,10 @@ namespace DeepTrainerTester
                 var tuple = Utility.LoadCsvFileToString(settings.SelectedFilename).Result;
                 settings.Data = tuple.Item1;
                 settings.DataColumns = tuple.Item2;
-                settings.DataInputs = 1;
-                settings.DataOutputs = settings.DataColumns - settings.DataInputs;
             }
 
+            settings.DataInputs = serializableModel.InputCount;
+            settings.DataOutputs = serializableModel.OutputCount;
             if (settings.DataColumns != settings.DataInputs + settings.DataOutputs)
             {
                 MessageBox.Show("Data file does not match XNNS parameters!");
@@ -205,8 +211,13 @@ namespace DeepTrainerTester
 
             for (int i = 0; i < serializableModel.Layers.Count; i++)
             {
-                uint size = (uint)serializableModel.Layers[i].WeightMatrix.Count;
-                Matrix matrix = new Matrix(settings.NeuronCounts[i], settings.NeuronCounts[i + 1]);
+                var layer = serializableModel.Layers[i];
+                if (layer.WeightMatrix == null || layer.BiasVector == null ||
+                    (ulong)layer.WeightMatrix.Count != (ulong)settings.NeuronCounts[i] * settings.NeuronCounts[i + 1] ||
+                    layer.BiasVector.Count != settings.NeuronCounts[i + 1])
+                    throw new InvalidDataException("Invalid network layer dimensions.");
+                uint size = (uint)layer.WeightMatrix.Count;
+                Matrix matrix = new Matrix(settings.NeuronCounts[i + 1], settings.NeuronCounts[i]);
                 for (int j = 0; j < size; j++)
                 {
                     matrix[(uint)j] = serializableModel.Layers[i].WeightMatrix[j];
@@ -221,10 +232,11 @@ namespace DeepTrainerTester
                 }
                 model.NeuralNetwork.SetBias((uint)i + 1, vector);
             }
+            model.ConfigureAlgorithm();
             return model;
         }
 
-        async public Task ExportXNNS(string fileName = "")
+        public Task ExportXNNS(string fileName = "")
         {
             var serializableModel = new SerializableModel();
             int layerCount = Settings.NeuronCounts.Count;
@@ -244,6 +256,7 @@ namespace DeepTrainerTester
             serializableModel.Layers = new List<SerializableLayer>();
             serializableModel.DataFilePath = Settings.SelectedFilename;
 
+            var trainedNetwork = Algorithm.GetNeuralNetwork();
             for (int i = 1; i < layerCount; i++)
             {
                 var serializableLayer = new SerializableLayer();
@@ -251,7 +264,7 @@ namespace DeepTrainerTester
                 serializableLayer.NumberOfNeurons = Settings.NeuronCounts[i];
 
                 serializableLayer.WeightMatrix = new List<float>();
-                var matrix = NeuralNetwork.GetWeight((uint)i);
+                var matrix = trainedNetwork.GetWeight((uint)i);
 
                 for (uint j = 0; j < matrix.Columns * matrix.Rows; j++)
                 {
@@ -259,7 +272,7 @@ namespace DeepTrainerTester
                 }
 
                 serializableLayer.BiasVector = new List<float>();
-                var vector = NeuralNetwork.GetBias((uint)i);
+                var vector = trainedNetwork.GetBias((uint)i);
 
                 for (uint j = 0; j < vector.Columns * vector.Rows; j++)
                 {
@@ -285,16 +298,15 @@ namespace DeepTrainerTester
                 {
                     fileName = dlg.FileName;
                 }
+                else return Task.CompletedTask;
             }
 
             XmlSerializer serializer = new XmlSerializer(typeof(SerializableModel));
-            using (var sw = new StringWriter())
+            using (XmlWriter writer = XmlWriter.Create(fileName))
             {
-                using (XmlWriter writer = XmlWriter.Create(fileName))
-                {
-                    serializer.Serialize(writer, serializableModel);
-                }
+                serializer.Serialize(writer, serializableModel);
             }
+            return Task.CompletedTask;
         }
     }
 }

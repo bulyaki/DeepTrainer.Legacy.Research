@@ -21,7 +21,7 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API CBatchBackpropagation(CBatchBackpropagation&& other);
 				DEEPTRAINER_API CBatchBackpropagation& operator=(const CBatchBackpropagation& other);
 				DEEPTRAINER_API CBatchBackpropagation& operator=(CBatchBackpropagation&& other);
-				DEEPTRAINER_API virtual double Learn();
+				DEEPTRAINER_API double Learn() override;
 				DEEPTRAINER_API virtual EAlgorithmType GetAlgorithmType() override { return EAlgorithmType::BatchBackpropagation; }
 				uint BatchSize;
 			protected:

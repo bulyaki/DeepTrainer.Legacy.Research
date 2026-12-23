@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cmath>
+
 #include "../Interfaces/IActivation.h"
 
 namespace DeepTrainer::DynamicGraph
@@ -127,8 +129,8 @@ namespace DeepTrainer::DynamicGraph
 			PReLUActivation() {};
 			virtual ~PReLUActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * In : /*Steepness * */ In; }
-			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? 0.01f : Steepness; };
+			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * In : In; }
+			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? 0.01f : 1.0f; };
 			virtual MatrixType GetNormalizationUpperBound() const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
 			virtual MatrixType GetNormalizationLowerBound()  const { return NormalizationLowerBound; };
@@ -148,7 +150,7 @@ namespace DeepTrainer::DynamicGraph
 			ELUActivation() {};
 			virtual ~ELUActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * exp(In) - 1.0f : In; }
+			virtual MatrixType Forward(MatrixType In) { return In < 0.0f ? 0.01f * std::expm1(In) : In; }
 			virtual void Backward(MatrixType& In, MatrixType Out) { In = In < 0.0f ? Out + 0.01f : 1.0f; };
 			virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };
@@ -169,7 +171,7 @@ namespace DeepTrainer::DynamicGraph
 			SoftPlusActivation() {};
 			virtual ~SoftPlusActivation() {};
 
-			virtual MatrixType Forward(MatrixType In) { return log(1.0f + exp(In)); }
+			virtual MatrixType Forward(MatrixType In) { return (In > 0 ? In : 0) + std::log1p(std::exp(-std::abs(In))); }
 			virtual void Backward(MatrixType& In, MatrixType Out) { In = 1.0f / (1.0f + exp(-In)); };
 			virtual MatrixType GetNormalizationUpperBound()  const { return NormalizationUpperBound; };
 			virtual void SetNormalizationUpperBound(MatrixType value) { NormalizationUpperBound = value; };

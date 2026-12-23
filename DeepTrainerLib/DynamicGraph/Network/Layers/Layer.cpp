@@ -46,22 +46,22 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{}
 
 	Layer::Layer(Layer &&other)
-		: LayerBase(move(other))
-		, PreviousLayerNeuronCount(move(other.PreviousLayerNeuronCount))
-		, NeuronCount(move(other.NeuronCount))
-		, Weight(move(other.Weight))
-		, WeightGradient(move(other.WeightGradient))
-		, WeightUpdate(move(other.WeightUpdate))
-		, PreviousWeightGradient(move(other.PreviousWeightGradient))
-		, PreviousWeightUpdate(move(other.PreviousWeightUpdate))
-		, Bias(move(other.Bias))
-		, BiasGradient(move(other.BiasGradient))
-		, BiasUpdate(move(other.BiasUpdate))
-		, PreviousBiasGradient(move(other.PreviousBiasGradient))
-		, PreviousBiasUpdate(move(other.PreviousBiasUpdate))
-		, NeuronInputs(move(other.NeuronInputs))
-		, NeuronOutputs(move(other.NeuronOutputs))
-		, Error(move(other.Error))
+		: LayerBase(std::move(other))
+		, PreviousLayerNeuronCount(std::move(other.PreviousLayerNeuronCount))
+		, NeuronCount(std::move(other.NeuronCount))
+		, Weight(std::move(other.Weight))
+		, WeightGradient(std::move(other.WeightGradient))
+		, WeightUpdate(std::move(other.WeightUpdate))
+		, PreviousWeightGradient(std::move(other.PreviousWeightGradient))
+		, PreviousWeightUpdate(std::move(other.PreviousWeightUpdate))
+		, Bias(std::move(other.Bias))
+		, BiasGradient(std::move(other.BiasGradient))
+		, BiasUpdate(std::move(other.BiasUpdate))
+		, PreviousBiasGradient(std::move(other.PreviousBiasGradient))
+		, PreviousBiasUpdate(std::move(other.PreviousBiasUpdate))
+		, NeuronInputs(std::move(other.NeuronInputs))
+		, NeuronOutputs(std::move(other.NeuronOutputs))
+		, Error(std::move(other.Error))
 	{}
 
 	Layer& Layer::operator=(const Layer &other)
@@ -92,22 +92,22 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{
 		if (this != &other)
 		{
-			LayerBase::operator=(move(other));
-			PreviousLayerNeuronCount = move(other.PreviousLayerNeuronCount);
-			NeuronCount = move(other.NeuronCount);
-			Weight = move(other.Weight);
-			WeightGradient = move(other.WeightGradient);
-			WeightUpdate = move(other.WeightUpdate);
-			PreviousWeightGradient = move(other.PreviousWeightGradient);
-			PreviousWeightUpdate = move(other.PreviousWeightUpdate);
-			Bias = move(other.Bias);
-			BiasGradient = move(other.BiasGradient);
-			BiasUpdate = move(other.BiasUpdate);
-			PreviousBiasGradient = move(other.PreviousBiasGradient);
-			PreviousBiasUpdate = move(other.PreviousBiasUpdate);
-			NeuronInputs = move(other.NeuronInputs);
-			NeuronOutputs = move(other.NeuronOutputs);
-			Error = move(other.Error);
+			LayerBase::operator=(std::move(other));
+			PreviousLayerNeuronCount = std::move(other.PreviousLayerNeuronCount);
+			NeuronCount = std::move(other.NeuronCount);
+			Weight = std::move(other.Weight);
+			WeightGradient = std::move(other.WeightGradient);
+			WeightUpdate = std::move(other.WeightUpdate);
+			PreviousWeightGradient = std::move(other.PreviousWeightGradient);
+			PreviousWeightUpdate = std::move(other.PreviousWeightUpdate);
+			Bias = std::move(other.Bias);
+			BiasGradient = std::move(other.BiasGradient);
+			BiasUpdate = std::move(other.BiasUpdate);
+			PreviousBiasGradient = std::move(other.PreviousBiasGradient);
+			PreviousBiasUpdate = std::move(other.PreviousBiasUpdate);
+			NeuronInputs = std::move(other.NeuronInputs);
+			NeuronOutputs = std::move(other.NeuronOutputs);
+			Error = std::move(other.Error);
 		}
 		return *this;
 	}

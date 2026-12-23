@@ -123,8 +123,6 @@ struct ContentView: View {
         } else if state.isPaused {
             e.resume()
         } else {
-            // Idle or finished — (re-)initialise then start
-            e.prepare()
             e.start()
         }
     }
@@ -167,6 +165,7 @@ struct ContentView: View {
 
     private func applyNewData(csv: String, filename: String, cols: Int,
                               inputs: Int, outputs: Int) {
+        engine?.tearDown()
         engine?.tearDown()
         state.csvData     = csv
         state.csvFilename = filename

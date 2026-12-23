@@ -19,7 +19,7 @@ namespace DeepTrainer
 			{
 			public:
 				DEEPTRAINER_API Locker() = default;
-				DEEPTRAINER_API Locker(const Locker&) = default;
+				DEEPTRAINER_API Locker(const Locker&) = delete;
 				mutex m;
 			};
 
@@ -29,6 +29,8 @@ namespace DeepTrainer
 
 			public:
 				DEEPTRAINER_API Lock(Locker &l);
+				Lock(const Lock&) = delete;
+				Lock& operator=(const Lock&) = delete;
 				DEEPTRAINER_API ~Lock();
 			};
 		}

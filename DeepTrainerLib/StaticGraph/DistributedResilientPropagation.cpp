@@ -24,9 +24,9 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CDistributedResilientPropagation::CDistributedResilientPropagation(CDistributedResilientPropagation&& other)
-		: CResilientPropagationBase(move(other))
-		, CDistributedBase(move(other))
-		, CDeepTrainerAlgorithmBase(move(other))
+		: CResilientPropagationBase(std::move(other))
+		, CDistributedBase(std::move(other))
+		, CDeepTrainerAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -52,9 +52,9 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CResilientPropagationBase::operator=(move(other));
-			CDistributedBase::operator=(move(other));
-			CDeepTrainerAlgorithmBase::operator=(move(other));
+			CResilientPropagationBase::operator=(std::move(other));
+			CDistributedBase::operator=(std::move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}

@@ -19,8 +19,8 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CBackpropagation::CBackpropagation(CBackpropagation&& other)
-		: CBackpropagationBase(move(other))
-		, CDeepTrainerAlgorithmBase(move(other))
+		: CBackpropagationBase(std::move(other))
+		, CDeepTrainerAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -44,8 +44,8 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CBackpropagationBase::operator=(move(other));
-			CDeepTrainerAlgorithmBase::operator=(move(other));
+			CBackpropagationBase::operator=(std::move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}
@@ -55,49 +55,33 @@ namespace DeepTrainer::StaticGraph
 	//
 	void CBackpropagation::CalculateGradients(unsigned int vectorIndex)
 	{
-		try
+		*NN.NetworkInput = NN.InputData->GetColumn(vectorIndex);
+		*NN.Target = NN.TargetData->GetColumn(vectorIndex);
+
+		PropagateForward();
+		NN.OutputData->SetColumn(*NN.Output, vectorIndex);
+
+		PropagateBack();
+
+		for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
 		{
-			*NN.NetworkInput = NN.InputData->GetColumn(vectorIndex);
-			*NN.Target = NN.TargetData->GetColumn(vectorIndex);
-
-			PropagateForward();
-			NN.OutputData->SetColumn(*NN.Output, vectorIndex);
-
-			PropagateBack();
-
-			for (unsigned int layer = 1; layer < NN.LayerCount; layer++)
-			{
-				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
-				NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-				NN.BiasGradient[layer] += NN.Error[layer];
-				Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
-			}
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
+			NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
+			NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
+			NN.BiasGradient[layer] += NN.Error[layer];
+			Connections += NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns();
 		}
 	}
 
 	double CBackpropagation::Learn()
 	{
-		try
+		TempMeanSquareError = 0;
+		auto inputDataCount = NN.InputData->GetColumns();
+		for (unsigned int VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
 		{
-			TempMeanSquareError = 0;
-			auto inputDataCount = NN.InputData->GetColumns();
-			for (unsigned int VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
-			{
-				CalculateGradients(VectorIndex);
-				UpdateWeights();
-			}
-			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
-			return NN.MeanSquareError;
+			CalculateGradients(VectorIndex);
+			UpdateWeights();
 		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
+		NN.MeanSquareError = TempMeanSquareError / inputDataCount;
+		return NN.MeanSquareError;
 	}
 }

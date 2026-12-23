@@ -48,155 +48,27 @@ namespace DeepTrainerTester
             }
         }
 
-        public static Stream StreamFromString(string s)
+        public static async Task<Tuple<string, uint>> LoadCsvFileToString(string fileName)
         {
-            var stream = new MemoryStream();
-            var writer = new StreamWriter(stream);
-            writer.Write(s);
-            writer.Flush();
-            stream.Position = 0;
-            return stream;
-        }
-
-        public static async Task<DataTable> LoadCSVFromString(String input)
-        {
-            DataTable dataTable = new DataTable();
-            char separator = ';';
-            using (Stream stream = StreamFromString(input))
+            using (var reader = new StreamReader(fileName))
             {
-                using (StreamReader sr = new StreamReader(stream))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
+                string text = await reader.ReadToEndAsync().ConfigureAwait(false);
+                using (var table = DeepTrainer.Data.NumericCsv.Parse(text))
+                    return Tuple.Create(text, (uint)table.Columns.Count);
             }
-
-            string[] rows = input.Split('\n');
-            for (int i = 0; i < rows.Count() - 1; i++)
-            {
-                string[] rowValues = rows[i].Split(separator);
-                {
-                    if (i == 0)
-                    {
-                        for (int j = 0; j < rowValues.Count(); j++)
-                        {
-                            if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
-                            dataTable.Columns.Add(j.ToString());
-                        }
-                    }
-                    DataRow dr = dataTable.NewRow();
-                    for (int k = 0; k < rowValues.Count(); k++)
-                    {
-                        string tempStr = rowValues[k].ToString();
-                        if (string.IsNullOrEmpty(tempStr)) break;
-                        dr[k] = tempStr.Replace(',', '.');
-                    }
-                    dataTable.Rows.Add(dr);
-                }
-            }
-            return dataTable;
-        }
-
-        public static async Task<Tuple<string, uint>> LoadCsvFileToString(String fileName)
-        {
-            uint dataColumns = 2;
-            string fulltext = "";
-            char separator = ';';
-            if (File.Exists(fileName))
-            {
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    string[] columns = firstLine.Split(separator);
-                    dataColumns = (uint)(int)columns.Count();
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    fulltext = sr.ReadToEnd().ToString();
-                }
-            }
-            return Tuple.Create<string, uint>(fulltext, dataColumns);
         }
 
         public static bool IsCSV(string filename)
         {
-            bool ret = true;
             try
             {
-                var table = LoadCsvFile(filename).Result;
-                if (table.Columns.Count < 2 || table.Rows.Count < 1)
-                {
-                    ret = false;
-                }
+                using (var table = DeepTrainer.Data.NumericCsv.Parse(File.ReadAllText(filename)))
+                    return table.Columns.Count >= 2;
             }
-            catch(Exception)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is FormatException)
             {
-                ret = false;
+                return false;
             }
-            return ret;
-        }
-
-        public static async Task<DataTable> LoadCsvFile(String fileName)
-        {
-            DataTable dataTable = new DataTable();
-            string Fulltext;
-            char separator = ';';
-            if (File.Exists(fileName))
-            {
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    string firstLine = sr.ReadLine();
-                    int semiColonPos = firstLine.IndexOf(';');
-                    if (semiColonPos < 0)
-                    {
-                        separator = ',';
-                    }
-                }
-                using (StreamReader sr = new StreamReader(fileName))
-                {
-                    while (!sr.EndOfStream)
-                    {
-                        Fulltext = sr.ReadToEnd().ToString();
-                        string[] rows = Fulltext.Split('\n');
-                        for (int i = 0; i < rows.Count() - 1; i++)
-                        {
-                            string[] rowValues = rows[i].Split(separator);
-                            {
-                                if (i == 0)
-                                {
-                                    for (int j = 0; j < rowValues.Count(); j++)
-                                    {
-                                        if (string.IsNullOrEmpty(rowValues[j].ToString())) break;
-                                        dataTable.Columns.Add(j.ToString());
-                                    }
-                                }
-                                DataRow dr = dataTable.NewRow();
-                                for (int k = 0; k < rowValues.Count(); k++)
-                                {
-                                    string tempStr = rowValues[k].ToString();
-                                    if (string.IsNullOrEmpty(tempStr)) break;
-                                    dr[k] = tempStr.Replace(',', '.');
-                                }
-                                dataTable.Rows.Add(dr);
-                            }
-                        }
-                    }
-                }
-            }
-            return dataTable;
         }
 
         public static async Task<byte[]> Decompress(byte[] fileToDecompress)

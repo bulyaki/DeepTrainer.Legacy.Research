@@ -18,11 +18,14 @@ bool DatasetModel::loadCsv(const QString& path, QChar separator)
 	while (!in.atEnd())
 	{
 		const QString line = in.readLine();
-		if (line.isEmpty()) continue;
+		if (line.trimmed().isEmpty()) continue;
+        if (newRows.isEmpty() && line.contains(';')) separator = ';';
 		QStringList parts = line.split(separator, Qt::KeepEmptyParts);
-		maxCols = qMax(maxCols, parts.size());
+		if (maxCols && maxCols != parts.size()) return false;
+        maxCols = static_cast<int>(parts.size());
 		newRows.append(parts);
 	}
+	if (newRows.isEmpty()) return false;
 	beginResetModel();
 	rows = std::move(newRows);
 	cols = maxCols;

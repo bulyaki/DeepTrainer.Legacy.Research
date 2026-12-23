@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>DeepTrainerTester</RootNamespace>
     <AssemblyName>DeepTrainerTester</AssemblyName>
-    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <NuGetPackageImportStamp>
@@ -111,6 +111,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\NumericCsv.cs"><Link>Shared\NumericCsv.cs</Link></Compile>
     <Compile Include="AlgorithmInitializationEventArgs.cs" />
     <Compile Include="DataType.cs" />
     <Compile Include="DataVisualizationBase.cs">

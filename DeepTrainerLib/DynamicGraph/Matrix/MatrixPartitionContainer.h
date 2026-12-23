@@ -42,7 +42,7 @@ namespace DeepTrainer::DynamicGraph
 			void Invalidate() { doPartitionsExist = false; }
 			void MultiplyAndAdd(CMatrix&, IMatrix&);
 #ifdef __DEEPTRAINERCUDA__
-			void CUDAMultiply(CMatrix& inLeftMatrix, CMatrix& inRightMatrix, CMatrix& outMatrix);
+			void CUDAMultiply(CMatrix& inLeftMatrix, IMatrix& inRightMatrix, CMatrix& outMatrix);
 #endif
 			function<uint()> RowCountProvider;
 			function<uint()> ColumnCountProvider;

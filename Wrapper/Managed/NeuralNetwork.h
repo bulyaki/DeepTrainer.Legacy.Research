@@ -45,9 +45,9 @@ namespace DeepTrainer
 				Matrix^ GetNeuronInputs(unsigned int index);
 				Matrix^ GetNeuronOutputs(unsigned int index);
 				Matrix^ GetError(unsigned int index);
-				Matrix^ NeuralNetwork::GetInputs(unsigned int input);
-				Matrix^ NeuralNetwork::GetTargets(unsigned int output);
-				Matrix^ NeuralNetwork::GetOutputs(unsigned int output);
+				Matrix^ GetInputs(unsigned int input);
+				Matrix^ GetTargets(unsigned int output);
+				Matrix^ GetOutputs(unsigned int output);
 			};
 		}
 	}

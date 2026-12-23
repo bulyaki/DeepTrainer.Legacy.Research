@@ -2,7 +2,7 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#include <iostream>
+#include <algorithm>
 #include <thread>
 #include <future>
 #include "Locker.h"
@@ -15,26 +15,23 @@ namespace DeepTrainer::StaticGraph
 
 	CDistributedBase::CDistributedBase(const CNeuralNetwork& neuralNetwork)
 		: CDeepTrainerAlgorithmBase(neuralNetwork)
-		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>())
 		, locker(make_unique<Threading::Locker>())
 	{
-		isCancelling = false;
 	}
 
 	CDistributedBase::CDistributedBase(CDistributedBase&& other)
-		: CDeepTrainerAlgorithmBase(move(*other.NeuralNetwork))
-		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		: CDeepTrainerAlgorithmBase(std::move(*other.NeuralNetwork))
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>())
 		, locker(make_unique<Threading::Locker>())
 	{
-		isCancelling = false;
 	}
 
 	CDistributedBase::CDistributedBase(const CDistributedBase& other)
 		: CDeepTrainerAlgorithmBase(*other.NeuralNetwork)
-		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>(vector<unique_ptr<CNeuralNetwork>>()))
+		, distributedNeuralNetworks(make_unique<vector<unique_ptr<CNeuralNetwork>>>())
 		, locker(make_unique<Threading::Locker>())
 	{
-		isCancelling = false;
 	}
 
 	CDistributedBase::~CDistributedBase()
@@ -47,6 +44,7 @@ namespace DeepTrainer::StaticGraph
 		if (this != &other)
 		{
 			CDeepTrainerAlgorithmBase::operator=(other);
+			distributedNeuralNetworks->clear();
 			isCancelling = false;
 		}
 		return *this;
@@ -56,7 +54,8 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CDeepTrainerAlgorithmBase::operator=(move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
+			distributedNeuralNetworks->clear();
 			isCancelling = false;
 		}
 		return *this;
@@ -65,166 +64,95 @@ namespace DeepTrainer::StaticGraph
 	///////////////////////////////////////////////////////////////////////////////
 	// Get the gradients using batch backprop
 	//
-	uint CDistributedBase::CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex)
+	void CDistributedBase::CalculateGradients(uint start, uint end, uint index)
 	{
-		try
+		auto& nn = *distributedNeuralNetworks->at(index);
+		nn.MeanSquareError = 0;
+		for (uint column = start; column < end && !isCancelling; ++column)
 		{
-			CNeuralNetwork &nn = (*(*distributedNeuralNetworks)[distributionIndex]);
-			for (uint VectorIndex = startDataIndex; VectorIndex < endDataIndex; VectorIndex++)
+			*nn.NetworkInput = nn.InputData->GetColumn(column);
+			*nn.Target = nn.TargetData->GetColumn(column);
+			PropagateForward(nn);
+			nn.OutputData->SetColumn(*nn.Output, column);
+			PropagateBack(nn);
+			for (uint layer = 1; layer < nn.LayerCount; ++layer)
 			{
-				if (isCancelling) break;
-				*nn.NetworkInput = nn.InputData->GetColumn(VectorIndex);
-				*nn.Target = nn.TargetData->GetColumn(VectorIndex);
-
-				PropagateForward(nn);
-				nn.OutputData->SetColumn(*nn.Output, VectorIndex);
-
-				PropagateBack(nn);
-
-				for (uint layer = 1; layer < nn.LayerCount; layer++)
-				{
-					if (isCancelling) break;
-					nn.WeightGradient[layer] += nn.Error[layer] * nn.NeuronOutputs[layer - 1].Transpose();
-					nn.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-					nn.BiasGradient[layer] += nn.Error[layer];
-					{
-						Lock lock(*locker);
-						SetConnections(GetConnections() + (unsigned long long)(nn.WeightGradient[layer].GetRows() * nn.WeightGradient[layer].GetColumns()));
-					}
-				}
+				nn.WeightGradient[layer] += nn.Error[layer] * nn.NeuronOutputs[layer - 1].Transpose();
+				nn.NeuronOutputs[layer - 1].Transpose();
+				nn.BiasGradient[layer] += nn.Error[layer];
 			}
-			return distributionIndex;
-		}
-		catch (const future_error /* &fe */)
-		{
-			return 0;
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
 		}
 	}
 
 	double CDistributedBase::Learn()
 	{
-		try
+		Lock training(*locker);
+		if (isCancelling) return 0.0;
+		if (!NN.InputData || !NN.TargetData || NN.InputData->GetColumns() == 0 ||
+			NN.InputData->GetColumns() != NN.TargetData->GetColumns())
+			throw std::invalid_argument("Training requires matching, nonempty input and target data");
+
+		const uint samples = NN.InputData->GetColumns();
+		const uint threads = (std::max)(1u, std::thread::hardware_concurrency());
+		const uint count = (std::min)(threads, samples);
+		auto& workers = *distributedNeuralNetworks;
+		if (workers.size() != count || workers.front()->InputData != NN.InputData ||
+			workers.front()->TargetData != NN.TargetData || workers.front()->OutputData != NN.OutputData)
 		{
-			if (isCancelling) return 0.0;
-
-			auto concurrentThreadsSupported = std::thread::hardware_concurrency();
-			if (distributedNeuralNetworks->size() == 0)
-			{
-				for (uint i = 0; i < concurrentThreadsSupported; ++i)
-				{
-					(*distributedNeuralNetworks).push_back(
-						make_unique<CNeuralNetwork>(CNeuralNetwork(*GetNeuralNetwork().lock())));
-				}
-			}
-
-			TempMeanSquareError = 0;
-			auto inputDataCount = NN.InputData->GetColumns();
-			auto BatchPosition = 0u;
-			auto BatchEndPosition = 0u;
-			auto BatchSize = inputDataCount / concurrentThreadsSupported + 1;
-			concurrentTasks =
-				make_unique<vector<future<uint>>>(vector<future<uint>>());
-			uint distributionIndex = 0;
-			while (BatchPosition < inputDataCount)
-			{
-				if (BatchPosition >= inputDataCount)
-				{
-					BatchPosition = 0;
-				}
-				BatchEndPosition = BatchPosition + BatchSize;
-				if (BatchEndPosition > inputDataCount)
-				{
-					BatchEndPosition = inputDataCount;
-				}
-
-				future<uint> calculate = async(launch::async, 
-					[this](uint start, uint end, uint index) 
-				{ 
-					return CalculateGradients(start, end, index); 
-				}, BatchPosition, BatchEndPosition, distributionIndex);
-
-				concurrentTasks->push_back(move(calculate));
-
-				BatchPosition = BatchEndPosition;
-				distributionIndex++;
-			}
-
-			for (auto &e : *concurrentTasks)
-			{
-				if (isCancelling) return 0.0;
-				auto distIndex = e.get();
-
-				NN.NeuronOutputs[0] += (*(*distributedNeuralNetworks)[distIndex]).NeuronOutputs[0];
-				for (uint layer = 1; layer < NN.LayerCount; layer++)
-				{
-					if (isCancelling) return 0.0;
-					NN.WeightGradient[layer] += (*(*distributedNeuralNetworks)[distIndex]).WeightGradient[layer];
-					NN.BiasGradient[layer] += (*(*distributedNeuralNetworks)[distIndex]).BiasGradient[layer];
-					NN.NeuronOutputs[layer] += (*(*distributedNeuralNetworks)[distIndex]).NeuronOutputs[layer];
-				}
-			}
-
-			UpdateWeights();
-
-			for (auto &d : (*distributedNeuralNetworks))
-			{
-				if (isCancelling) return 0.0;
-				d->NeuronOutputs[0] = NN.NeuronOutputs[0];
-				for (uint layer = 1; layer < NN.LayerCount; layer++)
-				{
-					if (isCancelling) return 0.0;
-					d->Weight[layer] = NN.Weight[layer];
-					d->Bias[layer] = NN.Bias[layer];
-					d->PreviousWeightGradient[layer] = d->WeightGradient[layer];
-					d->PreviousBiasGradient[layer] = d->BiasGradient[layer];
-					d->WeightGradient[layer].Zero();
-					d->BiasGradient[layer].Zero();
-				}
-			}
-
-			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
-			return NN.MeanSquareError;
+			workers.clear();
+			workers.reserve(count);
+			for (uint index = 0; index < count; ++index)
+				workers.push_back(make_unique<CNeuralNetwork>(NN));
 		}
-		catch (const future_error /* &fe */)
+		for (auto& worker : workers)
 		{
-			concurrentTasks->clear();
-			distributedNeuralNetworks->clear();
+			for (uint layer = 1; layer < NN.LayerCount; ++layer)
+			{
+				worker->Weight[layer] = NN.Weight[layer];
+				worker->Bias[layer] = NN.Bias[layer];
+				worker->WeightGradient[layer].Zero();
+				worker->BiasGradient[layer].Zero();
+			}
 		}
-		catch (const exception &e)
+
+		// Futures belong to this invocation. They join on every exit, including failed launches.
+		vector<future<void>> tasks;
+		tasks.reserve(count);
+		for (uint index = 0; index < count; ++index)
 		{
-			cout << e.what() << endl;
-			exit(-1);
+			const auto begin = static_cast<uint>(static_cast<unsigned long long>(index) * samples / count);
+			const auto end = static_cast<uint>(static_cast<unsigned long long>(index + 1) * samples / count);
+			tasks.emplace_back(std::async(std::launch::async, &CDistributedBase::CalculateGradients,
+				this, begin, end, index));
 		}
-		return 0.0;
+		for (auto& task : tasks) task.get();
+		if (isCancelling) return 0.0;
+
+		// Merge only completed batches, in a stable order, on the calling thread.
+		TempMeanSquareError = 0;
+		for (const auto& entry : workers)
+		{
+			auto& worker = *entry;
+			TempMeanSquareError += worker.MeanSquareError;
+			for (uint layer = 1; layer < NN.LayerCount; ++layer)
+			{
+				NN.WeightGradient[layer] += worker.WeightGradient[layer];
+				NN.BiasGradient[layer] += worker.BiasGradient[layer];
+			}
+		}
+		for (uint layer = 1; layer < NN.LayerCount; ++layer)
+		{
+			const auto& weights = NN.Weight[layer];
+			SetConnections(GetConnections() + static_cast<unsigned long long>(samples) *
+				weights.GetRows() * weights.GetColumns());
+		}
+		UpdateWeights();
+		NN.MeanSquareError = static_cast<double>(TempMeanSquareError / samples);
+		return NN.MeanSquareError;
 	}
 
 	void CDistributedBase::Stop()
 	{
 		isCancelling = true;
-		/*
-		while (concurrentTasks->size() != 0)
-		{
-			for (int i = concurrentTasks->size() - 1; i >=0; --i)
-			{
-				try
-				{
-					(*concurrentTasks)[i].wait();
-					(*concurrentTasks)[i].get();
-					(*concurrentTasks).pop_back();
-				}
-				catch (const future_error &fe)
-				{
-					(*concurrentTasks).pop_back();
-				}
-			}
-		}
-		*/
-		//concurrentTasks->clear();
-		//distributedNeuralNetworks->clear();
 	}
 }

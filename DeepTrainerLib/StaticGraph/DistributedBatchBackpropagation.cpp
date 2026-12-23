@@ -21,9 +21,9 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CDistributedBatchBackpropagation::CDistributedBatchBackpropagation(CDistributedBatchBackpropagation&& other)
-		: CBackpropagationBase(move(other))
-		, CDistributedBase(move(other))
-		, CDeepTrainerAlgorithmBase(move(other))
+		: CBackpropagationBase(std::move(other))
+		, CDistributedBase(std::move(other))
+		, CDeepTrainerAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -53,9 +53,9 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CBackpropagationBase::operator=(move(other));
-			CDistributedBase::operator=(move(other));
-			CDeepTrainerAlgorithmBase::operator=(move(other));
+			CBackpropagationBase::operator=(std::move(other));
+			CDistributedBase::operator=(std::move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}

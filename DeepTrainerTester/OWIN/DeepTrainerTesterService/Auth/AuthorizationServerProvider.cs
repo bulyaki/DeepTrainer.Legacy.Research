@@ -19,7 +19,7 @@ namespace DeepTrainerTesterService.Auth
         public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
         {
 
-            context.OwinContext.Response.Headers.Add("Access-Control-Allow-Origin", new[] { "*" });
+            string userId;
 
             using (AuthRepository _repo = new AuthRepository())
             {
@@ -30,9 +30,11 @@ namespace DeepTrainerTesterService.Auth
                     context.SetError("invalid_grant", "The user name or password is incorrect.");
                     return;
                 }
+                userId = user.Id;
             }
 
             var identity = new ClaimsIdentity(context.Options.AuthenticationType);
+            identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userId));
             identity.AddClaim(new Claim("sub", context.UserName));
             identity.AddClaim(new Claim("role", "user"));
 

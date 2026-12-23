@@ -12,10 +12,7 @@ import DeepTrainerBridge
 @MainActor
 final class TrainingEngine {
 
-    // ── Singleton-style owner handle ──────────────────────────────────────
-    // Internal (not private) so NeuralNetworkModel helpers and this engine
-    // can both access the raw handle without exposing it to unrelated code.
-    var handle: DTHandle?
+    private var session: TrainingSession?
     private var trainingTask: Task<Void, Never>?
     private let state: AppState
 
@@ -27,10 +24,12 @@ final class TrainingEngine {
 
     /// Initialise or re-initialise from the current settings + loaded CSV.
     /// Must be called on the main actor.
-    func prepare() {
-        tearDown()
-
-        let s   = state.settings
+    func prepare(checkpoint: NeuralNetworkModel.Checkpoint? = nil) {
+        let s = checkpoint?.settings ?? state.settings
+        guard s.allLayers.allSatisfy({ $0.neurons > 0 && UInt32(exactly: $0.neurons) != nil }) else {
+            state.statusMessage = "Each layer needs a positive neuron count."
+            return
+        }
         let csv = state.csvData
         guard !csv.isEmpty else {
             state.statusMessage = "No data loaded."
@@ -56,8 +55,11 @@ final class TrainingEngine {
             return
         }
 
-        handle = h
-        applyHyperparameters()
+        tearDown()
+        checkpoint?.restore(into: h)
+        state.settings = s
+        applyHyperparameters(h)
+        session = TrainingSession(h, settings: s)
         state.hardwareThreads = dt_get_hardware_threads(h)
         state.connections     = dt_get_connections(h)
         state.statusMessage   = "Session ready. \(dt_get_sample_count(h)) samples, " +
@@ -66,60 +68,47 @@ final class TrainingEngine {
     }
 
     func start() {
-        guard let h = handle else { prepare(); return }
-        guard trainingTask == nil else { return }
-
+        if session == nil || state.trainingState == .finished { prepare() }
+        guard let session, trainingTask == nil else { return }
+        let interval = UInt64(max(1, state.updateInterval))
+        let limit = UInt64(max(0, state.settings.maxIterations))
         state.trainingState = .running
-        let updateInterval  = state.updateInterval
-        let maxIterations   = state.settings.maxIterations
-
         trainingTask = Task {
-            var iteration: UInt64 = state.iteration
-            var t0 = Date()
-            var connCount: UInt64 = 0
-
-            while !Task.isCancelled {
-                // Check pause
-                guard await !isActorPaused() else {
+            var iteration = state.iteration
+            var start = Date()
+            var previous = state.connections
+            while !Task.isCancelled && (limit == 0 || iteration < limit) {
+                if state.isPaused {
                     try? await Task.sleep(nanoseconds: 50_000_000)
                     continue
                 }
-                // Check iteration limit
-                if maxIterations > 0 && iteration >= UInt64(maxIterations) { break }
-
-                let mse = dt_learn(h)
+                let (mse, connections) = await session.learn()
+                guard !Task.isCancelled else { return }
+                guard mse.isFinite else {
+                    stop()
+                    state.statusMessage = "Training stopped because the error is not finite."
+                    return
+                }
                 iteration += 1
-                connCount += dt_get_connections(h)
-
-                // Periodic UI update
-                if iteration % UInt64(updateInterval) == 0 {
-                    let now  = Date()
-                    let dt   = now.timeIntervalSince(t0)
-                    let kcps = dt > 0 ? (Double(connCount) / dt / 1000.0) : 0
-                    connCount = 0
-                    t0 = now
-
-                    let snap = await buildSnapshot(h: h)
-                    let it   = iteration
-                    let m    = mse
-                    let k    = kcps
-
-                    await MainActor.run {
-                        state.iteration   = it
-                        state.currentMSE  = m
-                        state.speedKCpS   = k
-                        state.snapshot    = snap
-                        state.recordError(iteration: it, mse: m)
-                    }
+                state.iteration = iteration
+                if iteration % interval == 0 || iteration == limit {
+                    let snapshot = await session.snapshot()
+                    guard !Task.isCancelled else { return }
+                    let now = Date()
+                    let elapsed = now.timeIntervalSince(start)
+                    state.speedKCpS = elapsed > 0 ? Double(connections - previous) / elapsed / 1000 : 0
+                    previous = connections
+                    start = now
+                    state.connections = connections
+                    state.currentMSE = mse
+                    state.snapshot = snapshot
+                    state.recordError(iteration: iteration, mse: mse)
                 }
             }
-
-            await MainActor.run {
-                state.iteration       = iteration
-                state.trainingState   = .finished
-                state.statusMessage   = "Training finished at iteration \(iteration)."
-                self.trainingTask     = nil
-            }
+            guard !Task.isCancelled else { return }
+            state.trainingState = .finished
+            state.statusMessage = "Training finished at iteration \(iteration)."
+            trainingTask = nil
         }
     }
 
@@ -142,34 +131,21 @@ final class TrainingEngine {
 
     func tearDown() {
         stop()
-        if let h = handle { dt_destroy(h); handle = nil }
+        session = nil
         state.resetVisualisations()
     }
 
-    deinit {
-        if let h = handle { dt_destroy(h) }
-    }
-
-    // ── XNNS pass-through ─────────────────────────────────────────────────
-
     func exportXNNS() async {
-        guard let h = handle else { return }
-        await NeuralNetworkModel.exportXNNS(handle: h, settings: state.settings)
+        guard let session else { return }
+        await NeuralNetworkModel.exportXNNS(xml: session.exportXML())
     }
 
     func importXNNS() async {
-        guard let result = await NeuralNetworkModel.importXNNS(handle: handle)
-        else { return }
-        state.settings = result.settings
-        if !result.csv.isEmpty { state.csvData = result.csv }
-        prepare()
-        state.statusMessage = "Network state imported."
+        guard let checkpoint = await NeuralNetworkModel.importXNNS() else { return }
+        prepare(checkpoint: checkpoint)
     }
 
-    // ── Hyperparameters ───────────────────────────────────────────────────
-
-    func applyHyperparameters() {
-        guard let h = handle else { return }
+    private func applyHyperparameters(_ h: DTHandle) {
         let s = state.settings
         if s.algorithm.isBackprop {
             dt_set_learn_rate(h, Float(s.learnRate))
@@ -183,94 +159,106 @@ final class TrainingEngine {
         }
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────
+}
 
-    private func isActorPaused() async -> Bool {
-        await MainActor.run { state.isPaused }
+// Own the native handle for the full lifetime of any in-flight epoch.
+private actor TrainingSession {
+    private let h: DTHandle
+    private let settings: NeuralNetworkSettings
+
+    init(_ handle: DTHandle, settings: NeuralNetworkSettings) {
+        h = handle
+        self.settings = settings
     }
 
-    // Builds the full visualisation snapshot from the C++ data, off-main-thread.
-    private func buildSnapshot(h: DTHandle) async -> VisSnapshot {
-        await Task.detached(priority: .userInitiated) {
-            var snap = VisSnapshot()
+    deinit { dt_destroy(h) }
 
-            let inputCount  = Int(dt_get_input_count(h))
-            let outputCount = Int(dt_get_output_count(h))
-            let sampleCount = Int(dt_get_sample_count(h))
-            let layerCount  = Int(dt_get_layer_count(h))
+    func learn() -> (Double, UInt64) {
+        let error = dt_learn(h)
+        return (error, dt_get_connections(h))
+    }
 
-            guard sampleCount > 0 else { return snap }
+    func exportXML() -> String {
+        NeuralNetworkModel.buildXML(handle: h, settings: settings)
+    }
 
-            var buf = [Float](repeating: 0, count: sampleCount)
+    func snapshot() -> VisSnapshot {
+        var snap = VisSnapshot()
 
-            // ── Regression points: (target, output) per output ────────────
-            snap.regressionPoints = (0..<outputCount).map { oi in
-                var count = UInt32(sampleCount)
+        let inputCount  = Int(dt_get_input_count(h))
+        let outputCount = Int(dt_get_output_count(h))
+        let sampleCount = Int(dt_get_sample_count(h))
+        let layerCount  = Int(dt_get_layer_count(h))
+
+        guard sampleCount > 0 else { return snap }
+
+
+        // ── Regression points: (target, output) per output ────────────
+        snap.regressionPoints = (0..<outputCount).map { oi in
+            var count = UInt32(sampleCount)
+            var targets = [Float](repeating: 0, count: sampleCount)
+            var outputs = [Float](repeating: 0, count: sampleCount)
+            targets.withUnsafeMutableBufferPointer { tb in
+                dt_get_targets(h, UInt32(oi), tb.baseAddress, &count)
+            }
+            count = UInt32(sampleCount)
+            outputs.withUnsafeMutableBufferPointer { ob in
+                dt_get_outputs(h, UInt32(oi), ob.baseAddress, &count)
+            }
+            return (0..<Int(count)).map { k in
+                DataPoint(x: Double(targets[k]), y: Double(outputs[k]))
+            }
+        }
+
+        // ── Comparison points: input vs target / output ────────────────
+        snap.comparisonPoints  = (0..<inputCount).map { ii in
+            var iCount = UInt32(sampleCount)
+            var inputs = [Float](repeating: 0, count: sampleCount)
+            inputs.withUnsafeMutableBufferPointer { ib in
+                dt_get_inputs(h, UInt32(ii), ib.baseAddress, &iCount)
+            }
+            return (0..<outputCount).map { oi in
+                var tCount = UInt32(sampleCount)
                 var targets = [Float](repeating: 0, count: sampleCount)
-                var outputs = [Float](repeating: 0, count: sampleCount)
                 targets.withUnsafeMutableBufferPointer { tb in
-                    dt_get_targets(h, UInt32(oi), tb.baseAddress, &count)
+                    dt_get_targets(h, UInt32(oi), tb.baseAddress, &tCount)
                 }
-                count = UInt32(sampleCount)
+                return (0..<Int(min(iCount, tCount))).map { k in
+                    DataPoint(x: Double(inputs[k]), y: Double(targets[k]))
+                }
+            }
+        }
+        snap.comparisonOutputs = (0..<inputCount).map { ii in
+            var iCount = UInt32(sampleCount)
+            var inputs = [Float](repeating: 0, count: sampleCount)
+            inputs.withUnsafeMutableBufferPointer { ib in
+                dt_get_inputs(h, UInt32(ii), ib.baseAddress, &iCount)
+            }
+            return (0..<outputCount).map { oi in
+                var oCount = UInt32(sampleCount)
+                var outputs = [Float](repeating: 0, count: sampleCount)
                 outputs.withUnsafeMutableBufferPointer { ob in
-                    dt_get_outputs(h, UInt32(oi), ob.baseAddress, &count)
+                    dt_get_outputs(h, UInt32(oi), ob.baseAddress, &oCount)
                 }
-                return (0..<Int(count)).map { k in
-                    DataPoint(x: Double(targets[k]), y: Double(outputs[k]))
+                return (0..<Int(min(iCount, oCount))).map { k in
+                    DataPoint(x: Double(inputs[k]), y: Double(outputs[k]))
                 }
             }
+        }
 
-            // ── Comparison points: input vs target / output ────────────────
-            snap.comparisonPoints  = (0..<inputCount).map { ii in
-                var iCount = UInt32(sampleCount)
-                var inputs = [Float](repeating: 0, count: sampleCount)
-                inputs.withUnsafeMutableBufferPointer { ib in
-                    dt_get_inputs(h, UInt32(ii), ib.baseAddress, &iCount)
-                }
-                return (0..<outputCount).map { oi in
-                    var tCount = UInt32(sampleCount)
-                    var targets = [Float](repeating: 0, count: sampleCount)
-                    targets.withUnsafeMutableBufferPointer { tb in
-                        dt_get_targets(h, UInt32(oi), tb.baseAddress, &tCount)
-                    }
-                    return (0..<Int(min(iCount, tCount))).map { k in
-                        DataPoint(x: Double(inputs[k]), y: Double(targets[k]))
-                    }
-                }
+        // ── Weight matrices ────────────────────────────────────────────
+        for li in 1..<layerCount {
+            var rows: UInt32 = 0, cols: UInt32 = 0
+            dt_get_weight_matrix(h, UInt32(li), nil, &rows, &cols)
+            var flat = [Float](repeating: 0, count: Int(rows) * Int(cols))
+            flat.withUnsafeMutableBufferPointer { fb in
+                dt_get_weight_matrix(h, UInt32(li), fb.baseAddress, &rows, &cols)
             }
-            snap.comparisonOutputs = (0..<inputCount).map { ii in
-                var iCount = UInt32(sampleCount)
-                var inputs = [Float](repeating: 0, count: sampleCount)
-                inputs.withUnsafeMutableBufferPointer { ib in
-                    dt_get_inputs(h, UInt32(ii), ib.baseAddress, &iCount)
-                }
-                return (0..<outputCount).map { oi in
-                    var oCount = UInt32(sampleCount)
-                    var outputs = [Float](repeating: 0, count: sampleCount)
-                    outputs.withUnsafeMutableBufferPointer { ob in
-                        dt_get_outputs(h, UInt32(oi), ob.baseAddress, &oCount)
-                    }
-                    return (0..<Int(min(iCount, oCount))).map { k in
-                        DataPoint(x: Double(inputs[k]), y: Double(outputs[k]))
-                    }
-                }
-            }
+            let total = Int(rows) * Int(cols)
+            snap.weightMatrices.append(Array(flat.prefix(total)))
+            snap.weightDims.append((Int(rows), Int(cols)))
+        }
 
-            // ── Weight matrices ────────────────────────────────────────────
-            for li in 1..<layerCount {
-                var rows: UInt32 = 0, cols: UInt32 = 0
-                // Allocate generous upper bound
-                var flat = [Float](repeating: 0, count: 512 * 512)
-                flat.withUnsafeMutableBufferPointer { fb in
-                    dt_get_weight_matrix(h, UInt32(li), fb.baseAddress, &rows, &cols)
-                }
-                let total = Int(rows * cols)
-                snap.weightMatrices.append(Array(flat.prefix(total)))
-                snap.weightDims.append((Int(rows), Int(cols)))
-            }
-
-            _ = buf   // suppress unused warning
-            return snap
-        }.value
+        return snap
     }
 }

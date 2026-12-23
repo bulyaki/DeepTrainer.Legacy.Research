@@ -38,7 +38,10 @@ echo ""
 echo "[1/2] Setting up source symlink..."
 mkdir -p "$SCRIPT_DIR/Sources"
 if [ -L "$SYMLINK_PATH" ]; then
-    echo "  Symlink already exists: $SYMLINK_PATH"
+    if [[ ! "$SYMLINK_PATH" -ef "$STATICGRAPH_SRC" ]]; then
+        echo "ERROR: The source link points to a different checkout." >&2
+        exit 1
+    fi
 elif [ -e "$SYMLINK_PATH" ]; then
     echo "ERROR: $SYMLINK_PATH exists but is not a symlink. Please remove it."
     exit 1
@@ -51,9 +54,9 @@ fi
 echo ""
 echo "[2/2] Building Swift application (swift build -c $CONFIG)..."
 cd "$SCRIPT_DIR"
-swift build -c "$CONFIG"
-
-BUILD_DIR="$SCRIPT_DIR/.build/$CONFIG"
+BUILD_ROOT="${DEEPTRAINER_BUILD_DIR:-$SCRIPT_DIR/.build}"
+swift build --scratch-path "$BUILD_ROOT" -c "$CONFIG" -j 4
+BUILD_DIR="$(swift build --scratch-path "$BUILD_ROOT" -c "$CONFIG" --show-bin-path)"
 EXECUTABLE="$BUILD_DIR/DeepTrainerMac"
 
 # ─── 3. Create a minimal .app bundle for proper macOS window/menu behaviour ───
@@ -79,7 +82,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'PLIST'
     <key>NSHighResolutionCapable</key>  <true/>
     <key>NSPrincipalClass</key>         <string>NSApplication</string>
     <key>NSHumanReadableCopyright</key> <string>Copyright © 2019 Peter Bulyaki</string>
-    <key>LSMinimumSystemVersion</key>   <string>13.0</string>
+    <key>LSMinimumSystemVersion</key>   <string>14.0</string>
 </dict>
 </plist>
 PLIST

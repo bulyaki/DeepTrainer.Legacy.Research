@@ -19,17 +19,17 @@ namespace DeepTrainer
 		class CNeuralNetwork
 		{
 		public:
-			uint LayerCount;
-			unsigned long LearnIterations;
-			unsigned long Iteration;
-			long double MeanSquareError;
-			long double TestMeanSquareError;
-			double TestSetRatio;
-			unsigned long TestingFrequency;
-			uint InputCount;
-			uint OutputCount;
-			uint TrainingDataRowCount;
-			uint TrainingDataColumnCount;
+			uint LayerCount = 0;
+			unsigned long LearnIterations = 0;
+			unsigned long Iteration = 0;
+			long double MeanSquareError = 0;
+			long double TestMeanSquareError = 0;
+			double TestSetRatio = 0;
+			unsigned long TestingFrequency = 0;
+			uint InputCount = 0;
+			uint OutputCount = 0;
+			uint TrainingDataRowCount = 0;
+			uint TrainingDataColumnCount = 0;
 
 			shared_ptr<CNeuralNetworkParameters> Parameters;
 

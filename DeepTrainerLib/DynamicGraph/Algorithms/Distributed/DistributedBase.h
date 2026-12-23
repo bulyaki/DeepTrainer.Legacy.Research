@@ -5,7 +5,7 @@
 #pragma once
 
 #include "../AlgorithmBase.h"
-#include <future>
+#include <atomic>
 
 namespace DeepTrainer::DynamicGraph
 {
@@ -33,11 +33,10 @@ namespace DeepTrainer::DynamicGraph
 				DEEPTRAINER_API virtual void UpdateWeights() = 0;
 				DEEPTRAINER_API virtual void Stop();
 			protected:
-				uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
+				void CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 				unique_ptr<Locker> locker;
 				unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
-				unique_ptr<vector<std::future<uint>>> concurrentTasks;
-				bool isCancelling;
+				std::atomic<bool> isCancelling{false};
 			};
 		}
 	}

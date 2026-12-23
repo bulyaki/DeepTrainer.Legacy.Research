@@ -20,11 +20,11 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	}
 
 	CResilientPropagationBase::CResilientPropagationBase(CResilientPropagationBase&& other)
-		: CAlgorithmBase(move(*other.NeuralNetwork))
-		, UpdateIncrement(move(other.UpdateIncrement))
-		, UpdateDecrement(move(other.UpdateDecrement))
-		, UpdateMaximum(move(other.UpdateMaximum))
-		, UpdateMinimum(move(other.UpdateMinimum))
+		: CAlgorithmBase(std::move(*other.NeuralNetwork))
+		, UpdateIncrement(std::move(other.UpdateIncrement))
+		, UpdateDecrement(std::move(other.UpdateDecrement))
+		, UpdateMaximum(std::move(other.UpdateMaximum))
+		, UpdateMinimum(std::move(other.UpdateMinimum))
 	{
 	}
 
@@ -64,10 +64,10 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 		if (this != &other)
 		{
 			CAlgorithmBase::operator=(other);
-			UpdateIncrement = move(other.UpdateIncrement);
-			UpdateDecrement = move(other.UpdateDecrement);
-			UpdateMaximum = move(other.UpdateMaximum);
-			UpdateMinimum = move(other.UpdateMinimum);
+			UpdateIncrement = std::move(other.UpdateIncrement);
+			UpdateDecrement = std::move(other.UpdateDecrement);
+			UpdateMaximum = std::move(other.UpdateMaximum);
+			UpdateMinimum = std::move(other.UpdateMinimum);
 		}
 		return *this;
 	}

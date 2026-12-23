@@ -7,41 +7,28 @@ using DeepTrainerTesterService.Models;
 
 namespace DeepTrainerTesterService.Controllers
 {
+    [Authorize]
     [RoutePrefix("api/NeuralNetworkSetup")]
     public class NeuralNetworkSetupController : ApiController
     {
-        [Authorize]
         [Route("Parameters")]
         [HttpPost]
         public IHttpActionResult Parameters([FromBody]NeuralNetworkSetupModel setupModel)
         {
-            if (setupModel.NeuronCounts.Count < 3 
-                || setupModel.ActivationFunctions.Count < 3
-                || setupModel.ActivationFunctions.Count != setupModel.NeuronCounts.Count)
-            {
-                return BadRequest();
-            }
-
-            NeuralNetworkManager.Instance.Create(setupModel);
-
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            try { NeuralNetworkManager.ForUser(User).Create(setupModel); }
+            catch (System.ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (System.FormatException ex) { return BadRequest(ex.Message); }
             return Ok();
         }
 
-        [Authorize]
         [Route("Parameters")]
         [HttpGet]
         public IHttpActionResult Parameters()
         {
-            if (NeuralNetworkManager.Instance.CurrentModel == null)
-            {
-                return BadRequest();
-            }
-            return Ok(NeuralNetworkManager.Instance.CurrentModel);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
+            var model = NeuralNetworkManager.ForUser(User).CurrentModel;
+            if (model == null) return BadRequest("Set up a network first.");
+            return Ok(model);
         }
     }
 }

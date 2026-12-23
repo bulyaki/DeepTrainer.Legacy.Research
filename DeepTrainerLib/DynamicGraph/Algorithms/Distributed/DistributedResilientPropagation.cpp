@@ -24,9 +24,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 	}
 
 	CDistributedResilientPropagation::CDistributedResilientPropagation(CDistributedResilientPropagation&& other)
-		: CResilientPropagationBase(move(other))
-		, CDistributedBase(move(other))
-		, CAlgorithmBase(move(other))
+		: CResilientPropagationBase(std::move(other))
+		, CDistributedBase(std::move(other))
+		, CAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -52,9 +52,9 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 	{
 		if (this != &other)
 		{
-			CResilientPropagationBase::operator=(move(other));
-			CDistributedBase::operator=(move(other));
-			CAlgorithmBase::operator=(move(other));
+			CResilientPropagationBase::operator=(std::move(other));
+			CDistributedBase::operator=(std::move(other));
+			CAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}

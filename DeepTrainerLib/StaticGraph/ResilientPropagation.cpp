@@ -16,8 +16,8 @@ namespace DeepTrainer::StaticGraph
 	}
 
 	CResilientPropagation::CResilientPropagation(CResilientPropagation&& other)
-		: CResilientPropagationBase(move(other))
-		, CDeepTrainerAlgorithmBase(move(other))
+		: CResilientPropagationBase(std::move(other))
+		, CDeepTrainerAlgorithmBase(std::move(other))
 	{
 	}
 
@@ -45,8 +45,8 @@ namespace DeepTrainer::StaticGraph
 	{
 		if (this != &other)
 		{
-			CResilientPropagationBase::operator=(move(other));
-			CDeepTrainerAlgorithmBase::operator=(move(other));
+			CResilientPropagationBase::operator=(std::move(other));
+			CDeepTrainerAlgorithmBase::operator=(std::move(other));
 		}
 		return *this;
 	}
@@ -56,64 +56,47 @@ namespace DeepTrainer::StaticGraph
 	//
 	void CResilientPropagation::CalculateGradients()
 	{
-		try
+		auto inputDataCount = NN.InputData->GetColumns();
+		for (uint VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
 		{
-			auto inputDataCount = NN.InputData->GetColumns();
-			for (uint VectorIndex = 0; VectorIndex < inputDataCount; VectorIndex++)
+			*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
+			*NN.Target = NN.TargetData->GetColumn(VectorIndex);
+
+			PropagateForward();
+			NN.OutputData->SetColumn(*NN.Output, VectorIndex);
+
+			PropagateBack();
+			for (uint layer = 1; layer < NN.LayerCount; layer++)
 			{
-				*NN.NetworkInput = NN.InputData->GetColumn(VectorIndex);
-				*NN.Target = NN.TargetData->GetColumn(VectorIndex);
-
-				PropagateForward();
-				NN.OutputData->SetColumn(*NN.Output, VectorIndex);
-
-				PropagateBack();
-				for (uint layer = 1; layer < NN.LayerCount; layer++)
-				{
-					NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
-					NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
-					NN.BiasGradient[layer] += NN.Error[layer];
-					Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
-				}
+				NN.WeightGradient[layer] += NN.Error[layer] * NN.NeuronOutputs[layer - 1].Transpose();
+				NN.NeuronOutputs[layer - 1].Transpose(); // switch back to normal
+				NN.BiasGradient[layer] += NN.Error[layer];
+				Connections += (unsigned long long)(NN.WeightGradient[layer].GetRows() * NN.WeightGradient[layer].GetColumns());
 			}
-		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
 		}
 	}
 
 	double CResilientPropagation::Learn()
 	{
-		try
+		auto inputDataCount = NN.InputData->GetColumns();
+		if (NN.TestSetRatio != 0 && NN.TestingFrequency && NN.TestInputData && NN.TestInputData->GetColumns())
 		{
-			auto inputDataCount = NN.InputData->GetColumns();
-			if (NN.TestSetRatio != 0)
+			if ((NN.Iteration % NN.TestingFrequency) == 0)
 			{
-				if ((NN.Iteration % NN.TestingFrequency) == 0)
-				{
-					TempMeanSquareError = 0;
-					Test();
-					NN.TestMeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
-				}
+				TempMeanSquareError = 0;
+				Test();
+				NN.TestMeanSquareError = TempMeanSquareError / NN.TestInputData->GetColumns();
 			}
-			TempMeanSquareError = 0;
-
-			CalculateGradients();
-			UpdateWeights();
-
-			NN.MeanSquareError = TempMeanSquareError / (2.0 * (MatrixType)inputDataCount);
-			NN.Iteration++;
-
-
-			return NN.MeanSquareError;
 		}
-		catch (const exception &e)
-		{
-			cout << e.what() << endl;
-			exit(-1);
-		}
+		TempMeanSquareError = 0;
+
+		CalculateGradients();
+		UpdateWeights();
+
+		NN.MeanSquareError = TempMeanSquareError / inputDataCount;
+		NN.Iteration++;
+
+		return NN.MeanSquareError;
 	}
 
 }

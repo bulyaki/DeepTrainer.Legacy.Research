@@ -329,7 +329,7 @@ namespace DeepTrainerTester
 
         NeuralNetworkParameters InitializeParameters(string inputData, List<uint> neurons, List<ActivationType> activations)
         {
-            DataTable data = Utility.LoadCSVFromString(inputData).Result;
+            DataTable data = DeepTrainer.Data.NumericCsv.Parse(inputData);
             Settings.DataColumns = (uint)(int)data.Columns.Count;
             var parameters = new NeuralNetworkParameters(
                 data,
@@ -790,12 +790,12 @@ namespace DeepTrainerTester
 
         private void spiralToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.Spiral, 1, 1);
+            StartSample(DeepTrainerTester.Properties.Resources.Spiral.Replace(";\r", "\r").Replace(";\n", "\n").TrimEnd(';'), 1, 1);
         }
 
         private void hotRollingProjectToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            StartSample(DeepTrainerTester.Properties.Resources.I5, 4, 3);
+            StartSample(DeepTrainerTester.Properties.Resources.I5.Replace(";;;;;0", ""), 4, 3);
         }
 
         private void hotRollingProject30282x21DatasetToolStripMenuItem_Click(object sender, EventArgs e)

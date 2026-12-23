@@ -47,23 +47,23 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{}
 
 	ResilientPropagationLayer::ResilientPropagationLayer(ResilientPropagationLayer &&other)
-		: Layer(move(other))
-		, MetaWeightGradient(move(other.MetaWeightGradient))
-		, WeightDecision(move(other.WeightDecision))
-		, WeightUpdatePositive(move(other.WeightUpdatePositive))
-		, WeightUpdateZero(move(other.WeightUpdateZero))
-		, WeightUpdateNegative(move(other.WeightUpdateNegative))
-		, MetaWeightGradientPositive(move(other.MetaWeightGradientPositive))
-		, MetaWeightGradientZero(move(other.MetaWeightGradientZero))
-		, MetaWeightGradientNegative(move(other.MetaWeightGradientNegative))
-		, MetaBiasGradient(move(other.MetaBiasGradient))
-		, BiasDecision(move(other.BiasDecision))
-		, BiasUpdatePositive(move(other.BiasUpdatePositive))
-		, BiasUpdateZero(move(other.BiasUpdateZero))
-		, BiasUpdateNegative(move(other.BiasUpdateNegative))
-		, MetaBiasGradientPositive(move(other.MetaBiasGradientPositive))
-		, MetaBiasGradientZero(move(other.MetaBiasGradientZero))
-		, MetaBiasGradientNegative(move(other.MetaBiasGradientNegative))
+		: Layer(std::move(other))
+		, MetaWeightGradient(std::move(other.MetaWeightGradient))
+		, WeightDecision(std::move(other.WeightDecision))
+		, WeightUpdatePositive(std::move(other.WeightUpdatePositive))
+		, WeightUpdateZero(std::move(other.WeightUpdateZero))
+		, WeightUpdateNegative(std::move(other.WeightUpdateNegative))
+		, MetaWeightGradientPositive(std::move(other.MetaWeightGradientPositive))
+		, MetaWeightGradientZero(std::move(other.MetaWeightGradientZero))
+		, MetaWeightGradientNegative(std::move(other.MetaWeightGradientNegative))
+		, MetaBiasGradient(std::move(other.MetaBiasGradient))
+		, BiasDecision(std::move(other.BiasDecision))
+		, BiasUpdatePositive(std::move(other.BiasUpdatePositive))
+		, BiasUpdateZero(std::move(other.BiasUpdateZero))
+		, BiasUpdateNegative(std::move(other.BiasUpdateNegative))
+		, MetaBiasGradientPositive(std::move(other.MetaBiasGradientPositive))
+		, MetaBiasGradientZero(std::move(other.MetaBiasGradientZero))
+		, MetaBiasGradientNegative(std::move(other.MetaBiasGradientNegative))
 	{}
 
 	ResilientPropagationLayer& ResilientPropagationLayer::operator=(const ResilientPropagationLayer &other)
@@ -95,23 +95,23 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{
 		if (this != &other)
 		{
-			Layer::operator=(move(other));
-			MetaWeightGradient = move(other.MetaWeightGradient);
-			WeightDecision = move(other.WeightDecision);
-			WeightUpdatePositive = move(other.WeightUpdatePositive);
-			WeightUpdateZero = move(other.WeightUpdateZero);
-			WeightUpdateNegative = move(other.WeightUpdateNegative);
-			MetaWeightGradientPositive = move(other.MetaWeightGradientPositive);
-			MetaWeightGradientZero = move(other.MetaWeightGradientZero);
-			MetaWeightGradientNegative = move(other.MetaWeightGradientNegative);
-			MetaBiasGradient = move(other.MetaBiasGradient);
-			BiasDecision = move(other.BiasDecision);
-			BiasUpdatePositive = move(other.BiasUpdatePositive);
-			BiasUpdateZero = move(other.BiasUpdateZero);
-			BiasUpdateNegative = move(other.BiasUpdateNegative);
-			MetaBiasGradientPositive = move(other.MetaBiasGradientPositive);
-			MetaBiasGradientZero = move(other.MetaBiasGradientZero);
-			MetaBiasGradientNegative = move(other.MetaBiasGradientNegative);
+			Layer::operator=(std::move(other));
+			MetaWeightGradient = std::move(other.MetaWeightGradient);
+			WeightDecision = std::move(other.WeightDecision);
+			WeightUpdatePositive = std::move(other.WeightUpdatePositive);
+			WeightUpdateZero = std::move(other.WeightUpdateZero);
+			WeightUpdateNegative = std::move(other.WeightUpdateNegative);
+			MetaWeightGradientPositive = std::move(other.MetaWeightGradientPositive);
+			MetaWeightGradientZero = std::move(other.MetaWeightGradientZero);
+			MetaWeightGradientNegative = std::move(other.MetaWeightGradientNegative);
+			MetaBiasGradient = std::move(other.MetaBiasGradient);
+			BiasDecision = std::move(other.BiasDecision);
+			BiasUpdatePositive = std::move(other.BiasUpdatePositive);
+			BiasUpdateZero = std::move(other.BiasUpdateZero);
+			BiasUpdateNegative = std::move(other.BiasUpdateNegative);
+			MetaBiasGradientPositive = std::move(other.MetaBiasGradientPositive);
+			MetaBiasGradientZero = std::move(other.MetaBiasGradientZero);
+			MetaBiasGradientNegative = std::move(other.MetaBiasGradientNegative);
 		}
 		return *this;
 	}

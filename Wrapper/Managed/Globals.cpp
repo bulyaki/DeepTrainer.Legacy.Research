@@ -2,9 +2,8 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include "Globals.h"
+#include "../../DeepTrainerLib/StaticGraph/Globals.h"
 
 namespace DeepTrainer
 {
@@ -15,7 +14,10 @@ namespace DeepTrainer
 			void Globals::SetMatrixPartitionSize(int size)
 			{
 				if (size == 4 || size == 8)
-					MatrixPartitionSize = size;
+					{
+                        DeepTrainer::StaticGraph::Globals::SetMatrixPartitionSize(size);
+                        MatrixPartitionSize = size;
+                    }
 			}
 		}
 	}

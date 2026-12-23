@@ -22,10 +22,10 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	}
 
 	CBackpropagationBase::CBackpropagationBase(CBackpropagationBase&& other)
-		: CAlgorithmBase(move(*other.NeuralNetwork))
-		, LearnRate(move(other.LearnRate))
-		, Momentum(move(other.Momentum))
-		, L2Lambda(move(other.L2Lambda))
+		: CAlgorithmBase(std::move(*other.NeuralNetwork))
+		, LearnRate(std::move(other.LearnRate))
+		, Momentum(std::move(other.Momentum))
+		, L2Lambda(std::move(other.L2Lambda))
 	{
 	}
 
@@ -62,10 +62,10 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 	{
 		if (this != &other)
 		{
-			CAlgorithmBase::operator=(move(other));
-			LearnRate = move(other.LearnRate);
-			Momentum = move(other.Momentum);
-			L2Lambda = move(other.L2Lambda);
+			CAlgorithmBase::operator=(std::move(other));
+			LearnRate = std::move(other.LearnRate);
+			Momentum = std::move(other.Momentum);
+			L2Lambda = std::move(other.L2Lambda);
 		}
 		return *this;
 	}

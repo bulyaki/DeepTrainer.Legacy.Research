@@ -5,39 +5,14 @@
 #pragma once
 
 #include "Activation.h"
-#include <map>
+#include <memory>
+#include <stdexcept>
 
-namespace DeepTrainer
+namespace DeepTrainer::StaticGraph
 {
-	namespace StaticGraph
-	{
-		using namespace std;
-
-		class ActivationFactory
-		{
-		public:
-			static shared_ptr<IActivation> CreateOrRetrieve(EActivation activation)
-			{
-				static ActivationFactory instance;
-				return instance.ActivationMap[activation];
-			}
-
-		private:
-			ActivationFactory()
-			{
-				ActivationMap[Input] = make_shared<LinearActivation>(LinearActivation());
-				ActivationMap[Linear] = make_shared<LinearActivation>(LinearActivation());
-				ActivationMap[Sigmoid] = make_shared<SigmoidActivation>(SigmoidActivation());
-				ActivationMap[HyperbolicTangent] = make_shared<HyperbolicTangentActivation>(HyperbolicTangentActivation());
-				ActivationMap[ArcusTangent] = make_shared<ArcusTangentActivation>(ArcusTangentActivation());
-				ActivationMap[ReLU] = make_shared<ReLUActivation>(ReLUActivation());
-				ActivationMap[PReLU] = make_shared<PReLUActivation>(PReLUActivation());
-				ActivationMap[ELU] = make_shared<ELUActivation>(ELUActivation());
-				ActivationMap[SoftPlus] = make_shared<SoftPlusActivation>(SoftPlusActivation());
-			}
-			ActivationFactory(ActivationFactory const&);
-			void operator=(ActivationFactory const&);
-			static map<EActivation, shared_ptr<IActivation>> ActivationMap;
-		};
-	}
+    class ActivationFactory
+    {
+    public:
+        static std::shared_ptr<IActivation> CreateOrRetrieve(EActivation activation);
+    };
 }

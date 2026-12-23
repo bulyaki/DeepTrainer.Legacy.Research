@@ -1,3 +1,5 @@
+#include <QSaveFile>
+#include <QComboBox>
 #include "MainWindow.h"
 #include <QMenuBar>
 #include <QAction>
@@ -87,6 +89,7 @@ void MainWindow::createMenus()
     controls = new QWidget(controlsDock);
     auto form = new QFormLayout(controls);
     datasetEdit = new QLineEdit(controls);
+    datasetEdit->setReadOnly(true);
     browseBtn = new QPushButton("Browse", controls);
     auto datasetRow = new QWidget(controls);
     auto datasetLayout = new QHBoxLayout(datasetRow);
@@ -101,8 +104,14 @@ void MainWindow::createMenus()
     form->addRow("Inputs", inputSpin);
     form->addRow("Outputs", outputSpin);
     layersEdit = new QLineEdit(controls);
+    layersEdit->setText("16");
     layersEdit->setPlaceholderText("e.g. 64,64");
     form->addRow("Hidden Layers", layersEdit);
+    algorithmBox = new QComboBox(controls);
+    algorithmBox->addItem("Backpropagation", 0);
+    algorithmBox->addItem("Resilient propagation", 1);
+    algorithmBox->setCurrentIndex(1);
+    form->addRow("Algorithm", algorithmBox);
     epochSpin = new QSpinBox(controls);
     epochSpin->setRange(1, 1000000);
     epochSpin->setValue(100);
@@ -119,6 +128,7 @@ void MainWindow::createMenus()
     startBtn = new QPushButton("Start", controls);
     cancelBtn = new QPushButton("Cancel", controls);
     saveBtn = new QPushButton("Save", controls);
+    saveBtn->setEnabled(false);
     loadBtn = new QPushButton("Load", controls);
     buttonsLayout->addWidget(initBtn);
     buttonsLayout->addWidget(startBtn);
@@ -196,10 +206,10 @@ void MainWindow::onOpenDataset()
         const QString file = dialog.selectedFiles().isEmpty() ? QString() : dialog.selectedFiles().first();
         if (!file.isEmpty())
         {
-            currentDatasetPath = file;
-            if (datasetEdit) datasetEdit->setText(currentDatasetPath);
             if (model->loadCsv(file))
             {
+                currentDatasetPath = file;
+                datasetEdit->setText(file);
                 statusBar()->showMessage(QString("Loaded: %1 (%2x%3)").arg(file).arg(model->rowCount()).arg(model->columnCount()));
             }
             else
@@ -232,13 +242,22 @@ void MainWindow::onInitNetwork()
     }
     statusBar()->showMessage("Network params initialized");
 }
+MainWindow::~MainWindow()
+{
+    if (workerThread) {
+        workerThread->requestInterruption();
+        workerThread->quit();
+        workerThread->wait();
+    }
+}
+
 void MainWindow::onRunTraining()
 {
     if (workerThread) return;
-    workerThread = new QThread(this);
-    worker = new TrainingWorker();
-    if (!currentDatasetPath.isEmpty())
-        worker->setDatasetPath(currentDatasetPath);
+    if (currentDatasetPath.isEmpty()) {
+        QMessageBox::warning(this, "Training", "Select a dataset first.");
+        return;
+    }
     // Parse topology
     unsigned int inputs = static_cast<unsigned int>(inputSpin->value());
     unsigned int outputs = static_cast<unsigned int>(outputSpin->value());
@@ -250,13 +269,29 @@ void MainWindow::onRunTraining()
         return;
     }
     std::vector<unsigned int> hidden;
-    for (const auto &part : layersEdit->text().split(',', Qt::SkipEmptyParts))
+    for (const auto &part : layersEdit->text().split(',', Qt::KeepEmptyParts))
     {
         bool ok = false;
         int v = part.trimmed().toInt(&ok);
-        if (ok && v > 0) hidden.push_back(static_cast<unsigned int>(v));
+        if (!ok || v <= 0) {
+            QMessageBox::warning(this, "Training", "Enter positive hidden layer sizes separated by commas.");
+            return;
+        }
+        hidden.push_back(static_cast<unsigned int>(v));
     }
+    workerThread = new QThread(this);
+    worker = new TrainingWorker();
+    worker->setDatasetPath(currentDatasetPath);
+    worker->setCheckpoint(pendingModel);
+    loadBtn->setEnabled(false);
+    startBtn->setEnabled(false);
+    connect(worker, &TrainingWorker::modelReady, this, [this](const QByteArray& bytes) {
+        trainedModel = bytes;
+        pendingModel.clear();
+        saveBtn->setEnabled(true);
+    });
     worker->setTopology(inputs, outputs, hidden);
+    worker->setAlgorithm(algorithmBox->currentData().toInt());
     worker->setMaxEpochs(epochSpin->value());
     worker->setTargetMSE(targetMseSpin->value());
     worker->moveToThread(workerThread);
@@ -269,8 +304,8 @@ void MainWindow::onRunTraining()
         QMessageBox::warning(this, "Training", msg);
         logView->append(QString("Error: %1").arg(msg));
     });
-    connect(worker, &TrainingWorker::finished, this, &MainWindow::onWorkerFinished);
-    connect(worker, &TrainingWorker::finished, workerThread, &QThread::quit);
+    connect(workerThread, &QThread::finished, this, &MainWindow::onWorkerFinished);
+    connect(worker, &TrainingWorker::finished, workerThread, &QThread::quit, Qt::DirectConnection);
     connect(workerThread, &QThread::finished, workerThread, &QObject::deleteLater);
     connect(workerThread, &QThread::finished, worker, &QObject::deleteLater);
     connect(worker, &TrainingWorker::finalMSE, this, &MainWindow::onFinalMSE);
@@ -281,10 +316,7 @@ void MainWindow::onRunTraining()
 
 void MainWindow::onCancelTraining()
 {
-    if (worker)
-    {
-        QMetaObject::invokeMethod(worker, "cancel", Qt::QueuedConnection);
-    }
+    if (workerThread) workerThread->requestInterruption();
 }
 
 void MainWindow::onWorkerProgress(int value)
@@ -295,6 +327,8 @@ void MainWindow::onWorkerProgress(int value)
 void MainWindow::onWorkerFinished()
 {
     statusBar()->showMessage("Ready");
+    loadBtn->setEnabled(true);
+    startBtn->setEnabled(true);
     workerThread = nullptr;
     worker = nullptr;
 }
@@ -306,35 +340,29 @@ void MainWindow::onFinalMSE(double value)
 
 void MainWindow::onSaveModel()
 {
-	QFileDialog dialog(this, "Save Model");
-	dialog.setOption(QFileDialog::DontUseNativeDialog, true);
-	dialog.setWindowModality(Qt::ApplicationModal);
-	dialog.setAcceptMode(QFileDialog::AcceptSave);
-	dialog.setNameFilters(QStringList() << "Model Files (*.csv)" << "All Files (*)");
-	dialog.raise();
-	dialog.activateWindow();
-	if (dialog.exec() == QDialog::Accepted)
-	{
-        const QString path = dialog.selectedFiles().isEmpty() ? QString() : dialog.selectedFiles().first();
-        if (path.isEmpty()) return;
-        if (worker) worker->setSavePath(path);
-	}
+    const auto path = QFileDialog::getSaveFileName(this, "Save trained weights", "network.dtp", "DeepTrainer weights (*.dtp)");
+    if (path.isEmpty()) return;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(trainedModel) != trainedModel.size() || !file.commit())
+        QMessageBox::warning(this, "Save", file.errorString());
 }
 
 void MainWindow::onLoadModel()
 {
-	QFileDialog dialog(this, tr("Load  Model"));
-	dialog.setWindowModality(Qt::ApplicationModal);
-	dialog.setFileMode(QFileDialog::ExistingFile);
-	dialog.setNameFilters(QStringList() << tr("Model Files (*.csv)") << tr("All Files (*)"));
-	dialog.raise();
-	dialog.activateWindow();
-	if (dialog.exec() == QDialog::Accepted)
-	{
-        const QString path = dialog.selectedFiles().isEmpty() ? QString() : dialog.selectedFiles().first();
-        if (path.isEmpty()) return;
-        if (worker) worker->setLoadPath(path);
-	}
+    const auto path = QFileDialog::getOpenFileName(this, "Load starting weights", {}, "DeepTrainer weights (*.dtp)");
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.size() == 0 || file.peek(4) != QByteArray("DTP\\x01", 4)) {
+        QMessageBox::warning(this, "Load", "Cannot read this DeepTrainer checkpoint.");
+        return;
+    }
+    const auto bytes = file.readAll();
+    if (bytes.size() != file.size()) {
+        QMessageBox::warning(this, "Load", "Could not read the complete checkpoint.");
+        return;
+    }
+    pendingModel = bytes;
+    statusBar()->showMessage("Weights selected for the next run. Use the same layer sizes.");
 }
 
 void MainWindow::startSample(const QString& csvPath, unsigned int inputs, unsigned int outputs)
@@ -359,11 +387,10 @@ void MainWindow::startSample(const QString& csvPath, unsigned int inputs, unsign
     }
 
     // Load the CSV
-    currentDatasetPath = csvPath;
-    if (datasetEdit) datasetEdit->setText(currentDatasetPath);
-    
     if (model->loadCsv(csvPath))
     {
+        currentDatasetPath = csvPath;
+        datasetEdit->setText(csvPath);
         statusBar()->showMessage(QString("Loaded: %1 (%2x%3)").arg(csvPath).arg(model->rowCount()).arg(model->columnCount()));
         logView->append(QString("Sample loaded: %1").arg(fileInfo.fileName()));
     }
@@ -381,161 +408,37 @@ void MainWindow::startSample(const QString& csvPath, unsigned int inputs, unsign
     onRunTraining();
 }
 
-// Sample data handlers
 void MainWindow::onSamplePoly1500()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    // Try multiple possible locations
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_1500_rows.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_1500_rows.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_1500_rows.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_1500_rows.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 1, 5);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file sqr_sqrt_1500_rows.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/sqr_sqrt_1500_rows.csv", 1, 5);
 }
 
 void MainWindow::onSamplePoly15000()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_15000_rows.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_15000_rows.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_15000_rows.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/sqr_sqrt_15000_rows.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 1, 5);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file sqr_sqrt_15000_rows.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/sqr_sqrt_15000_rows.csv", 1, 5);
 }
 
 void MainWindow::onSampleSine()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/sin.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/sin.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/sin.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/sin.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 1, 1);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file sin.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/sin.csv", 1, 1);
 }
 
 void MainWindow::onSampleSinXperX()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/SINX_per_X.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/SINX_per_X.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/SINX_per_X.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/SINX_per_X.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 1, 1);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file SINX_per_X.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/SINX_per_X.csv", 1, 1);
 }
 
 void MainWindow::onSampleSpiral()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/Spiral.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/Spiral.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/Spiral.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/Spiral.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 1, 1);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file Spiral.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/Spiral.csv", 1, 1);
 }
 
 void MainWindow::onSampleHotRolling7()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/I5.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/I5.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/I5.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/I5.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 4, 3);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file I5.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/I5.csv", 4, 3);
 }
 
 void MainWindow::onSampleHotRolling21()
 {
-    QString basePath = QCoreApplication::applicationDirPath();
-    QStringList possiblePaths;
-    possiblePaths << basePath + "/../../../DeepTrainerTester/WinForms/DataFiles/F5.csv";
-    possiblePaths << basePath + "/../../DeepTrainerTester/WinForms/DataFiles/F5.csv";
-    possiblePaths << basePath + "/../DeepTrainerTester/WinForms/DataFiles/F5.csv";
-    possiblePaths << "/Volumes/External HD/Work/DeepTrainerPrivate/DeepTrainerTester/WinForms/DataFiles/F5.csv";
-    
-    for (const QString& path : possiblePaths)
-    {
-        QFileInfo info(path);
-        if (info.exists())
-        {
-            startSample(info.absoluteFilePath(), 7, 14);
-            return;
-        }
-    }
-    
-    QMessageBox::warning(this, "Sample Data", "Sample file F5.csv not found");
+    startSample(QCoreApplication::applicationDirPath() + "/DataFiles/F5.csv", 7, 14);
 }
-
-
-

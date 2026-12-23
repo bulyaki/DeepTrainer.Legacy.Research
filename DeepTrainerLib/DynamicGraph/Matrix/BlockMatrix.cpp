@@ -2,8 +2,6 @@
 //	copyright            : (C) 2019 by Peter Bulyaki
 //***************************************************************************
 
-#pragma once
-
 #include <exception>
 #include <stdexcept>
 #include <stdlib.h>
@@ -115,7 +113,7 @@ void BlockMatrix::_mm_scatteru_ps(float * column, __m128 inVector, size_t offset
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     __m512d rightRow[8];
     __m512d resultRow[8];
@@ -135,7 +133,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     __m256 rightRow[8];
     __m256 resultRow[8];
@@ -154,7 +152,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     __m256d rightRow[4];
     __m256d resultRow[4];
@@ -173,8 +171,7 @@ inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMa
     }
 }
 
-
-inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     __m128 rightRow[4];
     __m128 resultRow[4];
@@ -195,7 +192,7 @@ inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMa
 
 #elif defined(DT_ARM64_NEON)
 
-inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     float32x4_t rightRowLo[8];
     float32x4_t rightRowHi[8];
@@ -221,7 +218,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     float32x4_t rightRow[4];
     float32x4_t resultRow[4];
@@ -241,7 +238,7 @@ inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     float64x2_t rightRow0[8], rightRow1[8], rightRow2[8], rightRow3[8];
     float64x2_t resultRow0[8], resultRow1[8], resultRow2[8], resultRow3[8];
@@ -273,7 +270,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     float64x2_t rightRow0[4], rightRow1[4];
     float64x2_t resultRow0[4], resultRow1[4];
@@ -299,7 +296,7 @@ inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMa
 
 #else
 
-inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     for (int i = 0; i < 8; ++i)
     {
@@ -314,7 +311,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     for (int i = 0; i < 4; ++i)
     {
@@ -329,7 +326,7 @@ inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     for (int i = 0; i < 8; ++i)
     {
@@ -344,7 +341,7 @@ inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMa
     }
 }
 
-inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 {
     for (int i = 0; i < 4; ++i)
     {
@@ -361,5 +358,4 @@ inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMa
 
 #endif
 }
-
 

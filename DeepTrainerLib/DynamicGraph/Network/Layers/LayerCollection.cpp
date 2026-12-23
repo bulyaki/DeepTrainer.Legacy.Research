@@ -93,7 +93,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 	{
 		layers->push_back(make_shared<Layer>(Layer(layer)));
 	}
-	
+
 	shared_ptr<LayerCollection> LayerCollection::Create(const CNeuralNetwork& neuralNetwork, vector<EActivationType>& activationFunctions, vector<uint>& neuronCounts, vector<EAlgorithmType>& algorithms)
 	{
 		LayerCollection layerCollection;
@@ -137,7 +137,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 			// Add current layer to the collection
 			layerCollection.layers->push_back(layer);
 		}
-		
+
 		return make_shared<LayerCollection>(layerCollection);
 	}
 
@@ -147,7 +147,7 @@ namespace DeepTrainer::DynamicGraph::Network::Layers
 		{
 			throw invalid_argument("index out of range");
 		}
-		
+
 		return *(((*layers)[layerIndex])->Activation.value());
 	}
 
