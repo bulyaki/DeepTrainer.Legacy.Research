@@ -159,26 +159,26 @@ void MainWindow::createMenus()
 void MainWindow::createToolbar()
 {
     toolbar = addToolBar("Samples");
-    
+
     // Sample data buttons
     auto poly1500Btn = toolbar->addAction("Poly 1500x6");
     connect(poly1500Btn, &QAction::triggered, this, &MainWindow::onSamplePoly1500);
-    
+
     auto poly15000Btn = toolbar->addAction("Poly 15000x6");
     connect(poly15000Btn, &QAction::triggered, this, &MainWindow::onSamplePoly15000);
-    
+
     auto sineBtn = toolbar->addAction("Sine 3600x2");
     connect(sineBtn, &QAction::triggered, this, &MainWindow::onSampleSine);
-    
+
     auto sinXperXBtn = toolbar->addAction("Sin(x)/x 3600x2");
     connect(sinXperXBtn, &QAction::triggered, this, &MainWindow::onSampleSinXperX);
-    
+
     auto spiralBtn = toolbar->addAction("Spiral 2200x2");
     connect(spiralBtn, &QAction::triggered, this, &MainWindow::onSampleSpiral);
-    
+
     auto hotRolling7Btn = toolbar->addAction("HotRoll 7");
     connect(hotRolling7Btn, &QAction::triggered, this, &MainWindow::onSampleHotRolling7);
-    
+
     auto hotRolling21Btn = toolbar->addAction("HotRoll 21");
     connect(hotRolling21Btn, &QAction::triggered, this, &MainWindow::onSampleHotRolling21);
 }
@@ -403,7 +403,7 @@ void MainWindow::startSample(const QString& csvPath, unsigned int inputs, unsign
     // Set the parameters
     inputSpin->setValue(inputs);
     outputSpin->setValue(outputs);
-    
+
     // Auto-start training
     onRunTraining();
 }

@@ -38,5 +38,3 @@ private:
     double targetMSE = 0.0; // 0 means no early stop by MSE
     int algorithm = 1; // 0=Backprop, 1=RProp (default)
 };
-
-

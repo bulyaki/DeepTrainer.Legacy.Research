@@ -18,5 +18,3 @@ private:
 	QVector<QStringList> rows;
 	int cols;
 };
-
-

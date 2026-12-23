@@ -211,5 +211,3 @@ private struct StatusIndicator: View {
         }
     }
 }
-
-

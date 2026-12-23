@@ -31,7 +31,7 @@ The `NetworkSetupWidget` is a custom Qt widget that replicates the WinForms `Net
 - **Range**: 1-8 hidden layers
 - **Default**: 3 hidden layers
 - **Function**: Controls visibility of hidden layer controls
-- **Behavior**: 
+- **Behavior**:
   - Input (layer 0) and Output (layer 9) are always visible
   - Hidden layers (1-8) show/hide based on slider value
 
@@ -50,7 +50,7 @@ The `NetworkSetupWidget` is a custom Qt widget that replicates the WinForms `Net
 - **Position**: Bottom row
 - **Width**: 54 pixels each
 - **Options**: Linear, Sigmoid, TanH, ArcTan, ReLU, PReLU, ELU, SoftPlus
-- **Default**: 
+- **Default**:
   - Input layer: Sigmoid (hidden)
   - Hidden layers: TanH
   - Output layer: TanH (user should change to Linear for regression)
@@ -93,7 +93,7 @@ void setupChanged();  // Emitted when any configuration changes
 NetworkSetupWidget* setup = new NetworkSetupWidget(parent);
 
 // Connect to changes
-connect(setup, &NetworkSetupWidget::setupChanged, 
+connect(setup, &NetworkSetupWidget::setupChanged,
         this, &MainWindow::onNetworkConfigChanged);
 
 // Load dataset and configure
@@ -129,12 +129,12 @@ The combo box indices map to `EActivation` enum values:
 void updateVisibility()
 {
     int visibleCount = layerSlider->value();
-    
+
     // Input (0) and Output (9) always visible
     neuronSpins[0]->setVisible(true);
     neuronSpins[9]->setVisible(true);
     activationCombos[9]->setVisible(true);
-    
+
     // Hidden layers (1-8) based on slider
     for (int i = 1; i < 9; ++i)
     {
@@ -178,13 +178,13 @@ void lockActivationsTo(int index)
 ## Comparison with WinForms Version
 
 ### Similarities
-✅ 10-layer configuration (input + 8 hidden + output)  
-✅ Horizontal slider for layer count  
-✅ Spin boxes for neuron counts  
-✅ Combo boxes for activation functions  
-✅ Lock button for activation synchronization  
-✅ Automatic input/output constraint  
-✅ Same default values and ranges  
+✅ 10-layer configuration (input + 8 hidden + output)
+✅ Horizontal slider for layer count
+✅ Spin boxes for neuron counts
+✅ Combo boxes for activation functions
+✅ Lock button for activation synchronization
+✅ Automatic input/output constraint
+✅ Same default values and ranges
 
 ### Differences
 - **Icons**: Qt uses standard icons instead of custom lock/unlock images

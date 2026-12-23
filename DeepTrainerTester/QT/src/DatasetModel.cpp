@@ -61,5 +61,3 @@ QVariant DatasetModel::headerData(int section, Qt::Orientation orientation, int 
 	if (orientation == Qt::Horizontal) return QString("Col %1").arg(section);
 	return QString::number(section);
 }
-
-
