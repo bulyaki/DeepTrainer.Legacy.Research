@@ -4,6 +4,7 @@
 
 #include "DeepTrainerAlgorithmBase.h"
 #include "Locker.h"
+#include <thread>
 
 namespace DeepTrainer::StaticGraph
 {
@@ -101,7 +102,7 @@ namespace DeepTrainer::StaticGraph
 
 	uint CDeepTrainerAlgorithmBase::GetHardwareThreadCount()
 	{
-		return thread::hardware_concurrency();
+		return std::thread::hardware_concurrency();
 	}
 
 	const weak_ptr<CNeuralNetwork> CDeepTrainerAlgorithmBase::GetNeuralNetwork()

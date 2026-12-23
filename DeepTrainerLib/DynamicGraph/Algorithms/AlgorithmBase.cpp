@@ -6,6 +6,7 @@
 #include "../Utils/Locker.h"
 #include "../Network/NeuralNetwork.h"
 #include "../Network/Layers/LayerCollection.h"
+#include <thread>
 
 namespace DeepTrainer::DynamicGraph::Algorithms
 {
@@ -110,7 +111,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms
 
 	uint CAlgorithmBase::GetHardwareThreadCount()
 	{
-		return thread::hardware_concurrency();
+		return std::thread::hardware_concurrency();
 	}
 
 	const weak_ptr<CNeuralNetwork> CAlgorithmBase::GetNeuralNetwork()

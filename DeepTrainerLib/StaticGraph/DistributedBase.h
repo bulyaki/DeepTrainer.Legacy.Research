@@ -5,9 +5,7 @@
 #pragma once
 
 #include "DeepTrainerAlgorithmBase.h"
-
-namespace std { template<class T> class future; }
-
+#include <future>
 namespace DeepTrainer
 {
 	namespace StaticGraph
@@ -30,7 +28,7 @@ namespace DeepTrainer
 			uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 			unique_ptr<Threading::Locker> locker;
 			unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
-			unique_ptr<vector<future<uint>>> concurrentTasks;
+			unique_ptr<vector<std::future<uint>>> concurrentTasks;
 			bool isCancelling;
 		};
 	}

@@ -16,9 +16,12 @@
 #include <numeric>
 #include <functional>
 #include <random>
-#include <ppl.h>
 #include <future>
+// x86 SIMD only on x86
+#if defined(_MSC_VER) || defined(__i386__) || defined(__x86_64__)
 #include <immintrin.h>
+#include <ppl.h>
+#endif
 #include "Matrix.h"
 #include "BlockMatrix.h"
 #include "../Utils/Locker.h"
@@ -870,8 +873,8 @@ namespace DeepTrainer::DynamicGraph::Matrix
 		CMatrix Result(Rows, 2);
 		MatrixType Temp;
 		MatrixType max, min;
-		IMatrix& MMin = Bounds.GetColumn(0);
-		IMatrix& MMax = Bounds.GetColumn(1);
+		const IMatrix& MMin = Bounds.GetColumn(0);
+		const IMatrix& MMax = Bounds.GetColumn(1);
 		min = Get(0, 0);
 		max = Get(0, 0);
 		for (uint column = 0; column < GetColumns(); column++)

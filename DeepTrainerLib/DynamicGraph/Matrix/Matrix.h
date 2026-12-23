@@ -113,16 +113,16 @@ namespace DeepTrainer::DynamicGraph
 			DEEPTRAINER_API virtual void Read(ifstream &inputStream);
 			DEEPTRAINER_API virtual void Destroy();
 			DEEPTRAINER_API virtual MatrixType &operator[](uint index);
-			DEEPTRAINER_API virtual const MatrixType& CMatrix::operator[](uint index) const;
+			DEEPTRAINER_API virtual const MatrixType& operator[](uint index) const;
 
 			DEEPTRAINER_API virtual Vector<MatrixType>::iterator Begin();
 			DEEPTRAINER_API virtual Vector<MatrixType>::iterator End();
-			DEEPTRAINER_API virtual Vector<MatrixType>::iterator CMatrix::OriginalBegin();
-			DEEPTRAINER_API virtual Vector<MatrixType>::iterator CMatrix::OriginalEnd();
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator OriginalBegin();
+			DEEPTRAINER_API virtual Vector<MatrixType>::iterator OriginalEnd();
 			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CBegin() const;
 			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CEnd() const;
-			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
-			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator OriginalCBegin() const;
+			DEEPTRAINER_API virtual const Vector<MatrixType>::const_iterator OriginalCEnd() const;
 
 			virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() { return PartitionContainer; }
 #ifdef __DEEPTRAINERCUDA__

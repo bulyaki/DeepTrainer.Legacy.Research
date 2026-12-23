@@ -127,7 +127,7 @@ namespace DeepTrainer::DynamicGraph::Algorithms::Distributed
 		{
 			if (isCancelling) return 0.0;
 
-			auto concurrentThreadsSupported = thread::hardware_concurrency();
+			auto concurrentThreadsSupported = std::thread::hardware_concurrency();
 			if (distributedNeuralNetworks->size() == 0)
 			{
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)

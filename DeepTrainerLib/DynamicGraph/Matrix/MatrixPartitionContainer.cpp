@@ -16,7 +16,6 @@
 #include <numeric>
 #include <functional>
 #include <random>
-#include <ppl.h>
 #include <future>
 #include "Matrix.h"
 #include "MatrixPartitionContainer.h"

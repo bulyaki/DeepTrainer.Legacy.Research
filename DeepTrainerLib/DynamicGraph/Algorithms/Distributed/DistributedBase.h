@@ -5,8 +5,7 @@
 #pragma once
 
 #include "../AlgorithmBase.h"
-
-namespace std { template<class T> class future; }
+#include <future>
 
 namespace DeepTrainer::DynamicGraph
 {
@@ -37,7 +36,7 @@ namespace DeepTrainer::DynamicGraph
 				uint CalculateGradients(uint startDataIndex, uint endDataIndex, uint distributionIndex);
 				unique_ptr<Locker> locker;
 				unique_ptr<vector<unique_ptr<CNeuralNetwork>>> distributedNeuralNetworks;
-				unique_ptr<vector<future<uint>>> concurrentTasks;
+				unique_ptr<vector<std::future<uint>>> concurrentTasks;
 				bool isCancelling;
 			};
 		}

@@ -16,10 +16,13 @@
 #include <numeric>
 #include <functional>
 #include <random>
-#include <ppl.h>
 #include <future>
 #include "Matrix.h"
 #include "MatrixPartitionContainer.h"
+
+#if defined(_MSC_VER) || defined(__i386__) || defined(__x86_64__)
+#include <ppl.h>
+#endif
 
 #ifdef __DEEPTRAINERCUDA__
 #include "cuda_runtime.h"

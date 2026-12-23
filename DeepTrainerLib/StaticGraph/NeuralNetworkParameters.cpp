@@ -13,6 +13,8 @@
 
 namespace DeepTrainer::StaticGraph
 {
+	using namespace std;
+	
 	CNeuralNetworkParameters::CNeuralNetworkParameters()
 		: ActivationFunctions(EActivation::Sigmoid)
 		, NeuronCountCollection(vector<uint>())

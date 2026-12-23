@@ -4,10 +4,16 @@
 
 #pragma once
 
+#ifndef DEEPTRAINER_API
+#if defined(_WIN32) || defined(_MSC_VER)
 #ifdef NNTRAINERLIB_EXPORTS
 #define DEEPTRAINER_API __declspec(dllexport)
 #else
 #define DEEPTRAINER_API __declspec(dllimport)
+#endif
+#else
+#define DEEPTRAINER_API __attribute__((visibility("default")))
+#endif
 #endif
 
 #include <exception>
@@ -115,16 +121,16 @@ namespace DeepTrainer
 			virtual DEEPTRAINER_API void Read(ifstream &inputStream);
 			virtual DEEPTRAINER_API void Destroy();
 			virtual DEEPTRAINER_API MatrixType &operator[](uint index);
-			virtual DEEPTRAINER_API const MatrixType& CMatrix::operator[](uint index) const;
+			virtual DEEPTRAINER_API const MatrixType& operator[](uint index) const;
 
 			virtual DEEPTRAINER_API Vector<MatrixType>::iterator Begin();
 			virtual DEEPTRAINER_API Vector<MatrixType>::iterator End();
-			virtual DEEPTRAINER_API Vector<MatrixType>::iterator CMatrix::OriginalBegin();
-			virtual DEEPTRAINER_API Vector<MatrixType>::iterator CMatrix::OriginalEnd();
+			virtual DEEPTRAINER_API Vector<MatrixType>::iterator OriginalBegin();
+			virtual DEEPTRAINER_API Vector<MatrixType>::iterator OriginalEnd();
 			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator CBegin() const;
 			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator CEnd() const;
-			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator CMatrix::OriginalCBegin() const;
-			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator CMatrix::OriginalCEnd() const;
+			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator OriginalCBegin() const;
+			virtual DEEPTRAINER_API const Vector<MatrixType>::const_iterator OriginalCEnd() const;
 
 			virtual weak_ptr<MatrixPartitionContainer> GetPartitionContainer() { return PartitionContainer; }
 #ifdef __DEEPTRAINERCUDA__

@@ -4,10 +4,16 @@
 
 #pragma once
 
+#ifndef DEEPTRAINER_API
+#if defined(_WIN32) || defined(_MSC_VER)
 #ifdef NNTRAINERLIB_EXPORTS
 #define DEEPTRAINER_API __declspec(dllexport)
 #else
 #define DEEPTRAINER_API __declspec(dllimport)
+#endif
+#else
+#define DEEPTRAINER_API __attribute__((visibility("default")))
+#endif
 #endif
 
 #include <exception>
@@ -18,7 +24,21 @@
 #include <vector>
 #include <functional>
 #include <algorithm>
+
+// Platform-specific SIMD includes
+#if defined(_MSC_VER) || defined(__i386__) || defined(__x86_64__)
+#define DT_X86_INTRINSICS 1
 #include <immintrin.h>
+#else
+#undef DT_X86_INTRINSICS
+#endif
+
+#if defined(__APPLE__) && defined(__aarch64__)
+#define DT_ARM64_NEON 1
+#include <arm_neon.h>
+#else
+#undef DT_ARM64_NEON
+#endif
 
 #include "../mtype.h"
 #include "../Interfaces/IMatrix.h"
@@ -84,6 +104,7 @@ namespace DeepTrainer::DynamicGraph::Matrix
 					return &BlockMatrix::MultiplyAndAddMM8x8D;
 				}
 			}
+			return &BlockMatrix::MultiplyAndAddMM4x4F;
 		}
 
 		function<bool()> IsTransposed;
@@ -93,6 +114,7 @@ namespace DeepTrainer::DynamicGraph::Matrix
 		DEEPTRAINER_API void MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
 		DEEPTRAINER_API void MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB);
 
+		#if defined(DT_X86_INTRINSICS)
 		__m512d _mm512_gatheru_pd(void const * column, size_t offset);
 		__m256 _mm256_gatheru_ps(void const * column, size_t offset);
 		__m256d _mm256_gatheru_pd(void const * column, size_t offset);
@@ -102,5 +124,6 @@ namespace DeepTrainer::DynamicGraph::Matrix
 		void _mm256_scatteru_ps(float * column, __m256 inVector, size_t offset);
 		void _mm256_scatteru_pd(double * column, __m256d inVector, size_t offset);
 		void _mm_scatteru_ps(float * column, __m128 inVector, size_t offset);
+		#endif
 	};
 }

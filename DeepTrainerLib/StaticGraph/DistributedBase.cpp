@@ -11,6 +11,7 @@
 namespace DeepTrainer::StaticGraph
 {
 	using namespace Threading;
+	using namespace std;
 
 	CDistributedBase::CDistributedBase(const CNeuralNetwork& neuralNetwork)
 		: CDeepTrainerAlgorithmBase(neuralNetwork)
@@ -111,7 +112,7 @@ namespace DeepTrainer::StaticGraph
 		{
 			if (isCancelling) return 0.0;
 
-			auto concurrentThreadsSupported = thread::hardware_concurrency();
+			auto concurrentThreadsSupported = std::thread::hardware_concurrency();
 			if (distributedNeuralNetworks->size() == 0)
 			{
 				for (uint i = 0; i < concurrentThreadsSupported; ++i)

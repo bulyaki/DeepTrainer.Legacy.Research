@@ -11,7 +11,20 @@
 #include <memory>
 #include <vector>
 #include <functional>
+// Platform-specific SIMD includes
+#if defined(_MSC_VER) || defined(__i386__) || defined(__x86_64__)
+#define DT_X86_INTRINSICS 1
 #include <immintrin.h>
+#else
+#undef DT_X86_INTRINSICS
+#endif
+
+#if defined(__APPLE__) && defined(__aarch64__)
+#define DT_ARM64_NEON 1
+#include <arm_neon.h>
+#else
+#undef DT_ARM64_NEON
+#endif
 #include "IMatrix.h"
 #include "mtype.h"
 #include "BlockMatrix.h"
@@ -20,6 +33,8 @@ namespace DeepTrainer::StaticGraph
 {
 
 	using namespace std;
+
+#if defined(DT_X86_INTRINSICS)
 
 	__m512d BlockMatrix::_mm512_gatheru_pd(void const * column, size_t offset = 8)
 	{
@@ -101,15 +116,15 @@ namespace DeepTrainer::StaticGraph
 		}
 	}
 
-	inline void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
 		__m512d rightRow[8];
 		__m512d resultRow[8];
 
 		for (int i = 0; i < 8; ++i)
 		{
-			rightRow[i] = _mm512_loadu_pd((const float *)MatrixB.value8[i]);
-			resultRow[i] = _mm512_loadu_pd((const float *)result.value8[i]);
+			rightRow[i] = _mm512_loadu_pd((const double *)MatrixB.value8[i]);
+			resultRow[i] = _mm512_loadu_pd((const double *)result.value8[i]);
 		}
 		for (int i = 0; i < 8; ++i)
 		{
@@ -121,7 +136,7 @@ namespace DeepTrainer::StaticGraph
 		}
 	}
 
-	inline void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
 		__m256 rightRow[8];
 		__m256 resultRow[8];
@@ -140,7 +155,7 @@ namespace DeepTrainer::StaticGraph
 		}
 	}
 
-	inline void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
 		__m256d rightRow[4];
 		__m256d resultRow[4];
@@ -160,7 +175,7 @@ namespace DeepTrainer::StaticGraph
 	}
 
 
-	inline void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
 	{
 		__m128 rightRow[4];
 		__m128 resultRow[4];
@@ -178,6 +193,174 @@ namespace DeepTrainer::StaticGraph
 			_mm_storeu_ps((float *)result.value4[i], resultRow[i]);
 		}
 	}
+
+#elif defined(DT_ARM64_NEON)
+
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		float32x4_t rightRowLo[8];
+		float32x4_t rightRowHi[8];
+		float32x4_t resultRowLo[8];
+		float32x4_t resultRowHi[8];
+		for (int r = 0; r < 8; ++r)
+		{
+			rightRowLo[r] = vld1q_f32((const float*)MatrixB.value8[r]);
+			rightRowHi[r] = vld1q_f32(((const float*)MatrixB.value8[r]) + 4);
+			resultRowLo[r] = vld1q_f32((const float*)result.value8[r]);
+			resultRowHi[r] = vld1q_f32(((const float*)result.value8[r]) + 4);
+		}
+		for (int i = 0; i < 8; ++i)
+		{
+			for (int j = 0; j < 8; ++j)
+			{
+				float32x4_t aij = vdupq_n_f32(MatrixA.value8[i][j]);
+				resultRowLo[i] = vmlaq_f32(resultRowLo[i], rightRowLo[j], aij);
+				resultRowHi[i] = vmlaq_f32(resultRowHi[i], rightRowHi[j], aij);
+			}
+			vst1q_f32((float*)result.value8[i], resultRowLo[i]);
+			vst1q_f32(((float*)result.value8[i]) + 4, resultRowHi[i]);
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		float32x4_t rightRow[4];
+		float32x4_t resultRow[4];
+		for (int r = 0; r < 4; ++r)
+		{
+			rightRow[r] = vld1q_f32((const float*)MatrixB.value4[r]);
+			resultRow[r] = vld1q_f32((const float*)result.value4[r]);
+		}
+		for (int i = 0; i < 4; ++i)
+		{
+			for (int j = 0; j < 4; ++j)
+			{
+				float32x4_t aij = vdupq_n_f32(MatrixA.value4[i][j]);
+				resultRow[i] = vmlaq_f32(resultRow[i], rightRow[j], aij);
+			}
+			vst1q_f32((float*)result.value4[i], resultRow[i]);
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		float64x2_t rightRow0[8], rightRow1[8], rightRow2[8], rightRow3[8];
+		float64x2_t resultRow0[8], resultRow1[8], resultRow2[8], resultRow3[8];
+		for (int r = 0; r < 8; ++r)
+		{
+			rightRow0[r] = vld1q_f64((const double*)MatrixB.value8[r] + 0);
+			rightRow1[r] = vld1q_f64((const double*)MatrixB.value8[r] + 2);
+			rightRow2[r] = vld1q_f64((const double*)MatrixB.value8[r] + 4);
+			rightRow3[r] = vld1q_f64((const double*)MatrixB.value8[r] + 6);
+			resultRow0[r] = vld1q_f64((const double*)result.value8[r] + 0);
+			resultRow1[r] = vld1q_f64((const double*)result.value8[r] + 2);
+			resultRow2[r] = vld1q_f64((const double*)result.value8[r] + 4);
+			resultRow3[r] = vld1q_f64((const double*)result.value8[r] + 6);
+		}
+		for (int i = 0; i < 8; ++i)
+		{
+			for (int j = 0; j < 8; ++j)
+			{
+				float64x2_t aij = vdupq_n_f64(MatrixA.value8[i][j]);
+				resultRow0[i] = vmlaq_f64(resultRow0[i], rightRow0[j], aij);
+				resultRow1[i] = vmlaq_f64(resultRow1[i], rightRow1[j], aij);
+				resultRow2[i] = vmlaq_f64(resultRow2[i], rightRow2[j], aij);
+				resultRow3[i] = vmlaq_f64(resultRow3[i], rightRow3[j], aij);
+			}
+			vst1q_f64((double*)result.value8[i] + 0, resultRow0[i]);
+			vst1q_f64((double*)result.value8[i] + 2, resultRow1[i]);
+			vst1q_f64((double*)result.value8[i] + 4, resultRow2[i]);
+			vst1q_f64((double*)result.value8[i] + 6, resultRow3[i]);
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		float64x2_t rightRow0[4], rightRow1[4];
+		float64x2_t resultRow0[4], resultRow1[4];
+		for (int r = 0; r < 4; ++r)
+		{
+			rightRow0[r] = vld1q_f64((const double*)MatrixB.value4[r] + 0);
+			rightRow1[r] = vld1q_f64((const double*)MatrixB.value4[r] + 2);
+			resultRow0[r] = vld1q_f64((const double*)result.value4[r] + 0);
+			resultRow1[r] = vld1q_f64((const double*)result.value4[r] + 2);
+		}
+		for (int i = 0; i < 4; ++i)
+		{
+			for (int j = 0; j < 4; ++j)
+			{
+				float64x2_t aij = vdupq_n_f64(MatrixA.value4[i][j]);
+				resultRow0[i] = vmlaq_f64(resultRow0[i], rightRow0[j], aij);
+				resultRow1[i] = vmlaq_f64(resultRow1[i], rightRow1[j], aij);
+			}
+			vst1q_f64((double*)result.value4[i] + 0, resultRow0[i]);
+			vst1q_f64((double*)result.value4[i] + 2, resultRow1[i]);
+		}
+	}
+
+#else
+
+void BlockMatrix::MultiplyAndAddMM8x8F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		for (int i = 0; i < 8; ++i)
+		{
+			for (int k = 0; k < 8; ++k)
+			{
+				float a = MatrixA.value8[i][k];
+				for (int j = 0; j < 8; ++j)
+				{
+					result.value8[i][j] += a * MatrixB.value8[k][j];
+				}
+			}
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM4x4F(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		for (int i = 0; i < 4; ++i)
+		{
+			for (int k = 0; k < 4; ++k)
+			{
+				float a = MatrixA.value4[i][k];
+				for (int j = 0; j < 4; ++j)
+				{
+					result.value4[i][j] += a * MatrixB.value4[k][j];
+				}
+			}
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM8x8D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		for (int i = 0; i < 8; ++i)
+		{
+			for (int k = 0; k < 8; ++k)
+			{
+				double a = ((const double*)MatrixA.value8[i])[k];
+				for (int j = 0; j < 8; ++j)
+				{
+					((double*)result.value8[i])[j] += a * ((const double*)MatrixB.value8[k])[j];
+				}
+			}
+		}
+	}
+
+void BlockMatrix::MultiplyAndAddMM4x4D(BlockMatrix &result, const BlockMatrix &MatrixA, const BlockMatrix &MatrixB)
+	{
+		for (int i = 0; i < 4; ++i)
+		{
+			for (int k = 0; k < 4; ++k)
+			{
+				double a = ((const double*)MatrixA.value4[i])[k];
+				for (int j = 0; j < 4; ++j)
+				{
+					((double*)result.value4[i])[j] += a * ((const double*)MatrixB.value4[k])[j];
+				}
+			}
+		}
+	}
+
+#endif
 }
 
 
